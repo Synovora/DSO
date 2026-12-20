@@ -132,6 +132,11 @@ private key is loaded (server) and calls the `SignataireDistant` hook otherwise 
 Run `docs/migrations/2026-08-24-comptes-sql-separes.sql` before deploying, and note that a `SELECT *`
 against any of those tables now fails for the client. List columns explicitly.
 
+Also run `docs/migrations/2026-12-20-elargir-empreintes-mot-de-passe.sql`. Password hashes are now
+PBKDF2 strings of 83 characters (`Oasis_Common/Module/MotDePasse.vb`), longer than the old SHA-1
+column: without it, creating an account or changing a password fails with a truncation error, and
+existing accounts silently never migrate to the new hash format.
+
 ### Data access
 
 Hand-written ADO.NET. No ORM, no migrations. Every DAO inherits `StandardDao` and follows one
