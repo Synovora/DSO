@@ -923,4 +923,32 @@ Imports Oasis_Common
         Assert.AreEqual("", dao.GetStringAllergieByPatient(id))
     End Sub
 
+    ' --- GetAlertesPatient : les trois infobulles de l'état civil en une requête ---------
+
+    <TestMethod()> Public Sub GetAlertesPatient_CommeLesLecturesSeparees()
+        Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
+        Dim id = EnregistrerPatient(PatientDeTest())
+        PoserContreIndications(id, idUtilisateur)
+        PoserAllergies(id, idUtilisateur)
+        Dim idCim10 = CreerAldCim10Reference(AldReferenceDiabeteId, AldReferenceDiabeteCode, "E11", "Diabète de type 2")
+        CreerAntecedentAld(id, idUtilisateur, AldReferenceDiabeteId, idCim10, New Date(2999, 12, 31))
+
+        Dim alertes = dao.GetAlertesPatient(id)
+
+        Assert.AreNotEqual("", alertes.Ald)
+        Assert.AreEqual(New AldDao().DateFinALD(CInt(id)), alertes.Ald)
+        Assert.AreEqual(ContreIndicationsAttendues, alertes.ContreIndication)
+        Assert.AreEqual(AllergiesAttendues, alertes.Allergie)
+    End Sub
+
+    <TestMethod()> Public Sub GetAlertesPatient_Aucune_ChainesVides()
+        Dim id = EnregistrerPatient(PatientDeTest())
+
+        Dim alertes = dao.GetAlertesPatient(id)
+
+        Assert.AreEqual("", alertes.Ald)
+        Assert.AreEqual("", alertes.ContreIndication)
+        Assert.AreEqual("", alertes.Allergie)
+    End Sub
+
 End Class

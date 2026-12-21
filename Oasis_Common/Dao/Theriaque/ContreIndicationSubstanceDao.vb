@@ -53,12 +53,17 @@ Public Class ContreIndicationSubstanceDao
         Return contreIndication
     End Function
 
-    Public Function GetAllContreIndicationSubstancebyPatient(patientId As Integer) As DataTable
-        Dim SQLString As String = "SELECT * " &
+    ''' <summary>Requête de GetAllContreIndicationSubstancebyPatient, partagée avec PatientDao.GetAlertesPatient.</summary>
+    Friend Shared Function SqlContreIndicationsSubstancePatient(patientId As Integer) As String
+        Return "SELECT * " &
         " FROM oasis.oa_patient_contre_indication_substance" &
         " WHERE (inactif Is Null OR inactif = 'False')" &
         " AND patient_id = " & patientId.ToString &
         " ORDER BY denomination_substance"
+    End Function
+
+    Public Function GetAllContreIndicationSubstancebyPatient(patientId As Integer) As DataTable
+        Dim SQLString As String = SqlContreIndicationsSubstancePatient(patientId)
 
         Using con As SqlConnection = GetConnection()
             Dim TraitementDataAdapter As SqlDataAdapter = New SqlDataAdapter()

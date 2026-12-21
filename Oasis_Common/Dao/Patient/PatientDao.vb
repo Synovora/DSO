@@ -588,12 +588,21 @@ Public Class PatientDao
         Dim contreIndicationATCDao As New ContreIndicationATCDao
         Dim contreIndicationSubstanceDao As New ContreIndicationSubstanceDao
 
+        Return TexteContreIndication(contreIndicationATCDao.getAllContreIndicationATCbyPatient(patientId),
+                                     contreIndicationSubstanceDao.GetAllContreIndicationSubstancebyPatient(patientId))
+    End Function
+
+    ''' <summary>
+    ''' Infobulle des contre-indications à partir des lignes ATC et substances
+    ''' (requêtes de ContreIndicationATCDao et ContreIndicationSubstanceDao).
+    ''' </summary>
+    Friend Shared Function TexteContreIndication(dtAtc As DataTable, dtSubstance As DataTable) As String
         Dim dt As DataTable
         Dim StringContreIndication As String = ""
         Dim PremierPassage As Boolean = True
         Dim rowCount As Integer
 
-        dt = contreIndicationATCDao.getAllContreIndicationATCbyPatient(patientId)
+        dt = dtAtc
         If dt.Rows.Count > 0 Then
             rowCount = dt.Rows.Count - 1
             For i = 0 To rowCount Step 1
@@ -605,7 +614,7 @@ Public Class PatientDao
             Next
         End If
 
-        dt = contreIndicationSubstanceDao.GetAllContreIndicationSubstancebyPatient(patientId)
+        dt = dtSubstance
         If dt.Rows.Count > 0 Then
             rowCount = dt.Rows.Count - 1
             PremierPassage = True
@@ -632,12 +641,14 @@ Public Class PatientDao
 
     Public Function GetStringAllergieByPatient(patientId As Long) As String
         Dim allergieDao As New AllergieDao
+        Return TexteAllergie(allergieDao.GetAllAllergiebyPatient(patientId))
+    End Function
 
-        Dim dt As DataTable
+    ''' <summary>Infobulle des allergies à partir des lignes d'AllergieDao.</summary>
+    Friend Shared Function TexteAllergie(dt As DataTable) As String
         Dim StringContreIndication As String = ""
         Dim PremierPassage As Boolean = True
 
-        dt = allergieDao.GetAllAllergiebyPatient(patientId)
         Dim rowCount As Integer = dt.Rows.Count - 1
         For i = 0 To rowCount Step 1
             If PremierPassage = True Then
@@ -651,6 +662,32 @@ Public Class PatientDao
         Next
 
         Return StringContreIndication
+    End Function
+
+    ''' <summary>
+    ''' Les trois infobulles de l'état civil (ALD, contre-indications, allergies)
+    ''' en un seul aller-retour vers la base, au lieu des quatre de
+    ''' AldDao.DateFinALD, GetStringContreIndicationByPatient et
+    ''' GetStringAllergieByPatient, dont le résultat est identique.
+    ''' </summary>
+    Public Function GetAlertesPatient(patientId As Long) As AlertesPatient
+        Dim id = CInt(patientId)
+        Dim SQLString As String = AldDao.SqlAldValidesPatient(id) & vbCrLf &
+            ContreIndicationATCDao.SqlContreIndicationsAtcPatient(id) & ";" & vbCrLf &
+            ContreIndicationSubstanceDao.SqlContreIndicationsSubstancePatient(id) & ";" & vbCrLf &
+            AllergieDao.SqlAllergiesPatient(id) & ";"
+
+        Using con As SqlConnection = GetConnection()
+            Using da As New SqlDataAdapter(SQLString, con)
+                Using ds As New DataSet()
+                    da.Fill(ds)
+                    Return New AlertesPatient(
+                        AldDao.TexteDateFinALD(ds.Tables(0)),
+                        TexteContreIndication(ds.Tables(1), ds.Tables(2)),
+                        TexteAllergie(ds.Tables(3)))
+                End Using
+            End Using
+        End Using
     End Function
 
     Public Sub CreationPatient(patient As Patient, userLog As Utilisateur)
@@ -811,4 +848,20 @@ Public Class PatientDao
         Return codeRetour
     End Function
 
+End Class
+
+''' <summary>Infobulles de l'état civil d'un patient, lues par PatientDao.GetAlertesPatient.</summary>
+Public Class AlertesPatient
+    ''' <summary>Comme AldDao.DateFinALD : vide sans ALD à signaler.</summary>
+    Public ReadOnly Property Ald As String
+    ''' <summary>Comme PatientDao.GetStringContreIndicationByPatient : vide sans contre-indication.</summary>
+    Public ReadOnly Property ContreIndication As String
+    ''' <summary>Comme PatientDao.GetStringAllergieByPatient : vide sans allergie.</summary>
+    Public ReadOnly Property Allergie As String
+
+    Public Sub New(ald As String, contreIndication As String, allergie As String)
+        Me.Ald = ald
+        Me.ContreIndication = contreIndication
+        Me.Allergie = allergie
+    End Sub
 End Class
