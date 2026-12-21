@@ -8,10 +8,14 @@ toujours l'état courant complet, et une base se crée en rejouant ces scripts d
 |---|---|
 | `00-base-et-logins.sql` | Crée la base `oasis`, le schéma `oasis` et les connexions `oasis_web` et `oasis_client`. |
 | `01-schema.sql` | Tables, vues, procédures, contraintes et index. |
-| `02-referentiels.sql` | Données de paramétrage sans lesquelles l'application ne démarre pas. |
+| `02-referentiels.sql` | Paramétrage sans lequel l'application ne démarre pas, un exemple d'organisation et le compte technique `systeme`. |
+| `02b-drc.sql` | Dictionnaire des résultats de consultation (DRC). |
+| `02c-medicaments.sql` | Référentiel médicaments, quand il est présent (voir « Référentiels publics »). |
 | `03-comptes-sql.sql` | Utilisateurs de base, droits et refus (colonnes secrètes, suppressions). |
 | `04-premier-utilisateur.sql` | Premier compte pour se connecter au client. |
 | `Empreinte-MotDePasse.ps1` | Calcule l'empreinte d'un mot de passe Oasis pour `04`. |
+| `Nettoyer-Export-Schema.ps1` | Régénère `01` depuis un export SSMS. |
+| `Exporter-Referentiels.sql`, `Construire-Referentiels.ps1` | Régénèrent `02`, `02b` et `02c` depuis une base existante. |
 
 ## Prérequis
 
@@ -37,9 +41,14 @@ script par deux valeurs distinctes tirées au hasard :
 Notez-les dans un gestionnaire de mots de passe : ils iront dans `Web.config` à l'étape 2. Ne
 commitez jamais le script rempli.
 
-**`01-schema.sql`**, puis **`02-referentiels.sql`**, puis **`03-comptes-sql.sql`**, sur `oasis`.
-Les deux tableaux affichés à la fin de `03` doivent compter huit refus et vingt tables
-supprimables.
+**`01-schema.sql`**, puis **`02-referentiels.sql`**, **`02b-drc.sql`** et, s'il existe,
+**`02c-medicaments.sql`**, puis **`03-comptes-sql.sql`**, sur `oasis`. Chaque `02` se passe une
+seule fois et refuse une base déjà remplie. Les deux tableaux affichés à la fin de `03` doivent
+compter huit refus et dix-neuf tables supprimables.
+
+`02` crée un siège, un territoire, une unité sanitaire et un site nommés génériquement : renommez-les
+et complétez-les dans le client. Il crée aussi le compte `systeme`, inactif et sans mot de passe,
+auteur des lignes de référence ; ne le supprimez pas.
 
 **`04-premier-utilisateur.sql`**, sur `oasis`. Calculez d'abord l'empreinte du mot de passe choisi :
 
@@ -59,12 +68,13 @@ de lancer `00`, qui la laissera telle quelle.
 
 ### Référentiels publics
 
-`02-referentiels.sql` ne contient pas les gros référentiels publics, qui se chargent depuis leur
-source et se mettent à jour à leur rythme :
+Les scripts `02` contiennent les nomenclatures ANS (NOS) utiles à Oasis, mais pas les gros
+référentiels publics, qui se chargent depuis leur source et se mettent à jour à leur rythme :
 
 - **Annuaire santé (ANS)** : tables `oasis.ans_annuaire_*`, à partir de l'extraction publique de
   l'annuaire santé.
-- **Nomenclatures ANS (NOS)** : tables `oasis.ans_nos_*`, à partir des fichiers publiés par l'ANS.
+- **Médicaments** : tables `oasis.oa_r_medicament*` et `oa_medicament_gener`. Sans
+  `02c-medicaments.sql`, les charger depuis une base existante avec `Exporter-Referentiels.sql`.
 - **Base médicamenteuse Thériaque** : base SQL Server distincte, nommée `Theriak` (schéma
   `theriaque`), sur la même instance. Elle est sous licence et s'installe selon la procédure de
   l'éditeur. `oasis_web` et `oasis_client` doivent pouvoir lire son schéma `theriaque` et en
@@ -141,9 +151,9 @@ le code qui en dépend. Le dépôt ne conserve pas de scripts d'évolution : app
 Les tests d'intégration (`IntegrationTest`) construisent leur base avec `01` et `03` : une
 modification qui casse l'installation casse aussi la CI.
 
-## Régénérer 01-schema.sql et 02-referentiels.sql
+## Régénérer 01-schema.sql et les scripts 02
 
-Ces deux fichiers sont des exports SSMS d'une base de référence. **Le dépôt est public** : ils ne
+Ces fichiers sont tirés d'une base de référence. **Le dépôt est public** : ils ne
 doivent contenir ni logins, ni utilisateurs, ni mots de passe, ni données de patients ou de
 personnels, ni chemins ou noms de serveurs.
 
@@ -180,10 +190,25 @@ migration depuis MySQL. Elles ne changent rien (une colonne nullable vaut déjà
 la version actuelle de `01-schema.sql` ne les reprend pas ; une régénération les ramènera, sans
 effet sur le fonctionnement.
 
-**`02-referentiels.sql`**
+**`02-referentiels.sql`, `02b-drc.sql`, `02c-medicaments.sql`**
 
-Même assistant, en ne cochant que les tables de paramétrage listées en tête de `02-referentiels.sql`,
-avec « Types de données à inclure dans le script » : **Données uniquement**.
+1. Dans SSMS, sur la base de référence, résultats en grille, exécuter
+   `install/Exporter-Referentiels.sql` (lecture seule). Il ne lit que les tables de référence
+   listées en tête, sort une instruction `INSERT` par ligne et vide `smtp_params`.
+2. Cliquer dans la grille, Ctrl+A, Ctrl+C, puis enregistrer hors du dépôt :
+
+   ```powershell
+   Get-Clipboard -Raw | Out-File -Encoding utf8 ..\donnees-export.sql
+   .\install\Construire-Referentiels.ps1 -Source ..\donnees-export.sql
+   ```
+
+   `Construire-Referentiels.ps1` range les tables dans un ordre compatible avec les clés
+   étrangères, ajoute l'exemple d'organisation et le compte `systeme`, et refuse un export qui
+   contient une autre table, une adresse mail ou un mot de passe SMTP. Un fichier dont une table
+   manque (export interrompu) n'est pas écrit.
+
+Avant de publier `02b` et `02c`, vérifier que la licence du dictionnaire DRC et de la base de
+médicaments d'origine permet de les diffuser.
 
 Avant de committer, relire les fichiers : chercher `LOGIN`, `CREATE USER`, `PASSWORD`, `FILENAME`,
 le nom du serveur de production et tout nom de personne.
