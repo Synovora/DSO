@@ -1472,10 +1472,13 @@ Public Class RadFSynthese
                     Dim MessageContreIndication As String = ""
                     Dim PremierPassage As Boolean = True
                     Dim contreIndication As Boolean = False
+                    'Listes du patient lues une seule fois pour tous les traitements
+                    Dim contreIndicationsATC = New ContreIndicationATCDao().getAllContreIndicationATCbyPatient(SelectedPatient.PatientId)
+                    Dim contreIndicationsSubstance = New ContreIndicationSubstanceDao().GetAllContreIndicationSubstancebyPatient(SelectedPatient.PatientId)
                     Dim rowCount As Integer = RadTraitementDataGridView.Rows.Count - 1
                     For i = 0 To rowCount Step 1
                         Dim SpecialiteId As Integer = RadTraitementDataGridView.Rows(i).Cells("medicamentCis").Value
-                        Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId)
+                        Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId, contreIndicationsATC, contreIndicationsSubstance)
                         If specialiteContreIndique.ContreIndication = True Then
                             contreIndication = True
                             If PremierPassage = True Then
@@ -1517,10 +1520,12 @@ Public Class RadFSynthese
                     Dim MessageAllergie As String = ""
                     Dim PremierPassage As Boolean = True
                     Dim allergie As Boolean = False
+                    'Allergies du patient lues une seule fois pour tous les traitements
+                    Dim allergies = New AllergieDao().GetAllAllergiebyPatient(SelectedPatient.PatientId)
                     Dim rowCount As Integer = RadTraitementDataGridView.Rows.Count - 1
                     For i = 0 To rowCount Step 1
                         Dim SpecialiteId As Integer = RadTraitementDataGridView.Rows(i).Cells("medicamentCis").Value
-                        Dim specialiteAllergique As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId)
+                        Dim specialiteAllergique As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId, allergies)
                         If specialiteAllergique.Allergie = True Then
                             allergie = True
                             If PremierPassage = True Then

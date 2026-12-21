@@ -170,6 +170,8 @@ Public Class RadFEpisodeDetail
             MessageBox.Show("Accès interdit, cet épisode est déjà ouvert !", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Error)
             RemoveEpisode = False
             Close()
+            'Inutile de charger tout l'épisode pour un écran qui se ferme
+            Exit Sub
         End If
 
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
@@ -916,50 +918,63 @@ Public Class RadFEpisodeDetail
 
         Dim lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
         Dim lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        'Une requête pour les détails de tous les sous-épisodes, et un intervenant lu une seule fois
+        Dim detailsParSousEpisode = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousTypeByEpisode(SelectedEpisodeId)
+        Dim intervenantsLus As New Dictionary(Of Long, Ror)
 
         Dim iGrid As Integer = 0
-        For Each sousEpisode As SousEpisode In sousEpisodeList
-            Dim Text = ""
-            RadGridViewSousEpisode.Rows.Add(iGrid)
-            RadGridViewSousEpisode.Rows(iGrid).Cells("id").Value = sousEpisode.Id
-            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Value = sousEpisode.SousTypeLibelle
-            RadGridViewSousEpisode.Rows(iGrid).Cells("CreateUser").Value = sousEpisode.UserCreate
-            RadGridViewSousEpisode.Rows(iGrid).Cells("isSigne").Value = If(sousEpisode.HorodateValidate = Nothing, False, True)
-            RadGridViewSousEpisode.Rows(iGrid).Cells("isReponseRecue").Value = sousEpisode.IsReponseRecue
-            sousEpisode.lstDetail = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousType(sousEpisode.Id)
+        RadGridViewSousEpisode.BeginUpdate()
+        Try
+            For Each sousEpisode As SousEpisode In sousEpisodeList
+                Dim Text = ""
+                RadGridViewSousEpisode.Rows.Add(iGrid)
+                RadGridViewSousEpisode.Rows(iGrid).Cells("id").Value = sousEpisode.Id
+                RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Value = sousEpisode.SousTypeLibelle
+                RadGridViewSousEpisode.Rows(iGrid).Cells("CreateUser").Value = sousEpisode.UserCreate
+                RadGridViewSousEpisode.Rows(iGrid).Cells("isSigne").Value = If(sousEpisode.HorodateValidate = Nothing, False, True)
+                RadGridViewSousEpisode.Rows(iGrid).Cells("isReponseRecue").Value = sousEpisode.IsReponseRecue
+                Dim details As List(Of SousEpisodeDetailSousType) = Nothing
+                sousEpisode.lstDetail = If(detailsParSousEpisode.TryGetValue(sousEpisode.Id, details), details, New List(Of SousEpisodeDetailSousType))
 
-            If sousEpisode.HorodateValidate <> Nothing Then
-                If (sousEpisode.NbReponseWaiting = 0 And sousEpisode.NbMedReponseWaiting = 0 And sousEpisode.NbReponse <> 0) Then
-                    'Vert
-                    RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Green
+                If sousEpisode.HorodateValidate <> Nothing Then
+                    If (sousEpisode.NbReponseWaiting = 0 And sousEpisode.NbMedReponseWaiting = 0 And sousEpisode.NbReponse <> 0) Then
+                        'Vert
+                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Green
+                    Else
+                        'Noir
+                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Black
+                    End If
                 Else
-                    'Noir
-                    RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Black
+                    'Rouge
+                    RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Red
                 End If
-            Else
-                'Rouge
-                RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Red
-            End If
 
-            For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
-                If sousEpisodeSousType.Id <> sousEpisode.IdSousEpisodeSousType Then Continue For
-                For Each sousEpisodeSousSousType As SousEpisodeSousSousType In lstSousEpisodeSousSousType
-                    If sousEpisodeSousSousType.IdSousEpisodeSousType <> sousEpisodeSousType.Id Then Continue For
-                    If sousEpisode.IsThisSousSousTypePresent(sousEpisodeSousSousType.Id) = False Then Continue For
-                    Text += sousEpisodeSousSousType.Libelle & vbCrLf
+                For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
+                    If sousEpisodeSousType.Id <> sousEpisode.IdSousEpisodeSousType Then Continue For
+                    For Each sousEpisodeSousSousType As SousEpisodeSousSousType In lstSousEpisodeSousSousType
+                        If sousEpisodeSousSousType.IdSousEpisodeSousType <> sousEpisodeSousType.Id Then Continue For
+                        If sousEpisode.IsThisSousSousTypePresent(sousEpisodeSousSousType.Id) = False Then Continue For
+                        Text += sousEpisodeSousSousType.Libelle & vbCrLf
+                    Next
                 Next
+                If sousEpisode.SousTypeLibelle = "Courrier" Then
+                    Dim intervenant As Ror = Nothing
+                    If Not intervenantsLus.TryGetValue(sousEpisode.IdIntervenant, intervenant) Then
+                        intervenant = rorDao.GetRorById(sousEpisode.IdIntervenant)
+                        intervenantsLus(sousEpisode.IdIntervenant) = intervenant
+                    End If
+                    Dim specialite = Table_specialite.GetSpecialiteDescription(intervenant.SpecialiteId)
+                    Text = "Intervenant: " & intervenant.Nom & " - " & specialite
+                End If
+
+                RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Tag = Text
+                RadGridViewSousEpisode.Rows(iGrid).Cells("state").Value = If(sousEpisode.NbReponse = 0, If(sousEpisode.IsReponse = False, "", "!"), If(sousEpisode.NbMedReponseWaiting > 0, "m", If(sousEpisode.NbReponseWaiting = 0, "v", "x")))
+
+                iGrid += 1
             Next
-            If sousEpisode.SousTypeLibelle = "Courrier" Then
-                Dim intervenant = rorDao.GetRorById(sousEpisode.IdIntervenant)
-                Dim specialite = Table_specialite.GetSpecialiteDescription(intervenant.SpecialiteId)
-                Text = "Intervenant: " & intervenant.Nom & " - " & specialite
-            End If
-
-            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Tag = Text
-            RadGridViewSousEpisode.Rows(iGrid).Cells("state").Value = If(sousEpisode.NbReponse = 0, If(sousEpisode.IsReponse = False, "", "!"), If(sousEpisode.NbMedReponseWaiting > 0, "m", If(sousEpisode.NbReponseWaiting = 0, "v", "x")))
-
-            iGrid += 1
-        Next
+        Finally
+            RadGridViewSousEpisode.EndUpdate()
+        End Try
 
         'Dim iGrid As Integer = -1
         'Dim rowCount As Integer = dt.Rows.Count - 1
@@ -1532,14 +1547,20 @@ Public Class RadFEpisodeDetail
         Dim rowCount As Integer = ObservationSpe.Rows.Count - 1
         Dim iGridMed As Integer = -1
         Dim iGridIde As Integer = -1
+        'Chaque auteur n'est lu qu'une fois, pas une fois par observation
+        Dim auteursLus As New Dictionary(Of Long, Utilisateur)
+        Dim userDao As New UserDao
 
         For i = 0 To rowCount Step 1
             'Utilisateur creation
             Auteur = ""
             If Coalesce(ObservationSpe.Rows(i)("user_id"), 0) <> 0 Then
-                Dim UtilisateurCreation As Utilisateur
-                Dim userDao As New UserDao
-                UtilisateurCreation = userDao.GetUserById(ObservationSpe.Rows(i)("user_id"))
+                Dim UtilisateurCreation As Utilisateur = Nothing
+                Dim auteurId As Long = ObservationSpe.Rows(i)("user_id")
+                If Not auteursLus.TryGetValue(auteurId, UtilisateurCreation) Then
+                    UtilisateurCreation = userDao.GetUserById(auteurId)
+                    auteursLus(auteurId) = UtilisateurCreation
+                End If
                 'SetUtilisateur(UtilisateurCreation, ObservationSpe.Rows(i)("user_id"))
                 Auteur = UtilisateurCreation.UtilisateurPrenom & " " & UtilisateurCreation.UtilisateurNom
             End If
@@ -3827,10 +3848,13 @@ Public Class RadFEpisodeDetail
                     Dim MessageContreIndication As String = ""
                     Dim PremierPassage As Boolean = True
                     Dim contreIndication As Boolean = False
+                    'Listes du patient lues une seule fois pour tous les traitements
+                    Dim contreIndicationsATC = New ContreIndicationATCDao().getAllContreIndicationATCbyPatient(SelectedPatient.PatientId)
+                    Dim contreIndicationsSubstance = New ContreIndicationSubstanceDao().GetAllContreIndicationSubstancebyPatient(SelectedPatient.PatientId)
                     Dim rowCount As Integer = RadTraitementDataGridView.Rows.Count - 1
                     For i = 0 To rowCount Step 1
                         Dim SpecialiteId As Integer = RadTraitementDataGridView.Rows(i).Cells("medicamentCis").Value
-                        Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId)
+                        Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId, contreIndicationsATC, contreIndicationsSubstance)
                         If specialiteContreIndique.ContreIndication = True Then
                             contreIndication = True
                             If PremierPassage = True Then
@@ -3873,10 +3897,12 @@ Public Class RadFEpisodeDetail
                     Dim MessageAllergie As String = ""
                     Dim PremierPassage As Boolean = True
                     Dim allergie As Boolean = False
+                    'Allergies du patient lues une seule fois pour tous les traitements
+                    Dim allergies = New AllergieDao().GetAllAllergiebyPatient(SelectedPatient.PatientId)
                     Dim rowCount As Integer = RadTraitementDataGridView.Rows.Count - 1
                     For i = 0 To rowCount Step 1
                         Dim SpecialiteId As Integer = RadTraitementDataGridView.Rows(i).Cells("medicamentCis").Value
-                        Dim specialiteAllergique As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId)
+                        Dim specialiteAllergique As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId, allergies)
                         If specialiteAllergique.Allergie = True Then
                             allergie = True
                             If PremierPassage = True Then

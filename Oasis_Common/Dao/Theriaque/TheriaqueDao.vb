@@ -571,7 +571,12 @@ Public Class TheriaqueDao
     '=============================================================================================
     '=== Contrôle contre-indication
     '=============================================================================================
-    Public Function IsSpecialiteContreIndique(patient As Patient, specialiteId As Long) As SpecialiteContreIndique
+    ''' <param name="contreIndicationsATC">Résultat de getAllContreIndicationATCbyPatient, à charger une fois
+    ''' par l'appelant qui contrôle plusieurs spécialités du même patient (une requête distante de moins par appel).</param>
+    ''' <param name="contreIndicationsSubstance">Idem pour getAllContreIndicationSubstancebyPatient.</param>
+    Public Function IsSpecialiteContreIndique(patient As Patient, specialiteId As Long,
+                                              Optional contreIndicationsATC As DataTable = Nothing,
+                                              Optional contreIndicationsSubstance As DataTable = Nothing) As SpecialiteContreIndique
         Dim specialiteContreIndique As New SpecialiteContreIndique
         specialiteContreIndique.ContreIndication = False
         specialiteContreIndique.MessageContreIndication = ""
@@ -585,7 +590,7 @@ Public Class TheriaqueDao
 
         Dim codeAtcSpecialite As String = getCodeAtcBySpecialiteId(specialiteId)
 
-        dt = contreIndicationATCDao.getAllContreIndicationATCbyPatient(patient.patientId)
+        dt = If(contreIndicationsATC, contreIndicationATCDao.getAllContreIndicationATCbyPatient(patient.patientId))
         Dim rowCount As Integer = dt.Rows.Count - 1
         For i = 0 To rowCount Step 1
             Dim codeAtcContreIndication As String = dt.Rows(i)("code_atc")
@@ -614,7 +619,7 @@ Public Class TheriaqueDao
 
         '--> Liste des substances en contre-indication pour le patient
         Dim contreIndicationSubstanceDao As New ContreIndicationSubstanceDao
-        dt = contreIndicationSubstanceDao.getAllContreIndicationSubstancebyPatient(patient.patientId)
+        dt = If(contreIndicationsSubstance, contreIndicationSubstanceDao.getAllContreIndicationSubstancebyPatient(patient.patientId))
         rowCount = dt.Rows.Count - 1
         For i = 0 To rowCount Step 1
             Dim codeSubstanceCI As Long = dt.Rows(i)("substance_id")
@@ -670,7 +675,10 @@ Public Class TheriaqueDao
     '=============================================================================================
     '=== Contrôle allergie
     '=============================================================================================
-    Public Function IsSpecialiteAllergique(patient As Patient, specialiteId As Long) As SpecialiteAllergique
+    ''' <param name="allergies">Résultat de getAllAllergiebyPatient, à charger une fois par l'appelant
+    ''' qui contrôle plusieurs spécialités du même patient.</param>
+    Public Function IsSpecialiteAllergique(patient As Patient, specialiteId As Long,
+                                           Optional allergies As DataTable = Nothing) As SpecialiteAllergique
         Dim specialiteAllergique As New SpecialiteAllergique
         specialiteAllergique.Allergie = False
         specialiteAllergique.MessageAllergie = ""
@@ -689,7 +697,7 @@ Public Class TheriaqueDao
 
         '--> Liste des substances déclarées en allergie pour le patient
         Dim allergieDao As New AllergieDao
-        dt = allergieDao.getAllAllergiebyPatient(patient.patientId)
+        dt = If(allergies, allergieDao.getAllAllergiebyPatient(patient.patientId))
         Dim rowCount As Integer = dt.Rows.Count - 1
         For i = 0 To rowCount Step 1
             Dim codeSubstanceAllergie As Long = dt.Rows(i)("substance_id")

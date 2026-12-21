@@ -12,7 +12,28 @@ Public Class SousEpisodeDetailSousTypeDao
         Return lst
     End Function
 
+    ''' <summary>
+    ''' Détails de tous les sous-épisodes d'un épisode, groupés par sous-épisode : une seule
+    ''' requête au lieu d'une par sous-épisode (la base est distante).
+    ''' </summary>
+    Public Function getLstSousEpisodeDetailSousTypeByEpisode(idEpisode As Long) As Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
+        Dim parSousEpisode As New Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
+        Dim data As DataTable = getTable("AND SED.id_sous_episode IN (SELECT SE.id FROM oasis.oa_sous_episode SE WHERE SE.episode_id = @id) ", idEpisode)
+        For Each row As DataRow In data.Rows
+            Dim detail = BuildBean(row)
+            If Not parSousEpisode.ContainsKey(detail.IdSousEpisode) Then
+                parSousEpisode(detail.IdSousEpisode) = New List(Of SousEpisodeDetailSousType)
+            End If
+            parSousEpisode(detail.IdSousEpisode).Add(detail)
+        Next
+        Return parSousEpisode
+    End Function
+
     Public Function getTableSousEpisodeDetailSousType(idSousEpisode As Long) As DataTable
+        Return getTable("AND SED.id_sous_episode = @id ", idSousEpisode)
+    End Function
+
+    Private Function getTable(filtre As String, id As Long) As DataTable
         Dim SQLString As String
         SQLString =
             "SELECT " & vbCrLf &
@@ -25,14 +46,14 @@ Public Class SousEpisodeDetailSousTypeDao
         SQLString += "FROM oasis.oa_sous_episode_detail SED " & vbCrLf
         SQLString += "JOIN oasis.oa_r_sous_episode_sous_sous_type SST ON SST.id = SED.id_sous_episode_sous_sous_type " & vbCrLf
         SQLString += "WHERE 1=1 " & vbCrLf
-        SQLString += "AND SED.id_sous_episode= @idSousEpisode " & vbCrLf
+        SQLString += filtre & vbCrLf
 
         Using con As SqlConnection = GetConnection()
 
             Dim tacheDataAdapter As SqlDataAdapter = New SqlDataAdapter()
             Using tacheDataAdapter
                 tacheDataAdapter.SelectCommand = New SqlCommand(SQLString, con)
-                tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@idSousEpisode", idSousEpisode)
+                tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@id", id)
                 Dim tacheDataTable As DataTable = New DataTable()
                 Using tacheDataTable
                     Try
