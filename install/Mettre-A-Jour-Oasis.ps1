@@ -3,8 +3,8 @@
     Met à jour le conteneur oasis-web vers une nouvelle image, avec retour arrière automatique.
 
 .DESCRIPTION
-    A lancer en administrateur sur le serveur installé par Installer-Oasis.ps1. L'image est tirée avant
-    toute modification. Si le nouveau conteneur ne répond pas 401 sur /api/login en 120 secondes, son
+    A lancer en administrateur sur le serveur installé par Installer-Oasis.ps1. L'image est téléchargée,
+    si elle n'est pas déjà sur le serveur, avant toute modification. Si le nouveau conteneur ne répond pas 401 sur /api/login en 120 secondes, son
     journal est enregistré dans C:\ProgramData\Oasis\echec-<date>.log et l'image précédente est relancée.
 
     Codes de sortie : 0 la nouvelle version répond, 1 retour arrière réussi, 2 le retour arrière
@@ -62,8 +62,15 @@ try {
     $adresseHote = $nat.IPAddress
 
     Write-Host "Image actuelle : $imageAvant"
-    Write-Host "Téléchargement de $Image (l'ancienne version reste en service)."
-    Invoke-Externe docker @('pull', $Image) | Out-Null
+    # Comme l'installeur : une image déjà présente n'est pas retéléchargée (une image construite
+    # sur place n'existe dans aucun registre, docker pull échouerait).
+    if (Invoke-Externe docker @('images', '-q', $Image)) {
+        Write-Host "$Image est déjà présente sur ce serveur."
+    }
+    else {
+        Write-Host "Téléchargement de $Image (l'ancienne version reste en service)."
+        Invoke-Externe docker @('pull', $Image) | Out-Null
+    }
 }
 catch {
     Write-Host "Mise à jour impossible, rien n'a été modifié : $($_.Exception.Message)" -ForegroundColor Red
