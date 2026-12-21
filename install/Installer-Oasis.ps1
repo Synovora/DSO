@@ -409,9 +409,12 @@ END
     foreach ($nom in 'upload', 'clickonce', 'certificat') {
         New-Item -ItemType Directory -Force -Path (Join-Path $dossierHote $nom) | Out-Null
     }
-    # Seul upload s'ouvre à IIS_IUSRS ; certificat et tmp gardent l'ACL verrouillée. Le conteneur
-    # pose ce droit de son côté, mais sur un montage Windows il peut falloir aussi celui de l'hôte.
+    # upload s'ouvre en modification à IIS_IUSRS, clickonce en lecture ; certificat et tmp gardent
+    # l'ACL verrouillée. Le conteneur pose le droit d'upload de son côté, mais sur un montage Windows
+    # il peut falloir aussi celui de l'hôte.
     Invoke-Externe icacls @((Join-Path $dossierHote 'upload'), '/grant', '*S-1-5-32-568:(OI)(CI)M') | Out-Null
+    # clickonce est public : IIS le sert en anonyme (IUSR), sans quoi il répond 401.
+    Invoke-Externe icacls @((Join-Path $dossierHote 'clickonce'), '/grant', '*S-1-5-17:(OI)(CI)RX', '*S-1-5-32-568:(OI)(CI)RX') | Out-Null
     $pfxHote = Join-Path $dossierHote 'certificat\oasis.pfx'
     $pfxModifie = $false
     if ((Test-Path -LiteralPath $pfxHote) -and (Get-FileHash -LiteralPath $pfxHote).Hash -eq (Get-FileHash -LiteralPath $CheminPfx).Hash) {
