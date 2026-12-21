@@ -229,3 +229,49 @@ Describe 'Test-ApiOasis' {
             Should -Throw -ExpectedMessage '*-Identifiant et -MotDePasse ensemble*'
     }
 }
+
+Describe 'Test-WebConfigSansSecret' {
+    BeforeAll {
+        $chemin = Join-Path $TestDrive 'Web.config'
+        $faux = 'Vrai-Mot-De-Passe-42'
+        function Get-Chaine([string]$Nom, [string]$MotDePasse) {
+            '<add name="Oasis_WF.My.MySettings.{0}" connectionString="Data Source=SQLSERVER_HOST;Initial Catalog=oasis;user id=x;password={1};encrypt=true" providerName="System.Data.SqlClient" />' -f $Nom, $MotDePasse
+        }
+        function Set-WebConfig([string[]]$Chaines) {
+            Set-Content -Path $chemin -Value ('<?xml version="1.0"?><configuration><connectionStrings>{0}</connectionStrings></configuration>' -f ($Chaines -join ''))
+        }
+        $web = Get-Chaine 'oasisConnection' 'DB_PASSWORD_WEB'
+        $client = Get-Chaine 'oasisConnectionClient' 'DB_PASSWORD_CLIENT'
+    }
+
+    It 'accepte les valeurs de remplacement' {
+        Set-WebConfig $web, $client
+        { Test-WebConfigSansSecret -Chemin $chemin } | Should -Not -Throw
+    }
+
+    It 'refuse un vrai mot de passe dans <Nom>' -TestCases @(
+        @{ Nom = 'oasisConnection' }
+        @{ Nom = 'oasisConnectionClient' }
+    ) {
+        $chaines = if ($Nom -eq 'oasisConnection') { (Get-Chaine $Nom $faux), $client } else { $web, (Get-Chaine $Nom $faux) }
+        Set-WebConfig $chaines
+        { Test-WebConfigSansSecret -Chemin $chemin } | Should -Throw -ExpectedMessage "*mot de passe de Oasis_WF.My.MySettings.$Nom*"
+    }
+
+    It 'ne cite jamais le mot de passe trouvé' {
+        Set-WebConfig (Get-Chaine 'oasisConnection' $faux), $client
+        $message = try { Test-WebConfigSansSecret -Chemin $chemin; '' } catch { $_.Exception.Message }
+        $message | Should -Not -BeNullOrEmpty
+        $message | Should -Not -BeLike "*$faux*"
+    }
+
+    It 'refuse une chaîne de connexion manquante' {
+        Set-WebConfig $web
+        { Test-WebConfigSansSecret -Chemin $chemin } | Should -Throw -ExpectedMessage '*1 chaînes de connexion, 2 attendues*'
+    }
+
+    It 'refuse une troisième chaîne de connexion' {
+        Set-WebConfig $web, $client, (Get-Chaine 'autre' 'DB_PASSWORD_WEB')
+        { Test-WebConfigSansSecret -Chemin $chemin } | Should -Throw -ExpectedMessage '*3 chaînes de connexion, 2 attendues*'
+    }
+}

@@ -209,3 +209,22 @@ function Test-ApiOasis {
         [int]$_.Exception.Response.StatusCode
     }
 }
+
+# L'image est publique : le Web.config qu'elle embarque ne doit porter, aux emplacements des
+# secrets, que les valeurs de remplacement. Lève une exception sinon, sans jamais citer la valeur trouvée.
+function Test-WebConfigSansSecret {
+    param([Parameter(Mandatory)][string]$Chemin)
+    if (-not (Test-Path $Chemin)) { throw "Web.config introuvable : $Chemin." }
+    $attendus = @{
+        'Oasis_WF.My.MySettings.oasisConnection'       = 'DB_PASSWORD_WEB'
+        'Oasis_WF.My.MySettings.oasisConnectionClient' = 'DB_PASSWORD_CLIENT'
+    }
+    $chaines = @(([xml](Get-Content -Raw -Path $Chemin)).SelectNodes('/configuration/connectionStrings/add'))
+    if ($chaines.Count -ne $attendus.Count) { throw "${Chemin} : $($chaines.Count) chaînes de connexion, $($attendus.Count) attendues." }
+    foreach ($chaine in $chaines) {
+        if (-not $attendus.ContainsKey($chaine.name)) { throw "${Chemin} : chaîne de connexion inattendue $($chaine.name)." }
+        $c = New-Object Data.SqlClient.SqlConnectionStringBuilder $chaine.connectionString
+        if ($c.DataSource -cne 'SQLSERVER_HOST') { throw "${Chemin} : $($chaine.name) ne pointe pas sur SQLSERVER_HOST." }
+        if ($c.Password -cne $attendus[$chaine.name]) { throw "${Chemin} : le mot de passe de $($chaine.name) n'est pas $($attendus[$chaine.name])." }
+    }
+}

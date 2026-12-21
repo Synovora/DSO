@@ -27,21 +27,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "La publication d'Oasis_Web a échoué (msbuild, code $LASTEXITCODE)." }
 
     # L'image est publique : le Web.config publié ne doit porter que les valeurs de remplacement.
-    $webConfig = Join-Path $publication 'Web.config'
-    if (-not (Test-Path $webConfig)) { throw "Web.config absent de la publication ($publication)." }
-    $attendus = @{
-        'Oasis_WF.My.MySettings.oasisConnection'       = 'DB_PASSWORD_WEB'
-        'Oasis_WF.My.MySettings.oasisConnectionClient' = 'DB_PASSWORD_CLIENT'
-    }
-    $chaines = @(([xml](Get-Content -Raw -Path $webConfig)).configuration.connectionStrings.add)
-    if ($chaines.Count -ne $attendus.Count) { throw "Web.config publié : $($chaines.Count) chaînes de connexion, $($attendus.Count) attendues." }
-    foreach ($chaine in $chaines) {
-        if (-not $attendus.ContainsKey($chaine.name)) { throw "Web.config publié : chaîne de connexion inattendue $($chaine.name)." }
-        $c = New-Object Data.SqlClient.SqlConnectionStringBuilder $chaine.connectionString
-        # Les valeurs trouvées ne sont jamais affichées : ce pourraient être de vrais secrets.
-        if ($c.DataSource -cne 'SQLSERVER_HOST') { throw "Web.config publié : $($chaine.name) ne pointe pas sur SQLSERVER_HOST." }
-        if ($c.Password -cne $attendus[$chaine.name]) { throw "Web.config publié : le mot de passe de $($chaine.name) n'est pas $($attendus[$chaine.name])." }
-    }
+    Import-Module (Join-Path $racine 'install\Oasis.Installation.psm1') -Force
+    Test-WebConfigSansSecret -Chemin (Join-Path $publication 'Web.config')
 
     Copy-Item (Join-Path $PSScriptRoot 'Dockerfile'), (Join-Path $PSScriptRoot 'Demarrer.ps1') -Destination $contexte
     & docker build --build-arg "VARIANTE=$Variante" -t $Etiquette $contexte

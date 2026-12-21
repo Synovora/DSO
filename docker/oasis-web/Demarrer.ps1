@@ -9,8 +9,11 @@ $pfx = 'C:\oasis\certificat\oasis.pfx'
 
 # 1. Documents : IIS_IUSRS (donc le pool d'applications) a Modification sur le volume.
 New-Item -ItemType Directory -Force -Path (Join-Path $upload 'SousEpisode') | Out-Null
-& icacls $upload /grant '*S-1-5-32-568:(OI)(CI)M' | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "icacls n'a pas pu donner Modification à IIS_IUSRS sur $upload (code $LASTEXITCODE)." }
+# Sous Stop, PS 5.1 lèverait sur la première ligne d'erreur redirigée, avant le message complet.
+$ErrorActionPreference = 'Continue'
+$sortie = & icacls $upload /grant '*S-1-5-32-568:(OI)(CI)M' 2>&1
+$ErrorActionPreference = 'Stop'
+if ($LASTEXITCODE -ne 0) { throw "icacls n'a pas pu donner Modification à IIS_IUSRS sur $upload (code $LASTEXITCODE) : $($sortie -join ' ')" }
 
 # 2. Certificat et liaison HTTPS.
 if (-not (Test-Path $pfx)) { throw "Certificat absent : $pfx. Montez le dossier certificat de l'hôte sur C:\oasis\certificat." }
@@ -35,6 +38,7 @@ if ($cert.Issuer -eq $cert.Subject) {
 if (Get-WebBinding -Name $site -Protocol https -Port 443) {
     Remove-WebBinding -Name $site -Protocol https -Port 443 -IPAddress '*'
 }
+# Au premier démarrage il n'y a rien à supprimer : le code de sortie non nul est normal, ne pas le tester.
 & netsh http delete sslcert ipport=0.0.0.0:443 | Out-Null
 New-WebBinding -Name $site -Protocol https -Port 443 -IPAddress '*'
 (Get-WebBinding -Name $site -Protocol https -Port 443).AddSslCertificate($cert.Thumbprint, 'My')
