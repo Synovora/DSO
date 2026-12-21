@@ -79,9 +79,18 @@ Describe 'Get-PlagesPareFeu' {
         @{ Libelle = '*'; Postes = @('*') }
         @{ Libelle = '0.0.0.0/0'; Postes = @('0.0.0.0/0') }
         @{ Libelle = 'une adresse mal formée'; Postes = @('300.1.1.1') }
+        @{ Libelle = '0.0.0.0/1'; Postes = @('0.0.0.0/1') }
+        @{ Libelle = '128.0.0.0/1'; Postes = @('128.0.0.0/1') }
+        @{ Libelle = '0.0.0.0'; Postes = @('0.0.0.0') }
+        @{ Libelle = '10.0.0.0/7'; Postes = @('10.0.0.0/7') }
     ) {
         { Get-PlagesPareFeu -PostesAutorises $Postes -SousReseauNat '172.20.0.0/16' } |
             Should -Throw -ExpectedMessage '*oasis_client*'
+    }
+
+    It 'accepte une plage en /8' {
+        Get-PlagesPareFeu -PostesAutorises @('10.0.0.0/8') -SousReseauNat '172.20.0.0/16' |
+            Should -Be @('10.0.0.0/8', '172.20.0.0/16')
     }
 }
 
@@ -104,7 +113,16 @@ Describe 'Fichier d''environnement' {
     }
 
     It 'refuse une valeur sur plusieurs lignes' {
-        { ConvertTo-FichierEnvironnement -Valeurs @{ Cle = "a`nb" } } | Should -Throw
+        { ConvertTo-FichierEnvironnement -Valeurs @{ Cle = "a`nb" } } | Should -Throw -ExpectedMessage '*plusieurs lignes*'
+    }
+
+    It 'refuse le nom de variable <Cle>' -ForEach @(
+        @{ Cle = 'Ma Cle' }
+        @{ Cle = ' Cle' }
+        @{ Cle = 'Cle ' }
+        @{ Cle = "Ma`tCle" }
+    ) {
+        { ConvertTo-FichierEnvironnement -Valeurs @{ $Cle = 'x' } } | Should -Throw -ExpectedMessage '*Nom de variable invalide*'
     }
 }
 
@@ -126,32 +144,59 @@ Describe 'Set-ValeurScriptSql' {
     }
 
     It 'refuse une variable absente' {
-        { Set-ValeurScriptSql -Texte $texte -Variable inconnue -Valeur 'x' } | Should -Throw
+        { Set-ValeurScriptSql -Texte $texte -Variable inconnue -Valeur 'x' } | Should -Throw -ExpectedMessage '*@inconnue*'
     }
 }
 
 Describe 'Get-SecretsInstallation' {
     BeforeAll {
         $chemin = Join-Path $TestDrive 'oasis-web.env'
+        function Write-FichierSecrets([string[]]$Sauf = @()) {
+            $valeurs = @{
+                'Oasis_WF.My.MySettings.oasisConnection'       = New-ChaineConnexion -Serveur s -Compte oasis_web -MotDePasse 'Web123'
+                'Oasis_WF.My.MySettings.oasisConnectionClient' = New-ChaineConnexion -Serveur s -Compte oasis_client -MotDePasse 'Client456'
+                OasisCryptoKey                                 = 'cle=crypto"existante'
+            }
+            foreach ($cle in $Sauf) { $valeurs.Remove($cle) }
+            [IO.File]::WriteAllText($chemin, (ConvertTo-FichierEnvironnement -Valeurs $valeurs))
+        }
     }
 
     BeforeEach {
         Remove-Item -LiteralPath $chemin -ErrorAction SilentlyContinue
     }
 
-    It 'reprend les secrets d''un fichier existant' {
-        $texte = ConvertTo-FichierEnvironnement -Valeurs @{
-            'Oasis_WF.My.MySettings.oasisConnection'       = New-ChaineConnexion -Serveur s -Compte oasis_web -MotDePasse 'Web123'
-            'Oasis_WF.My.MySettings.oasisConnectionClient' = New-ChaineConnexion -Serveur s -Compte oasis_client -MotDePasse 'Client456'
-            OasisCryptoKey                                 = 'cle=crypto"existante'
-        }
-        [IO.File]::WriteAllText($chemin, $texte)
-
-        $secrets = Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true
+    It 'reprend les secrets d''un fichier existant (base présente : <BaseExiste>)' -ForEach @(
+        @{ BaseExiste = $true }
+        @{ BaseExiste = $false }
+    ) {
+        Write-FichierSecrets
+        $secrets = Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $BaseExiste
         $secrets.MotDePasseWeb | Should -BeExactly 'Web123'
         $secrets.MotDePasseClient | Should -BeExactly 'Client456'
         $secrets.OasisCryptoKey | Should -BeExactly 'cle=crypto"existante'
         $secrets.Nouveaux | Should -BeFalse
+    }
+
+    It 'accepte une -CleCrypto identique à celle du fichier' {
+        Write-FichierSecrets
+        (Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true -CleCrypto 'cle=crypto"existante').OasisCryptoKey |
+            Should -BeExactly 'cle=crypto"existante'
+    }
+
+    It 'refuse une -CleCrypto différente de celle du fichier' {
+        Write-FichierSecrets
+        { Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true -CleCrypto 'autre-cle' } |
+            Should -Throw -ExpectedMessage '*oasis-web.env*fait foi*'
+    }
+
+    It 'refuse un fichier sans <Cle>' -ForEach @(
+        @{ Cle = 'Oasis_WF.My.MySettings.oasisConnection'; Message = '*ne contient pas Oasis_WF.My.MySettings.oasisConnection. Restaurez oasis-web.env*' }
+        @{ Cle = 'Oasis_WF.My.MySettings.oasisConnectionClient'; Message = '*ne contient pas Oasis_WF.My.MySettings.oasisConnectionClient. Restaurez oasis-web.env*' }
+        @{ Cle = 'OasisCryptoKey'; Message = '*ne contient pas OasisCryptoKey. Restaurez oasis-web.env*' }
+    ) {
+        Write-FichierSecrets -Sauf $Cle
+        { Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true } | Should -Throw -ExpectedMessage $Message
     }
 
     It 'tire de nouveaux secrets pour une première installation' {

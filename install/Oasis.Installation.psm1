@@ -71,11 +71,13 @@ function Get-PlagesPareFeu {
         $valide = $false
         if ($plage -match '^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:/(\d{1,2}))?$') {
             $octetsValides = @($Matches[1], $Matches[2], $Matches[3], $Matches[4] | Where-Object { [int]$_ -le 255 }).Count -eq 4
-            $prefixeValide = (-not $Matches[5]) -or ([int]$Matches[5] -ge 1 -and [int]$Matches[5] -le 32)
-            $valide = $octetsValides -and $prefixeValide
+            # Plus large qu'un /8, ou partant de 0.0.0.0, on peut revenir à ouvrir 1433 à tout Internet (0.0.0.0/1 + 128.0.0.0/1).
+            $prefixeValide = (-not $Matches[5]) -or ([int]$Matches[5] -ge 8 -and [int]$Matches[5] -le 32)
+            $adresseNonNulle = ([int]$Matches[1] + [int]$Matches[2] + [int]$Matches[3] + [int]$Matches[4]) -gt 0
+            $valide = $octetsValides -and $prefixeValide -and $adresseNonNulle
         }
         if (-not $valide) {
-            throw "Plage refusée pour le port 1433 : '$plage'. Donnez une adresse IPv4 ou une plage CIDR précise ; $risque"
+            throw "Plage refusée pour le port 1433 : '$plage'. Donnez une adresse IPv4 ou une plage CIDR de /8 à /32 ; $risque"
         }
     }
     @($PostesAutorises) + $SousReseauNat
@@ -85,7 +87,7 @@ function ConvertTo-FichierEnvironnement {
     param([Parameter(Mandatory)][Collections.IDictionary]$Valeurs)
     $lignes = foreach ($cle in ([string[]]$Valeurs.Keys | Sort-Object)) {
         $valeur = [string]$Valeurs[$cle]
-        if ($cle -notmatch '^[^=#\s][^=\r\n]*$') { throw "Nom de variable invalide dans le fichier d'environnement : '$cle'." }
+        if ($cle -notmatch '^[^=#\s][^=\s]*$') { throw "Nom de variable invalide dans le fichier d'environnement : '$cle'." }
         if ($valeur -match '[\r\n]') { throw "La valeur de $cle tient sur plusieurs lignes : le fichier d'environnement ne l'accepte pas." }
         "$cle=$valeur"
     }
@@ -134,6 +136,9 @@ function Get-SecretsInstallation {
             $secrets[$nom] = (New-Object Data.SqlClient.SqlConnectionStringBuilder $fichier[$cles[$nom]]).Password
         }
         if (-not $secrets.OasisCryptoKey) { throw "$CheminEnv ne contient pas OasisCryptoKey. Restaurez oasis-web.env depuis une sauvegarde." }
+        if ($CleCrypto -and $CleCrypto -cne $secrets.OasisCryptoKey) {
+            throw "La clé -CleCrypto diffère de OasisCryptoKey dans $CheminEnv : c'est la clé de oasis-web.env qui fait foi. Pour en changer, modifiez oasis-web.env délibérément (tous les serveurs qui servent les mêmes postes partagent cette clé), puis relancez sans -CleCrypto."
+        }
         return $secrets
     }
     if ($BaseExiste) {
@@ -160,7 +165,7 @@ function Start-ConteneurOasis {
         -v "$script:DossierHote\upload:C:\oasis\upload" `
         -v "$script:DossierHote\clickonce:C:\inetpub\wwwroot\clickonce" `
         -v "$script:DossierHote\certificat:C:\oasis\certificat:ro" `
-        $Image
+        $Image | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "docker run a échoué pour l'image $Image (code $LASTEXITCODE)." }
 }
 
@@ -181,7 +186,8 @@ function Test-ApiOasis {
         [string]$Identifiant,
         [Security.SecureString]$MotDePasse
     )
-    if ($Identifiant -and $MotDePasse) {
+    if ([bool]$Identifiant -ne [bool]$MotDePasse) { throw "Donnez -Identifiant et -MotDePasse ensemble, ou aucun des deux." }
+    if ($Identifiant) {
         $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($MotDePasse)
         try { $clair = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
         finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
