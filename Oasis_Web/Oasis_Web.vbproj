@@ -1480,7 +1480,6 @@
     <Content Include="Assets\libs\flot.curvedlines\docu\MathStuff.tex" />
     <Content Include="Assets\libs\gmaps\jsdoc.json" />
     <Content Include="Assets\libs\gmaps\umd.hbs" />
-    <Content Include="Assets\libs\gmaps\yarn-error.log" />
     <Content Include="Assets\libs\jquery.repeater\repeater.jquery.json" />
     <Content Include="Assets\libs\summernote\font\summernote.eot" />
     <Content Include="Assets\libs\summernote\font\summernote.ttf" />
