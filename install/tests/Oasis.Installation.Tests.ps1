@@ -141,6 +141,53 @@ Describe 'Installer-Oasis.ps1' {
     }
 }
 
+Describe 'Mettre-A-Jour-Oasis.ps1' {
+    BeforeAll { $chemin = Join-Path $PSScriptRoot '..\Mettre-A-Jour-Oasis.ps1' }
+
+    It 'se lit sans erreur de syntaxe sous cette version de PowerShell' {
+        $erreurs = $null
+        [Management.Automation.Language.Parser]::ParseFile($chemin, [ref]$null, [ref]$erreurs) | Out-Null
+        $erreurs | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Get-InterfaceNatDocker' {
+    It 'rend l''interface nat et n''attend pas quand elle existe' {
+        Mock -ModuleName Oasis.Installation Get-NetIPAddress { [pscustomobject]@{ IPAddress = '172.20.16.1'; PrefixLength = 20 } }
+        Mock -ModuleName Oasis.Installation Start-Sleep {}
+        (Get-InterfaceNatDocker).IPAddress | Should -Be '172.20.16.1'
+        Should -Invoke -ModuleName Oasis.Installation Start-Sleep -Times 0 -Exactly
+    }
+
+    It 'rend $null après les essais si l''interface n''apparaît pas' {
+        Mock -ModuleName Oasis.Installation Get-NetIPAddress { $null }
+        Mock -ModuleName Oasis.Installation Start-Sleep {}
+        Get-InterfaceNatDocker -Essais 3 | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName Oasis.Installation Start-Sleep -Times 3 -Exactly
+    }
+}
+
+Describe 'Wait-ApiOasis' {
+    It 'est prêt dès le 401' {
+        Mock -ModuleName Oasis.Installation Test-ApiOasis { 401 }
+        (Wait-ApiOasis -ServeurOasis 'x' -DelaiSecondes 5).Pret | Should -BeTrue
+    }
+
+    It 'compte un autre code comme pas prêt, puis accepte le 401' {
+        $script:appels = 0
+        Mock -ModuleName Oasis.Installation Test-ApiOasis { $script:appels++; if ($script:appels -lt 3) { 500 } else { 401 } }
+        Mock -ModuleName Oasis.Installation Start-Sleep {}
+        (Wait-ApiOasis -ServeurOasis 'x' -DelaiSecondes 60).Pret | Should -BeTrue
+    }
+
+    It 'échoue au délai en gardant la dernière cause, exception comprise' {
+        Mock -ModuleName Oasis.Installation Test-ApiOasis { throw 'connexion refusée' }
+        $r = Wait-ApiOasis -ServeurOasis 'x' -DelaiSecondes 1 -PauseSecondes 1
+        $r.Pret | Should -BeFalse
+        $r.Dernier | Should -Match 'connexion refusée'
+    }
+}
+
 Describe 'Fichier d''environnement' {
     It 'rend les valeurs intactes après un aller-retour' {
         $valeurs = @{

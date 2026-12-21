@@ -207,6 +207,39 @@ function Stop-ConteneurOasis {
     if ($LASTEXITCODE -ne 0) { throw "Impossible de supprimer le conteneur $script:NomConteneur (code $LASTEXITCODE)." }
 }
 
+# Docker crée le réseau nat à son démarrage : on attend son interface (rend l'objet NetIPAddress, ou $null).
+function Get-InterfaceNatDocker {
+    param([int]$Essais = 30, [int]$PauseSecondes = 2)
+    $nat = $null
+    for ($i = 0; $i -lt $Essais -and -not $nat; $i++) {
+        $nat = Get-NetIPAddress -InterfaceAlias 'vEthernet (nat)' -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $nat) { Start-Sleep -Seconds $PauseSecondes }
+    }
+    $nat
+}
+
+# Attend le 401 de Test-ApiOasis sans identifiants (le site et la base répondent) ; tout autre code ou
+# exception compte comme « pas prêt ». Sans identifiants : des essais répétés avec un vrai compte le verrouilleraient.
+function Wait-ApiOasis {
+    param(
+        [Parameter(Mandatory)][string]$ServeurOasis,
+        [Parameter(Mandatory)][int]$DelaiSecondes,
+        [int]$PauseSecondes = 10
+    )
+    $dernier = ''
+    $limite = (Get-Date).AddSeconds($DelaiSecondes)
+    while ((Get-Date) -lt $limite) {
+        try {
+            $code = Test-ApiOasis -ServeurOasis $ServeurOasis
+            if ($code -eq 401) { return [pscustomobject]@{ Pret = $true; Dernier = '' } }
+            $dernier = "code HTTP $code"
+        }
+        catch { $dernier = $_.Exception.Message }
+        Start-Sleep -Seconds $PauseSecondes
+    }
+    [pscustomobject]@{ Pret = $false; Dernier = $dernier }
+}
+
 # Code HTTP de POST /api/login. Sans identifiants, un compte qui n'existe pas :
 # 401 prouve que la base répond, 500 qu'elle ne répond pas.
 function Test-ApiOasis {

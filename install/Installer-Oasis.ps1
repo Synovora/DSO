@@ -180,12 +180,7 @@ try {
     else { Write-Info 'Moteur Docker déjà installé.' }
     if ((Get-Service -Name docker).Status -ne 'Running') { Start-Service -Name docker }
 
-    # Docker crée le réseau nat à son démarrage : on attend son interface.
-    $nat = $null
-    for ($i = 0; $i -lt 30 -and -not $nat; $i++) {
-        $nat = Get-NetIPAddress -InterfaceAlias 'vEthernet (nat)' -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $nat) { Start-Sleep -Seconds 2 }
-    }
+    $nat = Get-InterfaceNatDocker
     if (-not $nat) { throw "Interface « vEthernet (nat) » introuvable : le réseau nat de Docker n'est pas créé." }
     $adresseHote = $nat.IPAddress
     $sousReseauNat = Get-SousReseau -Adresse $nat.IPAddress -Prefixe $nat.PrefixLength
@@ -519,19 +514,8 @@ END
 
     # D'abord sans identifiants jusqu'au 401 (le site répond et la base aussi) : des essais
     # répétés avec le premier compte pendant le démarrage pourraient le verrouiller.
-    $code = $null
-    $dernier = ''
-    $limite = (Get-Date).AddMinutes(5)
-    while ((Get-Date) -lt $limite) {
-        try {
-            $code = Test-ApiOasis -ServeurOasis $ServeurOasis
-            if ($code -eq 401) { break }
-            $dernier = "code HTTP $code"
-        }
-        catch { $dernier = $_.Exception.Message }
-        Start-Sleep -Seconds 10
-    }
-    if ($code -ne 401) { throw "POST https://$ServeurOasis/api/login ne répond pas 401 au bout de 5 minutes ($dernier). Voir : docker logs oasis-web" }
+    $attente = Wait-ApiOasis -ServeurOasis $ServeurOasis -DelaiSecondes 300
+    if (-not $attente.Pret) { throw "POST https://$ServeurOasis/api/login ne répond pas 401 au bout de 5 minutes ($($attente.Dernier)). Voir : docker logs oasis-web" }
     if ($baseCreee) {
         $code = Test-ApiOasis -ServeurOasis $ServeurOasis -Identifiant $PremierIdentifiant -MotDePasse $PremierMotDePasse
         if ($code -ne 202) { throw "Connexion du premier compte $PremierIdentifiant : code HTTP $code, 202 attendu." }
