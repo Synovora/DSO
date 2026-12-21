@@ -11,7 +11,10 @@ $pfx = 'C:\oasis\certificat\oasis.pfx'
 # docker run --add-host n'a pas d'effet sur un conteneur Windows : on écrit le fichier hosts.
 # La passerelle du réseau nat est l'hôte ; relue à chaque démarrage, elle suit un changement d'adresse.
 if (-not $env:ServeurOasis) { throw "Variable ServeurOasis absente : le conteneur ne saurait pas joindre SQL Server." }
-$hote = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1).NextHop
+$hote = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).NextHop
+if (-not $hote -or $hote -eq '0.0.0.0') {
+    throw "Aucune passerelle par défaut dans le conteneur : impossible de faire désigner l'hôte (SQL Server) par $env:ServeurOasis. Vérifiez que le conteneur est sur le réseau nat de Docker."
+}
 $fichierHosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 $motifNom = '\s' + [regex]::Escape($env:ServeurOasis) + '\s*$'
 $lignes = @(Get-Content -Path $fichierHosts | Where-Object { $_ -notmatch $motifNom }) + "$hote $env:ServeurOasis"
