@@ -82,7 +82,6 @@ Public Class RadFSynthese
     Dim antecedentIdADeplacer, IndexAntecedentADeplacer As Integer
 
     Private Sub RadFSynthese_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Dim mesureLoad = MesureChargement.Demarrer("RadFSynthese.Load")
         'Contrôle d'accès aux écran Synthèse, épisode et ligne de vie
         ControleAccesForm.AddFormToControl(EnumForm.SYNTHESE.ToString)
 
@@ -99,6 +98,39 @@ Public Class RadFSynthese
         RadBtnRight.Text = Char.ConvertFromUtf32(8594)
         RadBtnLeft.Text = Char.ConvertFromUtf32(8592)
 
+        'Le chargement se fait dans Shown, derrière un écran de chargement (voir
+        'RadFEpisodeDetail) : le Load d'un ShowDialog s'exécute avant l'affichage.
+        ecranChargement = New EcranChargement(Me, "Chargement de la synthèse", NombreEtapesChargement)
+    End Sub
+
+    Const NombreEtapesChargement As Integer = 8
+    Dim ecranChargement As EcranChargement
+
+    Private Sub RadFSynthese_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        If ecranChargement Is Nothing OrElse Not ecranChargement.EnCours Then Return
+        Try
+            ChargementEcran(ecranChargement)
+        Catch ex As Exception
+            'Une synthèse à moitié chargée ne doit pas rester modifiable
+            ecranChargement.Dispose()
+            MessageBox.Show("Le chargement de la synthèse a échoué : " & ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Close()
+        Finally
+            ecranChargement.Dispose()
+        End Try
+    End Sub
+
+    Private Sub RadFSynthese_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        'Pas de fermeture par l'utilisateur pendant le chargement : la suite du chargement
+        'agirait sur un écran fermé
+        If e.CloseReason = CloseReason.UserClosing AndAlso ecranChargement IsNot Nothing AndAlso ecranChargement.EnCours Then
+            e.Cancel = True
+        End If
+    End Sub
+
+    Private Sub ChargementEcran(ecran As EcranChargement)
+        Dim mesureLoad = MesureChargement.Demarrer("RadFSynthese.Chargement")
+        ecran.Etape("Ouverture de la synthèse")
         Dim actiondao As New ActionDao
         Dim action As New Action With {
             .UtilisateurId = userLog.UtilisateurId,
@@ -118,12 +150,19 @@ Public Class RadFSynthese
         ChargementParametreApplication()
         MesureChargement.Executer("RadFSynthese.InitZones", AddressOf InitZones)
         MesureChargement.Executer("RadFSynthese.GestionDroitsAcces", AddressOf GestionDroitsAcces)
+        ecran.Etape("Informations patient")
         ChargementEtatCivil()
+        ecran.Etape("Antécédents")
         ChargementAntecedent()
+        ecran.Etape("Traitements")
         ChargementTraitement()
+        ecran.Etape("Parcours de soin")
         ChargementParcoursDeSoin()
+        ecran.Etape("Contextes")
         ChargementContexte()
+        ecran.Etape("Plan personnalisé de soins")
         ChargementPPS()
+        ecran.Etape("Épisode en cours")
         MesureChargement.Executer("RadFSynthese.ControleExistenceEpisode", AddressOf ControleExistenceEpisode)
         mesureLoad.Dispose()
     End Sub
