@@ -47,7 +47,7 @@ Public Partial Class FrmAbout
 
     Public ReadOnly Property AssemblyVersion() As String
         Get
-            Return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString()
+            Return Environnement.AssemblyVersion
         End Get
     End Property
 

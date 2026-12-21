@@ -5,8 +5,16 @@ Imports Telerik.WinControls.UI
 
 Module Environnement
 
+    ''' <summary>
+    ''' Version affichée à l'utilisateur : celle publiée par ClickOnce (1.0.0.N, relevée à chaque
+    ''' publication) quand l'application en vient, sinon celle de l'assemblage (lancement depuis
+    ''' Visual Studio). AssemblyInfo.vb n'est pas incrémenté à la publication.
+    ''' </summary>
     Public ReadOnly Property AssemblyVersion() As String
         Get
+            If System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed Then
+                Return System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion.ToString()
+            End If
             Return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString()
         End Get
     End Property
