@@ -33,18 +33,23 @@ if ($LASTEXITCODE -ne 0) { throw "icacls n'a pas pu donner Modification à IIS_I
 if (-not (Test-Path $pfx)) { throw "Certificat absent : $pfx. Montez le dossier certificat de l'hôte sur C:\oasis\certificat." }
 if (-not $env:OASIS_PFX_MOTDEPASSE) { throw "Variable OASIS_PFX_MOTDEPASSE absente : impossible d'ouvrir $pfx." }
 $mdp = ConvertTo-SecureString $env:OASIS_PFX_MOTDEPASSE -AsPlainText -Force
-# Un PFX peut porter sa chaîne : on garde le certificat qui a la clé privée.
-$cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\LocalMachine\My -Password $mdp |
-    Where-Object HasPrivateKey | Select-Object -First 1
+# Le PFX porte le certificat du site (celui qui a la clé privée) et, s'il est complet, sa chaîne.
+$importes = @(Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\LocalMachine\My -Password $mdp)
+$cert = $importes | Where-Object HasPrivateKey | Select-Object -First 1
 if (-not $cert) { throw "$pfx ne contient aucun certificat avec sa clé privée." }
 
-if ($cert.Issuer -eq $cert.Subject) {
-    # Certificat auto-signé : SQL Server le présente aussi, et trustServerCertificate=false exige d'y croire.
-    Write-Warning "Certificat auto-signé ($($cert.Subject)) : ajouté aux autorités racines de ce conteneur seulement."
-    $racine = New-Object Security.Cryptography.X509Certificates.X509Store 'Root', 'LocalMachine'
-    $racine.Open('ReadWrite')
-    try { $racine.Add((New-Object Security.Cryptography.X509Certificates.X509Certificate2 (, $cert.RawData))) }
-    finally { $racine.Close() }
+# SQL Server présente le même certificat, et trustServerCertificate=false exige que sa chaîne soit
+# approuvée ici : les racines du PFX (auto-signées, y compris un site auto-signé) vont dans Root,
+# les intermédiaires dans CA. L'administrateur a fourni ce PFX, on lui fait la même confiance.
+foreach ($c in $importes) {
+    $autoSigne = $c.Issuer -eq $c.Subject
+    if (-not $autoSigne -and $c.Thumbprint -eq $cert.Thumbprint) { continue }
+    $nomMagasin = if ($autoSigne) { 'Root' } else { 'CA' }
+    if ($autoSigne) { Write-Warning "Certificat racine $($c.Subject) du PFX : ajouté aux autorités racines de ce conteneur seulement." }
+    $magasin = New-Object Security.Cryptography.X509Certificates.X509Store $nomMagasin, 'LocalMachine'
+    $magasin.Open('ReadWrite')
+    try { $magasin.Add((New-Object Security.Cryptography.X509Certificates.X509Certificate2 (, $c.RawData))) }
+    finally { $magasin.Close() }
 }
 
 # Au redémarrage, la liaison et l'enregistrement http.sys de la fois précédente sont encore là :
