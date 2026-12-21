@@ -262,7 +262,7 @@ function Test-ApiOasis {
     # Windows PowerShell 5.1 ne propose pas toujours TLS 1.2 par défaut.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     try {
-        $reponse = Invoke-WebRequest -Uri "https://$ServeurOasis/api/login" -Method Post -UseBasicParsing `
+        $reponse = Invoke-WebRequest -Uri "https://$ServeurOasis/api/login" -Method Post -UseBasicParsing -TimeoutSec 15 `
             -Headers @{ Authorization = "Basic $jeton" }
         [int]$reponse.StatusCode
     }

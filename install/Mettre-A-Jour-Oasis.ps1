@@ -7,8 +7,8 @@
     toute modification. Si le nouveau conteneur ne répond pas 401 sur /api/login en 120 secondes, son
     journal est enregistré dans C:\ProgramData\Oasis\echec-<date>.log et l'image précédente est relancée.
 
-    Codes de sortie : 0 la nouvelle version répond, 1 retour arrière réussi (ou mise à jour
-    impossible sans rien modifier), 2 le retour arrière a échoué aussi.
+    Codes de sortie : 0 la nouvelle version répond, 1 retour arrière réussi, 2 le retour arrière
+    a échoué aussi, 3 échec avant toute modification (arguments, conteneur absent, téléchargement).
 
 .EXAMPLE
     .\install\Mettre-A-Jour-Oasis.ps1 -Version 1.5.0
@@ -67,7 +67,7 @@ try {
 }
 catch {
     Write-Host "Mise à jour impossible, rien n'a été modifié : $($_.Exception.Message)" -ForegroundColor Red
-    exit 1
+    exit 3
 }
 
 $cause = ''
