@@ -87,7 +87,7 @@ function ConvertTo-FichierEnvironnement {
     param([Parameter(Mandatory)][Collections.IDictionary]$Valeurs)
     $lignes = foreach ($cle in ([string[]]$Valeurs.Keys | Sort-Object)) {
         $valeur = [string]$Valeurs[$cle]
-        if ($cle -notmatch '^[^=#\s][^=\s]*$') { throw "Nom de variable invalide dans le fichier d'environnement : '$cle'." }
+        if ($cle -notmatch '^[^=#\s][^=\s]*\z') { throw "Nom de variable invalide dans le fichier d'environnement : '$cle'." }
         if ($valeur -match '[\r\n]') { throw "La valeur de $cle tient sur plusieurs lignes : le fichier d'environnement ne l'accepte pas." }
         "$cle=$valeur"
     }

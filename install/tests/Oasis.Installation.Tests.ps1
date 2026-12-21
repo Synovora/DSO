@@ -121,6 +121,7 @@ Describe 'Fichier d''environnement' {
         @{ Cle = ' Cle' }
         @{ Cle = 'Cle ' }
         @{ Cle = "Ma`tCle" }
+        @{ Cle = "Cle`n" }
     ) {
         { ConvertTo-FichierEnvironnement -Valeurs @{ $Cle = 'x' } } | Should -Throw -ExpectedMessage '*Nom de variable invalide*'
     }
@@ -216,5 +217,15 @@ Describe 'Get-SecretsInstallation' {
 
     It 'refuse une base existante sans fichier de secrets' {
         { Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true } | Should -Throw -ExpectedMessage '*oasis-web.env*'
+    }
+}
+
+Describe 'Test-ApiOasis' {
+    It 'refuse <Libelle> sans l''autre, avant tout appel réseau' -ForEach @(
+        @{ Libelle = '-Identifiant'; Parametres = @{ Identifiant = 'prenom.nom' } }
+        @{ Libelle = '-MotDePasse'; Parametres = @{ MotDePasse = (ConvertTo-SecureString 'motdepasse' -AsPlainText -Force) } }
+    ) {
+        { Test-ApiOasis -ServeurOasis 'serveur.invalid' @Parametres } |
+            Should -Throw -ExpectedMessage '*-Identifiant et -MotDePasse ensemble*'
     }
 }
