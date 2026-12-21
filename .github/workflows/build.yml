@@ -467,3 +467,24 @@ jobs:
 
       - name: Build Oasis_WF
         run: msbuild oasis\Oasis_WF.vbproj /m /p:Configuration=Release /p:Platform=AnyCPU /nologo /v:minimal
+
+  # The installation module's Pester tests. They run under Windows PowerShell
+  # 5.1 (shell: powershell), the version the installation scripts target on a
+  # stock Windows Server, and need neither a build nor a database.
+  installation-tests:
+    name: Installation scripts (Pester)
+    runs-on: windows-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Pester 5
+        shell: powershell
+        run: Install-Module Pester -MinimumVersion 5.5 -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Run the installation tests
+        shell: powershell
+        run: |
+          Import-Module Pester -MinimumVersion 5.5
+          Invoke-Pester install/tests -CI
