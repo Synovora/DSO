@@ -7,6 +7,17 @@ $site = 'Default Web Site'
 $upload = 'C:\oasis\upload'
 $pfx = 'C:\oasis\certificat\oasis.pfx'
 
+# 0. Le nom du serveur désigne l'hôte, qui porte SQL Server et dont le certificat porte ce nom.
+# docker run --add-host n'a pas d'effet sur un conteneur Windows : on écrit le fichier hosts.
+# La passerelle du réseau nat est l'hôte ; relue à chaque démarrage, elle suit un changement d'adresse.
+if (-not $env:ServeurOasis) { throw "Variable ServeurOasis absente : le conteneur ne saurait pas joindre SQL Server." }
+$hote = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1).NextHop
+$fichierHosts = "$env:SystemRoot\System32\drivers\etc\hosts"
+$motifNom = '\s' + [regex]::Escape($env:ServeurOasis) + '\s*$'
+$lignes = @(Get-Content -Path $fichierHosts | Where-Object { $_ -notmatch $motifNom }) + "$hote $env:ServeurOasis"
+Set-Content -Path $fichierHosts -Value $lignes -Encoding ASCII
+Write-Host "$env:ServeurOasis désigne l'hôte $hote."
+
 # 1. Documents : IIS_IUSRS (donc le pool d'applications) a Modification sur le volume.
 New-Item -ItemType Directory -Force -Path (Join-Path $upload 'SousEpisode') | Out-Null
 # Sous Stop, PS 5.1 lèverait sur la première ligne d'erreur redirigée, avant le message complet.

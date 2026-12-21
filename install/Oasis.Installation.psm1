@@ -184,13 +184,10 @@ function Get-SecretsInstallation {
 function Start-ConteneurOasis {
     param(
         [Parameter(Mandatory)][string]$Image,
-        [Parameter(Mandatory)][string]$ServeurOasis,
-        [Parameter(Mandatory)][string]$AdresseHote,
         [string]$CheminEnv = (Join-Path $script:DossierHote 'oasis-web.env')
     )
     & docker run -d --name $script:NomConteneur --restart unless-stopped -p 443:443 `
         --env-file $CheminEnv `
-        --add-host "${ServeurOasis}:${AdresseHote}" `
         -v "$script:DossierHote\upload:C:\oasis\upload" `
         -v "$script:DossierHote\clickonce:C:\inetpub\wwwroot\clickonce" `
         -v "$script:DossierHote\certificat:C:\oasis\certificat:ro" `

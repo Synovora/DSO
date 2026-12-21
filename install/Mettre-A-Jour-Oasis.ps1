@@ -36,7 +36,7 @@ function Invoke-Externe {
 # Relance l'image donnée et attend le 401 ; rend $true s'il vient.
 function Start-EtAttendre([string]$ImageCible) {
     Stop-ConteneurOasis
-    Start-ConteneurOasis -Image $ImageCible -ServeurOasis $serveur -AdresseHote $adresseHote -CheminEnv $cheminEnv
+    Start-ConteneurOasis -Image $ImageCible -CheminEnv $cheminEnv
     (Wait-ApiOasis -ServeurOasis $serveur -DelaiSecondes 120).Pret
 }
 
@@ -56,10 +56,6 @@ try {
     $ErrorActionPreference = 'Stop'
     if ($codeInspect -ne 0 -or -not $imageAvant[0]) { throw "Le conteneur oasis-web n'existe pas. Lancez d'abord Installer-Oasis.ps1." }
     $imageAvant = $imageAvant[0]
-
-    $nat = Get-InterfaceNatDocker
-    if (-not $nat) { throw "Interface « vEthernet (nat) » introuvable : le réseau nat de Docker n'est pas créé." }
-    $adresseHote = $nat.IPAddress
 
     Write-Host "Image actuelle : $imageAvant"
     # Comme l'installeur : une image déjà présente n'est pas retéléchargée (une image construite

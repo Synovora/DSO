@@ -505,7 +505,7 @@ END
     }
     else {
         Stop-ConteneurOasis
-        Start-ConteneurOasis -Image $Image -ServeurOasis $ServeurOasis -AdresseHote $adresseHote -CheminEnv $cheminEnv
+        Start-ConteneurOasis -Image $Image -CheminEnv $cheminEnv
         Write-Info "Conteneur oasis-web démarré sur $Image."
     }
 

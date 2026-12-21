@@ -182,8 +182,9 @@ il saute ce qui est déjà fait et le dit.
    à internet expose ce compte. Pour le prototype, qui sert plusieurs établissements, ce sont les
    adresses publiques de ces établissements.
 8. **Démarrage** : `docker run -d --name oasis-web --restart unless-stopped -p 443:443` avec le
-   fichier d'environnement, les trois volumes, et `--add-host <ServeurOasis>:<adresse de l'hôte sur
-   le réseau NAT>` pour que le conteneur joigne SQL Server sous le nom du certificat sans passer
+   fichier d'environnement et les trois volumes. `--add-host` n'a pas d'effet sur un conteneur
+   Windows : `Demarrer.ps1` écrit lui-même `<passerelle du réseau NAT> <ServeurOasis>` dans le
+   fichier hosts du conteneur, pour qu'il joigne SQL Server sous le nom du certificat sans passer
    par l'adresse publique.
 9. **Contrôle** : `POST https://<ServeurOasis>/api/login` sans identifiants doit répondre 401.
 
