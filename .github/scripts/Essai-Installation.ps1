@@ -30,6 +30,9 @@ New-Item -ItemType Directory -Path $travail | Out-Null
 $identifiant = 'essai.installation'
 $motDePasse = ConvertTo-SecureString (New-SecretAleatoire -Longueur 20) -AsPlainText -Force
 $motDePassePfx = ConvertTo-SecureString (New-SecretAleatoire) -AsPlainText -Force
+# Fournie par l'essai pour que l'installeur ne l'affiche pas, et masquée dans le journal de la CI.
+$cleCrypto = New-SecretAleatoire
+Write-Output "::add-mask::$cleCrypto"
 # Modèle de document : le nom que SousEpisodeSousType.getFilenameServer donne au client, sans ligne en base.
 $nomDocument = '\Templates\SousEpisodeType_1_SousType_1.DOCX'
 $fichierHote = Join-Path $dossierHote 'upload\Templates\SousEpisodeType_1_SousType_1.DOCX'
@@ -107,6 +110,7 @@ $parametresInstallation = @{
     PremierNom            = 'Installation'
     PremierMotDePasse     = $motDePasse
     GemBoxLicense         = 'FREE-LIMITED-KEY'
+    OasisCryptoKey        = $cleCrypto
     MailDomainesAutorises = 'example.org'
     UrlPortailPublique    = ''
 }

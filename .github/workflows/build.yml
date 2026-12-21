@@ -496,18 +496,12 @@ jobs:
 
   # The Oasis_Web container image, once per Windows Server version: a process
   # isolated Windows container only runs on a host of the same version, so each
-  # variant is built on a runner of that version.
-  #
-  # Only a push to dev or a web-v* tag publishes, and only this job may write
-  # packages. Anything else (pull requests, manual runs on other branches)
-  # builds the image under a local name and stops there.
+  # variant is built on a runner of that version. This job only builds, under a
+  # local name; publishing is left to the publier job below.
   image:
     name: Web image (${{ matrix.variante }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
-    permissions:
-      contents: read
-      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -550,43 +544,9 @@ jobs:
       - name: Restore packages
         run: nuget restore Oasis_WF.sln -NonInteractive
 
-      # web-v1.4.0 gives 1.4.0-<variant>, dev gives dev-<short sha>-<variant>,
-      # anything else a local name that is never pushed.
-      - name: Choose the image tag
-        id: etiquette
-        shell: powershell
-        run: |
-          $depot = 'ghcr.io/synovora/oasis-web'
-          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -like 'refs/tags/web-v*') {
-            $etiquette = "${depot}:$($env:GITHUB_REF_NAME.Substring(5))-${{ matrix.variante }}"; $publier = 'true'
-          } elseif ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/dev') {
-            $etiquette = "${depot}:dev-$($env:GITHUB_SHA.Substring(0, 7))-${{ matrix.variante }}"; $publier = 'true'
-          } else {
-            $etiquette = "oasis-web:ci-${{ matrix.variante }}"; $publier = 'false'
-          }
-          Write-Host "Image $etiquette, published: $publier"
-          "nom=$etiquette" >> $env:GITHUB_OUTPUT
-          "publier=$publier" >> $env:GITHUB_OUTPUT
-
       - name: Build the image
         shell: powershell
-        run: ./docker/oasis-web/Construire-Image.ps1 -Variante ${{ matrix.variante }} -Etiquette '${{ steps.etiquette.outputs.nom }}'
-
-      - name: Log in to GitHub Container Registry
-        if: steps.etiquette.outputs.publier == 'true'
-        shell: powershell
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $env:GITHUB_TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
-          if ($LASTEXITCODE -ne 0) { throw "docker login ghcr.io failed (code $LASTEXITCODE)." }
-
-      - name: Push the image
-        if: steps.etiquette.outputs.publier == 'true'
-        shell: powershell
-        run: |
-          docker push '${{ steps.etiquette.outputs.nom }}'
-          if ($LASTEXITCODE -ne 0) { throw "docker push failed (code $LASTEXITCODE)." }
+        run: ./docker/oasis-web/Construire-Image.ps1 -Variante ${{ matrix.variante }} -Etiquette 'oasis-web:ci-${{ matrix.variante }}'
 
   # The whole installation kit on a throwaway Windows Server 2022: SQL Server
   # Express as the default instance, Installer-Oasis.ps1, a document deposited
@@ -725,3 +685,91 @@ jobs:
         if: steps.schema.outputs.present == 'true'
         shell: powershell
         run: ./.github/scripts/Essai-Installation.ps1 -Image oasis-web:essai -Variante ltsc2022
+
+  # Publishes the image only once the end-to-end test has passed on this
+  # commit, and only for a push to dev or a web-v* tag. If bout-en-bout fails
+  # or is skipped, this job does not run (plain needs, no always()). It is the
+  # only job that may write packages. Images of several gigabytes cannot travel
+  # as artifacts, so each variant is built again from the same commit.
+  publier:
+    name: Publish web image (${{ matrix.variante }})
+    needs: [image, bout-en-bout]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/web-v'))
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            variante: ltsc2022
+          - runner: windows-2025
+            variante: ltsc2025
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # A runner image without Docker is a failure, not a reason to skip: the
+      # variant would silently stop being built. The engine is installed but
+      # not always started when the job begins, so it is started here.
+      - name: Check Docker
+        shell: powershell
+        run: |
+          if (-not (Get-Command docker -ErrorAction SilentlyContinue) -or -not (Get-Service docker -ErrorAction SilentlyContinue)) {
+            throw "Docker is not installed on ${{ matrix.runner }}: the ${{ matrix.variante }} image cannot be built here."
+          }
+          if ((Get-Service docker).Status -ne 'Running') { Start-Service docker }
+          docker version
+          if ($LASTEXITCODE -ne 0) { throw "The Docker engine does not answer on ${{ matrix.runner }}." }
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v4
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('*/packages.config') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore packages
+        run: nuget restore Oasis_WF.sln -NonInteractive
+
+      # web-v1.4.0 gives 1.4.0-<variant>, dev gives dev-<short sha>-<variant>.
+      - name: Choose the image tag
+        id: etiquette
+        shell: powershell
+        run: |
+          $depot = 'ghcr.io/synovora/oasis-web'
+          if ($env:GITHUB_REF -like 'refs/tags/web-v*') {
+            $etiquette = "${depot}:$($env:GITHUB_REF_NAME.Substring(5))-${{ matrix.variante }}"
+          } else {
+            $etiquette = "${depot}:dev-$($env:GITHUB_SHA.Substring(0, 7))-${{ matrix.variante }}"
+          }
+          Write-Host "Image $etiquette"
+          "nom=$etiquette" >> $env:GITHUB_OUTPUT
+
+      - name: Build the image
+        shell: powershell
+        run: ./docker/oasis-web/Construire-Image.ps1 -Variante ${{ matrix.variante }} -Etiquette '${{ steps.etiquette.outputs.nom }}'
+
+      - name: Log in to GitHub Container Registry
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $env:GITHUB_TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
+          if ($LASTEXITCODE -ne 0) { throw "docker login ghcr.io failed (code $LASTEXITCODE)." }
+
+      - name: Push the image
+        shell: powershell
+        run: |
+          docker push '${{ steps.etiquette.outputs.nom }}'
+          if ($LASTEXITCODE -ne 0) { throw "docker push failed (code $LASTEXITCODE)." }
