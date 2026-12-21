@@ -109,7 +109,10 @@ GO
 --      ValenceDao                    oa_relation_vaccin_valence, oa_valence
 --      CGVDateDao                    oa_vaccin_cgv_date, oa_vaccin_cgv_valence,
 --                                    oa_vaccin_cgv_relation_valence_date
---      VaccinDao                     oa_vaccin_program, oa_vaccin_program_relation
+--      VaccinDao                     oa_vaccin_program_relation
+--                                    (VaccinDao supprime aussi dans oa_vaccin_program,
+--                                    table absente du schéma : ce code échoue de
+--                                    toute façon, il ne justifie aucun droit)
 --      OrdonnanceDetailDao           oa_patient_ordonnance_detail
 --      EpisodeParametreDao           oa_episode_parametre
 --      EpisodeActeParamedicalDao     oa_episode_acte_paramedical
@@ -133,7 +136,7 @@ INSERT INTO @tables VALUES
     ('oa_chaine_episode'), ('oa_relation_chaine_episode'), ('oa_traitement'),
     ('oa_relation_vaccin_valence'), ('oa_valence'),
     ('oa_vaccin_cgv_date'), ('oa_vaccin_cgv_valence'), ('oa_vaccin_cgv_relation_valence_date'),
-    ('oa_vaccin_program'), ('oa_vaccin_program_relation'),
+    ('oa_vaccin_program_relation'),
     ('oa_patient_ordonnance_detail'), ('oa_episode_parametre'), ('oa_episode_acte_paramedical'),
     ('oa_episode_contexte'), ('oa_sous_episode_reponse'), ('oa_drc_acte_paramedical'),
     ('oa_drc_standard'), ('oa_drc_parametre'), ('oa_r_autosuivi'), ('oa_drc_synonyme');

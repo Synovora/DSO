@@ -160,7 +160,23 @@ Dans SSMS, clic droit sur la base `oasis`, Tâches, Générer des scripts.
    - Générer le script du propriétaire : **False** ;
    - Générer le script pour la version du serveur : SQL Server 2016 ;
    - Index, clés, contraintes de vérification, valeurs par défaut, déclencheurs : **True**.
-3. Enregistrer dans un seul fichier, en Unicode.
+3. Enregistrer dans un seul fichier, en Unicode, hors du dépôt.
+4. Le transformer en `01-schema.sql` :
+
+   ```powershell
+   .\install\Nettoyer-Export-Schema.ps1 -Source <chemin de l'export>
+   ```
+
+   Le script rend la création du schéma `oasis` conditionnelle, remplace les noms à trois parties
+   (`oasis.oasis.table`) pour que les vues marchent aussi dans la base de test, retire le schéma
+   `m2ss` (vide) et la vue `v_user_full` (inutilisée, et invalide : elle renvoie deux colonnes
+   `telephone`), ainsi que les dates de génération et les propriétés SSMA. Il refuse tout export
+   qui contient des connexions, des utilisateurs, des droits ou des données.
+
+L'export de production contient aussi environ 300 contraintes `DEFAULT (NULL)` héritées de la
+migration depuis MySQL. Elles ne changent rien (une colonne nullable vaut déjà NULL par défaut) et
+la version actuelle de `01-schema.sql` ne les reprend pas ; une régénération les ramènera, sans
+effet sur le fonctionnement.
 
 **`02-referentiels.sql`**
 
