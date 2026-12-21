@@ -83,6 +83,21 @@ function Get-PlagesPareFeu {
     @($PostesAutorises) + $SousReseauNat
 }
 
+# Plage CIDR qui contient une adresse IPv4 : '172.20.17.1' et 20 donnent '172.20.16.0/20'.
+function Get-SousReseau {
+    param(
+        [Parameter(Mandatory)][string]$Adresse,
+        [Parameter(Mandatory)][ValidateRange(0, 32)][int]$Prefixe
+    )
+    $octets = ([Net.IPAddress]$Adresse).GetAddressBytes()
+    if ($octets.Count -ne 4) { throw "Adresse IPv4 attendue : '$Adresse'." }
+    for ($i = 0; $i -lt 4; $i++) {
+        $bits = [Math]::Max(0, [Math]::Min(8, $Prefixe - 8 * $i))
+        $octets[$i] = $octets[$i] -band (256 - [int][Math]::Pow(2, 8 - $bits))
+    }
+    ($octets -join '.') + "/$Prefixe"
+}
+
 function ConvertTo-FichierEnvironnement {
     param([Parameter(Mandatory)][Collections.IDictionary]$Valeurs)
     $lignes = foreach ($cle in ([string[]]$Valeurs.Keys | Sort-Object)) {

@@ -94,6 +94,31 @@ Describe 'Get-PlagesPareFeu' {
     }
 }
 
+Describe 'Get-SousReseau' {
+    It '<Adresse>/<Prefixe> donne <Attendu>' -ForEach @(
+        @{ Adresse = '172.20.17.1'; Prefixe = 20; Attendu = '172.20.16.0/20' }
+        @{ Adresse = '10.1.2.3'; Prefixe = 8; Attendu = '10.0.0.0/8' }
+        @{ Adresse = '192.168.1.77'; Prefixe = 32; Attendu = '192.168.1.77/32' }
+        @{ Adresse = '192.168.1.77'; Prefixe = 25; Attendu = '192.168.1.0/25' }
+    ) {
+        Get-SousReseau -Adresse $Adresse -Prefixe $Prefixe | Should -Be $Attendu
+    }
+
+    It 'refuse une adresse IPv6' {
+        { Get-SousReseau -Adresse 'fe80::1' -Prefixe 16 } | Should -Throw
+    }
+}
+
+Describe 'Installer-Oasis.ps1' {
+    BeforeAll { $chemin = Join-Path $PSScriptRoot '..\Installer-Oasis.ps1' }
+
+    It 'se lit sans erreur de syntaxe sous cette version de PowerShell' {
+        $erreurs = $null
+        [Management.Automation.Language.Parser]::ParseFile($chemin, [ref]$null, [ref]$erreurs) | Out-Null
+        $erreurs | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Fichier d''environnement' {
     It 'rend les valeurs intactes après un aller-retour' {
         $valeurs = @{
