@@ -11,7 +11,16 @@
 -->
 <configuration>
 
-  <appSettings>
+  <configSections>
+    <section name="configBuilders" type="System.Configuration.ConfigurationBuildersSection, System.Configuration" restartOnExternalChanges="false" requirePermission="false" />
+  </configSections>
+  <configBuilders>
+    <builders>
+      <add name="Environnement" mode="Strict" type="Microsoft.Configuration.ConfigurationBuilders.EnvironmentConfigBuilder, Microsoft.Configuration.ConfigurationBuilders.Environment" />
+    </builders>
+  </configBuilders>
+
+  <appSettings configBuilders="Environnement">
     <!-- Host of the Oasis REST API that the WinForms client and the portal
          call. No scheme and no trailing slash, since ApiOasis prefixes "https://".
          Production: api.synovora.com
@@ -54,7 +63,7 @@
     <add key="MailSecuriteSmtp" value="SslOnConnect" />
   </appSettings>
 
-  <connectionStrings>
+  <connectionStrings configBuilders="Environnement">
     <!-- Two SQL logins, and the difference matters.
 
          oasis_web is the server's own. It stays on this machine. It is the only
