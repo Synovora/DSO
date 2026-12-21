@@ -13,8 +13,6 @@ Public Class FrmSousEpisodeReponseAttribution
     ReadOnly patientDao As New PatientDao
     ReadOnly episodeDao As New EpisodeDao
     ReadOnly sousEpisodeDao As New SousEpisodeDao
-    ReadOnly sousEpisodeSousTypeDao As New SousEpisodeSousTypeDao
-    ReadOnly sousEpisodeSousSousTypeDao As New SousEpisodeSousSousTypeDao
     ReadOnly sousEpisodeDetailSousTypeDao As New SousEpisodeDetailSousTypeDao
     ReadOnly sousEpisodeReponseMailAttachmentDao As New SousEpisodeReponseMailAttachmentDao
     ReadOnly sousEpisodeReponseMailDao As New SousEpisodeReponseMailDao
@@ -23,16 +21,17 @@ Public Class FrmSousEpisodeReponseAttribution
 
     Dim page = 1
 
-    Dim lstSousEpisodeSousType As List(Of SousEpisodeSousType)
-    Dim lstSousEpisodeSousSousType As List(Of SousEpisodeSousSousType)
+    Dim lstSousEpisodeSousType As IReadOnlyList(Of SousEpisodeSousType)
+    Dim lstSousEpisodeSousSousType As IReadOnlyList(Of SousEpisodeSousSousType)
     Dim lstMail As List(Of SousEpisodeReponseMail)
     Dim lstAttachment As List(Of SousEpisodeReponseMailAttachment)
 
     Private Sub FrmSousEpisodeReponseAttribution_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste des mails a traiter", userLog)
 
-        lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
-        lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        'Tables de référence, lues une fois par session (voir CacheSousEpisode)
+        lstSousEpisodeSousType = CacheSousEpisode.SousTypes()
+        lstSousEpisodeSousSousType = CacheSousEpisode.SousSousTypes()
 
         ChargementMails()
         InitFrm()

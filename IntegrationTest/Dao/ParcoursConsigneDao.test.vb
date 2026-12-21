@@ -214,4 +214,25 @@ Imports Oasis_Common
         Assert.IsTrue(dao.IsExistParcoursConsigne(consigneAnnulee))
     End Sub
 
+    ''' <summary>
+    ''' Les écrans lisent l'existence d'une consigne dans la colonne ConsigneExiste de
+    ''' GetAllParcoursbyPatient, sans requête par parcours : même réponse attendue.
+    ''' </summary>
+    <TestMethod()> Public Sub GetAllParcoursbyPatient_ConsigneExiste_CommeIsExistParcoursConsigne()
+        ExigerBaseOasis()
+        Dim idPatient = CreerPatient()
+        Dim avecConsigne = ParcoursDeTest(idPatient)
+        Dim sansConsigne = ParcoursDeTest(idPatient)
+        Dim consigneAnnulee = ParcoursDeTest(idPatient)
+        CreerConsigneParcours(avecConsigne, idPatient, CreerDrc())
+        CreerConsigneParcours(consigneAnnulee, idPatient, CreerDrc(), inactif:=True)
+
+        Dim parcours = New ParcoursDao().GetAllParcoursbyPatient(CInt(idPatient))
+
+        For Each idParcours In {avecConsigne, sansConsigne, consigneAnnulee}
+            Dim ligne = parcours.Rows.Cast(Of DataRow)().Single(Function(r) CLng(r("oa_parcours_id")) = idParcours)
+            Assert.AreEqual(dao.IsExistParcoursConsigne(idParcours), CBool(ligne("ConsigneExiste")), "parcours " & idParcours)
+        Next
+    End Sub
+
 End Class

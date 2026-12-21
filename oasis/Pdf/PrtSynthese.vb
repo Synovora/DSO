@@ -729,8 +729,8 @@ Public Class PrtSynthese
                     IntervenantOasis = True
                 Case EnumSousCategoriePPS.IDE
                     IntervenantOasis = True
-                    Dim pacoursConsigneDao As New ParcoursConsigneDao
-                    If pacoursConsigneDao.IsExistParcoursConsigne(ParcoursDataTable.Rows(i)("oa_parcours_id")) = False Then
+                    'Consigne lue avec le parcours (GetAllParcoursbyPatient), sans requête par ligne
+                    If CBool(ParcoursDataTable.Rows(i)("ConsigneExiste")) = False Then
                         ParcoursConsigneEnRouge = True
                     End If
                 Case EnumSousCategoriePPS.sageFemme

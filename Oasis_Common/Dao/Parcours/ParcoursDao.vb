@@ -89,7 +89,9 @@ Public Class ParcoursDao
             "SELECT oa_parcours_id, oa_parcours_patient_id, oa_parcours_specialite, oa_parcours_categorie_id, oa_parcours_sous_categorie_id," &
             " oa_parcours_intervenant_oasis, oa_parcours_ror_id, oa_parcours_commentaire, oa_parcours_base, oa_parcours_rythme, oa_parcours_cacher," &
             " oa_parcours_date_creation, oa_ror_nom, oa_ror_structure_nom, rdv.date_rendez_vous As LastRendezVous," &
-            " NextRdv.date_rendez_vous As NextRendezVous, DemandeRdv.date_rendez_vous As DateDemandeRdv, DemandeRdv.type_demande_rendez_vous As TypeDemandeRdv" &
+            " NextRdv.date_rendez_vous As NextRendezVous, DemandeRdv.date_rendez_vous As DateDemandeRdv, DemandeRdv.type_demande_rendez_vous As TypeDemandeRdv," &
+            " CAST(CASE WHEN EXISTS (SELECT 1 FROM oasis.oa_patient_parcours_consigne consigne" &
+               " WHERE consigne.oa_parcours_id = oa_patient_parcours.oa_parcours_id) THEN 1 ELSE 0 END AS bit) As ConsigneExiste" &
             " FROM oasis.oa_patient_parcours" &
             " LEFT JOIN oasis.oa_ror ON oa_ror_id = oa_parcours_ror_id" &
             " OUTER APPLY (Select TOP (1) * FROM oasis.oasis.oa_tache" &
