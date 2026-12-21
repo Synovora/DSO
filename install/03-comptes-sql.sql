@@ -1,4 +1,4 @@
--- 03 — Utilisateurs de base et droits de l'application.
+-- 03 : Utilisateurs de base et droits de l'application.
 --
 -- A exécuter sur la base oasis, après 01-schema.sql et 02-referentiels.sql.
 -- Les connexions oasis_web et oasis_client doivent exister (00-base-et-logins.sql).
