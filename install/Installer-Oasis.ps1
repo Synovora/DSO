@@ -286,14 +286,28 @@ try {
         'UrlPortailPublique'                           = $UrlPortailPublique
         'OASIS_PFX_MOTDEPASSE'                         = $clairPfx
     }
-    # Verrouillé même s'il existait déjà (un utilisateur local a pu le créer) : propriétaire
-    # Administrateurs, droits remis à l'héritage dans toute l'arborescence, puis Administrateurs et
-    # SYSTEM seuls en haut. IIS_IUSRS retrouve Modification sur upload à l'étape 5.
+    # Le dossier de l'hôte est verrouillé en premier (Administrateurs et SYSTEM, sans héritage de
+    # ProgramData), même s'il existait déjà : un utilisateur local a pu le créer.
+    $dossierCree = -not (Test-Path -LiteralPath $dossierHote)
     New-Item -ItemType Directory -Force -Path $dossierHote | Out-Null
-    Invoke-Externe icacls @($dossierHote, '/setowner', $administrateurs, '/T', '/C') | Out-Null
-    Invoke-Externe icacls @($dossierHote, '/reset', '/T', '/C') | Out-Null
+    $acl = Get-Acl -LiteralPath $dossierHote
+    $aReprendre = $dossierCree -or -not $acl.AreAccessRulesProtected -or
+        $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne 'S-1-5-32-544'
     Set-AclSecrets $dossierHote -Dossier
-    New-Item -ItemType Directory -Force -Path $dossierTmp | Out-Null
+    if ($aReprendre) {
+        # Arborescence d'origine inconnue : propriétaire et droits repris partout, le contenu
+        # héritant ensuite du dossier verrouillé. Long sur un gros upload, d'où la condition.
+        Invoke-Externe icacls @($dossierHote, '/setowner', $administrateurs, '/T', '/C') | Out-Null
+        foreach ($element in Get-ChildItem -LiteralPath $dossierHote -Force) {
+            Invoke-Externe icacls @($element.FullName, '/reset', '/T', '/C') | Out-Null
+        }
+        Write-Info "Droits de $dossierHote repris sur toute l'arborescence."
+    }
+    # tmp et certificat héritent du dossier verrouillé ; IIS_IUSRS a Modification sur upload à l'étape 5.
+    foreach ($dossier in $dossierTmp, (Join-Path $dossierHote 'certificat')) {
+        New-Item -ItemType Directory -Force -Path $dossier | Out-Null
+        Invoke-Externe icacls @($dossier, '/reset', '/C') | Out-Null
+    }
     $envModifie = $false
     $ancienEnv = if (Test-Path -LiteralPath $cheminEnv) { [IO.File]::ReadAllText($cheminEnv) } else { $null }
     if (-not (Test-Path -LiteralPath $cheminEnv)) { [IO.File]::WriteAllText($cheminEnv, '') }
@@ -391,7 +405,7 @@ END
     Write-Info 'Droits de oasis_client conformes : 9 refus, 19 tables supprimables.'
     $comptes = Get-ValeurSql oasis "SELECT COUNT(*) FROM oasis.oa_utilisateur WHERE oa_utilisateur_etat = 'A' AND oa_utilisateur_login <> N'systeme'"
     if ($comptes -eq '0') {
-        throw "Aucun compte utilisateur actif dans la base oasis : 04-premier-utilisateur.sql n'est pas allé au bout. Supprimez la base oasis (DROP DATABASE oasis), puis relancez le même script."
+        throw "Aucun compte utilisateur actif dans la base oasis : 04-premier-utilisateur.sql n'est pas allé au bout. Si la base n'a jamais servi, supprimez-la (DROP DATABASE oasis) puis relancez le même script ; sinon, rejouez 04-premier-utilisateur.sql rempli (voir install/README.md)."
     }
 
     # ------------------------------------------------------------------
