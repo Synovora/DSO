@@ -16,9 +16,14 @@ name: Build and test
 # The ignored paths are the ones nothing in this workflow reads: documentation,
 # licences, and the two projects (SSIS, installer) that no hosted runner can
 # build. A change confined to them gets no run and no check.
+#
+# A web-v* tag publishes the web image under that version (web-v1.4.0 gives
+# 1.4.0-ltsc2022 and 1.4.0-ltsc2025). GitHub does not apply paths filters to
+# tag pushes.
 on:
   push:
     branches: [main, dev, develop]
+    tags: ['web-v*']
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -488,3 +493,235 @@ jobs:
         run: |
           Import-Module Pester -MinimumVersion 5.5
           Invoke-Pester install/tests -CI
+
+  # The Oasis_Web container image, once per Windows Server version: a process
+  # isolated Windows container only runs on a host of the same version, so each
+  # variant is built on a runner of that version.
+  #
+  # Only a push to dev or a web-v* tag publishes, and only this job may write
+  # packages. Anything else (pull requests, manual runs on other branches)
+  # builds the image under a local name and stops there.
+  image:
+    name: Web image (${{ matrix.variante }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            variante: ltsc2022
+          - runner: windows-2025
+            variante: ltsc2025
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # A runner image without Docker is a failure, not a reason to skip: the
+      # variant would silently stop being built. The engine is installed but
+      # not always started when the job begins, so it is started here.
+      - name: Check Docker
+        shell: powershell
+        run: |
+          if (-not (Get-Command docker -ErrorAction SilentlyContinue) -or -not (Get-Service docker -ErrorAction SilentlyContinue)) {
+            throw "Docker is not installed on ${{ matrix.runner }}: the ${{ matrix.variante }} image cannot be built here."
+          }
+          if ((Get-Service docker).Status -ne 'Running') { Start-Service docker }
+          docker version
+          if ($LASTEXITCODE -ne 0) { throw "The Docker engine does not answer on ${{ matrix.runner }}." }
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v4
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('*/packages.config') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore packages
+        run: nuget restore Oasis_WF.sln -NonInteractive
+
+      # web-v1.4.0 gives 1.4.0-<variant>, dev gives dev-<short sha>-<variant>,
+      # anything else a local name that is never pushed.
+      - name: Choose the image tag
+        id: etiquette
+        shell: powershell
+        run: |
+          $depot = 'ghcr.io/synovora/oasis-web'
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -like 'refs/tags/web-v*') {
+            $etiquette = "${depot}:$($env:GITHUB_REF_NAME.Substring(5))-${{ matrix.variante }}"; $publier = 'true'
+          } elseif ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/dev') {
+            $etiquette = "${depot}:dev-$($env:GITHUB_SHA.Substring(0, 7))-${{ matrix.variante }}"; $publier = 'true'
+          } else {
+            $etiquette = "oasis-web:ci-${{ matrix.variante }}"; $publier = 'false'
+          }
+          Write-Host "Image $etiquette, published: $publier"
+          "nom=$etiquette" >> $env:GITHUB_OUTPUT
+          "publier=$publier" >> $env:GITHUB_OUTPUT
+
+      - name: Build the image
+        shell: powershell
+        run: ./docker/oasis-web/Construire-Image.ps1 -Variante ${{ matrix.variante }} -Etiquette '${{ steps.etiquette.outputs.nom }}'
+
+      - name: Log in to GitHub Container Registry
+        if: steps.etiquette.outputs.publier == 'true'
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $env:GITHUB_TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
+          if ($LASTEXITCODE -ne 0) { throw "docker login ghcr.io failed (code $LASTEXITCODE)." }
+
+      - name: Push the image
+        if: steps.etiquette.outputs.publier == 'true'
+        shell: powershell
+        run: |
+          docker push '${{ steps.etiquette.outputs.nom }}'
+          if ($LASTEXITCODE -ne 0) { throw "docker push failed (code $LASTEXITCODE)." }
+
+  # The whole installation kit on a throwaway Windows Server 2022: SQL Server
+  # Express as the default instance, Installer-Oasis.ps1, a document deposited
+  # the way the desktop client does it, a rerun, an update, a rollback from a
+  # broken image, and the refusal of an open SQL port.
+  # .github/scripts/Essai-Installation.ps1 drives it and can be rerun on a VM.
+  #
+  # It does not wait for the integration job, which tests something else. It
+  # builds its own copy of the ltsc2022 image: moving a multi-gigabyte image
+  # between jobs costs more than building it again.
+  bout-en-bout:
+    name: Installation end to end
+    needs: image
+    runs-on: windows-2022
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Look for the schema export
+        id: schema
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath 'install/01-schema.sql') {
+            "present=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "::notice title=End-to-end test skipped::install/01-schema.sql is not in the repository yet, so the installer has no schema to install."
+            "present=false" >> $env:GITHUB_OUTPUT
+          }
+
+      # Mixed mode is required: oasis_web and oasis_client are SQL logins. The
+      # installer itself only uses Windows authentication.
+      - name: Generate the sa password
+        if: steps.schema.outputs.present == 'true'
+        shell: pwsh
+        run: |
+          $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+          $bytes = [byte[]]::new(64)
+          [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $limit = 256 - (256 % $alphabet.Length)
+          $body = -join ($bytes | Where-Object { $_ -lt $limit } | Select-Object -First 28 | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
+          $password = "Sa9-$body"
+          Write-Output "::add-mask::$password"
+          "SQL_SA_PASSWORD=$password" >> $env:GITHUB_ENV
+
+      # Same method as the integration job, but as the default instance
+      # (MSSQLSERVER), which is what Installer-Oasis.ps1 requires. TCP and the
+      # certificate are left to the installer.
+      - name: Install SQL Server Express (default instance)
+        if: steps.schema.outputs.present == 'true'
+        shell: pwsh
+        run: |
+          $ini = Join-Path $env:RUNNER_TEMP 'sqlexpress.ini'
+          @(
+            '[OPTIONS]'
+            'ACTION="Install"'
+            'FEATURES=SQLENGINE'
+            'INSTANCENAME="MSSQLSERVER"'
+            'INSTANCEID="MSSQLSERVER"'
+            'SECURITYMODE="SQL"'
+            "SAPWD=""$env:SQL_SA_PASSWORD"""
+            'SQLSYSADMINACCOUNTS="BUILTIN\Administrators"'
+            'UPDATEENABLED="False"'
+          ) | Set-Content -LiteralPath $ini -Encoding ascii
+          try {
+            choco install sql-server-express -y --no-progress --params "'/ConfigurationFile:$ini'"
+            if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3010) { throw "SQL Server Express setup failed with exit code $LASTEXITCODE." }
+          } finally {
+            Remove-Item -LiteralPath $ini -Force -ErrorAction SilentlyContinue
+          }
+          $service = Get-Service -Name 'MSSQLSERVER'
+          if ($service.Status -ne 'Running') { Start-Service -Name 'MSSQLSERVER' }
+          $global:LASTEXITCODE = 0
+
+      # The installer calls sqlcmd with -x, -h and -W, which the ODBC sqlcmd
+      # supports. Say which one is on PATH, so a failure there is easy to read.
+      - name: Make sure sqlcmd is available
+        if: steps.schema.outputs.present == 'true'
+        shell: pwsh
+        run: |
+          $sqlcmd = Get-Command sqlcmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $sqlcmd) {
+            $found = Get-ChildItem -Path "$env:ProgramFiles\Microsoft SQL Server" -Recurse -Filter SQLCMD.EXE -ErrorAction SilentlyContinue |
+              Sort-Object FullName -Descending | Select-Object -First 1
+            if (-not $found) { throw "No sqlcmd on this runner." }
+            $found.DirectoryName >> $env:GITHUB_PATH
+            $sqlcmd = $found
+          }
+          Write-Output "sqlcmd: $($sqlcmd.Path ?? $sqlcmd.FullName)"
+
+      - name: Wait for SQL Server
+        if: steps.schema.outputs.present == 'true'
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 24; $i++) {
+            sqlcmd -S localhost -E -C -b -l 5 -Q 'SELECT @@VERSION' | Out-Host
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Seconds 5
+          }
+          throw "SQL Server did not accept a Windows connection within two minutes."
+
+      - name: Set up MSBuild
+        if: steps.schema.outputs.present == 'true'
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Set up NuGet
+        if: steps.schema.outputs.present == 'true'
+        uses: NuGet/setup-nuget@v4
+
+      - name: Cache NuGet packages
+        if: steps.schema.outputs.present == 'true'
+        uses: actions/cache@v5
+        with:
+          path: packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('*/packages.config') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore packages
+        if: steps.schema.outputs.present == 'true'
+        run: nuget restore Oasis_WF.sln -NonInteractive
+
+      # The installer starts the engine too, but the image is built first.
+      - name: Start Docker
+        if: steps.schema.outputs.present == 'true'
+        shell: powershell
+        run: if ((Get-Service docker).Status -ne 'Running') { Start-Service docker }
+
+      - name: Build the image
+        if: steps.schema.outputs.present == 'true'
+        shell: powershell
+        run: ./docker/oasis-web/Construire-Image.ps1 -Variante ltsc2022 -Etiquette oasis-web:essai
+
+      # Windows PowerShell 5.1, the version the installation scripts target.
+      - name: Install, deposit, rerun, update and roll back
+        if: steps.schema.outputs.present == 'true'
+        shell: powershell
+        run: ./.github/scripts/Essai-Installation.ps1 -Image oasis-web:essai -Variante ltsc2022
