@@ -87,15 +87,39 @@ function ConvertTo-Clair([Security.SecureString]$Valeur) {
     (New-Object Net.NetworkCredential('', $Valeur)).Password
 }
 
-# Le certificat couvre-t-il ce nom, directement ou par un joker d'un seul niveau ?
-function Test-NomCertificat($Certificat, [string]$Nom) {
-    foreach ($dns in $Certificat.DnsNameList) {
-        $n = $dns.Unicode
-        if ($n -eq $Nom) { return $true }
-        $point = $Nom.IndexOf('.')
-        if ($n.StartsWith('*.') -and $point -gt 0 -and $Nom.Substring($point) -eq $n.Substring(1)) { return $true }
+function Test-CertificatPourNom($Certificat, [string]$Nom) {
+    Test-NomCertificat -NomsDns @($Certificat.DnsNameList | ForEach-Object { $_.Unicode }) -Nom $Nom
+}
+
+# Passe un script SQL depuis une copie dans le dossier verrouillé, supprimée quoi qu'il arrive :
+# mots de passe et empreinte ne passent jamais par une ligne de commande.
+function Invoke-ScriptSqlTemporaire([string]$Nom, [string]$Texte, [string]$Base) {
+    $copie = Join-Path $dossierTmp $Nom
+    try {
+        # UTF-16 avec BOM : sqlcmd lit alors les accents sans option de page de codes.
+        [IO.File]::WriteAllText($copie, $Texte, [Text.Encoding]::Unicode)
+        Write-Info "$Nom..."
+        Invoke-Sql -Base $Base -Fichier $copie | ForEach-Object { Write-Info "  $_" }
     }
-    $false
+    finally { Remove-Item -LiteralPath $copie -Force -ErrorAction SilentlyContinue }
+}
+
+# Ouvre une connexion comme le fait le conteneur ; rend $null si elle réussit, le message sinon.
+function Test-ConnexionSql([string]$Chaine, [int]$Essais = 6) {
+    $erreur = $null
+    for ($i = 0; $i -lt $Essais; $i++) {
+        $connexion = New-Object Data.SqlClient.SqlConnection $Chaine
+        try { $connexion.Open(); return $null }
+        catch { $erreur = $_.Exception.Message; Start-Sleep -Seconds 5 }
+        finally { $connexion.Dispose() }
+    }
+    $erreur
+}
+
+function Restart-Sql {
+    $dependants = @(Get-Service -Name MSSQLSERVER -DependentServices | Where-Object Status -eq 'Running')
+    Restart-Service -Name MSSQLSERVER -Force
+    $dependants | Start-Service
 }
 
 # Paramètre absent : posé en question, ou refusé avec -SansQuestion.
@@ -148,7 +172,7 @@ try {
         $installeur = Join-Path $env:TEMP 'install-docker-ce.ps1'
         $ProgressPreference = 'SilentlyContinue'
         Invoke-WebRequest -UseBasicParsing -OutFile $installeur `
-            -Uri 'https://raw.githubusercontent.com/microsoft/Windows-Containers/Main/helpful_tools/Install-DockerCE/install-docker-ce.ps1'
+            -Uri 'https://raw.githubusercontent.com/microsoft/Windows-Containers/9fd4c4d85597ce75834f4e1cd21695c34642de3d/helpful_tools/Install-DockerCE/install-docker-ce.ps1'
         # Son code de sortie ne dit rien : on juge sur la présence du service.
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installeur -NoRestart | Out-Host
         if (-not (Get-Service -Name docker -ErrorAction SilentlyContinue)) { throw "Docker CE ne s'est pas installé : voir la sortie ci-dessus." }
@@ -192,9 +216,20 @@ try {
         $Image = "ghcr.io/synovora/oasis-web:$Version-$variante"
     }
     if (-not $PostesAutorises) {
-        $reponse = Read-Valeur PostesAutorises 'Postes autorisés sur le port 1433 (adresses ou plages CIDR, séparées par des virgules)'
-        $PostesAutorises = @($reponse -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        # Par défaut, le sous-réseau de l'interface qui porte la route par défaut.
+        $route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
+            Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | Select-Object -First 1
+        $local = if ($route) { Get-NetIPAddress -InterfaceIndex $route.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1 }
+        $parDefaut = if ($local) { Get-SousReseau -Adresse $local.IPAddress -Prefixe $local.PrefixLength } else { '' }
+        if ($SansQuestion -and $parDefaut) { $PostesAutorises = @($parDefaut) }
+        elseif ($SansQuestion) { throw "Paramètre -PostesAutorises absent et sous-réseau local introuvable : indiquez les postes autorisés." }
+        else {
+            $reponse = Read-Host -Prompt "Postes autorisés sur le port 1433 (adresses ou plages CIDR, séparées par des virgules) [$parDefaut]"
+            $PostesAutorises = @(if ($reponse) { $reponse } else { $parDefaut })
+        }
     }
+    # "a,b" passé par powershell -File arrive en un seul élément.
+    $PostesAutorises = @($PostesAutorises | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     # Vérifié dès maintenant, pour ne rien installer avec une plage refusée ; la vraie plage NAT sert à l'étape 7.
     Get-PlagesPareFeu -PostesAutorises $PostesAutorises -SousReseauNat $sousReseauNat | Out-Null
 
@@ -207,8 +242,9 @@ try {
     catch { throw "Impossible d'ouvrir $CheminPfx : mot de passe incorrect ou fichier illisible." }
     $certPfx = $collection | Where-Object HasPrivateKey | Select-Object -First 1
     if (-not $certPfx) { throw "$CheminPfx ne contient aucun certificat avec sa clé privée." }
-    if (-not (Test-NomCertificat $certPfx $ServeurOasis)) { throw "Le certificat de $CheminPfx ne couvre pas le nom $ServeurOasis." }
+    if (-not (Test-CertificatPourNom $certPfx $ServeurOasis)) { throw "Le certificat de $CheminPfx ne couvre pas le nom $ServeurOasis." }
     if ($certPfx.NotAfter -lt (Get-Date)) { throw "Le certificat de $CheminPfx a expiré le $($certPfx.NotAfter)." }
+    if ($certPfx.NotBefore -gt (Get-Date)) { throw "Le certificat de $CheminPfx n'est valable qu'à partir du $($certPfx.NotBefore)." }
 
     if (-not $GemBoxLicense) { $GemBoxLicense = Read-Valeur GemBoxLicense 'Licence GemBox.Document (GemBoxLicense)' }
     if (-not $MailDomainesAutorises) { $MailDomainesAutorises = Read-Valeur MailDomainesAutorises "Domaines autorisés pour l'envoi de mails (MailDomainesAutorises)" }
@@ -250,7 +286,14 @@ try {
         'UrlPortailPublique'                           = $UrlPortailPublique
         'OASIS_PFX_MOTDEPASSE'                         = $clairPfx
     }
+    # Verrouillé même s'il existait déjà (un utilisateur local a pu le créer) : propriétaire
+    # Administrateurs, droits remis à l'héritage dans toute l'arborescence, puis Administrateurs et
+    # SYSTEM seuls en haut. IIS_IUSRS retrouve Modification sur upload à l'étape 5.
     New-Item -ItemType Directory -Force -Path $dossierHote | Out-Null
+    Invoke-Externe icacls @($dossierHote, '/setowner', $administrateurs, '/T', '/C') | Out-Null
+    Invoke-Externe icacls @($dossierHote, '/reset', '/T', '/C') | Out-Null
+    Set-AclSecrets $dossierHote -Dossier
+    New-Item -ItemType Directory -Force -Path $dossierTmp | Out-Null
     $envModifie = $false
     $ancienEnv = if (Test-Path -LiteralPath $cheminEnv) { [IO.File]::ReadAllText($cheminEnv) } else { $null }
     if (-not (Test-Path -LiteralPath $cheminEnv)) { [IO.File]::WriteAllText($cheminEnv, '') }
@@ -280,39 +323,60 @@ try {
         Write-Info 'La base oasis existe déjà : scripts 00 à 04 non rejoués, rien n''y est modifié.'
     }
     else {
-        New-Item -ItemType Directory -Force -Path $dossierTmp | Out-Null
-        Set-AclSecrets $dossierTmp -Dossier
+        if ($secrets.Nouveaux) {
+            # Secrets neufs mais connexions restées d'une installation abandonnée : 00 ne les
+            # toucherait pas, elles prennent les mots de passe qui viennent d'être écrits.
+            $alter = @"
+DECLARE @mdpWeb    NVARCHAR(128) = N'';
+DECLARE @mdpClient NVARCHAR(128) = N'';
+DECLARE @sql NVARCHAR(MAX);
+IF SUSER_ID(N'oasis_web') IS NOT NULL
+BEGIN
+    SET @sql = N'ALTER LOGIN oasis_web WITH PASSWORD = ' + QUOTENAME(@mdpWeb, '''') + N';';
+    EXEC (@sql);
+    PRINT 'Connexion oasis_web existante : mot de passe remplacé.';
+END
+IF SUSER_ID(N'oasis_client') IS NOT NULL
+BEGIN
+    SET @sql = N'ALTER LOGIN oasis_client WITH PASSWORD = ' + QUOTENAME(@mdpClient, '''') + N';';
+    EXEC (@sql);
+    PRINT 'Connexion oasis_client existante : mot de passe remplacé.';
+END
+"@
+            $alter = Set-ValeurScriptSql -Texte $alter -Variable 'mdpWeb' -Valeur $secrets.MotDePasseWeb
+            $alter = Set-ValeurScriptSql -Texte $alter -Variable 'mdpClient' -Valeur $secrets.MotDePasseClient
+            Invoke-ScriptSqlTemporaire 'connexions-existantes.sql' $alter 'master'
+        }
         # 02b et 02c ne sont pas encore publiés : passés seulement s'ils sont là.
         $scripts = '00-base-et-logins.sql', '01-schema.sql', '02-referentiels.sql', '02b-drc.sql',
                    '02c-medicaments.sql', '03-comptes-sql.sql', '04-premier-utilisateur.sql'
-        foreach ($nom in $scripts) {
-            $source = Join-Path $PSScriptRoot $nom
-            if (-not (Test-Path -LiteralPath $source)) {
-                if ($nom -like '02?-*') { Write-Info "$nom absent : ignoré."; continue }
-                throw "$source est introuvable : le kit d'installation est incomplet."
+        try {
+            foreach ($nom in $scripts) {
+                $source = Join-Path $PSScriptRoot $nom
+                if (-not (Test-Path -LiteralPath $source)) {
+                    if ($nom -like '02?-*') { Write-Info "$nom absent : ignoré."; continue }
+                    throw "$source est introuvable : le kit d'installation est incomplet."
+                }
+                $texte = [IO.File]::ReadAllText($source)
+                if ($nom -like '00-*') {
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'mdpWeb' -Valeur $secrets.MotDePasseWeb
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'mdpClient' -Valeur $secrets.MotDePasseClient
+                }
+                if ($nom -like '04-*') {
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'login' -Valeur $PremierIdentifiant
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'prenom' -Valeur $PremierPrenom
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'nom' -Valeur $PremierNom
+                    $texte = Set-ValeurScriptSql -Texte $texte -Variable 'empreinte' -Valeur $empreinte
+                    # Même lot que 04 : ses RETURN sur erreur sautent aussi ce renommage du siège d'exemple de 02.
+                    $texte += "`r`nUPDATE oasis.oa_siege SET oa_siege_description = N'$($NomEtablissement.Replace("'", "''"))' WHERE oa_siege_id = 1;`r`n"
+                }
+                Invoke-ScriptSqlTemporaire $nom $texte $(if ($nom -like '00-*') { 'master' } else { 'oasis' })
             }
-            $texte = [IO.File]::ReadAllText($source)
-            if ($nom -like '00-*') {
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'mdpWeb' -Valeur $secrets.MotDePasseWeb
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'mdpClient' -Valeur $secrets.MotDePasseClient
-            }
-            if ($nom -like '04-*') {
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'login' -Valeur $PremierIdentifiant
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'prenom' -Valeur $PremierPrenom
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'nom' -Valeur $PremierNom
-                $texte = Set-ValeurScriptSql -Texte $texte -Variable 'empreinte' -Valeur $empreinte
-                # Même lot que 04 : ses RETURN sur erreur sautent aussi ce renommage du siège d'exemple de 02.
-                $texte += "`r`nUPDATE oasis.oa_siege SET oa_siege_description = N'$($NomEtablissement.Replace("'", "''"))' WHERE oa_siege_id = 1;`r`n"
-            }
-            $copie = Join-Path $dossierTmp $nom
-            try {
-                # UTF-16 avec BOM : sqlcmd lit alors les accents sans option de page de codes.
-                [IO.File]::WriteAllText($copie, $texte, [Text.Encoding]::Unicode)
-                Write-Info "$nom..."
-                Invoke-Sql -Base $(if ($nom -like '00-*') { 'master' } else { 'oasis' }) -Fichier $copie |
-                    ForEach-Object { Write-Info "  $_" }
-            }
-            finally { Remove-Item -LiteralPath $copie -Force -ErrorAction SilentlyContinue }
+        }
+        catch {
+            # Une base à moitié remplie passerait ensuite pour installée : on ne la supprime pas
+            # d'office, on dit quoi faire.
+            throw "$($_.Exception.Message)`r`nLa base oasis créée par cette installation est incomplète. Supprimez-la (DROP DATABASE oasis), corrigez la cause, puis relancez le même script."
         }
         $baseCreee = $true
     }
@@ -325,6 +389,10 @@ try {
         throw "Contrôle de 03-comptes-sql.sql : $refus refus (9 attendus) et $supprimables tables supprimables (19 attendues) pour oasis_client. Rejouez 03-comptes-sql.sql sur la base oasis."
     }
     Write-Info 'Droits de oasis_client conformes : 9 refus, 19 tables supprimables.'
+    $comptes = Get-ValeurSql oasis "SELECT COUNT(*) FROM oasis.oa_utilisateur WHERE oa_utilisateur_etat = 'A' AND oa_utilisateur_login <> N'systeme'"
+    if ($comptes -eq '0') {
+        throw "Aucun compte utilisateur actif dans la base oasis : 04-premier-utilisateur.sql n'est pas allé au bout. Supprimez la base oasis (DROP DATABASE oasis), puis relancez le même script."
+    }
 
     # ------------------------------------------------------------------
     Write-Etape 5 "Dossiers de l'hôte"
@@ -332,7 +400,8 @@ try {
     foreach ($nom in 'upload', 'clickonce', 'certificat') {
         New-Item -ItemType Directory -Force -Path (Join-Path $dossierHote $nom) | Out-Null
     }
-    # Le conteneur pose ce droit de son côté ; sur un montage Windows, il peut falloir aussi celui de l'hôte.
+    # Seul upload s'ouvre à IIS_IUSRS ; certificat et tmp gardent l'ACL verrouillée. Le conteneur
+    # pose ce droit de son côté, mais sur un montage Windows il peut falloir aussi celui de l'hôte.
     Invoke-Externe icacls @((Join-Path $dossierHote 'upload'), '/grant', '*S-1-5-32-568:(OI)(CI)M') | Out-Null
     $pfxHote = Join-Path $dossierHote 'certificat\oasis.pfx'
     $pfxModifie = $false
@@ -365,7 +434,7 @@ try {
     $empreinteActuelle = [string](Get-ItemProperty -Path $cleReseau).Certificate
     $actuel = if ($empreinteActuelle) { Get-Item -Path "Cert:\LocalMachine\My\$($empreinteActuelle.ToUpperInvariant())" -ErrorAction SilentlyContinue }
     $maintenant = Get-Date
-    if ($actuel -and $actuel.HasPrivateKey -and $actuel.NotBefore -lt $maintenant -and $actuel.NotAfter -gt $maintenant -and (Test-NomCertificat $actuel $ServeurOasis)) {
+    if ($actuel -and $actuel.HasPrivateKey -and $actuel.NotBefore -lt $maintenant -and $actuel.NotAfter -gt $maintenant -and (Test-CertificatPourNom $actuel $ServeurOasis)) {
         Write-Info "SQL Server présente déjà un certificat valide pour $ServeurOasis."
     }
     else {
@@ -388,20 +457,21 @@ try {
     }
 
     if ($redemarrerSql) {
-        $dependants = @(Get-Service -Name MSSQLSERVER -DependentServices | Where-Object Status -eq 'Running')
-        Restart-Service -Name MSSQLSERVER -Force
-        $dependants | Start-Service
+        Restart-Sql
         Write-Info 'SQL Server redémarré.'
     }
 
-    # Sans -C : le certificat doit être reconnu par ce serveur sous le nom ServeurOasis.
-    $verification = $null
-    for ($i = 0; $i -lt 6; $i++) {
-        try { Invoke-Externe sqlcmd @('-S', $ServeurOasis, '-N', '-E', '-b', '-l', '15', '-Q', 'SELECT 1') | Out-Null; $verification = 'ok'; break }
-        catch { $verification = $_.Exception.Message; Start-Sleep -Seconds 5 }
+    # Même connexion que le conteneur : oasis_web, encrypt=true, trustServerCertificate=false.
+    $chaineWeb = (ConvertFrom-FichierEnvironnement -Texte ([IO.File]::ReadAllText($cheminEnv)))['Oasis_WF.My.MySettings.oasisConnection']
+    $erreur = Test-ConnexionSql $chaineWeb
+    if ($erreur -and -not $redemarrerSql) {
+        # Certificat déclaré par un passage précédent arrêté avant le redémarrage, par exemple.
+        Write-Info "Connexion refusée ($erreur) : redémarrage de SQL Server et nouvel essai."
+        Restart-Sql
+        $erreur = Test-ConnexionSql $chaineWeb
     }
-    if ($verification -ne 'ok') { throw "Connexion chiffrée à SQL Server sous le nom $ServeurOasis impossible : $verification" }
-    Write-Info "Connexion chiffrée à SQL Server sous le nom $ServeurOasis vérifiée."
+    if ($erreur) { throw "Connexion chiffrée de oasis_web à SQL Server sous le nom $ServeurOasis impossible : $erreur" }
+    Write-Info "Connexion chiffrée de oasis_web à SQL Server sous le nom $ServeurOasis vérifiée."
 
     # ------------------------------------------------------------------
     Write-Etape 7 'Pare-feu'

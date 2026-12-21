@@ -98,6 +98,20 @@ function Get-SousReseau {
     ($octets -join '.') + "/$Prefixe"
 }
 
+# Un des noms DNS d'un certificat couvre-t-il ce nom, exactement ou par un joker d'un seul niveau ?
+function Test-NomCertificat {
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$NomsDns,
+        [Parameter(Mandatory)][string]$Nom
+    )
+    $point = $Nom.IndexOf('.')
+    foreach ($n in $NomsDns) {
+        if ($n -eq $Nom) { return $true }
+        if ($n.StartsWith('*.') -and $point -gt 0 -and $Nom.Substring($point) -eq $n.Substring(1)) { return $true }
+    }
+    $false
+}
+
 function ConvertTo-FichierEnvironnement {
     param([Parameter(Mandatory)][Collections.IDictionary]$Valeurs)
     $lignes = foreach ($cle in ([string[]]$Valeurs.Keys | Sort-Object)) {
@@ -152,7 +166,7 @@ function Get-SecretsInstallation {
         }
         if (-not $secrets.OasisCryptoKey) { throw "$CheminEnv ne contient pas OasisCryptoKey. Restaurez oasis-web.env depuis une sauvegarde." }
         if ($CleCrypto -and $CleCrypto -cne $secrets.OasisCryptoKey) {
-            throw "La clé -CleCrypto diffère de OasisCryptoKey dans $CheminEnv : c'est la clé de oasis-web.env qui fait foi. Pour en changer, modifiez oasis-web.env délibérément (tous les serveurs qui servent les mêmes postes partagent cette clé), puis relancez sans -CleCrypto."
+            throw "La clé fournie diffère de OasisCryptoKey dans $CheminEnv : c'est la clé de oasis-web.env qui fait foi. Pour en changer, modifiez oasis-web.env délibérément (tous les serveurs qui servent les mêmes postes partagent cette clé), puis relancez sans fournir de clé."
         }
         return $secrets
     }

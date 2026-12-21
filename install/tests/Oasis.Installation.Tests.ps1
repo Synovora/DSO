@@ -109,6 +109,28 @@ Describe 'Get-SousReseau' {
     }
 }
 
+Describe 'Test-NomCertificat' {
+    It 'accepte le nom exact, sans tenir compte de la casse' {
+        Test-NomCertificat -NomsDns @('autre.fr', 'Oasis.Exemple.FR') -Nom 'oasis.exemple.fr' | Should -BeTrue
+    }
+
+    It 'accepte un joker sur un seul niveau' {
+        Test-NomCertificat -NomsDns @('*.exemple.fr') -Nom 'oasis.exemple.fr' | Should -BeTrue
+    }
+
+    It 'refuse un joker pour <Nom>' -ForEach @(
+        @{ Nom = 'a.oasis.exemple.fr' }
+        @{ Nom = 'exemple.fr' }
+    ) {
+        Test-NomCertificat -NomsDns @('*.exemple.fr') -Nom $Nom | Should -BeFalse
+    }
+
+    It 'refuse un autre nom' {
+        Test-NomCertificat -NomsDns @('oasis.exemple.fr') -Nom 'autre.exemple.fr' | Should -BeFalse
+        Test-NomCertificat -NomsDns @() -Nom 'oasis.exemple.fr' | Should -BeFalse
+    }
+}
+
 Describe 'Installer-Oasis.ps1' {
     BeforeAll { $chemin = Join-Path $PSScriptRoot '..\Installer-Oasis.ps1' }
 
@@ -213,7 +235,7 @@ Describe 'Get-SecretsInstallation' {
     It 'refuse une -CleCrypto différente de celle du fichier' {
         Write-FichierSecrets
         { Get-SecretsInstallation -CheminEnv $chemin -BaseExiste $true -CleCrypto 'autre-cle' } |
-            Should -Throw -ExpectedMessage '*oasis-web.env*fait foi*'
+            Should -Throw -ExpectedMessage 'La clé fournie diffère*oasis-web.env*fait foi*'
     }
 
     It 'refuse un fichier sans <Cle>' -ForEach @(
