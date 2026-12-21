@@ -27,7 +27,7 @@ Public NotInheritable Class EcranChargement
     Private ReadOnly _panneau As TableLayoutPanel
     Private ReadOnly _libelle As Label
     Private ReadOnly _barre As ProgressBar
-    Private ReadOnly _nombreEtapes As Integer
+    Private _nombreEtapes As Integer
     Private ReadOnly _policeTitre As Font
     Private ReadOnly _policeLibelle As Font
     Private _etapesFaites As Integer
@@ -100,6 +100,27 @@ Public NotInheritable Class EcranChargement
         _libelle.Text = libelle & "…"
         _panneau.Refresh()
         Application.DoEvents()
+    End Sub
+
+    ''' <summary>
+    ''' Ajoute des crans à la barre, pour des lectures lancées en parallèle dont le
+    ''' nombre n'est connu qu'au lancement. Chacune avance ensuite la barre par Avancer.
+    ''' </summary>
+    Public Sub AjouterEtapes(nombre As Integer)
+        If _termine OrElse nombre <= 0 Then Return
+        _nombreEtapes += nombre
+        _barre.Maximum = _nombreEtapes
+    End Sub
+
+    ''' <summary>
+    ''' Avance la barre d'un cran et change le libellé. Sans DoEvents : à appeler
+    ''' après un Await, quand la boucle de messages tourne déjà.
+    ''' </summary>
+    Public Sub Avancer(libelle As String)
+        If _termine Then Return
+        _etapesFaites += 1
+        _barre.Value = Math.Min(_etapesFaites, _nombreEtapes)
+        _libelle.Text = libelle & "…"
     End Sub
 
     ''' <summary>Retire l'écran : le contenu, désormais chargé, apparaît d'un coup.</summary>

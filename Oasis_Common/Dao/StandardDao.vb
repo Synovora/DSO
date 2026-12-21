@@ -29,6 +29,26 @@ Public MustInherit Class StandardDao
         End Get
     End Property
 
+    <ThreadStatic>
+    Private Shared _sansNouvelEssai As Boolean
+
+    ''' <summary>
+    ''' Exécute lecture sans proposer de nouvel essai si la connexion échoue :
+    ''' l'exception remonte aussitôt. Pour les lectures faites hors du thread de
+    ''' l'interface, qui ne doivent pas ouvrir de boîte de dialogue (plusieurs
+    ''' lectures parallèles en ouvriraient une chacune) ; l'appelant relit alors
+    ''' lui-même depuis le thread de l'interface.
+    ''' </summary>
+    Public Shared Function SansNouvelEssai(Of T)(lecture As Func(Of T)) As T
+        Dim precedent = _sansNouvelEssai
+        _sansNouvelEssai = True
+        Try
+            Return lecture()
+        Finally
+            _sansNouvelEssai = precedent
+        End Try
+    End Function
+
     Protected Function GetConnection() As SqlConnection
         Do
             Dim conn As SqlConnection = New SqlConnection(GetConnectionStringOasis())
@@ -39,7 +59,7 @@ Public MustInherit Class StandardDao
             Catch e As Exception
                 conn.Dispose()
                 Dim crochet = DemanderNouvelEssaiConnexion
-                If crochet Is Nothing OrElse Not crochet(e.Message) Then
+                If _sansNouvelEssai OrElse crochet Is Nothing OrElse Not crochet(e.Message) Then
                     Throw
                 End If
             End Try
