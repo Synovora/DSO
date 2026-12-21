@@ -77,7 +77,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
 
 ---
 
-### Tâche 1 : configuration par variables d'environnement dans Oasis_Web
+### Task 1: configuration par variables d'environnement dans Oasis_Web
 
 **Fichiers :**
 - Modifier : `Oasis_Web/packages.config`, `Oasis_Web/Oasis_Web.vbproj`, `Oasis_Web/Web.config`
@@ -106,7 +106,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
   Tâche 6.
 - [ ] **Étape 4 : commit** `Let environment variables override the web settings`.
 
-### Tâche 2 : module d'installation et ses tests
+### Task 2: module d'installation et ses tests
 
 **Fichiers :**
 - Créer : `install/Oasis.Installation.psm1`, `install/tests/Oasis.Installation.Tests.ps1`
@@ -167,7 +167,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
 - [ ] **Étape 5 : pousser, job `installation-tests` vert.**
 - [ ] **Étape 6 : commit** `Add the installation module and its tests`.
 
-### Tâche 3 : l'image
+### Task 3: l'image
 
 **Fichiers :**
 - Créer : `docker/oasis-web/Dockerfile`, `docker/oasis-web/Demarrer.ps1`,
@@ -201,7 +201,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
 - [ ] **Étape 4 : vérifier** dans la Tâche 6 (aucun hôte de Docker Windows ici).
 - [ ] **Étape 5 : commit** `Build Oasis_Web into a Windows container image`.
 
-### Tâche 4 : script d'installation
+### Task 4: script d'installation
 
 **Fichiers :**
 - Créer : `install/Installer-Oasis.ps1`
@@ -243,7 +243,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
 - [ ] **Étape 2 : vérifier** dans la Tâche 6.
 - [ ] **Étape 3 : commit** `Install a whole Oasis server with one script`.
 
-### Tâche 5 : mise à jour et retour arrière
+### Task 5: mise à jour et retour arrière
 
 **Fichiers :**
 - Créer : `install/Mettre-A-Jour-Oasis.ps1`
@@ -262,7 +262,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
 - [ ] **Étape 2 : vérifier** dans la Tâche 6.
 - [ ] **Étape 3 : commit** `Update or roll back the web container with one command`.
 
-### Tâche 6 : CI, publication de l'image et essai de bout en bout
+### Task 6: CI, publication de l'image et essai de bout en bout
 
 **Fichiers :**
 - Modifier : `.github/workflows/build.yml`
@@ -302,7 +302,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
   Corriger les Tâches 1 à 5 ici si l'essai révèle un défaut, chaque correction dans son propre commit.
 - [ ] **Étape 4 : commit** `Build, publish and exercise the web image in CI`.
 
-### Tâche 7 : documentation
+### Task 7: documentation
 
 **Fichiers :**
 - Modifier : `install/README.md`, `README.md` (sections « Requirements » et « Configuration
