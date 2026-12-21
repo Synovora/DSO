@@ -13,6 +13,7 @@ toujours l'état courant complet, et une base se crée en rejouant ces scripts d
 | `02c-medicaments.sql` | Référentiel médicaments, quand il est présent (voir « Référentiels publics »). |
 | `03-comptes-sql.sql` | Utilisateurs de base, droits et refus (colonnes secrètes, suppressions). |
 | `04-premier-utilisateur.sql` | Premier compte pour se connecter au client. |
+| `05-index.sql` | Index des colonnes de recherche (patient, épisode…). Rejouable : à passer aussi sur une base existante, en heure creuse. |
 | `Empreinte-MotDePasse.ps1` | Calcule l'empreinte d'un mot de passe Oasis pour `04`. |
 | `Nettoyer-Export-Schema.ps1` | Régénère `01` depuis un export SSMS. |
 | `Exporter-Referentiels.sql`, `Construire-Referentiels.ps1` | Régénèrent `02`, `02b` et `02c` depuis une base existante. |

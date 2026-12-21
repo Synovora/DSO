@@ -390,7 +390,8 @@ END
         }
         # 02b et 02c ne sont pas encore publiés : passés seulement s'ils sont là.
         $scripts = '00-base-et-logins.sql', '01-schema.sql', '02-referentiels.sql', '02b-drc.sql',
-                   '02c-medicaments.sql', '03-comptes-sql.sql', '04-premier-utilisateur.sql'
+                   '02c-medicaments.sql', '03-comptes-sql.sql', '04-premier-utilisateur.sql',
+                   '05-index.sql'
         try {
             foreach ($nom in $scripts) {
                 $source = Join-Path $PSScriptRoot $nom
