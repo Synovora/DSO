@@ -551,7 +551,8 @@ jobs:
   # The whole installation kit on a throwaway Windows Server 2022: SQL Server
   # Express as the default instance, Installer-Oasis.ps1, a document deposited
   # the way the desktop client does it, a rerun, an update, a rollback from a
-  # broken image, and the refusal of an open SQL port.
+  # broken image, a certificate renewal without naming the image, and the
+  # refusal of an open SQL port.
   # .github/scripts/Essai-Installation.ps1 drives it and can be rerun on a VM.
   #
   # It does not wait for the integration job, which tests something else. It
@@ -566,37 +567,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Look for the schema export
-        id: schema
-        shell: pwsh
-        run: |
-          if (Test-Path -LiteralPath 'install/01-schema.sql') {
-            "present=true" >> $env:GITHUB_OUTPUT
-          } else {
-            Write-Output "::notice title=End-to-end test skipped::install/01-schema.sql is not in the repository yet, so the installer has no schema to install."
-            "present=false" >> $env:GITHUB_OUTPUT
-          }
-
-      # Mixed mode is required: oasis_web and oasis_client are SQL logins. The
-      # installer itself only uses Windows authentication.
-      - name: Generate the sa password
-        if: steps.schema.outputs.present == 'true'
-        shell: pwsh
-        run: |
-          $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
-          $bytes = [byte[]]::new(64)
-          [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-          $limit = 256 - (256 % $alphabet.Length)
-          $body = -join ($bytes | Where-Object { $_ -lt $limit } | Select-Object -First 28 | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
-          $password = "Sa9-$body"
-          Write-Output "::add-mask::$password"
-          "SQL_SA_PASSWORD=$password" >> $env:GITHUB_ENV
-
       # Same method as the integration job, but as the default instance
-      # (MSSQLSERVER), which is what Installer-Oasis.ps1 requires. TCP and the
-      # certificate are left to the installer.
+      # (MSSQLSERVER), which is what Installer-Oasis.ps1 requires, and with
+      # Windows authentication only, SQL Server's default. Mixed mode (the
+      # oasis_web and oasis_client logins need it), TCP and the certificate are
+      # left to the installer.
       - name: Install SQL Server Express (default instance)
-        if: steps.schema.outputs.present == 'true'
         shell: pwsh
         run: |
           $ini = Join-Path $env:RUNNER_TEMP 'sqlexpress.ini'
@@ -606,8 +582,6 @@ jobs:
             'FEATURES=SQLENGINE'
             'INSTANCENAME="MSSQLSERVER"'
             'INSTANCEID="MSSQLSERVER"'
-            'SECURITYMODE="SQL"'
-            "SAPWD=""$env:SQL_SA_PASSWORD"""
             'SQLSYSADMINACCOUNTS="BUILTIN\Administrators"'
             'UPDATEENABLED="False"'
           ) | Set-Content -LiteralPath $ini -Encoding ascii
@@ -624,7 +598,6 @@ jobs:
       # The installer calls sqlcmd with -x, -h and -W, which the ODBC sqlcmd
       # supports. Say which one is on PATH, so a failure there is easy to read.
       - name: Make sure sqlcmd is available
-        if: steps.schema.outputs.present == 'true'
         shell: pwsh
         run: |
           $sqlcmd = Get-Command sqlcmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -638,7 +611,6 @@ jobs:
           Write-Output "sqlcmd: $($sqlcmd.Path ?? $sqlcmd.FullName)"
 
       - name: Wait for SQL Server
-        if: steps.schema.outputs.present == 'true'
         shell: pwsh
         run: |
           for ($i = 1; $i -le 24; $i++) {
@@ -649,15 +621,12 @@ jobs:
           throw "SQL Server did not accept a Windows connection within two minutes."
 
       - name: Set up MSBuild
-        if: steps.schema.outputs.present == 'true'
         uses: microsoft/setup-msbuild@v3
 
       - name: Set up NuGet
-        if: steps.schema.outputs.present == 'true'
         uses: NuGet/setup-nuget@v4
 
       - name: Cache NuGet packages
-        if: steps.schema.outputs.present == 'true'
         uses: actions/cache@v5
         with:
           path: packages
@@ -666,23 +635,19 @@ jobs:
             nuget-${{ runner.os }}-
 
       - name: Restore packages
-        if: steps.schema.outputs.present == 'true'
         run: nuget restore Oasis_WF.sln -NonInteractive
 
       # The installer starts the engine too, but the image is built first.
       - name: Start Docker
-        if: steps.schema.outputs.present == 'true'
         shell: powershell
         run: if ((Get-Service docker).Status -ne 'Running') { Start-Service docker }
 
       - name: Build the image
-        if: steps.schema.outputs.present == 'true'
         shell: powershell
         run: ./docker/oasis-web/Construire-Image.ps1 -Variante ltsc2022 -Etiquette oasis-web:essai
 
       # Windows PowerShell 5.1, the version the installation scripts target.
       - name: Install, deposit, rerun, update and roll back
-        if: steps.schema.outputs.present == 'true'
         shell: powershell
         run: ./.github/scripts/Essai-Installation.ps1 -Image oasis-web:essai -Variante ltsc2022
 
