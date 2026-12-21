@@ -1,11 +1,13 @@
-﻿''' <summary>
+﻿Imports Oasis_Common
+
+''' <summary>
 ''' Écran de chargement posé sur un formulaire pendant qu'il se remplit : un titre,
 ''' le libellé de l'étape en cours et une barre de progression, par-dessus le
 ''' contenu, qui n'apparaît qu'une fois tout chargé.
 '''
 ''' Le chargement reste sur le thread de l'interface. Entre deux étapes, Etape
-''' redessine l'écran et laisse Windows traiter ses messages, pour que la fenêtre
-''' ne passe pas en « Ne répond pas ». Pendant ce temps, les clics et les touches
+''' redessine l'écran de chargement ; Windows traite ses messages pendant l'attente
+''' des lectures parallèles (LectureParallele). Pendant ce temps, les clics et les touches
 ''' destinés au formulaire sont ignorés : rien ne peut être déclenché sur un écran
 ''' à moitié chargé. Les boîtes de dialogue ouvertes pendant le chargement
 ''' (MsgBox) et les autres fenêtres ne sont pas concernées. Le formulaire doit
@@ -92,14 +94,21 @@ Public NotInheritable Class EcranChargement
         End Get
     End Property
 
-    ''' <summary>Annonce l'étape qui commence et avance la barre de l'étape précédente.</summary>
+    ''' <summary>
+    ''' Annonce l'étape qui commence et avance la barre de l'étape précédente.
+    ''' Seul l'écran de chargement est redessiné, sans traiter les autres messages :
+    ''' un DoEvents ici faisait refaire, à chaque étape, la mise en page et le dessin
+    ''' de tout le formulaire placé dessous (plusieurs secondes sur la synthèse). La
+    ''' fenêtre reste servie pendant l'attente des lectures parallèles (Await).
+    ''' </summary>
     Public Sub Etape(libelle As String)
         If _termine Then Return
-        _barre.Value = Math.Min(_etapesFaites, _nombreEtapes)
-        _etapesFaites += 1
-        _libelle.Text = libelle & "…"
-        _panneau.Refresh()
-        Application.DoEvents()
+        Using MesureChargement.Demarrer("EcranChargement.Etape")
+            _barre.Value = Math.Min(_etapesFaites, _nombreEtapes)
+            _etapesFaites += 1
+            _libelle.Text = libelle & "…"
+            _panneau.Refresh()
+        End Using
     End Sub
 
     ''' <summary>
