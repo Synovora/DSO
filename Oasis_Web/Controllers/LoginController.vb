@@ -54,7 +54,7 @@ Public Class LoginController
         If entree Is Nothing OrElse String.IsNullOrWhiteSpace(entree.ConnectionString) Then
             Throw New ConfigurationErrorsException(
                 "La chaîne 'Oasis_WF.My.MySettings.oasisConnectionClient' est absente de Web.config. " &
-                "Voir docs/migrations/2026-08-24-comptes-sql-separes.sql.")
+                "Voir install/README.md.")
         End If
         Return entree.ConnectionString
     End Function

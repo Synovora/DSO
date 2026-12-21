@@ -6,10 +6,15 @@
     Supprime puis recrée la base, crée ou réinitialise les logins oasis_web et
     oasis_client avec des mots de passe tirés au hasard, puis rejoue dans l'ordre :
 
-        IntegrationTest/Schema/00-schema.sql   export SSMS du schéma de production
-        docs/migrations/*.sql                  par ordre de nom
+        install/01-schema.sql                  schéma complet
+        install/03-comptes-sql.sql             utilisateurs de base, droits et refus
         IntegrationTest/Schema/*-reference*.sql    par ordre de nom, 20-reference.sql
                                                d'abord, puis un fichier par domaine
+
+    install/00 (base et logins) est remplacé par la préparation ci-dessous, qui
+    tire les mots de passe au hasard. install/02 (référentiels de production) et
+    install/04 (premier utilisateur) ne sont pas joués : les tests posent leurs
+    propres données.
 
     Chaque script passe par sqlcmd -b : la première erreur arrête tout.
 
@@ -56,19 +61,17 @@ if ($Base -in @('master', 'model', 'msdb', 'tempdb')) {
 $enCI = [bool]$env:GITHUB_ACTIONS
 
 $racine = (Resolve-Path (Join-Path (Join-Path $PSScriptRoot '..') '..')).Path
-$fichierSchema = Join-Path $PSScriptRoot '00-schema.sql'
+$dossierInstall = Join-Path $racine 'install'
+$fichierSchema = Join-Path $dossierInstall '01-schema.sql'
+$fichierComptes = Join-Path $dossierInstall '03-comptes-sql.sql'
 $fichierReference = Join-Path $PSScriptRoot '20-reference.sql'
-$dossierMigrations = Join-Path (Join-Path $racine 'docs') 'migrations'
 
 # Tout ce qui peut manquer est vérifié avant de toucher à la base.
-if (-not (Test-Path -LiteralPath $fichierSchema)) {
-    throw ("$fichierSchema est absent. Exporter le schéma de production depuis SSMS " +
-        "(voir IntegrationTest/README.md) et le déposer sous ce nom.")
+foreach ($fichier in @($fichierSchema, $fichierComptes, $fichierReference)) {
+    if (-not (Test-Path -LiteralPath $fichier)) {
+        throw "$fichier est absent (voir install/README.md)."
+    }
 }
-if (-not (Test-Path -LiteralPath $fichierReference)) {
-    throw "$fichierReference est absent."
-}
-$migrations = @(Get-ChildItem -LiteralPath $dossierMigrations -Filter '*.sql' | Sort-Object Name)
 # Un fichier de référence par domaine, pour que deux jeux de tests n'aient pas
 # à se partager le même fichier.
 $references = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*-reference*.sql' | Sort-Object Name)
@@ -102,7 +105,7 @@ $sqlcmd = Find-Sqlcmd
 
 # -b  arrêt à la première erreur, code de sortie non nul
 # -I  QUOTED_IDENTIFIER ON, comme SSMS
-# -x  pas de substitution $(variable) : un export ou une migration peut contenir
+# -x  pas de substitution $(variable) : un script d'installation peut contenir
 #     cette suite de caractères dans une chaîne
 # -C  certificat du serveur accepté tel quel : sqlcmd 18 chiffre par défaut et
 #     une instance locale n'a qu'un certificat autosigné
@@ -278,8 +281,8 @@ CREATE DATABASE [$Base];
 GO
 "@ 'master' "Base $Base supprimée et recréée"
 
-    # La migration comptes-sql-separes crée les utilisateurs de base à partir de
-    # logins qu'elle suppose existants.
+    # install/03-comptes-sql.sql crée les utilisateurs de base à partir de
+    # logins qu'il suppose existants.
     $requeteLogins = New-Object System.Text.StringBuilder
     foreach ($login in @(
             @{ Nom = 'oasis_web'; MotDePasse = $motDePasseWeb },
@@ -297,10 +300,8 @@ GO
     }
     Invoke-RequeteSql $requeteLogins.ToString() 'master' 'Logins oasis_web et oasis_client'
 
-    Invoke-FichierSql (New-CopiePourBase $fichierSchema) $Base 'Schéma (00-schema.sql)'
-    foreach ($migration in $migrations) {
-        Invoke-FichierSql (New-CopiePourBase $migration.FullName) $Base "Migration $($migration.Name)"
-    }
+    Invoke-FichierSql (New-CopiePourBase $fichierSchema) $Base 'Schéma (install/01-schema.sql)'
+    Invoke-FichierSql (New-CopiePourBase $fichierComptes) $Base 'Droits (install/03-comptes-sql.sql)'
     foreach ($reference in $references) {
         Invoke-FichierSql (New-CopiePourBase $reference.FullName) $Base "Données de référence ($($reference.Name))"
     }

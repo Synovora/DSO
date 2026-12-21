@@ -65,7 +65,7 @@
          authenticates, AES-encrypted with OasisCryptoKey. Since that key also
          ships to every workstation, assume anything oasis_client can read is
          readable by any user. The column-level denials in
-         docs/migrations/2026-08-24-comptes-sql-separes.sql are what keep that
+         install/03-comptes-sql.sql are what keep that
          acceptable. Never put the server's account in this second entry.
 
          See "How authentication works" in the README.

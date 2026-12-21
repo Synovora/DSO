@@ -4,7 +4,7 @@ Imports Oasis_Common
 ''' <summary>
 ''' Droits du compte oasis_client, que /api/login remet à chaque poste.
 '''
-''' Une ligne de test par refus de docs/migrations/2026-08-24-comptes-sql-separes.sql
+''' Une ligne de test par refus de install/03-comptes-sql.sql
 ''' et par ligne du tableau de CLAUDE.md : sous Client l'opération échoue avec
 ''' l'erreur 229 (objet) ou 230 (colonne), les colonnes voisines restent lisibles et
 ''' modifiables, et sous Web la même opération passe. S'y ajoutent les suppressions
@@ -221,7 +221,7 @@ Imports Oasis_Common
     End Sub
 
     <TestMethod()> Public Sub EcritureMotDePasseInternaute_SousClient_ResteAutorisee()
-        ' Limite connue et assumée par la migration : le poste crée et réinitialise
+        ' Limite connue et assumée par install/03-comptes-sql.sql : le poste crée et réinitialise
         ' les comptes du portail, il garde donc l'écriture. Ce test la documente ;
         ' il devra changer quand ces écritures passeront derrière l'API.
         Dim id = CreerInternaute()

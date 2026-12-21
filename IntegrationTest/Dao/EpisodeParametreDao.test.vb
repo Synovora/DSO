@@ -4,7 +4,7 @@
 ''' EpisodeParametreDao (celui d'Oasis_Common) contre la base de test. Le client
 ''' lourd saisit, corrige, annule et supprime les paramètres d'épisode, et lit le
 ''' poids pour les ordonnances : ces appels tournent sous oasis_client, y compris la
-''' suppression, que docs/migrations/2026-09-27-suppression-client-complement.sql
+''' suppression, que install/03-comptes-sql.sql
 ''' accorde à ce compte. Oasis_Web enregistre les mesures d'auto-suivi
 ''' (AutoSuiviController) : ce cas tourne sous oasis_web.
 ''' </summary>

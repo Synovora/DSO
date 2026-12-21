@@ -64,7 +64,7 @@ Imports Oasis_Common
         Assert.AreEqual("A", CStr(ValeurUtilisateur("oa_utilisateur_etat", id)).Trim())
         Assert.AreEqual(2999, CDate(ValeurUtilisateur("oa_utilisateur_date_sortie", id)).Year)
         Assert.AreEqual(Date.Today, CDate(ValeurUtilisateur("oa_utilisateur_date_entree", id)).Date)
-        ' Limite connue de la migration : l'INSERT de l'empreinte reste permis au poste.
+        ' Limite connue de install/03-comptes-sql.sql : l'INSERT de l'empreinte reste permis au poste.
         Assert.AreEqual(empreinte, EmpreinteUtilisateur(id))
     End Sub
 

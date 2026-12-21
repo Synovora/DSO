@@ -132,14 +132,10 @@ jobs:
   # accepts Windows logins, so it cannot connect as oasis_client and cannot show
   # that the desktop client's code survives the DENYs, which is the whole point.
   #
-  # The database is built from the production schema export in
-  # IntegrationTest/Schema/00-schema.sql, then docs/migrations/*.sql, then
-  # 20-reference.sql. Until the export is committed there is nothing to build,
-  # and the job says so and stays green.
-  #
-  # The paths-ignore list above excludes docs/**, so a commit that only touches
-  # docs/migrations does not start this job. Run the workflow by hand
-  # (workflow_dispatch) after changing a migration on its own.
+  # The database is built from the clean-install scripts, install/01-schema.sql
+  # then install/03-comptes-sql.sql, followed by the test reference data in
+  # IntegrationTest/Schema/*-reference*.sql. Until 01-schema.sql is committed
+  # there is nothing to build, and the job says so and stays green.
   integration:
     name: Integration tests (SQL Server)
     runs-on: windows-latest
@@ -154,10 +150,10 @@ jobs:
         id: schema
         shell: pwsh
         run: |
-          if (Test-Path -LiteralPath 'IntegrationTest/Schema/00-schema.sql') {
+          if (Test-Path -LiteralPath 'install/01-schema.sql') {
             "present=true" >> $env:GITHUB_OUTPUT
           } else {
-            Write-Output "::notice title=Integration tests skipped::IntegrationTest/Schema/00-schema.sql is not in the repository yet, so there is no schema to build a test database from. Nothing was run."
+            Write-Output "::notice title=Integration tests skipped::install/01-schema.sql is not in the repository yet, so there is no schema to build a test database from. Nothing was run."
             "present=false" >> $env:GITHUB_OUTPUT
           }
 
@@ -262,7 +258,7 @@ jobs:
           throw "SQL Server did not accept a connection as sa within two minutes."
 
       # Creates the database and the oasis_web and oasis_client logins, replays
-      # schema, migrations and reference data, and passes the OASIS_IT_*
+      # the install schema and rights, then the test reference data, and passes the OASIS_IT_*
       # variables the test harness reads to the steps below.
       #
       # The database is named oasis here, not oasis_it as on a workstation.

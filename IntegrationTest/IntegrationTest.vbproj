@@ -483,7 +483,6 @@
     </None>
     <None Include="packages.config" />
     <None Include="README.md" />
-    <None Include="Schema\00-schema.sql" />
     <None Include="Schema\20-reference.sql" />
     <None Include="Schema\27-reference-tache.sql" />
     <None Include="Schema\28-reference-parcours.sql" />

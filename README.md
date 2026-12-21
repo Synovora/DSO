@@ -129,13 +129,8 @@ Signing, key generation and password changes go through `/api/signature`, `/api/
 `/api/motdepasse` instead. `Utilisateur.Sign` picks the route itself: it signs locally when a
 private key is loaded (server) and calls the `SignataireDistant` hook otherwise (client).
 
-Run `docs/migrations/2026-08-24-comptes-sql-separes.sql` before deploying, and note that a `SELECT *`
-against any of those tables now fails for the client. List columns explicitly.
-
-Also run `docs/migrations/2026-12-20-elargir-empreintes-mot-de-passe.sql`. Password hashes are now
-PBKDF2 strings of 83 characters (`Oasis_Common/Module/MotDePasse.vb`), longer than the old SHA-1
-column: without it, creating an account or changing a password fails with a truncation error, and
-existing accounts silently never migrate to the new hash format.
+These rights are set by [`install/03-comptes-sql.sql`](install/03-comptes-sql.sql). A `SELECT *`
+against any of those tables fails for the client, so list columns explicitly.
 
 ### Data access
 
@@ -312,10 +307,9 @@ designer, and nothing on a runner uses it.
 
 ## Local setup
 
-> **Read this first.** The repository contains no database schema. There is no `.sql`, no
-> `.dacpac`, no migrations. The `oasis` schema exists only on a live server, so you cannot create
-> a working database from this repository alone. You need access to an existing Oasis SQL Server,
-> or a backup restored from one. Everything below assumes you have that.
+> **Database first.** Create a local `oasis` database with the scripts in [`install/`](install/),
+> following [`install/README.md`](install/README.md). The repository describes the complete
+> current schema; there are no upgrade scripts. Everything below assumes the database exists.
 
 **1. Clone and restore packages**
 
@@ -340,10 +334,10 @@ nuget restore Oasis_WF.sln
 ```
 
 Two logins, neither of them `sa`: `oasis_web` for the server, `oasis_client` for what `/api/login`
-hands to workstations. Create both, then run
-[`docs/migrations/2026-08-24-comptes-sql-separes.sql`](docs/migrations/2026-08-24-comptes-sql-separes.sql)
-to apply the column-level denials. Do not commit the filled-in file: it is tracked, so a real
-password would be published.
+hands to workstations. Both are created by
+[`install/00-base-et-logins.sql`](install/00-base-et-logins.sql) and restricted by
+[`install/03-comptes-sql.sql`](install/03-comptes-sql.sql). Do not commit the filled-in file: it is
+tracked, so a real password would be published.
 
 `trustServerCertificate=false` means SQL Server has to present a certificate the machine trusts.
 On a development box without one, set it to `true` locally and never in production: the client
@@ -508,7 +502,7 @@ coordinated release, not a server-side edit. Ship the server config and a new Cl
 together, and raise `MinimumRequiredVersion` so clients cannot skip it.
 
 Until 2026-08-23 this key was a constant in `Oasis_Common/Module/ModuleUtilsBase.vb`. That value is
-public and must never be reused. See [`docs/runbooks/credential-rotation.md`](docs/runbooks/credential-rotation.md).
+public and must never be reused. See [`install/README.md`](install/README.md#changer-un-secret).
 
 `AllowInvalidServerCertificate` disables TLS certificate validation for calls to the Oasis API.
 Leave it `false`. Those calls carry database credentials, so turning it on lets anyone on the
@@ -544,6 +538,8 @@ DSO/
 ├── OasisAdmini/                  workstation unlock utility
 ├── AutomateTraitementOasis/      batch console entry point
 ├── UnitTest/                     MSTest suite
+├── IntegrationTest/              MSTest suite against a throwaway database built from install/
+├── install/                      clean-install kit: SQL scripts 00-04 and instructions
 ├── Oasis_IS/                     SSIS ETL package
 ├── OasisSetup/                   Visual Studio Installer project
 └── lib/RCWF/                     local Telerik install, if you keep one here. Not tracked
@@ -591,17 +587,13 @@ UI strings, comments and identifiers are French. Keep them that way.
 
 Documented rather than hidden. Several of these are load-bearing.
 
-**No database schema is version-controlled.** There is no DDL, seed data or migration tooling
-anywhere in the repository. The schema lives only in deployed databases, so it cannot be reviewed,
-diffed or recreated. Extracting a `.dacpac` into the repo would be the single highest-value
-improvement available.
-
 **Signing keys are stored in plaintext** in `oasis.oa_utilisateur.cle_privee`. The key no longer
 leaves the server, and the `oasis_client` login is denied both read and write on the column, so a
 workstation can neither steal a prescriber's key nor replace it. The database still holds it in the
 clear, which leaves anyone with `oasis_web` rights, or a backup, able to sign as any clinician.
-Closing that means encrypting the column, see
-[`docs/runbooks/credential-rotation.md`](docs/runbooks/credential-rotation.md) step 6.
+Closing that means encrypting the column, preferably with SQL Server Always Encrypted (randomized
+encryption, column master key in the web server's certificate store, which also puts the DBA
+outside the trust boundary).
 
 **Clients hold database credentials.** `/api/login` hands every desktop client a connection string,
 so authorisation in the client is presentation only: a determined user can open the database

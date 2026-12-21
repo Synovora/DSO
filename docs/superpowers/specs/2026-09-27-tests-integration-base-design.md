@@ -15,7 +15,7 @@ Contraintes fixées avec l'utilisateur :
   permises, quand un test ne peut pas atteindre le code autrement, et chacune est signalée dans son
   commit ;
 - le schéma vient de la production (export SSMS « schéma seulement »), déposé par l'utilisateur dans
-  `IntegrationTest/Schema/00-schema.sql`. Le dépôt est public : le fichier est relu avant commit pour
+  `install/01-schema.sql`. Le dépôt est public : le fichier est relu avant commit pour
   s'assurer qu'il ne contient ni données, ni logins, ni utilisateurs.
 
 Étapes suivantes (hors de ce document) : étape 2, cœur clinique (Patient, Episode, SousEpisode,
@@ -127,14 +127,13 @@ ceux qui sont listés.
 
 ### Données de schéma
 
-- `IntegrationTest/Schema/00-schema.sql` : export de production, fourni par l'utilisateur.
-- Les trois scripts de `docs/migrations/` sont rejoués ensuite, dans l'ordre de leur nom ; ils sont
-  idempotents (`IF COL_LENGTH`, `IF NOT EXISTS`).
+- `install/01-schema.sql` : schéma complet, le même que pour une installation neuve.
+- `install/03-comptes-sql.sql` : utilisateurs de base, droits et refus, rejoué ensuite.
 - `IntegrationTest/Schema/20-reference.sql` : données de référence minimales dont les tests ont
   besoin avant la prise d'instantané (au départ, vide et commenté).
 - `IntegrationTest/Schema/Preparer-Base.ps1` : crée la base, les logins `oasis_web` et
-  `oasis_client` avec des mots de passe aléatoires (la migration `comptes-sql-separes` suppose les
-  logins existants), rejoue schéma, migrations et référence avec `sqlcmd -b`, puis écrit les
+  `oasis_client` avec des mots de passe aléatoires (`03-comptes-sql.sql` suppose les logins
+  existants), rejoue schéma, droits et référence avec `sqlcmd -b`, puis écrit les
   variables `OASIS_IT_*` dans `$env:GITHUB_ENV` quand il existe. Utilisable aussi sur un poste de
   développement.
 
@@ -143,7 +142,7 @@ ceux qui sont listés.
 Nouveau job `integration` dans `.github/workflows/build.yml`, sur `windows-latest` :
 installation de SQL Server Express en mode mixte, `Preparer-Base.ps1`, compilation de
 `IntegrationTest`, `vstest.console` sur `IntegrationTest.dll` avec `OASIS_IT_REQUIRED=1`,
-publication du `.trx`. Tant que `00-schema.sql` n'est pas dans le dépôt, le job le détecte à sa
+publication du `.trx`. Tant que `install/01-schema.sql` n'est pas dans le dépôt, le job le détecte à sa
 première étape et termine en vert sans rien lancer, avec une annotation qui le dit.
 `UnitTest` et le job `build` ne changent pas.
 

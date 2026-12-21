@@ -56,7 +56,7 @@
 
     <TestMethod()> Public Sub Create_TableSansSchema_EchoueSansRienEcrire()
         ' Comportement actuel : l'INSERT vise oa_r_sous_episode_type sans le préfixe
-        ' oasis. Les utilisateurs de base créés par la migration comptes-sql-separes
+        ' oasis. Les utilisateurs de base créés par install/03-comptes-sql.sql
         ' ont dbo pour schéma par défaut : la table est introuvable. Aucun écran
         ' n'appelle Create aujourd'hui.
         Dim avant = NombreDeTypes()

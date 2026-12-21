@@ -5,7 +5,7 @@ Imports Oasis_Common
 ''' <summary>
 ''' EpisodeActeParamedicalDao contre la base de test. Seule la fiche épisode du
 ''' client lourd l'appelle : tout tourne sous oasis_client, y compris la
-''' suppression, que docs/migrations/2026-09-27-suppression-client-complement.sql
+''' suppression, que install/03-comptes-sql.sql
 ''' accorde à ce compte.
 ''' </summary>
 <TestClass()> Public Class EpisodeActeParamedicalDaoTest

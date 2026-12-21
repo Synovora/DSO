@@ -4,7 +4,7 @@
 ''' ParametreDrcDao contre la base : paramètres rattachés à une DRC (groupe de
 ''' paramètres). Le client lourd lit, remplace et crée ces liens (RadFDrcParametresEdit,
 ''' RadFEpisodeParametresCreation) sous oasis_client, qui a le droit de supprimer
-''' dans oa_drc_parametre (migration 2026-09-27). GetParametreDrcById et
+''' dans oa_drc_parametre (install/03-comptes-sql.sql). GetParametreDrcById et
 ''' ModificationParametreDrc n'ont pas d'appelant et tournent sous le même compte.
 ''' </summary>
 <TestClass()> Public Class ParametreDrcDaoTest

@@ -4,7 +4,7 @@
 ''' EpisodeContexteDao contre la base de test. La conclusion médicale d'épisode du
 ''' client lourd rattache, liste et détache les contextes : tout tourne sous
 ''' oasis_client, y compris la suppression, que
-''' docs/migrations/2026-09-27-suppression-client-complement.sql accorde à ce compte.
+''' install/03-comptes-sql.sql accorde à ce compte.
 ''' </summary>
 <TestClass()> Public Class EpisodeContexteDaoTest
     Inherits TestIntegration

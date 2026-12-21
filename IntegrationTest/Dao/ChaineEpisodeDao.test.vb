@@ -6,7 +6,7 @@
 ''' épisode aux chaînes qu'il suit (oa_relation_chaine_episode). Tout est écrit et
 ''' lu par le client lourd (RadFContextedetailEdit, RadFEpisodeDetailCreation,
 ''' RadFEpisodeConclusionContextePatient, RadFEpisodeLigneDeVie) : sous
-''' oasis_client, suppressions comprises, que les migrations accordent à ce compte.
+''' oasis_client, suppressions comprises, que install/03-comptes-sql.sql accorde à ce compte.
 ''' </summary>
 <TestClass()> Public Class ChaineEpisodeDaoTest
     Inherits TestIntegration

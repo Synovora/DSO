@@ -4,7 +4,7 @@
 ''' AutoSuiviDao contre la base : paramètres qu'un patient ne suit pas lui-même
 ''' sur le portail (oa_r_autosuivi, une ligne par exclusion). Le client lourd lit,
 ''' crée et supprime ces lignes (RadFAutoSuivi) sous oasis_client, qui a le droit
-''' de supprimer dans oa_r_autosuivi (migration 2026-09-27). Les contrôleurs du
+''' de supprimer dans oa_r_autosuivi (install/03-comptes-sql.sql). Les contrôleurs du
 ''' portail déclarent le DAO sans l'appeler.
 ''' </summary>
 <TestClass()> Public Class AutoSuiviDaoTest

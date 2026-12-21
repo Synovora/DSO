@@ -1,7 +1,7 @@
 -- Données de référence des tests d'intégration.
 --
--- Preparer-Base.ps1 exécute ce script après le schéma (00-schema.sql) et les
--- migrations de docs/migrations, sur une base vide. Tout ce qu'il insère fait
+-- Preparer-Base.ps1 exécute ce script après install/01-schema.sql et
+-- install/03-comptes-sql.sql, sur une base vide. Tout ce qu'il insère fait
 -- donc partie de l'instantané oasis_it_instantane que le harnais prend au
 -- démarrage et restaure avant chaque test.
 --
