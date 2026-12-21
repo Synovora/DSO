@@ -174,7 +174,41 @@ Public Class RadFEpisodeDetail
             Exit Sub
         End If
 
-        Dim mesureLoad = MesureChargement.Demarrer("RadFEpisodeDetail.Load")
+        'Le chargement se fait dans Shown, derrière un écran de chargement : la fenêtre
+        's'affiche aussitôt, indique ce qu'elle charge, et le contenu n'apparaît qu'une
+        'fois complet. Le Load d'un ShowDialog s'exécute avant l'affichage : chargé ici,
+        'l'écran restait invisible 12 s puis se construisait sous les yeux de l'utilisateur.
+        ecranChargement = New EcranChargement(Me, "Chargement de l'épisode", NombreEtapesChargement)
+    End Sub
+
+    Const NombreEtapesChargement As Integer = 9
+    Dim ecranChargement As EcranChargement
+
+    Private Sub RadFEpisodeDetail_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        If ecranChargement Is Nothing OrElse Not ecranChargement.EnCours Then Return
+        Try
+            ChargementEcran(ecranChargement)
+        Catch ex As Exception
+            'Un épisode à moitié chargé ne doit pas rester modifiable
+            ecranChargement.Dispose()
+            MessageBox.Show("Le chargement de l'épisode a échoué : " & ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Close()
+        Finally
+            ecranChargement.Dispose()
+        End Try
+    End Sub
+
+    Private Sub RadFEpisodeDetail_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        'Pas de fermeture par l'utilisateur pendant le chargement : la suite du chargement
+        'agirait sur un écran fermé
+        If e.CloseReason = CloseReason.UserClosing AndAlso ecranChargement IsNot Nothing AndAlso ecranChargement.EnCours Then
+            e.Cancel = True
+        End If
+    End Sub
+
+    Private Sub ChargementEcran(ecran As EcranChargement)
+        Dim mesureLoad = MesureChargement.Demarrer("RadFEpisodeDetail.Chargement")
+        ecran.Etape("Ouverture de l'épisode")
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Color.DarkBlue
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
@@ -226,16 +260,21 @@ Public Class RadFEpisodeDetail
         RadBtnWorkflowIde.Hide()
         RadBtnWorkflowMed.Hide()
 
+        ecran.Etape("Rendez-vous du patient")
         MesureChargement.Executer("RadFEpisodeDetail.ClotureAutomatiqueRendezVous", AddressOf ClotureAutomatiqueRendezVous)
+        ecran.Etape("Informations patient")
         ChargementParametreApplication()
         MesureChargement.Executer("RadFEpisodeDetail.InitZones", AddressOf InitZones)
         ChargementEtatCivil()
 
         'Episode
+        ecran.Etape("Caractéristiques de l'épisode")
         ChargementCaracteristiquesEpisode()
         MesureChargement.Executer("RadFEpisodeDetail.DroitAcces", AddressOf DroitAcces)
 
+        ecran.Etape("Workflow")
         ChargementAffichageBlocWorkflow()
+        ecran.Etape("Observations spécifiques et paramètres")
         If episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.SOCIAL Or episode.Type = Episode.EnumTypeEpisode.VIRTUEL.ToString Then
             SplitPanelObsMedProtocole.Hide()
             Me.RadSplitContainerObsMed.MoveSplitter(Me.RadSplitContainerObsMed.Splitters(0), RadDirection.Up)
@@ -249,11 +288,14 @@ Public Class RadFEpisodeDetail
             ChargementParametres()
         End If
 
+        ecran.Etape("Sous-épisodes")
         ChargementSousEpisode()
 
+        ecran.Etape("Observations et conclusion")
         ChargementObservationLibre()
         ChargementConclusion()
 
+        ecran.Etape("Antécédents")
         'Vérification si l'épisode est clôturé et donc non modifiable
         MesureChargement.Executer("RadFEpisodeDetail.ControleEpisodeCloture", AddressOf ControleEpisodeCloture)
 
