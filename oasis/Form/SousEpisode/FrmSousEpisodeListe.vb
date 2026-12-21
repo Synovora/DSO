@@ -43,11 +43,18 @@ Public Class FrmSousEpisodeListe
     ''' </summary>
     Private Sub refreshGrid()
         Dim exId As Long, index As Integer = -1, exPosit = 0, sousEpisodeDetailSousTypeDao = New SousEpisodeDetailSousTypeDao
-        Dim dataDetail As DataTable
 
         Me.Cursor = Cursors.WaitCursor
         Try
             Dim data As DataTable = sousEpisodeDao.GetTableSousEpisode(episode.Id,, True)
+            'Libellés de détail de tous les sous-épisodes en une requête, au lieu d'une par ligne
+            Dim detailParSousEpisode As New Dictionary(Of Long, String)
+            For Each rowDetail As DataRow In sousEpisodeDetailSousTypeDao.getTableSousEpisodeDetailSousTypeByEpisode(episode.Id).Rows
+                Dim idSousEpisode As Long = rowDetail("id_sous_episode")
+                Dim texte As String = Nothing
+                detailParSousEpisode.TryGetValue(idSousEpisode, texte)
+                detailParSousEpisode(idSousEpisode) = texte & rowDetail("libelle") & vbCrLf
+            Next
             Dim numRowGrid As Integer = 0
 
             ' -- recup eventuelle precedente selectionnée
@@ -90,12 +97,9 @@ Public Class FrmSousEpisodeListe
                                                 " ... Dernier résultat reçu le  " & row("horodate_last_recu"),
                                                 If(Coalesce(row("is_reponse"), False), " ... Résultat NON reçu ..." & vbCrLf, ""))
                     ' -- gestion du detail
-                    dataDetail = sousEpisodeDetailSousTypeDao.getTableSousEpisodeDetailSousType(row("id"))
                     Dim str As String = ""
-                    For Each rowDetail In dataDetail.Rows
-                        str += rowDetail("libelle") & vbCrLf
-                    Next
-                    .Cells("Detail").Value = str
+                    detailParSousEpisode.TryGetValue(CLng(row("id")), str)
+                    .Cells("Detail").Value = If(str, "")
 
                 End With
                 RadSousEpisodeGrid.Rows.Add(newRow)

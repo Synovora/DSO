@@ -100,8 +100,8 @@ Public Class RadFPPSHistoListe
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_histo_date_historisation").Value = dateHisto.ToString("dd.MM.yyyy HH:mm:ss")
             'Utilisateur
             Dim UtilisateurId As Integer = ppsHistoDataTable.Rows(i)("oa_pps_histo_utilisateur_historisation")
-            Dim userDao As New UserDao
-            UtilisateurHisto = userDao.GetUserById(UtilisateurId)
+            'Auteur lu une fois par session, pas une fois par ligne
+            UtilisateurHisto = CacheUtilisateur.Lire(UtilisateurId)
             'SetUtilisateur(UtilisateurHisto, UtilisateurId)
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_histo_utilisateur_historisation").Value = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
             'Action

@@ -104,6 +104,9 @@ Public Class RadFCPV
         cgvDates = cgvDateDao.GetListFromPatient(Patient.PatientId)
         relations = cgvDateDao.GetRelationListFromPatient(Patient.PatientId)
         cgvDates.Sort(Function(x, y) x.Days - y.Days)
+        'Réalisations de tout le calendrier en une requête, au lieu d'une par date
+        Dim realisationsParDate = vaccinDao.GetVaccinProgramRelationsParDate(Patient.PatientId)
+        Dim intervenantsLus As New Dictionary(Of Long, Ror)
         For Each cgvDate As CGVDate In cgvDates
             Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
             If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
@@ -111,15 +114,21 @@ Public Class RadFCPV
             End If
             Grid.Rows.Add(iGrid)
             Grid.Rows(iGrid).Cells(0).Value = cgvDate.Id
-            Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(userDao.GetUserById(cgvDate.OperatedBy))), "+")
+            Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(CacheUtilisateur.Lire(cgvDate.OperatedBy))), "+")
 
-            Dim VaccinProgram = vaccinDao.GetFirstVaccinProgramRelationListDatePatient(cgvDate.Id, Patient.PatientId)
+            Dim realisations As List(Of VaccinProgramRelation) = Nothing
+            Dim VaccinProgram = If(realisationsParDate.TryGetValue(cgvDate.Id, realisations), realisations(0), Nothing)
             Dim Text = ""
             If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
                 If (VaccinProgram.RealisationOperator <> Nothing) Then
-                    Text = GetProfilUserString(userDao.GetUserById(VaccinProgram.RealisationOperator))
+                    Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
                 ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
-                    Text = GetProfilUserString(rorDao.GetRorById(VaccinProgram.RealisationOperatorRor))
+                    Dim intervenant As Ror = Nothing
+                    If Not intervenantsLus.TryGetValue(VaccinProgram.RealisationOperatorRor, intervenant) Then
+                        intervenant = rorDao.GetRorById(VaccinProgram.RealisationOperatorRor)
+                        intervenantsLus(VaccinProgram.RealisationOperatorRor) = intervenant
+                    End If
+                    Text = GetProfilUserString(intervenant)
                 ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
                     Text = VaccinProgram.RealisationOperatorText
                 End If

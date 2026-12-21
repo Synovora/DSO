@@ -272,6 +272,36 @@ Public Class VaccinDao
         Return vaccinProgramId
     End Function
 
+    ''' <summary>
+    ''' Toutes les relations du patient, groupées par date du calendrier et dans
+    ''' l'ordre des id : une requête pour tout le calendrier, au lieu d'une par date
+    ''' (GetVaccinProgramRelationListDatePatient, GetFirstVaccinProgramRelationListDatePatient).
+    ''' Le premier élément de chaque liste tient lieu de « première relation ».
+    ''' </summary>
+    Public Function GetVaccinProgramRelationsParDate(patientId As Long) As Dictionary(Of Long, List(Of VaccinProgramRelation))
+        Dim parDate As New Dictionary(Of Long, List(Of VaccinProgramRelation))
+        Dim con As SqlConnection = GetConnection()
+
+        Try
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT * FROM oasis.oa_vaccin_program_relation WHERE patient=@patientId ORDER BY id;"
+            command.Parameters.AddWithValue("@patientId", patientId)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While (reader.Read())
+                    Dim relation As New VaccinProgramRelation(reader)
+                    If Not parDate.ContainsKey(relation.Date) Then parDate(relation.Date) = New List(Of VaccinProgramRelation)
+                    parDate(relation.Date).Add(relation)
+                End While
+            End Using
+        Catch ex As Exception
+            Throw ex
+        Finally
+            con.Close()
+        End Try
+
+        Return parDate
+    End Function
+
     Public Function GetVaccinProgramRelationListDatePatient(dateId As Long, patientId As Long) As List(Of VaccinProgramRelation)
         Dim con As SqlConnection = GetConnection()
         Dim vaccinPrograms As New List(Of VaccinProgramRelation)
@@ -392,6 +422,36 @@ Public Class VaccinDao
         End Try
 
         Return vaccinId
+    End Function
+
+    ''' <summary>
+    ''' Administrations de toutes les relations du patient, par relation : une requête
+    ''' au lieu d'un GetVaccinProgramAdministrationByRelation par vaccin. Comme lui, la
+    ''' première administration lue l'emporte.
+    ''' </summary>
+    Public Function GetVaccinProgramAdministrationsParRelation(patientId As Long) As Dictionary(Of Long, VaccinProgramAdmin)
+        Dim parRelation As New Dictionary(Of Long, VaccinProgramAdmin)
+        Dim con As SqlConnection = GetConnection()
+
+        Try
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT A.* FROM oasis.[oa_vaccin_program_admin] A" &
+                " JOIN oasis.oa_vaccin_program_relation R ON R.id = A.vaccin_program_relation" &
+                " WHERE R.patient=@patientId ORDER BY A.id"
+            command.Parameters.AddWithValue("@patientId", patientId)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim admin As New VaccinProgramAdmin(reader)
+                    If Not parRelation.ContainsKey(admin.VaccinProgramRelation) Then parRelation(admin.VaccinProgramRelation) = admin
+                End While
+            End Using
+        Catch ex As Exception
+            Throw ex
+        Finally
+            con.Close()
+        End Try
+
+        Return parRelation
     End Function
 
     Public Function GetVaccinProgramAdministrationByRelation(vaccinProgramRelationId As Integer) As VaccinProgramAdmin

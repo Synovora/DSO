@@ -87,8 +87,9 @@ Public Class RadF_CI_ATC_Selecteur
         LblPatientDateMaj.Text = SelectedPatient.PatientSyntheseDateMaj.ToString("dd/MM/yyyy")
 
         'Vérification de l'existence d'ALD
-        Dim aldDao As New AldDao
-        Dim StringALDTooltip As String = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+        Dim StringALDTooltip As String = alertes.Ald
         If StringALDTooltip = "" Then
             LblALD.Hide()
         Else
@@ -97,7 +98,7 @@ Public Class RadF_CI_ATC_Selecteur
         End If
 
         'Contre-indication
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId)
+        Dim StringContreIndicationToolTip As String = alertes.ContreIndication
         If StringContreIndicationToolTip = "" Then
             lblContreIndication.Hide()
         Else
@@ -106,7 +107,7 @@ Public Class RadF_CI_ATC_Selecteur
         End If
 
         'Allergie
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.patientId)
+        Dim StringAllergieToolTip As String = alertes.Allergie
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
         Else

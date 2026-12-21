@@ -44,6 +44,18 @@ Public Class ParametreOasisDao
             Dim ContexteDao As ContexteDao = New ContexteDao
             Dim ContexteObsoleteDataTable As DataTable
             ContexteObsoleteDataTable = ContexteDao.getContexteObsolete()
+            'Utilisateur par défaut des paramètres de l'application, lu une fois pour tous les contextes
+            Dim IdUserAutoString As String = ConfigurationManager.AppSettings("IdUserAuto")
+            Dim IdUserAuto As Long
+            If IsNumeric(IdUserAutoString) Then
+                IdUserAuto = CInt(IdUserAutoString)
+            Else
+                'TODO CreateLog("Paramètre application 'IdUserAuto' non trouvé !", "ParametreOasisDao", LogDao.EnumTypeLog.ERREUR.ToString, userLog)
+                IdUserAuto = 1
+            End If
+            Dim userdao As New UserDao
+            Dim user As Utilisateur = Nothing
+
             Dim i As Integer
             Dim rowCount As Integer = ContexteObsoleteDataTable.Rows.Count - 1
             For i = 0 To rowCount Step 1
@@ -165,18 +177,7 @@ Public Class ParametreOasisDao
                 Dim contexteId As Integer = ContexteObsoleteDataTable.Rows(i)("oa_antecedent_id")
                 Dim Description As String = AntecedentHistoaCreer.Description & " (" & AntecedentHistoaCreer.DateDebut.ToString("MM.yyyy") & ")"
 
-                'Récupération de l'utilisateur par défaut dans les paramètres de l'application
-                Dim IdUserAutoString As String = ConfigurationManager.AppSettings("IdUserAuto")
-                Dim IdUserAuto As Long
-                If IsNumeric(IdUserAutoString) Then
-                    IdUserAuto = CInt(IdUserAutoString)
-                Else
-                    'TODO CreateLog("Paramètre application 'IdUserAuto' non trouvé !", "ParametreOasisDao", LogDao.EnumTypeLog.ERREUR.ToString, userLog)
-                    IdUserAuto = 1
-                End If
-                Dim userdao As New UserDao
-                Dim user As Utilisateur = userdao.GetUserById(IdUserAuto)
-
+                If user Is Nothing Then user = userdao.GetUserById(IdUserAuto)
                 ContexteDao.TransformationEnAntecedent(contexteId, AntecedentHistoaCreer, Description, Coalesce(ContexteObsoleteDataTable.Rows(i)("oa_antecedent_statut_affichage_transformation"), ""), user)
             Next
         End If

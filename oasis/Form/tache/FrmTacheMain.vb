@@ -1,5 +1,6 @@
 ﻿
 Imports System.ComponentModel
+Imports System.Threading.Tasks
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
 Imports Telerik.WinControls.UI.Localization
@@ -682,24 +683,24 @@ Public Class FrmTacheMain
         Close()
     End Sub
 
-    Private Sub TimerRefreshTaches_Tick(sender As Object, e As EventArgs) Handles TimerRefreshTaches.Tick
-        Dim chk As Integer
-        If Me.Enabled AndAlso Me.Cursor <> Cursors.WaitCursor Then
-            Try
-                TimerRefreshTaches.Stop()
-                'Console.WriteLine("---> Début timer " & Date.Now)
-                ' -- controle chk tache à traiter
-                chk = tacheDao.getAllTacheATraiterChk(lstFonctionChoisie, filterTache)
-                If chk <> chkATraite Then
-                    'Console.WriteLine("         .. refresh tache à traiter")
-                    refreshGridTacheATraiter(chk)
-                End If
-                'Console.WriteLine("---> Fin timer " & Date.Now)
-            Catch err As Exception
-            Finally
-                TimerRefreshTaches.Start()
-            End Try
-        End If
+    Private Async Sub TimerRefreshTaches_Tick(sender As Object, e As EventArgs) Handles TimerRefreshTaches.Tick
+        If Not (Me.Enabled AndAlso Me.Cursor <> Cursors.WaitCursor) Then Return
+        TimerRefreshTaches.Stop()
+        Try
+            ' -- controle chk tache à traiter, lu hors du thread de l'interface : la base
+            '    est distante et la fenêtre se figeait à chaque passage du timer
+            Dim fonctions As New List(Of Fonction)(lstFonctionChoisie)
+            Dim filtre = filterTache
+            Dim chk As Integer = Await Task.Run(Function() StandardDao.SansNouvelEssai(
+                Function() New TacheDao().GetAllTacheATraiterChk(fonctions, filtre)))
+            If IsDisposed Then Return
+            If chk <> chkATraite AndAlso Me.Enabled AndAlso Me.Cursor <> Cursors.WaitCursor Then
+                refreshGridTacheATraiter(chk)
+            End If
+        Catch err As Exception
+        Finally
+            If Not IsDisposed Then TimerRefreshTaches.Start()
+        End Try
     End Sub
 
     Private Sub RadChkNonAttribuee_CheckStateChanged(sender As Object, e As EventArgs) Handles RadChkNonAttribuee.CheckStateChanged

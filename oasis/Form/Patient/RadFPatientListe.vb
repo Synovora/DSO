@@ -2,6 +2,7 @@
 Imports Telerik.WinControls.UI.Localization
 Imports Oasis_Common
 Imports System.Configuration
+Imports System.Threading.Tasks
 
 Public Class RadFPatientListe
     Private privateUtilisateurConnecte As Utilisateur
@@ -123,51 +124,56 @@ Public Class RadFPatientListe
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = patientDataTable.Rows.Count - 1
         LblOccurrenceLue.Text = patientDataTable.Rows.Count & " occurrence(s) lue(s)"
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadPatientGridView.Rows.Add(iGrid)
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_id").Value = patientDataTable.Rows(i)("oa_patient_id")
-            Dim NIR As Long = Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), 0)
-            If NIR <> 0 Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = NIR
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = ""
-            End If
+        RadPatientGridView.BeginUpdate()
+        Try
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadPatientGridView.Rows.Add(iGrid)
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_id").Value = patientDataTable.Rows(i)("oa_patient_id")
+                Dim NIR As Long = Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), 0)
+                If NIR <> 0 Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = NIR
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = ""
+                End If
 
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_prenom").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_prenom"), "")
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_nom").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_nom"), "")
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_prenom").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_prenom"), "")
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nom").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_nom"), "")
 
-            Dim DateNaissance As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_naissance"), Nothing)
-            If DateNaissance <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = DateNaissance.ToString("dd/MM/yyyy")
-                RadPatientGridView.Rows(iGrid).Cells("age").Value = CalculAgeEnAnneeEtMoisString(DateNaissance)
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = ""
-                RadPatientGridView.Rows(iGrid).Cells("age").Value = ""
-            End If
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_lieu_naissance").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_lieu_naissance"), "")
+                Dim DateNaissance As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_naissance"), Nothing)
+                If DateNaissance <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = DateNaissance.ToString("dd/MM/yyyy")
+                    RadPatientGridView.Rows(iGrid).Cells("age").Value = CalculAgeEnAnneeEtMoisString(DateNaissance)
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = ""
+                    RadPatientGridView.Rows(iGrid).Cells("age").Value = ""
+                End If
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_lieu_naissance").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_lieu_naissance"), "")
 
-            Dim DateEntreeOasis As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_entree_oasis"), Nothing)
-            If DateEntreeOasis <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = DateEntreeOasis.ToString("dd/MM/yyyy")
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = ""
-            End If
+                Dim DateEntreeOasis As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_entree_oasis"), Nothing)
+                If DateEntreeOasis <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = DateEntreeOasis.ToString("dd/MM/yyyy")
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = ""
+                End If
 
-            Dim DateSortieOasis As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_sortie_oasis"), Nothing)
-            If DateSortieOasis <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = DateSortieOasis.ToString("dd/MM/yyyy")
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = ""
-            End If
+                Dim DateSortieOasis As Date = Coalesce(patientDataTable.Rows(i)("oa_patient_date_sortie_oasis"), Nothing)
+                If DateSortieOasis <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = DateSortieOasis.ToString("dd/MM/yyyy")
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = ""
+                End If
 
-            Dim SiteId As Long = Coalesce(patientDataTable.Rows(i)("oa_patient_site_id"), 0)
-            If SiteId <> 0 Then
-                RadPatientGridView.Rows(iGrid).Cells("site").Value = Environnement.Table_site.GetSiteDescription(SiteId)
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("site").Value = ""
-            End If
-        Next
+                Dim SiteId As Long = Coalesce(patientDataTable.Rows(i)("oa_patient_site_id"), 0)
+                If SiteId <> 0 Then
+                    RadPatientGridView.Rows(iGrid).Cells("site").Value = Environnement.Table_site.GetSiteDescription(SiteId)
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("site").Value = ""
+                End If
+            Next
+        Finally
+            RadPatientGridView.EndUpdate()
+        End Try
 
         'Positionnement du grid sur la première occurrence
         If RadPatientGridView.Rows.Count > 0 Then
@@ -197,6 +203,15 @@ Public Class RadFPatientListe
 
         If aRow <= maxRow And aRow > -1 Then
             TxtIdSelected.Text = RadPatientGridView.Rows(aRow).Cells("oa_patient_id").Value
+            'Les deux lectures du patient partent en même temps : un aller-retour d'attente au lieu de deux
+            Dim idPatient As Integer = CInt(TxtIdSelected.Text)
+            Dim aldLu = LectureParallele.Demarrer(Function() New AldDao().LireALD(idPatient))
+            Dim episodeLu = LectureParallele.Demarrer(Function() New EpisodeDao().GetEpisodeEnCoursByPatientId(idPatient))
+            Try
+                Task.WaitAll(aldLu, episodeLu)
+            Catch ex As AggregateException
+                'Une lecture en échec est refaite ci-dessous sur ce thread, qui peut proposer de réessayer
+            End Try
             If RadPatientGridView.Rows(aRow).Cells("oa_patient_nir").Value Is DBNull.Value Then
                 TxtNirSelected.Text = 0
             Else
@@ -243,11 +258,10 @@ Public Class RadFPatientListe
                 LblPatientSorti.Show()
             End If
 
-            If aldDao.IsPatientALD(TxtIdSelected.Text) Then
+            Dim ald = LectureParallele.Prendre(aldLu, Function() aldDao.LireALD(idPatient))
+            If ald.EnCours Then
                 LblPatientALD.Show()
-                Dim StringTooltip As String
-                Dim aldDao As New AldDao
-                StringTooltip = aldDao.DateFinALD(TxtIdSelected.Text)
+                Dim StringTooltip As String = ald.TexteDateFin
                 If StringTooltip <> "" Then
                     ToolTip.SetToolTip(LblPatientALD, StringTooltip)
                 End If
@@ -278,7 +292,7 @@ Public Class RadFPatientListe
                 Dim episodeDao As New EpisodeDao
                 Dim episode As Episode
                 Dim patientId As Integer = CInt(TxtIdSelected.Text)
-                episode = episodeDao.GetEpisodeEnCoursByPatientId(patientId)
+                episode = LectureParallele.Prendre(episodeLu, Function() episodeDao.GetEpisodeEnCoursByPatientId(patientId))
                 Dim BtnColor As New Color
                 BtnColor = RadBtnEpisode.BackColor
                 If episode.Id <> 0 Then

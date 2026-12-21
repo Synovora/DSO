@@ -230,33 +230,33 @@ Public Class RadFVaccinInfo
         End If
 
 
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+
         'Vérification de l'existence d'ALD
         LblALD.Hide()
-        ChargementToolTipAld()
+        ChargementToolTipAld(alertes.Ald)
 
         'Contre-indication
-        GetContreIndication()
+        GetContreIndication(alertes.ContreIndication)
 
         'Allergie
-        GetAllergie()
+        GetAllergie(alertes.Allergie)
         GetAllergieNonMedicamenteuse()
 
     End Sub
 
-    Private Sub ChargementToolTipAld()
-        Dim StringTooltip As String
-        Dim aldDao As New AldDao
-
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.PatientId)
+    Private Sub ChargementToolTipAld(Optional texte As String = Nothing)
+        Dim StringTooltip As String = If(texte, New AldDao().DateFinALD(Me.SelectedPatient.PatientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip.SetToolTip(LblALD, StringTooltip)
         End If
     End Sub
 
-    Private Sub GetAllergie()
+    Private Sub GetAllergie(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
             ListeDesMédicamentsDéclarésAllergiquesToolStripMenuItem.Enabled = False
@@ -278,9 +278,9 @@ Public Class RadFVaccinInfo
         End If
     End Sub
 
-    Private Sub GetContreIndication()
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId))
         If StringContreIndicationToolTip = "" Then
             LblContreIndication.Hide()
             ListeDesMédicamentsDéclarésContreindiquésToolStripMenuItem.Enabled = False

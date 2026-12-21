@@ -84,8 +84,9 @@ Public Class RadFMedicamentSelecteur
         LblPatientDateMaj.Text = SelectedPatient.PatientSyntheseDateMaj.ToString("dd/MM/yyyy")
 
         'Vérification de l'existence d'ALD
-        Dim aldDao As New AldDao
-        Dim StringALDTooltip As String = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+        Dim StringALDTooltip As String = alertes.Ald
         If StringALDTooltip = "" Then
             LblALD.Hide()
         Else
@@ -94,15 +95,15 @@ Public Class RadFMedicamentSelecteur
         End If
 
         'Contre-indication
-        GetContreIndication()
+        GetContreIndication(alertes.ContreIndication)
 
         'Allergie
-        GetAllergie()
+        GetAllergie(alertes.Allergie)
     End Sub
 
-    Private Sub GetContreIndication()
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId))
         If StringContreIndicationToolTip = "" Then
             lblContreIndication.Hide()
         Else
@@ -112,9 +113,9 @@ Public Class RadFMedicamentSelecteur
     End Sub
 
 
-    Private Sub GetAllergie()
+    Private Sub GetAllergie(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.patientId)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.patientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
         Else

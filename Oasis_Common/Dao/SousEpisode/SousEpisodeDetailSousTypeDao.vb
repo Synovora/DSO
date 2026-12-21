@@ -18,7 +18,7 @@ Public Class SousEpisodeDetailSousTypeDao
     ''' </summary>
     Public Function getLstSousEpisodeDetailSousTypeByEpisode(idEpisode As Long) As Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
         Dim parSousEpisode As New Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
-        Dim data As DataTable = getTable("AND SED.id_sous_episode IN (SELECT SE.id FROM oasis.oa_sous_episode SE WHERE SE.episode_id = @id) ", idEpisode)
+        Dim data As DataTable = getTableSousEpisodeDetailSousTypeByEpisode(idEpisode)
         For Each row As DataRow In data.Rows
             Dim detail = BuildBean(row)
             If Not parSousEpisode.ContainsKey(detail.IdSousEpisode) Then
@@ -27,6 +27,11 @@ Public Class SousEpisodeDetailSousTypeDao
             parSousEpisode(detail.IdSousEpisode).Add(detail)
         Next
         Return parSousEpisode
+    End Function
+
+    ''' <summary>Lignes de détail (avec leur libellé) de tous les sous-épisodes d'un épisode.</summary>
+    Public Function getTableSousEpisodeDetailSousTypeByEpisode(idEpisode As Long) As DataTable
+        Return getTable("AND SED.id_sous_episode IN (SELECT SE.id FROM oasis.oa_sous_episode SE WHERE SE.episode_id = @id) ", idEpisode)
     End Function
 
     Public Function getTableSousEpisodeDetailSousType(idSousEpisode As Long) As DataTable

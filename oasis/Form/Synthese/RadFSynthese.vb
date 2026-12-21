@@ -783,7 +783,8 @@ Public Class RadFSynthese
 
     'Traitement du changement d'ordre vertical
     Private Sub AntecedentModificationOrdre(NiveauAntecedentAOrdonner As Integer)
-
+        'Ordres collectés puis écrits en un seul aller-retour, au lieu d'un UPDATE par ligne
+        Dim ordres As New List(Of KeyValuePair(Of Integer, Integer))
         For i = 0 To iGridMax Step 1
             Dim ordreAffichage As Integer
             If RadAntecedentDataGridView.Rows(i).Cells("antecedentNiveau").Value = NiveauAntecedentAOrdonner Then
@@ -798,9 +799,10 @@ Public Class RadFSynthese
                         Exit Sub
                 End Select
                 Dim AntecedentId As Integer = CInt(RadAntecedentDataGridView.Rows(i).Cells("antecedentId").Value)
-                antecedentChangementOrdreDao.UpdateAntecedent(AntecedentId, ordreAffichage, NiveauAntecedentAOrdonner)
+                ordres.Add(New KeyValuePair(Of Integer, Integer)(AntecedentId, ordreAffichage))
             End If
         Next
+        antecedentChangementOrdreDao.UpdateOrdresAntecedents(ordres, NiveauAntecedentAOrdonner)
     End Sub
 
     'Traitement du déplacement horizontal des antécédents

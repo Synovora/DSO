@@ -106,6 +106,37 @@ Public Class AldDao
         Return StringRetour
     End Function
 
+    ''' <summary>
+    ''' IsPatientALD et DateFinALD en un seul aller-retour, pour la liste des patients
+    ''' où ils sont lus à chaque clic sur une ligne.
+    ''' </summary>
+    Public Function LireALD(patientId As Integer) As (EnCours As Boolean, TexteDateFin As String)
+        Using con As SqlConnection = GetConnection()
+            Using AldDataAdapter As New SqlDataAdapter(SqlAldValidesPatient(patientId), con)
+                Using AldDataTable As New DataTable()
+                    AldDataAdapter.Fill(AldDataTable)
+                    If Not ContientALDEnCours(AldDataTable, Date.Now) Then Return (False, "")
+                    Return (True, TexteDateFinALD(AldDataTable))
+                End Using
+            End Using
+        End Using
+    End Function
+
+    ''' <summary>
+    ''' Même règle que la requête de IsPatientALD, appliquée aux lignes de
+    ''' SqlAldValidesPatient : fin au 31/12/2999, ou au plus tard il y a 30 jours.
+    ''' </summary>
+    Friend Shared Function ContientALDEnCours(AldDataTable As DataTable, maintenant As Date) As Boolean
+        Dim DateMax As New Date(2999, 12, 31)
+        Dim DateValide As Date = maintenant.AddDays(-30).Date
+        For Each row As DataRow In AldDataTable.Rows
+            If row("oa_antecedent_ald_date_fin") Is DBNull.Value Then Continue For
+            Dim DateFin As Date = CDate(row("oa_antecedent_ald_date_fin")).Date
+            If DateFin = DateMax OrElse DateFin >= DateValide Then Return True
+        Next
+        Return False
+    End Function
+
     Public Function IsPatientALD(patientId As Integer) As Boolean
         Dim CodeRetour As Boolean = False
         Dim DateMax As New Date(2999, 12, 31, 0, 0, 0)

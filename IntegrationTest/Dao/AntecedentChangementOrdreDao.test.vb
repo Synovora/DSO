@@ -51,6 +51,29 @@
         Assert.AreEqual("1/0/0/20/0/0", PositionAntecedent(id))
     End Sub
 
+    ' --- UpdateOrdresAntecedents -------------------------------------------------
+
+    <TestMethod()> Public Sub UpdateOrdresAntecedents_EcritTousLesOrdresDuNiveauDemande()
+        Dim a = Place(1, 0, 0, 20, 0, 0)
+        Dim b = Place(1, 0, 0, 40, 0, 0)
+
+        Assert.IsTrue(dao.UpdateOrdresAntecedents(New List(Of KeyValuePair(Of Integer, Integer)) From {
+            New KeyValuePair(Of Integer, Integer)(CInt(a), 70),
+            New KeyValuePair(Of Integer, Integer)(CInt(b), 10)}, 1))
+
+        Assert.AreEqual("1/0/0/70/0/0", PositionAntecedent(a))
+        Assert.AreEqual("1/0/0/10/0/0", PositionAntecedent(b))
+    End Sub
+
+    <TestMethod()> Public Sub UpdateOrdresAntecedents_NiveauInconnu_RenvoieFauxSansRienChanger()
+        Dim a = Place(1, 0, 0, 20, 0, 0)
+
+        Assert.IsFalse(dao.UpdateOrdresAntecedents(New List(Of KeyValuePair(Of Integer, Integer)) From {
+            New KeyValuePair(Of Integer, Integer)(CInt(a), 70)}, 4))
+
+        Assert.AreEqual("1/0/0/20/0/0", PositionAntecedent(a))
+    End Sub
+
     ' --- AntecedentReorganisationOrdre -------------------------------------------
 
     <TestMethod()> Public Sub Monter_Niveau1_RenumeroteEtEntraineLesDescendants()

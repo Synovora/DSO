@@ -28,8 +28,8 @@ Public Class RadFOrdonnanceListe
                 Dim AuteurNom = ""
                 If ordonnance.UtilisateurCreation <> 0 Then
                     Dim auteur As Utilisateur
-                    Dim userDao As New UserDao
-                    auteur = userDao.GetUserById(ordonnance.UtilisateurCreation)
+                    'Auteur lu une fois par session, pas une fois par ligne
+                    auteur = CacheUtilisateur.Lire(ordonnance.UtilisateurCreation)
                     'UtilisateurDao.SetUtilisateur(auteur, AuteurId)
                     AuteurNom = auteur.UtilisateurPrenom & " " & auteur.UtilisateurNom
                 End If

@@ -112,9 +112,11 @@ Public Class RadFOrdonnanceListeDetail
             RadBtnAjoutLigne.Hide()
         End If
 
-        ChargementEtatCivil()
-        GetAllergie()
-        GetContreIndication()
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = patientDao.GetAlertesPatient(SelectedPatient.PatientId)
+        ChargementEtatCivil(alertes.Ald)
+        GetAllergie(alertes.Allergie)
+        GetContreIndication(alertes.ContreIndication)
         ChargementOrdonnance()
         ChargementOrdonnanceDetail()
     End Sub
@@ -332,7 +334,7 @@ Public Class RadFOrdonnanceListeDetail
         End If
     End Sub
 
-    Private Sub ChargementEtatCivil()
+    Private Sub ChargementEtatCivil(Optional texteAld As String = Nothing)
         LblPatientNIR.Text = SelectedPatient.PatientNir
         LblPatientPrenom.Text = SelectedPatient.PatientPrenom
         LblPatientNom.Text = SelectedPatient.PatientNom
@@ -359,16 +361,15 @@ Public Class RadFOrdonnanceListeDetail
         'Vérification de l'existence d'ALD
         LblALD.Hide()
         Dim StringTooltip As String
-        Dim aldDao As New AldDao
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        StringTooltip = If(texteAld, New AldDao().DateFinALD(Me.SelectedPatient.patientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip.SetToolTip(LblALD, StringTooltip)
         End If
     End Sub
 
-    Private Sub GetAllergie()
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.patientId)
+    Private Sub GetAllergie(Optional texte As String = Nothing)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.patientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
         Else
@@ -377,8 +378,8 @@ Public Class RadFOrdonnanceListeDetail
         End If
     End Sub
 
-    Private Sub GetContreIndication()
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId)
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId))
         If StringContreIndicationToolTip = "" Then
             lblContreIndication.Hide()
         Else

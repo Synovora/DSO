@@ -1686,7 +1686,7 @@ Public Class RadFEpisodeDetail
                 Dim UtilisateurCreation As Utilisateur = Nothing
                 Dim auteurId As Long = ObservationSpe.Rows(i)("user_id")
                 If Not auteursLus.TryGetValue(auteurId, UtilisateurCreation) Then
-                    UtilisateurCreation = userDao.GetUserById(auteurId)
+                    UtilisateurCreation = CacheUtilisateur.Lire(auteurId)
                     auteursLus(auteurId) = UtilisateurCreation
                 End If
                 'SetUtilisateur(UtilisateurCreation, ObservationSpe.Rows(i)("user_id"))
@@ -3197,7 +3197,8 @@ Public Class RadFEpisodeDetail
 
     'Traitement du changement d'ordre vertical
     Private Sub AntecedentModificationOrdre(NiveauAntecedentAOrdonner As Integer)
-
+        'Ordres collectés puis écrits en un seul aller-retour, au lieu d'un UPDATE par ligne
+        Dim ordres As New List(Of KeyValuePair(Of Integer, Integer))
         For i = 0 To iGridMax Step 1
             Dim ordreAffichage As Integer
             If RadAntecedentDataGridView.Rows(i).Cells("antecedentNiveau").Value = NiveauAntecedentAOrdonner Then
@@ -3212,9 +3213,10 @@ Public Class RadFEpisodeDetail
                         Exit Sub
                 End Select
                 Dim AntecedentId As Integer = CInt(RadAntecedentDataGridView.Rows(i).Cells("antecedentId").Value)
-                antecedentChangementOrdreDao.UpdateAntecedent(AntecedentId, ordreAffichage, NiveauAntecedentAOrdonner)
+                ordres.Add(New KeyValuePair(Of Integer, Integer)(AntecedentId, ordreAffichage))
             End If
         Next
+        antecedentChangementOrdreDao.UpdateOrdresAntecedents(ordres, NiveauAntecedentAOrdonner)
     End Sub
 
     'Modifier l'ordre d'un antécédent

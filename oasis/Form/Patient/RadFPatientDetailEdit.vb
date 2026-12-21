@@ -890,8 +890,8 @@ Public Class RadFPatientDetailEdit
             Auteur = ""
             If dt.Rows(i)("oa_patient_note_utilisateur_creation") IsNot DBNull.Value Then
                 If dt.Rows(i)("oa_patient_note_utilisateur_creation") <> 0 Then
-                    Dim userDao As New UserDao
-                    utilisateurHisto = userDao.GetUserById(dt.Rows(i)("oa_patient_note_utilisateur_creation"))
+                    'Auteur lu une fois par session, pas une fois par ligne
+                    utilisateurHisto = CacheUtilisateur.Lire(dt.Rows(i)("oa_patient_note_utilisateur_creation"))
                     Auteur = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
                 End If
             End If

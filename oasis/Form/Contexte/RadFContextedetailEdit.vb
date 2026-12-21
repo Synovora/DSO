@@ -550,7 +550,7 @@ Public Class RadFContextedetailEdit
         LblUtilisateurCreation.Text = ""
         If contexteRead.UserCreation <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(contexteRead.UserCreation)
+            utilisateurHisto = CacheUtilisateur.Lire(contexteRead.UserCreation)
             'SetUtilisateur(utilisateurHisto, contexteRead.UserCreation)
             LblUtilisateurCreation.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else
@@ -570,7 +570,7 @@ Public Class RadFContextedetailEdit
         LblUtilisateurModification.Text = ""
         If contexteRead.UserModification <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(contexteRead.UserModification)
+            utilisateurHisto = CacheUtilisateur.Lire(contexteRead.UserModification)
             'SetUtilisateur(utilisateurHisto, contexteRead.UserModification)
             LblUtilisateurModification.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else

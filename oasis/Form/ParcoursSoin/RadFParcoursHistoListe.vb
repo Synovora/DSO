@@ -142,8 +142,8 @@ Public Class RadFParcoursHistoListe
 
             'Utilisateur
             Dim UtilisateurId As Integer = parcoursHistoDataTable.Rows(i)("oa_parcours_histo_user_historisation")
-            Dim userDao As New UserDao
-            UtilisateurHisto = userDao.GetUserById(UtilisateurId)
+            'Auteur lu une fois par session, pas une fois par ligne
+            UtilisateurHisto = CacheUtilisateur.Lire(UtilisateurId)
             'SetUtilisateur(UtilisateurHisto, UtilisateurId)
             RadParcoursDataGridView.Rows(iGrid).Cells("histoUtilisateur").Value = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
 

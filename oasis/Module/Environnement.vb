@@ -334,6 +334,37 @@ Module Environnement
         End Function
     End Class
 
+    '=======================================================================================================================
+    'Cache de session : auteurs affichés dans les listes et historiques
+    '=======================================================================================================================
+    ''' <summary>
+    ''' Les historiques et listes affichent l'auteur de chaque ligne : lire
+    ''' l'utilisateur ligne par ligne coûtait un aller-retour vers la base distante
+    ''' par ligne, alors que ce sont presque toujours les mêmes quelques personnes.
+    ''' Chaque utilisateur n'est lu qu'une fois par session ; un nom modifié en base
+    ''' est vu au prochain lancement d'Oasis.
+    '''
+    ''' Réservé à l'affichage : les droits et le profil de l'utilisateur connecté se
+    ''' lisent toujours en base.
+    ''' </summary>
+    Public NotInheritable Class CacheUtilisateur
+        Private Shared ReadOnly _lus As New Dictionary(Of Long, Utilisateur)
+
+        Private Sub New()
+        End Sub
+
+        Public Shared Function Lire(utilisateurId As Long) As Utilisateur
+            SyncLock _lus
+                Dim utilisateur As Utilisateur = Nothing
+                If Not _lus.TryGetValue(utilisateurId, utilisateur) Then
+                    utilisateur = New UserDao().GetUserById(utilisateurId)
+                    _lus(utilisateurId) = utilisateur
+                End If
+                Return utilisateur
+            End SyncLock
+        End Function
+    End Class
+
 
 
 End Module
