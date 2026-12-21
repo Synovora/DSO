@@ -12,7 +12,7 @@ fichier d'environnement, plages du pare-feu, choix de la variante) vit dans un m
 testé avec Pester. Les deux scripts ne font qu'enchaîner les étapes. La CI construit l'image, puis
 déroule installation, mise à jour et retour arrière de bout en bout sur un runner Windows.
 
-**Technologies :** .NET Framework 4.7.2, IIS, `mcr.microsoft.com/dotnet/framework/aspnet:4.8`,
+**Technologies :** .NET Framework 4.7.2, IIS, `mcr.microsoft.com/dotnet/framework/aspnet:4.8.1`,
 Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout), Pester 5,
 `sqlcmd`, GitHub Actions, GitHub Container Registry.
 
@@ -185,7 +185,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
   --build-arg VARIANTE=<variante> -t <etiquette>` avec ce dossier comme contexte de publication.
   Le script échoue si le `Web.config` publié contient autre chose que les valeurs de remplacement
   (`DB_PASSWORD_WEB`, `DB_PASSWORD_CLIENT`, `SQLSERVER_HOST`) aux emplacements des secrets.
-- [ ] **Étape 2 : `Dockerfile`.** `ARG VARIANTE` ; `FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8-windowsservercore-${VARIANTE}` ;
+- [ ] **Étape 2 : `Dockerfile`.** `ARG VARIANTE` ; `FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8.1-windowsservercore-${VARIANTE}` ;
   vider puis remplir `C:\inetpub\wwwroot` avec la publication ; `ENV FileUploadLocation=C:\oasis\upload` ;
   `EXPOSE 443` ; `ENTRYPOINT` sur `Demarrer.ps1`.
 - [ ] **Étape 3 : `Demarrer.ps1`.** Dans l'ordre, en s'arrêtant au premier échec avec un message

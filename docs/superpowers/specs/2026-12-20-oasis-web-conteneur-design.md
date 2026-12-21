@@ -108,7 +108,7 @@ son coût.
 
 ### L'image
 
-- `docker/oasis-web/Dockerfile` à partir de `mcr.microsoft.com/dotnet/framework/aspnet:4.8`, en
+- `docker/oasis-web/Dockerfile` à partir de `mcr.microsoft.com/dotnet/framework/aspnet:4.8.1`, en
   deux variantes : `-windowsservercore-ltsc2022` (Windows Server 2022) et `-ltsc2025` (Windows
   Server 2025), construites sur les runners `windows-2022` et `windows-2025`. Windows Server 2019
   n'est pas pris en charge : GitHub ne fournit plus de runner pour le construire. Choix du
