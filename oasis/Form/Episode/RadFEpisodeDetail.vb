@@ -174,6 +174,7 @@ Public Class RadFEpisodeDetail
             Exit Sub
         End If
 
+        Dim mesureLoad = MesureChargement.Demarrer("RadFEpisodeDetail.Load")
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Color.DarkBlue
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
@@ -190,7 +191,9 @@ Public Class RadFEpisodeDetail
         action.Fonction = ActionDao.EnumFonctionCode.EPISODE
         action.FonctionId = Me.SelectedEpisodeId
         action.Action = "Accès épisode patient n° " & SelectedEpisodeId
-        actiondao.CreationAction(action)
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.TraceOaAction")
+            actiondao.CreationAction(action)
+        End Using
 
         RadBtnUp.Text = Char.ConvertFromUtf32(8593)
         RadBtnDown.Text = Char.ConvertFromUtf32(8595)
@@ -260,6 +263,7 @@ Public Class RadFEpisodeDetail
         RefreshButtonSousEpisodeProperties()
 
         Cursor.Current = Cursors.Default
+        mesureLoad.Dispose()
     End Sub
 
 
@@ -391,6 +395,12 @@ Public Class RadFEpisodeDetail
     '=========================================================
 
     Private Sub ChargementEtatCivil()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEtatCivil")
+            ChargementEtatCivilCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementEtatCivilCorps()
         LblPatientNIR.Text = Me.SelectedPatient.PatientNir
         LblPatientPrenom.Text = Me.SelectedPatient.PatientPrenom
         LblPatientNom.Text = Me.SelectedPatient.PatientNom
@@ -448,6 +458,12 @@ Public Class RadFEpisodeDetail
 
     'Caractéristiques épisode
     Private Sub ChargementCaracteristiquesEpisode()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementCaracteristiquesEpisode")
+            ChargementCaracteristiquesEpisodeCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementCaracteristiquesEpisodeCorps()
         episode = episodeDao.GetEpisodeById(Me.SelectedEpisodeId)
 
         If episode.Type = Episode.EnumTypeEpisode.VIRTUEL.ToString Then
@@ -490,6 +506,12 @@ Public Class RadFEpisodeDetail
 
 
     Private Sub ChargementEtatEpisode()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEtatEpisode")
+            ChargementEtatEpisodeCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementEtatEpisodeCorps()
         Dim DateValidationOrdonnance As Date = Nothing
         Dim DateCreationOrdonnance As Date = Nothing
         Dim dt As List(Of Ordonnance)
@@ -637,6 +659,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement des paramètres
     Private Sub ChargementParametres()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementParametres")
+            ChargementParametresCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementParametresCorps()
         Dim ValeurParametreNonSaisieGlobal As Boolean = False
         Dim parmDataTable As DataTable
         parmDataTable = episodeParametreDao.getAllParametreEpisodeByEpisodeId(SelectedEpisodeId)
@@ -908,6 +936,12 @@ Public Class RadFEpisodeDetail
     '=== Sous-épisodes
     '====================================================================================================================================
     Private Sub ChargementSousEpisode()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementSousEpisode")
+            ChargementSousEpisodeCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementSousEpisodeCorps()
         RadGridViewSousEpisode.Rows.Clear()
 
         Dim sousEpisodeList = sousEpisodeDao.GetLstSousEpisode(SelectedEpisodeId, , True)
@@ -1075,6 +1109,12 @@ Public Class RadFEpisodeDetail
     '=== Observations spécifiques
     '====================================================================================================================================
     Private Sub ChargementObservationSpecifique()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementObservationSpecifique")
+            ChargementObservationSpecifiqueCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementObservationSpecifiqueCorps()
         ControleProtocoleAiguExiste = False
         ControleActeParamedicalExiste = False
         ChargementEpisodeActesParamedicauxParamedical()
@@ -1089,6 +1129,12 @@ Public Class RadFEpisodeDetail
     '=========================================================
     'Chargement des actes paramédicaux associés à l'épisode
     Private Sub ChargementEpisodeActesParamedicauxParamedical(Optional Index As Integer = -1)
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEpisodeActesParamedicauxParamedical")
+            ChargementEpisodeActesParamedicauxParamedicalCorps(Index)
+        End Using
+    End Sub
+
+    Private Sub ChargementEpisodeActesParamedicauxParamedicalCorps(Optional Index As Integer = -1)
         FinChargementActesParamedicauxParamedical = False
         Dim acteParamedicalDataTable As DataTable
         acteParamedicalDataTable = episodeActeParamedicalDao.getAllEpisodeActeParamedicalByEpisodeId(SelectedEpisodeId, ProfilDao.EnumProfilType.PARAMEDICAL.ToString)
@@ -1366,6 +1412,12 @@ Public Class RadFEpisodeDetail
     '=========================================================
     'Chargement des actes paramédicaux associés à l'épisode
     Private Sub ChargementEpisodeActesParamedicauxMedical()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEpisodeActesParamedicauxMedical")
+            ChargementEpisodeActesParamedicauxMedicalCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementEpisodeActesParamedicauxMedicalCorps()
         FinChargementActesParamedicauxMedical = False
         Dim acteParamedicalDataTable As DataTable
         acteParamedicalDataTable = episodeActeParamedicalDao.getAllEpisodeActeParamedicalByEpisodeId(SelectedEpisodeId, ProfilDao.EnumProfilType.MEDICAL.ToString)
@@ -1533,6 +1585,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement des observations libres associés à l'épisode
     Private Sub ChargementObservationLibre()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementObservationLibre")
+            ChargementObservationLibreCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementObservationLibreCorps()
         Dim episodeObservationDao As New EpisodeObservationDao
         Dim ObservationSpe As DataTable
         ObservationSpe = episodeObservationDao.GetEpisodeObservationLibreByEpisode(Me.SelectedEpisodeId)
@@ -1712,6 +1770,12 @@ Public Class RadFEpisodeDetail
 
     'Affichage Workflow
     Private Sub ChargementAffichageBlocWorkflow()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementAffichageBlocWorkflow")
+            ChargementAffichageBlocWorkflowCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementAffichageBlocWorkflowCorps()
         'Identifier si Workflow en cours
         LblPriorité.Hide()
         tache = tacheDao.GetDemandeEnCoursByEpisode(SelectedEpisodeId)
@@ -2001,6 +2065,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement conclusion médicale et paramédicale 
     Private Sub ChargementConclusion()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementConclusion")
+            ChargementConclusionCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementConclusionCorps()
         ChargementConclusionEnCours = True
         'ControleTypeConclusionParamedicaleSurDemandeAvis()
 
@@ -2132,6 +2202,12 @@ Public Class RadFEpisodeDetail
     '======================================================
     'Chargement Contexte conclusion médicale
     Private Sub ChargementEpisodeContexteConclusion()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEpisodeContexteConclusion")
+            ChargementEpisodeContexteConclusionCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementEpisodeContexteConclusionCorps()
         Dim AfficheDateModification, diagnostic, categorieContexte As String
 
         Dim episodeContexteDt As DataTable
@@ -2639,6 +2715,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement de la Grid
     Private Sub ChargementAntecedent()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementAntecedent")
+            ChargementAntecedentCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementAntecedentCorps()
         Dim antecedentDataTable As DataTable
         Dim antecedentDao As AntecedentDao = New AntecedentDao
 
@@ -3207,6 +3289,12 @@ Public Class RadFEpisodeDetail
     End Sub
 
     Private Sub ChargementAntecedentAvecPositionnementCurseur()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementAntecedentAvecPositionnementCurseur")
+            ChargementAntecedentAvecPositionnementCurseurCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementAntecedentAvecPositionnementCurseurCorps()
         ChargementAntecedent()
         If IndexAntecedentADeplacer <> 0 AndAlso IndexAntecedentADeplacer <= iGridMax Then
             Me.RadAntecedentDataGridView.Rows(IndexAntecedentADeplacer).IsCurrent = True
@@ -3307,6 +3395,12 @@ Public Class RadFEpisodeDetail
     End Sub
 
     Private Sub ChargementToolTipAld()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementToolTipAld")
+            ChargementToolTipAldCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementToolTipAldCorps()
         Dim StringTooltip As String
         Dim aldDao As New AldDao
         StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.PatientId)
@@ -3329,6 +3423,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement de la Grid
     Private Sub ChargementTraitement()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementTraitement")
+            ChargementTraitementCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementTraitementCorps()
         Dim traitementDataTable As DataTable
         Dim traitementDao As TraitementDao = New TraitementDao
 
@@ -4059,6 +4159,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement de la Grid
     Private Sub ChargementParcoursDeSoin()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementParcoursDeSoin")
+            ChargementParcoursDeSoinCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementParcoursDeSoinCorps()
         RadParcoursDataGridView.Rows.Clear()
 
         Dim ParcoursDataTable As DataTable
@@ -4379,6 +4485,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement de la Grid
     Private Sub ChargementContexte()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementContexte")
+            ChargementContexteCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementContexteCorps()
         Dim contexteDataTable As DataTable
         Dim antecedentDao As AntecedentDao = New AntecedentDao
 
@@ -4663,6 +4775,12 @@ Public Class RadFEpisodeDetail
 
     'Chargement de la Grid
     Private Sub ChargementPPS()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementPPS")
+            ChargementPPSCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementPPSCorps()
         Dim PPSDataTable As DataTable
         Dim PPSDao As PpsDao = New PpsDao
 
@@ -5224,6 +5342,12 @@ Public Class RadFEpisodeDetail
     End Sub
 
     Private Sub ChargementParametreApplication()
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementParametreApplication")
+            ChargementParametreApplicationCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementParametreApplicationCorps()
         'Récupération du nom de l'organisation dans les paramètres de l'application
         Dim LongueurStringAllergieString As String = ConfigurationManager.AppSettings("longueurStringAllergie")
         If IsNumeric(LongueurStringAllergieString) Then

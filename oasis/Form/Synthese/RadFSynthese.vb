@@ -82,6 +82,7 @@ Public Class RadFSynthese
     Dim antecedentIdADeplacer, IndexAntecedentADeplacer As Integer
 
     Private Sub RadFSynthese_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Dim mesureLoad = MesureChargement.Demarrer("RadFSynthese.Load")
         'Contrôle d'accès aux écran Synthèse, épisode et ligne de vie
         ControleAccesForm.AddFormToControl(EnumForm.SYNTHESE.ToString)
 
@@ -106,7 +107,9 @@ Public Class RadFSynthese
             .Fonction = ActionDao.EnumFonctionCode.SYNTHESE,
             .FonctionId = 0
         }
-        actiondao.CreationAction(action)
+        Using MesureChargement.Demarrer("RadFSynthese.TraceOaAction")
+            actiondao.CreationAction(action)
+        End Using
 
         AfficheTitleForm(Me, "Synthèse patient", userLog)
 
@@ -122,9 +125,16 @@ Public Class RadFSynthese
         ChargementContexte()
         ChargementPPS()
         ControleExistenceEpisode()
+        mesureLoad.Dispose()
     End Sub
 
     Private Sub ChargementParametreApplication()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementParametreApplication")
+            ChargementParametreApplicationCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementParametreApplicationCorps()
         'Récupération du nom de l'organisation dans les paramètres de l'application
         Dim LongueurStringAllergieString As String = ConfigurationManager.AppSettings("longueurStringAllergie")
         If IsNumeric(LongueurStringAllergieString) Then
@@ -161,6 +171,12 @@ Public Class RadFSynthese
 
     'Chargement des données dans les labels dédiés
     Private Sub ChargementEtatCivil()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementEtatCivil")
+            ChargementEtatCivilCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementEtatCivilCorps()
         LblPatientNIR.Text = SelectedPatient.PatientNir
         LblPatientPrenom.Text = SelectedPatient.PatientPrenom
         LblPatientNom.Text = SelectedPatient.PatientNom
@@ -261,6 +277,12 @@ Public Class RadFSynthese
 
     'Chargement de la Grid
     Private Sub ChargementAntecedent()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementAntecedent")
+            ChargementAntecedentCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementAntecedentCorps()
         RadAntecedentDataGridView.Rows.Clear()
 
         Dim antecedentDataTable As DataTable
@@ -848,6 +870,12 @@ Public Class RadFSynthese
     End Sub
 
     Private Sub ChargementAntecedentAvecPositionnementCurseur()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementAntecedentAvecPositionnementCurseur")
+            ChargementAntecedentAvecPositionnementCurseurCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementAntecedentAvecPositionnementCurseurCorps()
         ChargementAntecedent()
         If IndexAntecedentADeplacer <> 0 AndAlso IndexAntecedentADeplacer <= iGridMax Then
             Me.RadAntecedentDataGridView.Rows(IndexAntecedentADeplacer).IsCurrent = True
@@ -949,6 +977,12 @@ Public Class RadFSynthese
     End Sub
 
     Private Sub ChargementToolTipAld()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementToolTipAld")
+            ChargementToolTipAldCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementToolTipAldCorps()
         Dim StringTooltip As String
         Dim aldDao As New AldDao
 
@@ -972,6 +1006,12 @@ Public Class RadFSynthese
 
     'Chargement de la Grid
     Private Sub ChargementTraitement()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementTraitement")
+            ChargementTraitementCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementTraitementCorps()
         RadTraitementDataGridView.Rows.Clear()
 
         Dim traitementDataTable As DataTable
@@ -1621,6 +1661,12 @@ Public Class RadFSynthese
 
     'Chargement de la Grid
     Private Sub ChargementParcoursDeSoin()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementParcoursDeSoin")
+            ChargementParcoursDeSoinCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementParcoursDeSoinCorps()
         RadParcoursDataGridView.Rows.Clear()
 
         Dim ParcoursDataTable As DataTable
@@ -1938,6 +1984,12 @@ Public Class RadFSynthese
 
     'Chargement de la Grid
     Private Sub ChargementContexte()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementContexte")
+            ChargementContexteCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementContexteCorps()
         RadContexteDataGridView.Rows.Clear()
 
         Dim contexteDataTable As DataTable
@@ -2204,6 +2256,12 @@ Public Class RadFSynthese
 
     'Chargement de la Grid
     Private Sub ChargementPPS()
+        Using MesureChargement.Demarrer("RadFSynthese.ChargementPPS")
+            ChargementPPSCorps()
+        End Using
+    End Sub
+
+    Private Sub ChargementPPSCorps()
         RadPPSDataGridView.Rows.Clear()
 
         Dim PPSDataTable As DataTable

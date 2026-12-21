@@ -1,6 +1,7 @@
 ﻿Imports System.Configuration
 Imports System.Reflection
 Imports System.Data.SqlClient
+Imports System.Threading
 
 Public MustInherit Class StandardDao
 
@@ -15,11 +16,25 @@ Public MustInherit Class StandardDao
     ''' </summary>
     Public Shared Property DemanderNouvelEssaiConnexion As Func(Of String, Boolean) = Nothing
 
+    Private Shared _nombreConnexions As Integer
+
+    ''' <summary>
+    ''' Nombre de connexions ouvertes par GetConnection depuis le démarrage du
+    ''' processus. Sert aux mesures de MesureChargement (instrumentation des
+    ''' performances) : seule la différence entre deux lectures a un sens.
+    ''' </summary>
+    Public Shared ReadOnly Property NombreConnexions As Integer
+        Get
+            Return Volatile.Read(_nombreConnexions)
+        End Get
+    End Property
+
     Protected Function GetConnection() As SqlConnection
         Do
             Dim conn As SqlConnection = New SqlConnection(GetConnectionStringOasis())
             Try
                 conn.Open()
+                Interlocked.Increment(_nombreConnexions)
                 Return conn
             Catch e As Exception
                 conn.Dispose()
