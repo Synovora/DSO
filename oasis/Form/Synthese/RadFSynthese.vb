@@ -103,19 +103,23 @@ Public Class RadFSynthese
         ecranChargement = New EcranChargement(Me, "Chargement de la synthèse", NombreEtapesChargement)
     End Sub
 
-    Const NombreEtapesChargement As Integer = 8
+    Const NombreEtapesChargement As Integer = 8   'plus une par lecture parallèle (AjouterEtapes)
     Dim ecranChargement As EcranChargement
+    'Vide hors du chargement initial : les Chargement* lisent alors directement la base
+    Dim precharge As New PrechargementSynthese
 
-    Private Sub RadFSynthese_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+    Private Async Sub RadFSynthese_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
         If ecranChargement Is Nothing OrElse Not ecranChargement.EnCours Then Return
         Try
-            ChargementEcran(ecranChargement)
+            'Reprise sur le thread de l'interface : la suite remplit les contrôles
+            Await ChargementEcranAsync(ecranChargement).ConfigureAwait(True)
         Catch ex As Exception
             'Une synthèse à moitié chargée ne doit pas rester modifiable
             ecranChargement.Dispose()
             MessageBox.Show("Le chargement de la synthèse a échoué : " & ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Close()
         Finally
+            precharge = New PrechargementSynthese
             ecranChargement.Dispose()
         End Try
     End Sub
@@ -128,7 +132,7 @@ Public Class RadFSynthese
         End If
     End Sub
 
-    Private Sub ChargementEcran(ecran As EcranChargement)
+    Private Async Function ChargementEcranAsync(ecran As EcranChargement) As Task
         Dim mesureLoad = MesureChargement.Demarrer("RadFSynthese.Chargement")
         ecran.Etape("Ouverture de la synthèse")
         Dim actiondao As New ActionDao
@@ -150,6 +154,15 @@ Public Class RadFSynthese
         ChargementParametreApplication()
         MesureChargement.Executer("RadFSynthese.InitZones", AddressOf InitZones)
         MesureChargement.Executer("RadFSynthese.GestionDroitsAcces", AddressOf GestionDroitsAcces)
+
+        'Toutes les lectures de la synthèse en parallèle, une fois les filtres réglés
+        '(InitZones). La fenêtre reste fluide ; la barre avance à chaque lecture finie.
+        Using MesureChargement.Demarrer("RadFSynthese.LecturesParalleles")
+            precharge = PrechargementSynthese.Lancer(SelectedPatient.PatientId, RadChkPublie.Checked,
+                                                     RadChkParPriorite.Checked, RadChkContextePublie.Checked)
+            Await LectureParallele.AttendreAsync(precharge.Lectures(), ecran, "Lecture des données du patient").ConfigureAwait(True)
+        End Using
+
         ecran.Etape("Informations patient")
         ChargementEtatCivil()
         ecran.Etape("Antécédents")
@@ -165,7 +178,7 @@ Public Class RadFSynthese
         ecran.Etape("Épisode en cours")
         MesureChargement.Executer("RadFSynthese.ControleExistenceEpisode", AddressOf ControleExistenceEpisode)
         mesureLoad.Dispose()
-    End Sub
+    End Function
 
     Private Sub ChargementParametreApplication()
         Using MesureChargement.Demarrer("RadFSynthese.ChargementParametreApplication")
@@ -187,7 +200,7 @@ Public Class RadFSynthese
     Private Sub ControleExistenceEpisode()
         Dim episodeDao As New EpisodeDao
         Dim episode As Episode
-        episode = episodeDao.GetEpisodeEnCoursByPatientId(Me.SelectedPatient.PatientId)
+        episode = LectureParallele.Prendre(precharge.EpisodeEnCours, Function() episodeDao.GetEpisodeEnCoursByPatientId(Me.SelectedPatient.PatientId))
         Dim BtnColor As New Color
         BtnColor = RadBtnEpisode.BackColor
 
@@ -236,7 +249,7 @@ Public Class RadFSynthese
 
         'ALD, contre-indications et allergies lues en un seul aller-retour
         LblALD.Hide()
-        Dim alertes = New PatientDao().GetAlertesPatient(SelectedPatient.PatientId)
+        Dim alertes = LectureParallele.Prendre(precharge.Alertes, Function() New PatientDao().GetAlertesPatient(SelectedPatient.PatientId))
         AfficherToolTipAld(alertes.Ald)
         AfficherContreIndication(alertes.ContreIndication)
         AfficherAllergie(alertes.Allergie)
@@ -329,19 +342,8 @@ Public Class RadFSynthese
 
         Dim antecedentDataTable As DataTable
         Dim antecedentDao As AntecedentDao = New AntecedentDao
-        If RadChkPublie.Checked = True Then
-            If RadChkParPriorite.Checked = True Then
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, True)
-            Else
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, False)
-            End If
-        Else
-            If RadChkParPriorite.Checked = True Then
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, True)
-            Else
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, False)
-            End If
-        End If
+        antecedentDataTable = LectureParallele.Prendre(precharge.Antecedents,
+            Function() antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, RadChkPublie.Checked, RadChkParPriorite.Checked))
 
         'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
         Dim i As Integer
@@ -1065,7 +1067,7 @@ Public Class RadFSynthese
 
         Dim traitementDataTable As DataTable
         Dim traitementDao As TraitementDao = New TraitementDao
-        traitementDataTable = traitementDao.GetTraitementEnCoursbyPatient(Me.SelectedPatient.PatientId)
+        traitementDataTable = LectureParallele.Prendre(precharge.TraitementsEnCours, Function() traitementDao.GetTraitementEnCoursbyPatient(Me.SelectedPatient.PatientId))
 
         'Ajout d'une colonne 'oa_traitement_posologie' dans le DataTable de traitement
         traitementDataTable.Columns.Add("oa_traitement_posologie", Type.GetType("System.String"))
@@ -1329,7 +1331,7 @@ Public Class RadFSynthese
         Dim DateArretString, TraitementArretString, TraitementArretMedicament, TraitementArretCommentaire As String
         Dim DateArret As Date
         Dim traitementArretDatatable As DataTable
-        traitementArretDatatable = traitementDao.GetAllTraitementArreteByPatient(Me.SelectedPatient.PatientId)
+        traitementArretDatatable = LectureParallele.Prendre(precharge.TraitementsArretes, Function() traitementDao.GetAllTraitementArreteByPatient(Me.SelectedPatient.PatientId))
         rowCount = traitementArretDatatable.Rows.Count - 1
         For i = 0 To rowCount Step 1
             isTraitementArret = True
@@ -1730,7 +1732,7 @@ Public Class RadFSynthese
         Dim SousCategorie, SpecialiteId As Integer
         Dim IntervenantOasis As Boolean
 
-        ParcoursDataTable = parcoursDao.GetAllParcoursbyPatient(SelectedPatient.PatientId)
+        ParcoursDataTable = LectureParallele.Prendre(precharge.Parcours, Function() parcoursDao.GetAllParcoursbyPatient(SelectedPatient.PatientId))
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = ParcoursDataTable.Rows.Count - 1
@@ -2055,11 +2057,8 @@ Public Class RadFSynthese
 
         Dim contexteDataTable As DataTable
         Dim antecedentDao As AntecedentDao = New AntecedentDao
-        If RadChkContextePublie.Checked = True Then
-            contexteDataTable = antecedentDao.GetContextebyPatient(SelectedPatient.PatientId, True)
-        Else
-            contexteDataTable = antecedentDao.GetContextebyPatient(SelectedPatient.PatientId, False)
-        End If
+        contexteDataTable = LectureParallele.Prendre(precharge.Contextes,
+            Function() antecedentDao.GetContextebyPatient(SelectedPatient.PatientId, RadChkContextePublie.Checked))
 
         'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
         Dim i As Integer
@@ -2327,7 +2326,7 @@ Public Class RadFSynthese
 
         Dim PPSDataTable As DataTable
         Dim PPSDao As PpsDao = New PpsDao
-        PPSDataTable = PPSDao.getAllPPSbyPatient(SelectedPatient.PatientId, actifsAu:=Date.Now.Date)
+        PPSDataTable = LectureParallele.Prendre(precharge.PPS, Function() PPSDao.getAllPPSbyPatient(SelectedPatient.PatientId, actifsAu:=Date.Now.Date))
 
         'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
         Dim i, mesureCount As Integer
@@ -3144,4 +3143,41 @@ Public Class RadFSynthese
     Private Sub RadButtonAbandon_Click(sender As Object, e As EventArgs) Handles RadButtonAbandon.Click
         Close()
     End Sub
+    ''' <summary>
+    ''' Lectures en base du chargement initial de la synthèse, lancées toutes ensemble
+    ''' (aucune ne dépend d'une autre). Les Chargement* prennent leurs données par
+    ''' LectureParallele.Prendre, au plus une fois chacune : rappelés plus tard, après
+    ''' une modification, ils relisent la base comme avant.
+    ''' </summary>
+    Private NotInheritable Class PrechargementSynthese
+        Public Alertes As Task(Of AlertesPatient)
+        Public Antecedents As Task(Of DataTable)
+        Public TraitementsEnCours As Task(Of DataTable)
+        Public TraitementsArretes As Task(Of DataTable)
+        Public Parcours As Task(Of DataTable)
+        Public Contextes As Task(Of DataTable)
+        Public PPS As Task(Of DataTable)
+        Public EpisodeEnCours As Task(Of Episode)
+
+        ''' <summary>Lance toutes les lectures ; les paramètres sont lus sur le thread de l'interface.</summary>
+        Public Shared Function Lancer(patientId As Long, antecedentsPublies As Boolean, antecedentsParPriorite As Boolean,
+                                      contextesPublies As Boolean) As PrechargementSynthese
+            Dim jour = Date.Now.Date
+            Return New PrechargementSynthese With {
+                .Alertes = LectureParallele.Demarrer(Function() New PatientDao().GetAlertesPatient(patientId)),
+                .Antecedents = LectureParallele.Demarrer(Function() New AntecedentDao().GetAllAntecedentbyPatient(patientId, antecedentsPublies, antecedentsParPriorite)),
+                .TraitementsEnCours = LectureParallele.Demarrer(Function() New TraitementDao().GetTraitementEnCoursbyPatient(patientId)),
+                .TraitementsArretes = LectureParallele.Demarrer(Function() New TraitementDao().GetAllTraitementArreteByPatient(patientId)),
+                .Parcours = LectureParallele.Demarrer(Function() New ParcoursDao().GetAllParcoursbyPatient(patientId)),
+                .Contextes = LectureParallele.Demarrer(Function() New AntecedentDao().GetContextebyPatient(patientId, contextesPublies)),
+                .PPS = LectureParallele.Demarrer(Function() New PpsDao().getAllPPSbyPatient(patientId, actifsAu:=jour)),
+                .EpisodeEnCours = LectureParallele.Demarrer(Function() New EpisodeDao().GetEpisodeEnCoursByPatientId(patientId))
+            }
+        End Function
+
+        ''' <summary>Les lectures lancées, pour attendre leur fin.</summary>
+        Public Function Lectures() As Task()
+            Return New Task() {Alertes, Antecedents, TraitementsEnCours, TraitementsArretes, Parcours, Contextes, PPS, EpisodeEnCours}
+        End Function
+    End Class
 End Class

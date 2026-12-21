@@ -276,15 +276,7 @@ Public Class RadFEpisodeDetail
         Using MesureChargement.Demarrer("RadFEpisodeDetail.LecturesParalleles")
             precharge = PrechargementEpisode.Lancer(SelectedEpisodeId, SelectedPatient.PatientId, userLog.UtilisateurId,
                                                     RadChkPublie.Checked, RadChkParPriorite.Checked)
-            Dim enAttente = precharge.Lectures().ToList()
-            Dim total = enAttente.Count
-            ecran.AjouterEtapes(total + 1)
-            ecran.Avancer("Lecture des données de l'épisode (0/" & total & ")")
-            While enAttente.Count > 0
-                Dim finie = Await Task.WhenAny(enAttente).ConfigureAwait(True)
-                enAttente.Remove(finie)
-                ecran.Avancer("Lecture des données de l'épisode (" & (total - enAttente.Count) & "/" & total & ")")
-            End While
+            Await LectureParallele.AttendreAsync(precharge.Lectures(), ecran, "Lecture des données de l'épisode").ConfigureAwait(True)
         End Using
 
         ecran.Etape("Informations patient")
@@ -5847,9 +5839,7 @@ Public Class RadFEpisodeDetail
     '''
     ''' Les Chargement* prennent leurs données par Prendre, au plus une fois chacune :
     ''' rappelés plus tard (après une modification), ils relisent la base comme avant.
-    ''' Une lecture qui a échoué est refaite par Prendre sur le thread de l'interface,
-    ''' qui peut proposer de réessayer la connexion. Chaque lecture utilise des DAO
-    ''' neufs, sur un thread qui lui est propre.
+    ''' Voir LectureParallele pour les threads et les échecs de connexion.
     ''' </summary>
     Private NotInheritable Class PrechargementEpisode
         Public Alertes As Task(Of AlertesPatient)
@@ -5964,22 +5954,13 @@ Public Class RadFEpisodeDetail
                 Where(Function(t) t IsNot Nothing).ToArray()
         End Function
 
-        ''' <summary>
-        ''' Résultat de la lecture préchargée, qui est ensuite oubliée ; sans lecture
-        ''' préchargée, ou si elle a échoué, lectureDirecte est exécutée ici.
-        ''' </summary>
+        ''' <summary>Voir LectureParallele.Prendre.</summary>
         Public Shared Function Prendre(Of T)(ByRef lecture As Task(Of T), lectureDirecte As Func(Of T)) As T
-            Dim tache = lecture
-            lecture = Nothing
-            If tache IsNot Nothing AndAlso tache.Status = TaskStatus.RanToCompletion Then Return tache.Result
-            Return lectureDirecte()
+            Return LectureParallele.Prendre(lecture, lectureDirecte)
         End Function
 
-        'Un thread par lecture : elles attendent le réseau, pas le processeur, et le pool
-        'de threads n'en ajoute qu'un par demi-seconde au-delà du nombre de cœurs.
         Private Shared Function Demarrer(Of T)(lecture As Func(Of T)) As Task(Of T)
-            Return Task.Factory.StartNew(Function() StandardDao.SansNouvelEssai(lecture),
-                                         Threading.CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)
+            Return LectureParallele.Demarrer(lecture)
         End Function
     End Class
 
