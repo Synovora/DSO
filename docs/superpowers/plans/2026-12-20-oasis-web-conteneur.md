@@ -224,7 +224,7 @@ Docker sur Windows Server, PowerShell 5.1 (Windows PowerShell, présent partout)
   - base : `00` à `04` passés avec `sqlcmd -S localhost -E -b -C`, chacun depuis une copie remplie
     par `Set-ValeurScriptSql`, écrite dans `C:\ProgramData\Oasis\tmp` (même ACL que le fichier
     d'environnement) et supprimée dans un `finally` ; les deux contrôles de `03` lus dans la sortie
-    (8 refus, 19 tables) ;
+    (9 refus, 19 tables) ;
   - fichier d'environnement : `Oasis_WF.My.MySettings.oasisConnection`,
     `Oasis_WF.My.MySettings.oasisConnectionClient`, `OasisCryptoKey`, `ServeurOasis`,
     `GemBoxLicense`, `MailDomainesAutorises`, `UrlPortailPublique`, `OASIS_PFX_MOTDEPASSE` ; ACL

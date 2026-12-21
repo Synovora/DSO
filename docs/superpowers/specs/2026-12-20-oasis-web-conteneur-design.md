@@ -127,9 +127,9 @@ son coût.
 - Le dossier des documents est `C:\oasis\upload` dans le conteneur, monté depuis l'hôte, avec le
   sous-dossier `SousEpisode` créé au démarrage s'il manque. L'identité du pool d'applications y a
   l'écriture.
-- Le dossier ClickOnce est servi sous `/clickonce/`, monté depuis l'hôte. Les en-têtes MIME de
-  ClickOnce (`.application`, `.manifest`, `.deploy`) sont déclarés dans la configuration IIS de
-  l'image.
+- Le dossier ClickOnce est servi sous `/clickonce/`, monté depuis l'hôte. Ses fichiers
+  (`.application`, `.manifest`, `.deploy`) sont servis grâce aux types MIME par défaut d'IIS, ce que
+  vérifie la CI.
 - HTTPS se termine dans IIS, à l'intérieur du conteneur. Au démarrage, un script d'entrée importe
   le certificat PFX monté depuis l'hôte (mot de passe en variable d'environnement), le lie au port
   443, puis passe la main à `ServiceMonitor.exe`, comme le fait l'image de base.
@@ -163,7 +163,7 @@ il saute ce qui est déjà fait et le dit.
 3. **Base** : si la base `oasis` n'existe pas, il joue `00` à `04` dans l'ordre avec `sqlcmd`, en
    injectant les mots de passe tirés au sort et l'empreinte du premier mot de passe (calculée comme
    `Empreinte-MotDePasse.ps1`). Si elle existe, il ne touche à rien et le signale. Il vérifie les
-   deux tableaux de contrôle de `03` (huit refus, dix-neuf tables supprimables).
+   deux tableaux de contrôle de `03` (neuf refus, dix-neuf tables supprimables).
 4. **Secrets** : mots de passe `oasis_web` et `oasis_client`, et `OasisCryptoKey` si elle n'est pas
    fournie. Une clé fournie est reprise telle quelle : tant que le client a une seule publication,
    tous les serveurs qui la servent partagent sa clé. Ils sont écrits dans `C:\ProgramData\Oasis\oasis-web.env`, lisible seulement par les
