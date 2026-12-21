@@ -160,17 +160,18 @@ GO
 -- ---------------------------------------------------------------------------
 -- 5. Base Thériaque
 --
---    TheriaqueDao lit [Theriak].[theriaque].* : les deux comptes ont besoin de la
---    lecture seule sur cette base. Sans elle, la recherche de médicaments et les
---    contrôles d'allergies échouent. Ignoré si la base n'est pas encore installée :
+--    TheriaqueDao lit [Theriak].[theriaque] : des tables (SELECT) et surtout des
+--    procédures GET_THE_* (EXECUTE). Les deux comptes ont besoin des deux droits,
+--    et de rien d'autre. Sans eux, la recherche de médicaments et les contrôles
+--    d'allergies échouent. Ignoré si la base n'est pas encore installée :
 --    relancer ce script après son installation.
 
 IF DB_ID(N'Theriak') IS NOT NULL
     EXEC Theriak.sys.sp_executesql N'
         IF USER_ID(N''oasis_web'') IS NULL CREATE USER oasis_web FOR LOGIN oasis_web;
         IF USER_ID(N''oasis_client'') IS NULL CREATE USER oasis_client FOR LOGIN oasis_client;
-        GRANT SELECT ON SCHEMA::theriaque TO oasis_web;
-        GRANT SELECT ON SCHEMA::theriaque TO oasis_client;';
+        GRANT SELECT, EXECUTE ON SCHEMA::theriaque TO oasis_web;
+        GRANT SELECT, EXECUTE ON SCHEMA::theriaque TO oasis_client;';
 ELSE
     PRINT 'Base Theriak absente : droits de lecture à poser après son installation.';
 GO

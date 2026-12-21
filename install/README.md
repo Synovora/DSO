@@ -67,7 +67,9 @@ source et se mettent à jour à leur rythme :
 - **Nomenclatures ANS (NOS)** : tables `oasis.ans_nos_*`, à partir des fichiers publiés par l'ANS.
 - **Base médicamenteuse Thériaque** : base SQL Server distincte, nommée `Theriak` (schéma
   `theriaque`), sur la même instance. Elle est sous licence et s'installe selon la procédure de
-  l'éditeur ; `oasis_web` et `oasis_client` doivent pouvoir la lire.
+  l'éditeur. `oasis_web` et `oasis_client` doivent pouvoir lire son schéma `theriaque` et en
+  exécuter les procédures : `03-comptes-sql.sql` pose ces droits si la base existe déjà ; sinon,
+  le relancer une fois Thériaque installée.
 
 L'application démarre sans eux, mais la recherche de correspondants et la prescription en
 dépendent.
