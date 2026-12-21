@@ -213,6 +213,14 @@ MSBuild from Visual Studio. It will not build on macOS or Linux, and there is no
 | SQL Server | 2016 or newer | Express is fine for development. Must host the `oasis` schema, see the caveat under [Local setup](#local-setup). |
 | NuGet CLI | 5.0+ | Or restore from inside Visual Studio. `packages/` is not committed. |
 
+### Server installation
+
+`Oasis_Web` can also run as a Windows container, installed by
+[`install/Installer-Oasis.ps1`](install/README.md#installation-par-conteneur). That path needs
+Windows Server 2022 or 2025 with SQL Server as the default instance on the same machine and a PFX
+for the public host name. The images are `ghcr.io/synovora/oasis-web:<tag>`, based on
+`mcr.microsoft.com/dotnet/framework/aspnet:4.8.1`.
+
 ### Situational
 
 | Requirement | Needed for |
@@ -471,6 +479,11 @@ ones worth knowing:
 | `UrlPortailPublique` | Public address used in prescription QR codes and password recovery links. Empty falls back to `ServeurOasis`. |
 | `GemBoxLicense` | GemBox.Document licence key. Empty means evaluation mode, which stamps a notice on generated documents. |
 | `CheminTelechargement` | Obsolete. Documents received from correspondents now go to `%LOCALAPPDATA%\Oasis\cache` and are purged on exit. |
+
+Each key declared in `Oasis_Web`'s `appSettings` or `connectionStrings` can be overridden by an
+environment variable of the same name (configuration builders in `Strict` mode, so a variable
+without a matching key is ignored). The container is configured this way. The connection strings
+are named `Oasis_WF.My.MySettings.oasisConnection` and `Oasis_WF.My.MySettings.oasisConnectionClient`.
 
 `Oasis_Web/Web.config` needs `ServeurOasis`, `FileUploadLocation`, `OasisCryptoKey`,
 `MailDomainesAutorises` and both connection strings. See

@@ -17,7 +17,122 @@ toujours l'état courant complet, et une base se crée en rejouant ces scripts d
 | `Nettoyer-Export-Schema.ps1` | Régénère `01` depuis un export SSMS. |
 | `Exporter-Referentiels.sql`, `Construire-Referentiels.ps1` | Régénèrent `02`, `02b` et `02c` depuis une base existante. |
 
-## Prérequis
+## Installation par conteneur
+
+`Installer-Oasis.ps1` monte un serveur complet en une commande : la base `oasis` (scripts `00` à
+`04`), les secrets, le certificat de SQL Server, le pare-feu et le conteneur `oasis-web`. C'est la
+voie à suivre ; la procédure IIS manuelle reste décrite plus bas, sous « Sans conteneur ».
+
+### Prérequis
+
+- Windows Server 2022 ou 2025, rien d'autre : l'image est choisie d'après la version du système
+  (`ltsc2022` ou `ltsc2025`), et le script refuse un autre système.
+- SQL Server en **instance par défaut** (`MSSQLSERVER`, port 1433) sur le même serveur, avec
+  `sqlcmd`, et le compte Windows qui lance le script `sysadmin`. Une instance nommée est refusée.
+- Un PFX pour le nom public du serveur (`ServeurOasis`), avec sa clé privée, valide et dont le nom
+  couvre `ServeurOasis`.
+- Un shell PowerShell ouvert en administrateur. Le script active la fonctionnalité Windows
+  Conteneurs et installe Docker CE (script de Microsoft) s'ils manquent. Si Windows demande un
+  redémarrage, le script sort avec le code 3010 : redémarrez, puis relancez la même commande.
+- Un accès à `ghcr.io` sans identifiants : le paquet `oasis-web` doit être public (voir plus bas).
+
+### Installer
+
+```powershell
+.\install\Installer-Oasis.ps1 -ServeurOasis oasis.exemple.fr -Version 1.4.0 -CheminPfx C:\certs\oasis.pfx
+```
+
+Un paramètre obligatoire absent est demandé au clavier. Avec `-SansQuestion`, il est refusé à la
+place : le script n'interroge jamais, et les secrets se passent en `SecureString`
+(`$mdp = Read-Host -AsSecureString`).
+
+| Paramètre | Rôle |
+|---|---|
+| `-ServeurOasis` | Nom public du serveur. Le PFX doit le couvrir ; SQL Server présente le même nom. |
+| `-CheminPfx`, `-MotDePassePfx` | Certificat du site et son mot de passe (`SecureString`). |
+| `-Version` ou `-Image` | L'un des deux est requis. `-Version 1.4.0` donne `ghcr.io/synovora/oasis-web:1.4.0-<variante>` ; `-Image` désigne une image complète, par exemple une image construite sur place. |
+| `-PostesAutorises` | Adresses ou plages CIDR autorisées sur le port 1433, séparées par des virgules. Par défaut, le sous-réseau local du serveur. |
+| `-GemBoxLicense`, `-MailDomainesAutorises`, `-UrlPortailPublique` | Valeurs de configuration d'`Oasis_Web` (voir la [référence](../README.md#configuration-reference)). `-UrlPortailPublique` peut rester vide. |
+| `-OasisCryptoKey` | Clé existante à reprendre. Absente, une clé est tirée au hasard. |
+| `-NomEtablissement`, `-PremierIdentifiant`, `-PremierPrenom`, `-PremierNom`, `-PremierMotDePasse` | Établissement et premier compte, demandés seulement si la base `oasis` n'existe pas encore. Le mot de passe compte 8 caractères au moins. |
+| `-SansQuestion` | Ne rien demander. |
+
+Le port 1433 s'ouvre aux postes Oasis parce que chaque poste reçoit le mot de passe d'`oasis_client`
+et ouvre sa propre connexion à SQL Server. Pour cette raison, `-PostesAutorises` refuse
+`0.0.0.0`, `Any` et tout préfixe plus court que `/8`. Le sous-réseau du réseau `nat` de Docker
+est ajouté d'office : le conteneur en a besoin.
+
+Le script se déroule en neuf étapes (prérequis, questions, secrets, base, dossiers, certificat de
+SQL Server, pare-feu, conteneur, contrôle) et saute ce qui est déjà fait. Relancé, il ne touche
+pas à une base existante : `00` à `04` ne sont rejouées que si la base `oasis` n'existe pas. Si
+l'installation de la base s'arrête en route, la base est incomplète : le message demande de la
+supprimer (`DROP DATABASE oasis`) avant de relancer.
+
+Ce que l'installation crée sur le serveur :
+
+- Le dossier `C:\ProgramData\Oasis`, réservé aux Administrateurs et à SYSTEM, avec `oasis-web.env`
+  (tous les secrets), `certificat\oasis.pfx`, `upload` (les documents), `clickonce` (le site
+  ClickOnce, servi sans authentification sous `/clickonce`) et `tmp`.
+- Dans SQL Server : TCP activé sur le port 1433 et, si l'instance n'a pas de certificat valide pour
+  `ServeurOasis`, le PFX du site lui est lié (SQL Server redémarre alors).
+- Deux règles de pare-feu : `Oasis HTTPS` (443, ouvert à tous) et `Oasis SQL` (1433, limité à
+  `-PostesAutorises` et au réseau `nat`).
+- Le conteneur `oasis-web` (`--restart unless-stopped`, port 443), qui monte `upload`, `clickonce`
+  et `certificat` (lecture seule).
+
+Codes de sortie : **0** installation vérifiée (`POST /api/login` sans identifiants répond 401 et,
+pour une base neuve, le premier compte se connecte), **3010** redémarrage nécessaire, **1** échec,
+avec l'étape en cause dans le message.
+
+Si `-OasisCryptoKey` n'est pas fourni, la clé tirée est affichée une seule fois : reportez-la dans
+`oasis/App.config` avant de publier le client (voir « 3. Client lourd »). Elle reste ensuite dans
+`oasis-web.env`.
+
+### Publier le paquet `oasis-web` (une seule fois)
+
+La CI publie les images dans le registre GitHub : `<version>-<variante>` quand un tag `web-v<version>`
+est poussé, `dev-<sha7>-<variante>` à chaque push sur `dev`, et seulement une fois le test de bout
+en bout passé. Après la première publication, ouvrez le paquet `oasis-web` sur GitHub, Package
+settings, et rendez-le **public**. Sans cela, le téléchargement anonyme de l'installeur échoue.
+
+### Mettre à jour
+
+```powershell
+.\install\Mettre-A-Jour-Oasis.ps1 -Version 1.5.0
+```
+
+`-Version` ou `-Image`, exactement l'un des deux. L'image est téléchargée pendant que l'ancienne
+version reste en service, puis le conteneur est recréé. S'il ne répond pas 401 sur `/api/login` en
+120 secondes, son journal est enregistré dans `C:\ProgramData\Oasis\echec-<date>.log` et l'image
+précédente est relancée.
+
+| Code | Sens |
+|---|---|
+| 0 | La nouvelle version répond. |
+| 1 | La nouvelle version ne répond pas ; retour arrière réussi, l'ancienne version tourne. |
+| 2 | Le retour arrière a échoué aussi : voir `docker logs oasis-web`. |
+| 3 | Échec avant toute modification (arguments, conteneur absent, téléchargement) : rien n'a changé. |
+
+Relancer le script avec l'image déjà en service recrée le conteneur, ce qui relit `oasis-web.env`.
+
+### Secrets et sauvegardes
+
+`oasis-web.env` contient chaque secret : chaînes de connexion de `oasis_web` et `oasis_client`,
+`OasisCryptoKey`, licence GemBox, mot de passe du PFX. Son accès est limité aux Administrateurs et à
+SYSTEM. Les clés sont celles du `Web.config` : le conteneur les lit comme variables d'environnement
+du même nom.
+
+À sauvegarder : la base `oasis` **et** `C:\ProgramData\Oasis\upload` ensemble (les documents sont
+sur disque, leurs métadonnées en base), et `oasis-web.env`, sans lequel les clients déjà publiés
+ne se connectent plus (`OasisCryptoKey`) et les mots de passe SQL sont perdus.
+
+## Sans conteneur
+
+Les sections suivantes décrivent l'installation à la main : base par `sqlcmd` ou SSMS, puis
+`Oasis_Web` sous IIS. La section 1 vaut aussi pour comprendre ce que fait l'installeur ; la section
+3 (client lourd) s'applique dans les deux cas.
+
+## Prérequis (sans conteneur)
 
 - SQL Server 2016 ou plus récent, avec un compte `sysadmin` pour l'installation.
 - SQL Server Management Studio (SSMS).
@@ -44,7 +159,7 @@ commitez jamais le script rempli.
 **`01-schema.sql`**, puis **`02-referentiels.sql`**, **`02b-drc.sql`** et, s'il existe,
 **`02c-medicaments.sql`**, puis **`03-comptes-sql.sql`**, sur `oasis`. Chaque `02` se passe une
 seule fois et refuse une base déjà remplie. Les deux tableaux affichés à la fin de `03` doivent
-compter huit refus et dix-neuf tables supprimables.
+compter neuf refus et dix-neuf tables supprimables.
 
 `02` crée un siège, un territoire, une unité sanitaire et un site nommés génériquement : renommez-les
 et complétez-les dans le client. Il crée aussi le compte `systeme`, inactif et sans mot de passe,

@@ -178,7 +178,7 @@ GO
 
 -- ---------------------------------------------------------------------------
 -- 6. Contrôle
---    Première requête : huit refus. Seconde : vingt tables.
+--    Première requête : neuf refus. Seconde : dix-neuf tables.
 
 SELECT p.permission_name, OBJECT_NAME(p.major_id) AS objet, c.name AS colonne
   FROM sys.database_permissions p
