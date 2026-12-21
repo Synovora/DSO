@@ -331,8 +331,9 @@ Describe 'Test-WebConfigSansSecret' {
         function Get-Chaine([string]$Nom, [string]$MotDePasse) {
             '<add name="Oasis_WF.My.MySettings.{0}" connectionString="Data Source=SQLSERVER_HOST;Initial Catalog=oasis;user id=x;password={1};encrypt=true" providerName="System.Data.SqlClient" />' -f $Nom, $MotDePasse
         }
-        function Set-WebConfig([string[]]$Chaines) {
-            Set-Content -Path $chemin -Value ('<?xml version="1.0"?><configuration><connectionStrings>{0}</connectionStrings></configuration>' -f ($Chaines -join ''))
+        function Set-WebConfig([string[]]$Chaines, [string]$Cle = 'CHANGE_ME_32_RANDOM_CHARS_MINIMUM', [string]$GemBox = '') {
+            $reglages = '<add key="OasisCryptoKey" value="{0}" /><add key="GemBoxLicense" value="{1}" />' -f $Cle, $GemBox
+            Set-Content -Path $chemin -Value ('<?xml version="1.0"?><configuration><appSettings>{0}</appSettings><connectionStrings>{1}</connectionStrings></configuration>' -f $reglages, ($Chaines -join ''))
         }
         $web = Get-Chaine 'oasisConnection' 'DB_PASSWORD_WEB'
         $client = Get-Chaine 'oasisConnectionClient' 'DB_PASSWORD_CLIENT'
@@ -367,5 +368,42 @@ Describe 'Test-WebConfigSansSecret' {
     It 'refuse une troisième chaîne de connexion' {
         Set-WebConfig $web, $client, (Get-Chaine 'autre' 'DB_PASSWORD_WEB')
         { Test-WebConfigSansSecret -Chemin $chemin } | Should -Throw -ExpectedMessage '*3 chaînes de connexion, 2 attendues*'
+    }
+    It 'refuse une vraie <Nom> sans la citer' -TestCases @(
+        @{ Nom = 'OasisCryptoKey'; Cle = 'Vraie-Cle-Crypto-0123456789abcdef'; GemBox = '' }
+        @{ Nom = 'GemBoxLicense'; Cle = 'CHANGE_ME_32_RANDOM_CHARS_MINIMUM'; GemBox = 'Vraie-Licence-GemBox' }
+    ) {
+        Set-WebConfig $web, $client -Cle $Cle -GemBox $GemBox
+        $message = try { Test-WebConfigSansSecret -Chemin $chemin; '' } catch { $_.Exception.Message }
+        $message | Should -BeLike "*$Nom*"
+        $message | Should -Not -BeLike '*Vraie-*'
+    }
+
+    It 'refuse un Web.config sans OasisCryptoKey' {
+        Set-Content -Path $chemin -Value ('<?xml version="1.0"?><configuration><connectionStrings>{0}</connectionStrings></configuration>' -f ($web + $client))
+        { Test-WebConfigSansSecret -Chemin $chemin } | Should -Throw -ExpectedMessage '*OasisCryptoKey absent*'
+    }
+}
+
+Describe 'Test-EntreeHosts' {
+    BeforeAll {
+        $hosts = "# Copyright (c) Microsoft Corp.`r`n#`t127.0.0.1`toasis.exemple.fr`r`n10.0.0.5`tautre.exemple.fr  oasis.exemple.fr # commentaire`r`n"
+    }
+
+    It 'trouve un nom parmi plusieurs sur une ligne, sans tenir compte de la casse' {
+        Test-EntreeHosts -Texte $hosts -Nom 'OASIS.exemple.fr' | Should -BeTrue
+    }
+
+    It 'ignore une ligne commentée' {
+        Test-EntreeHosts -Texte "#`t127.0.0.1`toasis.exemple.fr" -Nom 'oasis.exemple.fr' | Should -BeFalse
+    }
+
+    It 'ne prend ni un nom plus long ni une adresse pour le nom' {
+        Test-EntreeHosts -Texte "127.0.0.1 oasis.exemple.fr.local" -Nom 'oasis.exemple.fr' | Should -BeFalse
+        Test-EntreeHosts -Texte "oasis.exemple.fr" -Nom 'oasis.exemple.fr' | Should -BeFalse
+    }
+
+    It 'accepte un fichier vide' {
+        Test-EntreeHosts -Texte '' -Nom 'oasis.exemple.fr' | Should -BeFalse
     }
 }

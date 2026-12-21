@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Essai de bout en bout de l'installation d'un serveur Oasis : installation, dépôt de document,
-    relance, mise à jour, retour arrière et refus d'une plage trop large.
+    relance, mise à jour, retour arrière, renouvellement du certificat et refus d'une plage trop large.
 .DESCRIPTION
     A lancer en administrateur, sous Windows PowerShell 5.1, sur une machine jetable qui porte
     SQL Server en instance par défaut, sqlcmd et Docker, avec l'image oasis-web déjà construite.
@@ -99,6 +99,31 @@ function Assert-DocumentServi([string]$Quand) {
 
 function Get-ImageConteneur { (& docker inspect oasis-web --format '{{.Config.Image}}') }
 
+# Les lignes que l'installeur a ajoutées au fichier hosts pour le serveur d'essai.
+function Get-EntreesHostsOasis {
+    @(Get-Content -Path "$env:SystemRoot\System32\drivers\etc\hosts" | Where-Object { $_ -match "^127\.0\.0\.1 $([regex]::Escape($serveur)) # Oasis$" })
+}
+
+# Certificat auto-signé pour le serveur d'essai, approuvé sur cet hôte, exporté en PFX.
+function New-PfxEssai([string]$Nom, [int]$Jours) {
+    # Clé CAPI : SQL Server et IIS l'acceptent l'un comme l'autre.
+    $c = New-SelfSignedCertificate -DnsName $serveur -CertStoreLocation Cert:\LocalMachine\My -KeyExportPolicy Exportable `
+        -KeyAlgorithm RSA -KeyLength 2048 -Provider 'Microsoft Enhanced RSA and AES Cryptographic Provider' `
+        -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.1') -NotAfter (Get-Date).AddDays($Jours)
+    $chemin = Join-Path $travail "$Nom.pfx"
+    Export-PfxCertificate -Cert $c -FilePath $chemin -Password $motDePassePfx | Out-Null
+    $cer = Join-Path $travail "$Nom.cer"
+    Export-Certificate -Cert $c -FilePath $cer | Out-Null
+    Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+    Write-Host "Certificat $($c.Thumbprint) pour $serveur, approuvé sur cet hôte."
+    [pscustomobject]@{ Chemin = $chemin; Empreinte = $c.Thumbprint }
+}
+
+function Get-EmpreinteSql {
+    $id = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL').MSSQLSERVER
+    ([string](Get-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\$id\MSSQLServer\SuperSocketNetLib").Certificate).ToUpperInvariant()
+}
+
 $parametresInstallation = @{
     SansQuestion          = $true
     Image                 = $Image
@@ -116,24 +141,16 @@ $parametresInstallation = @{
 }
 
 try {
-    Write-Titre 'Préparation : nom du serveur et certificat auto-signé'
-    Add-Content -Path "$env:SystemRoot\System32\drivers\etc\hosts" -Value "`r`n127.0.0.1 $serveur" -Encoding ascii
-    # Clé CAPI : SQL Server et IIS l'acceptent l'un comme l'autre.
-    $cert = New-SelfSignedCertificate -DnsName $serveur -CertStoreLocation Cert:\LocalMachine\My -KeyExportPolicy Exportable `
-        -KeyAlgorithm RSA -KeyLength 2048 -Provider 'Microsoft Enhanced RSA and AES Cryptographic Provider' `
-        -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.1') -NotAfter (Get-Date).AddDays(30)
-    $pfx = Join-Path $travail 'oasis.pfx'
-    Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $motDePassePfx | Out-Null
-    $cer = Join-Path $travail 'oasis.cer'
-    Export-Certificate -Cert $cert -FilePath $cer | Out-Null
-    Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
-    Write-Host "Certificat $($cert.Thumbprint) pour $serveur, approuvé sur cet hôte."
-    $parametresInstallation.CheminPfx = $pfx
+    Write-Titre 'Préparation : certificat auto-signé'
+    # Pas d'entrée hosts ici : l'installeur doit faire désigner l'hôte par $serveur lui-même.
+    Affirmer ((Get-EntreesHostsOasis).Count -eq 0) "le fichier hosts ne désigne pas encore $serveur"
+    $parametresInstallation.CheminPfx = (New-PfxEssai 'oasis' 30).Chemin
     $parametresInstallation.MotDePassePfx = $motDePassePfx
 
     Write-Titre '3. Installation'
     $r = Invoke-ScriptOasis $installeur $parametresInstallation
     Affirmer ($r.Code -eq 0) "Installer-Oasis.ps1 se termine avec le code 0 (reçu $($r.Code))"
+    Affirmer ((Get-EntreesHostsOasis).Count -eq 1) "l'installeur a ajouté 127.0.0.1 $serveur au fichier hosts"
     Affirmer ((Test-ApiOasis -ServeurOasis $serveur -Identifiant $identifiant -MotDePasse $motDePasse) -eq 202) `
         "POST /api/login avec le premier compte répond 202 : la chaîne de connexion de oasis-web.env (variable à points) est arrivée à l'application"
 
@@ -154,6 +171,7 @@ try {
     $r = Invoke-ScriptOasis $installeur $parametresInstallation
     Affirmer ($r.Code -eq 0) "la relance d'Installer-Oasis.ps1 se termine avec le code 0 (reçu $($r.Code))"
     Affirmer ((Get-FileHash -LiteralPath $cheminEnv).Hash -eq $empreinteAvant) "oasis-web.env est inchangé (aucun secret modifié)"
+    Affirmer ((Get-EntreesHostsOasis).Count -eq 1) 'le fichier hosts garde une seule entrée pour le serveur'
 
     Write-Titre '6. Mise à jour vers oasis-web:essai-2'
     & docker tag $Image 'oasis-web:essai-2'
@@ -177,6 +195,19 @@ try {
     Affirmer ((Get-ImageConteneur) -eq 'oasis-web:essai-2') 'le conteneur est revenu sur oasis-web:essai-2'
     Affirmer (Test-Path -LiteralPath $fichierHote) 'le document est toujours sur l''hôte'
     Assert-DocumentServi 'après le retour arrière'
+
+    Write-Titre 'Renouvellement du certificat, sans -Version ni -Image'
+    $nouveau = New-PfxEssai 'oasis-renouvele' 60
+    $parametresRenouvellement = $parametresInstallation.Clone()
+    $parametresRenouvellement.Remove('Image')
+    $parametresRenouvellement.CheminPfx = $nouveau.Chemin
+    $r = Invoke-ScriptOasis $installeur $parametresRenouvellement
+    Affirmer ($r.Code -eq 0) "Installer-Oasis.ps1 avec le nouveau PFX se termine avec le code 0 (reçu $($r.Code))"
+    Affirmer ((Get-ImageConteneur) -eq 'oasis-web:essai-2') 'le conteneur garde son image, oasis-web:essai-2'
+    Affirmer ((Get-EmpreinteSql) -eq $nouveau.Empreinte) 'SQL Server présente le nouveau certificat'
+    $liaison = (& docker exec oasis-web netsh http show sslcert ipport=0.0.0.0:443) -join ' '
+    Affirmer ($liaison -match $nouveau.Empreinte) 'le site du conteneur présente le nouveau certificat'
+    Assert-DocumentServi 'après le renouvellement'
 
     Write-Titre '8. Postes autorisés : Any'
     $r = Invoke-ScriptOasis $installeur @{ SansQuestion = $true; Image = 'oasis-web:essai-2'; ServeurOasis = $serveur; PostesAutorises = @('Any') }

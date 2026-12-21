@@ -270,7 +270,8 @@ function Test-ApiOasis {
 }
 
 # L'image est publique : le Web.config qu'elle embarque ne doit porter, aux emplacements des
-# secrets, que les valeurs de remplacement. Lève une exception sinon, sans jamais citer la valeur trouvée.
+# secrets (chaînes de connexion, OasisCryptoKey, GemBoxLicense), que les valeurs de remplacement.
+# Lève une exception sinon, sans jamais citer la valeur trouvée.
 function Test-WebConfigSansSecret {
     param([Parameter(Mandatory)][string]$Chemin)
     if (-not (Test-Path $Chemin)) { throw "Web.config introuvable : $Chemin." }
@@ -278,7 +279,8 @@ function Test-WebConfigSansSecret {
         'Oasis_WF.My.MySettings.oasisConnection'       = 'DB_PASSWORD_WEB'
         'Oasis_WF.My.MySettings.oasisConnectionClient' = 'DB_PASSWORD_CLIENT'
     }
-    $chaines = @(([xml](Get-Content -Raw -Path $Chemin)).SelectNodes('/configuration/connectionStrings/add'))
+    $xml = [xml](Get-Content -Raw -Path $Chemin)
+    $chaines = @($xml.SelectNodes('/configuration/connectionStrings/add'))
     if ($chaines.Count -ne $attendus.Count) { throw "${Chemin} : $($chaines.Count) chaînes de connexion, $($attendus.Count) attendues." }
     foreach ($chaine in $chaines) {
         if (-not $attendus.ContainsKey($chaine.name)) { throw "${Chemin} : chaîne de connexion inattendue $($chaine.name)." }
@@ -286,4 +288,24 @@ function Test-WebConfigSansSecret {
         if ($c.DataSource -cne 'SQLSERVER_HOST') { throw "${Chemin} : $($chaine.name) ne pointe pas sur SQLSERVER_HOST." }
         if ($c.Password -cne $attendus[$chaine.name]) { throw "${Chemin} : le mot de passe de $($chaine.name) n'est pas $($attendus[$chaine.name])." }
     }
+    $reglages = @{}
+    foreach ($add in $xml.SelectNodes('/configuration/appSettings/add')) { $reglages[$add.key] = $add.value }
+    foreach ($cle in 'OasisCryptoKey', 'GemBoxLicense') {
+        if (-not $reglages.ContainsKey($cle)) { throw "${Chemin} : réglage $cle absent." }
+    }
+    if (-not $reglages['OasisCryptoKey'].StartsWith('CHANGE_ME')) { throw "${Chemin} : OasisCryptoKey ne vaut pas la valeur de remplacement CHANGE_ME..." }
+    if ($reglages['GemBoxLicense'] -ne '') { throw "${Chemin} : GemBoxLicense n'est pas vide." }
+}
+
+# Le fichier hosts associe-t-il déjà ce nom à une adresse ? Les commentaires ne comptent pas.
+function Test-EntreeHosts {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Texte,
+        [Parameter(Mandatory)][string]$Nom
+    )
+    foreach ($ligne in ($Texte -split "`r?`n")) {
+        $champs = @(($ligne -replace '#.*$', '').Trim() -split '\s+' | Where-Object { $_ })
+        if ($champs.Count -ge 2 -and ($champs[1..($champs.Count - 1)] -contains $Nom)) { return $true }
+    }
+    $false
 }

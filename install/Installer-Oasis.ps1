@@ -176,6 +176,8 @@ try {
         # Son code de sortie ne dit rien : on juge sur la présence du service.
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installeur -NoRestart | Out-Host
         if (-not (Get-Service -Name docker -ErrorAction SilentlyContinue)) { throw "Docker CE ne s'est pas installé : voir la sortie ci-dessus." }
+        # L'installeur a ajouté docker au PATH de la machine, pas à celui de cette session.
+        $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
     }
     else { Write-Info 'Moteur Docker déjà installé.' }
     if ((Get-Service -Name docker).Status -ne 'Running') { Start-Service -Name docker }
@@ -199,6 +201,14 @@ try {
     if ((Get-ValeurSql master "SELECT IS_SRVROLEMEMBER('sysadmin')") -ne '1') {
         throw "Le compte Windows courant n'est pas sysadmin de SQL Server."
     }
+    $idInstance = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL').MSSQLSERVER
+    $redemarrerSql = $false
+    # oasis_web et oasis_client sont des connexions SQL : l'authentification Windows seule les refuserait.
+    if ((Get-ValeurSql master "SELECT SERVERPROPERTY('IsIntegratedSecurityOnly')") -eq '1') {
+        Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\$idInstance\MSSQLServer" -Name LoginMode -Value 2
+        $redemarrerSql = $true
+        Write-Info "SQL Server passe en authentification mixte (Windows et SQL) ; il redémarrera à l'étape 6."
+    }
     $baseExiste = (Get-ValeurSql master "SELECT CASE WHEN DB_ID(N'oasis') IS NULL THEN 0 ELSE 1 END") -eq '1'
     Write-Info "SQL Server (instance par défaut) et sqlcmd présents, base oasis $(if ($baseExiste) { 'déjà créée' } else { 'à créer' })."
 
@@ -206,9 +216,21 @@ try {
     Write-Etape 2 'Questions'
 
     if (-not $ServeurOasis) { $ServeurOasis = Read-Valeur ServeurOasis 'Nom public du serveur (ServeurOasis)' }
+    $imageEnCours = $null
+    if (Invoke-Externe docker @('ps', '-a', '-q', '--filter', 'name=^oasis-web$')) {
+        $imageEnCours = @(Invoke-Externe docker @('inspect', 'oasis-web', '--format', '{{.Config.Image}}'))[0]
+    }
+    if (-not $Image -and $Version) { $Image = "ghcr.io/synovora/oasis-web:$Version-$variante" }
+    if (-not $Image -and $imageEnCours) {
+        $Image = $imageEnCours
+        Write-Info "Ni -Version ni -Image : le conteneur oasis-web garde son image, $Image."
+    }
     if (-not $Image) {
-        if (-not $Version) { $Version = Read-Valeur Version "Version de l'image oasis-web (par exemple 1.4.0)" }
+        $Version = Read-Valeur Version "Version de l'image oasis-web (par exemple 1.4.0)"
         $Image = "ghcr.io/synovora/oasis-web:$Version-$variante"
+    }
+    if ($imageEnCours -and $Image -ne $imageEnCours) {
+        Write-Warning "Le conteneur oasis-web tourne sur $imageEnCours : il sera remplacé par un conteneur sur $Image. Pour une simple mise à jour, préférez Mettre-A-Jour-Oasis.ps1, qui revient en arrière en cas d'échec."
     }
     if (-not $PostesAutorises) {
         # Par défaut, le sous-réseau de l'interface qui porte la route par défaut.
@@ -241,11 +263,21 @@ try {
     if ($certPfx.NotAfter -lt (Get-Date)) { throw "Le certificat de $CheminPfx a expiré le $($certPfx.NotAfter)." }
     if ($certPfx.NotBefore -gt (Get-Date)) { throw "Le certificat de $CheminPfx n'est valable qu'à partir du $($certPfx.NotBefore)." }
 
-    if (-not $GemBoxLicense) { $GemBoxLicense = Read-Valeur GemBoxLicense 'Licence GemBox.Document (GemBoxLicense)' }
-    if (-not $MailDomainesAutorises) { $MailDomainesAutorises = Read-Valeur MailDomainesAutorises "Domaines autorisés pour l'envoi de mails (MailDomainesAutorises)" }
-    if (-not $PSBoundParameters.ContainsKey('UrlPortailPublique')) {
-        $UrlPortailPublique = Read-Valeur UrlPortailPublique 'URL publique du portail patient (Entrée pour laisser vide)' -Facultatif
+    # Facultatifs. Non fournis, ils reprennent la valeur de oasis-web.env s'il existe (un renouvellement
+    # de certificat ne doit pas effacer la licence), sinon ils sont demandés ; vides, ils sont permis.
+    $envActuel = if (Test-Path -LiteralPath $cheminEnv) { ConvertFrom-FichierEnvironnement -Texte ([IO.File]::ReadAllText($cheminEnv)) } else { $null }
+    $questions = [ordered]@{
+        GemBoxLicense         = 'Licence GemBox.Document (Entrée pour laisser vide)'
+        MailDomainesAutorises = "Domaines autorisés pour l'envoi de mails (Entrée pour laisser vide)"
+        UrlPortailPublique    = 'URL publique du portail patient (Entrée pour laisser vide)'
     }
+    foreach ($nom in $questions.Keys) {
+        if ($PSBoundParameters.ContainsKey($nom)) { continue }
+        $valeur = if ($envActuel) { $envActuel[$nom] } else { Read-Valeur $nom $questions[$nom] -Facultatif }
+        Set-Variable -Name $nom -Value $valeur
+    }
+    if (-not $GemBoxLicense) { $GemBoxLicense = '' }
+    if (-not $MailDomainesAutorises) { $MailDomainesAutorises = '' }
     if (-not $UrlPortailPublique) { $UrlPortailPublique = '' }
     if (-not $OasisCryptoKey -and -not (Test-Path -LiteralPath $cheminEnv)) {
         $cleSaisie = Read-Valeur OasisCryptoKey 'OasisCryptoKey existante (Entrée pour en tirer une nouvelle)' -Secret -Facultatif
@@ -429,9 +461,19 @@ END
     # ------------------------------------------------------------------
     Write-Etape 6 'Certificat de SQL Server'
 
-    $idInstance = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL').MSSQLSERVER
+    # L'hôte se joint lui-même sous ServeurOasis (SQL Server ici, le site à l'étape 9), sans dépendre du DNS.
+    $fichierHosts = "$env:SystemRoot\System32\drivers\etc\hosts"
+    $texteHosts = [IO.File]::ReadAllText($fichierHosts)
+    if (Test-EntreeHosts -Texte $texteHosts -Nom $ServeurOasis) {
+        Write-Info "$ServeurOasis figure déjà dans le fichier hosts de l'hôte."
+    }
+    else {
+        $saut = if ($texteHosts -and -not $texteHosts.EndsWith("`n")) { "`r`n" } else { '' }
+        [IO.File]::AppendAllText($fichierHosts, "${saut}127.0.0.1 $ServeurOasis # Oasis`r`n", [Text.Encoding]::ASCII)
+        Write-Info "$ServeurOasis ajouté au fichier hosts de l'hôte (127.0.0.1)."
+    }
+
     $cleReseau = "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\$idInstance\MSSQLServer\SuperSocketNetLib"
-    $redemarrerSql = $false
 
     $tcp = Get-ItemProperty -Path "$cleReseau\Tcp"
     $ipAll = Get-ItemProperty -Path "$cleReseau\Tcp\IPAll"
@@ -446,10 +488,14 @@ END
     $empreinteActuelle = [string](Get-ItemProperty -Path $cleReseau).Certificate
     $actuel = if ($empreinteActuelle) { Get-Item -Path "Cert:\LocalMachine\My\$($empreinteActuelle.ToUpperInvariant())" -ErrorAction SilentlyContinue }
     $maintenant = Get-Date
-    if ($actuel -and $actuel.HasPrivateKey -and $actuel.NotBefore -lt $maintenant -and $actuel.NotAfter -gt $maintenant -and (Test-CertificatPourNom $actuel $ServeurOasis)) {
+    $valide = $actuel -and $actuel.HasPrivateKey -and $actuel.NotBefore -lt $maintenant -and $actuel.NotAfter -gt $maintenant -and (Test-CertificatPourNom $actuel $ServeurOasis)
+    # Renouvellement : un PFX différent qui expire plus tard remplace un certificat encore valide.
+    $renouvele = $valide -and $actuel.Thumbprint -ne $certPfx.Thumbprint -and $certPfx.NotAfter -gt $actuel.NotAfter
+    if ($valide -and -not $renouvele) {
         Write-Info "SQL Server présente déjà un certificat valide pour $ServeurOasis."
     }
     else {
+        if ($renouvele) { Write-Info "Le PFX fourni expire après le certificat actuel de SQL Server ($($actuel.Thumbprint)) : il le remplace." }
         $cert = Import-PfxCertificate -FilePath $CheminPfx -CertStoreLocation Cert:\LocalMachine\My -Password $MotDePassePfx |
             Where-Object HasPrivateKey | Select-Object -First 1
         $cle = [Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($cert)
@@ -491,9 +537,12 @@ END
     $plages = Get-PlagesPareFeu -PostesAutorises $PostesAutorises -SousReseauNat $sousReseauNat
     Remove-NetFirewallRule -DisplayName 'Oasis HTTPS' -ErrorAction SilentlyContinue
     Remove-NetFirewallRule -DisplayName 'Oasis SQL' -ErrorAction SilentlyContinue
+    Remove-NetFirewallRule -DisplayName 'Oasis SQL conteneurs' -ErrorAction SilentlyContinue
     New-NetFirewallRule -DisplayName 'Oasis HTTPS' -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow | Out-Null
     New-NetFirewallRule -DisplayName 'Oasis SQL' -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress $plages -Action Allow | Out-Null
-    Write-Info "443 ouvert à tous, 1433 ouvert à $($plages -join ', ')."
+    # Suit l'interface plutôt que la plage : tient si Docker recrée le réseau nat sur un autre sous-réseau.
+    New-NetFirewallRule -DisplayName 'Oasis SQL conteneurs' -Direction Inbound -Protocol TCP -LocalPort 1433 -InterfaceAlias 'vEthernet (nat)' -Action Allow | Out-Null
+    Write-Info "443 ouvert à tous, 1433 ouvert à $($plages -join ', ') et à l'interface vEthernet (nat)."
 
     # ------------------------------------------------------------------
     Write-Etape 8 'Démarrage du conteneur'
@@ -532,6 +581,11 @@ END
 }
 catch {
     Write-Host ''
-    Write-Host "Échec à l'étape $script:etape : $($_.Exception.Message)" -ForegroundColor Red
+    $message = $_.Exception.Message
+    if ($aReprendre -and $script:etape.StartsWith('[4/9]')) {
+        # L'étape 3 a remis les droits d'upload à zéro ; l'étape 5 les rend à IIS_IUSRS.
+        $message += "`r`nLes droits de $dossierHote ont été repris à l'étape 3 : le conteneur ne peut plus écrire les documents tant qu'une installation n'est pas allée au bout."
+    }
+    Write-Host "Échec à l'étape $script:etape : $message" -ForegroundColor Red
     exit 1
 }
