@@ -297,6 +297,43 @@ Module Environnement
         End Function
     End Class
 
+    '=======================================================================================================================
+    'Cache de session : sous-types et sous-sous-types de sous-épisode
+    '=======================================================================================================================
+    ''' <summary>
+    ''' Les sous-types et sous-sous-types de sous-épisode sont des tables de
+    ''' référence : on les lisait à chaque ouverture d'épisode et de sous-épisode,
+    ''' soit deux allers-retours vers une base distante. Ils sont maintenant lus une
+    ''' fois par session du client lourd. Une modification faite en base est vue au
+    ''' prochain lancement d'Oasis.
+    '''
+    ''' Le cache est ici, et non dans les DAO d'Oasis_Common, parce que ces DAO
+    ''' servent aussi à Oasis_Web, où un cache partagé durerait autant que le
+    ''' processus IIS. Les listes sont en lecture seule : elles sont partagées
+    ''' entre les écrans.
+    ''' </summary>
+    Public NotInheritable Class CacheSousEpisode
+        Private Shared _sousTypes As IReadOnlyList(Of SousEpisodeSousType)
+        Private Shared _sousSousTypes As IReadOnlyList(Of SousEpisodeSousSousType)
+
+        Private Sub New()
+        End Sub
+
+        Public Shared Function SousTypes() As IReadOnlyList(Of SousEpisodeSousType)
+            If _sousTypes Is Nothing Then
+                _sousTypes = New SousEpisodeSousTypeDao().getLstSousEpisodeSousType().AsReadOnly()
+            End If
+            Return _sousTypes
+        End Function
+
+        Public Shared Function SousSousTypes() As IReadOnlyList(Of SousEpisodeSousSousType)
+            If _sousSousTypes Is Nothing Then
+                _sousSousTypes = New SousEpisodeSousSousTypeDao().getLstSousEpisodeSousSousType().AsReadOnly()
+            End If
+            Return _sousSousTypes
+        End Function
+    End Class
+
 
 
 End Module

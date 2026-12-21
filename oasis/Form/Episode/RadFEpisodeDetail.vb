@@ -200,7 +200,7 @@ Public Class RadFEpisodeDetail
         RadBtnRight.Text = Char.ConvertFromUtf32(8594)
         RadBtnLeft.Text = Char.ConvertFromUtf32(8592)
 
-        InitParametre()
+        MesureChargement.Executer("RadFEpisodeDetail.InitParametre", AddressOf InitParametre)
         LblTypeEpisode.Text = ""
         LblTypeProfil.Text = ""
         LblPatientNIR.Text = ""
@@ -212,7 +212,7 @@ Public Class RadFEpisodeDetail
         LblPatientDateMaj.Text = ""
         LblLabelEtatEpisode.Text = ""
 
-        AfficheTitleForm(Me, "Détail épisode", userLog)
+        MesureChargement.Executer("RadFEpisodeDetail.AfficheTitleForm", Sub() AfficheTitleForm(Me, "Détail épisode", userLog))
 
         RadGridViewObsIde.TableElement.RowHeight = 35
         RadGridViewObsMed.TableElement.RowHeight = 35
@@ -226,14 +226,14 @@ Public Class RadFEpisodeDetail
         RadBtnWorkflowIde.Hide()
         RadBtnWorkflowMed.Hide()
 
-        ClotureAutomatiqueRendezVous()
+        MesureChargement.Executer("RadFEpisodeDetail.ClotureAutomatiqueRendezVous", AddressOf ClotureAutomatiqueRendezVous)
         ChargementParametreApplication()
-        InitZones()
+        MesureChargement.Executer("RadFEpisodeDetail.InitZones", AddressOf InitZones)
         ChargementEtatCivil()
 
         'Episode
         ChargementCaracteristiquesEpisode()
-        DroitAcces()
+        MesureChargement.Executer("RadFEpisodeDetail.DroitAcces", AddressOf DroitAcces)
 
         ChargementAffichageBlocWorkflow()
         If episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.SOCIAL Or episode.Type = Episode.EnumTypeEpisode.VIRTUEL.ToString Then
@@ -255,12 +255,12 @@ Public Class RadFEpisodeDetail
         ChargementConclusion()
 
         'Vérification si l'épisode est clôturé et donc non modifiable
-        ControleEpisodeCloture()
+        MesureChargement.Executer("RadFEpisodeDetail.ControleEpisodeCloture", AddressOf ControleEpisodeCloture)
 
         'Synthèse, chargement de la page par défaut
         ChargementAntecedent()
 
-        RefreshButtonSousEpisodeProperties()
+        MesureChargement.Executer("RadFEpisodeDetail.RefreshButtonSousEpisodeProperties", AddressOf RefreshButtonSousEpisodeProperties)
 
         Cursor.Current = Cursors.Default
         mesureLoad.Dispose()
@@ -487,16 +487,26 @@ Public Class RadFEpisodeDetail
         LblTypeProfil.Text = episode.TypeProfil
         CommentaireEpisode = episode.Commentaire
 
+        'L'utilisateur connecté est déjà en mémoire, et le créateur est souvent aussi
+        'le dernier à avoir modifié l'épisode : on ne relit en base que ce qui manque.
         Dim userDao As New UserDao
-        user = userDao.GetUserById(episode.UserCreation)
-        'UtilisateurDao.SetUtilisateur(user, episode.UserCreation)
+        Dim usersLus As New Dictionary(Of Long, Utilisateur) From {{userLog.UtilisateurId, userLog}}
+        Dim lireUser = Function(id As Long) As Utilisateur
+                           Dim u As Utilisateur = Nothing
+                           If Not usersLus.TryGetValue(id, u) Then
+                               u = userDao.GetUserById(id)
+                               usersLus(id) = u
+                           End If
+                           Return u
+                       End Function
+
+        user = lireUser(episode.UserCreation)
         UserCreation = user.UtilisateurPrenom.Trim & " " & user.UtilisateurNom.Trim
         DateCreation = episode.DateCreation.ToString("dd/MM/yyyy HH:mm")
         DateModification = episode.DateModification.ToString("dd/MM/yyyy HH:mm")
 
         If episode.UserModification <> 0 Then
-            user = userDao.GetUserById(episode.UserModification)
-            'UtilisateurDao.SetUtilisateur(user, episode.UserModification)
+            user = lireUser(episode.UserModification)
             UserModification = user.UtilisateurPrenom.Trim & " " & user.UtilisateurNom.Trim
         End If
 
@@ -946,12 +956,11 @@ Public Class RadFEpisodeDetail
 
         Dim sousEpisodeList = sousEpisodeDao.GetLstSousEpisode(SelectedEpisodeId, , True)
         Dim sousEpisodeDetailSousTypeDao As SousEpisodeDetailSousTypeDao = New SousEpisodeDetailSousTypeDao
-        Dim sousEpisodeSousTypeDao As SousEpisodeSousTypeDao = New SousEpisodeSousTypeDao
-        Dim sousEpisodeSousSousTypeDao As SousEpisodeSousSousTypeDao = New SousEpisodeSousSousTypeDao
         Dim rorDao As RorDao = New RorDao
 
-        Dim lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
-        Dim lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        'Tables de référence, lues une fois par session (voir CacheSousEpisode)
+        Dim lstSousEpisodeSousType = CacheSousEpisode.SousTypes()
+        Dim lstSousEpisodeSousSousType = CacheSousEpisode.SousSousTypes()
         'Une requête pour les détails de tous les sous-épisodes, et un intervenant lu une seule fois
         Dim detailsParSousEpisode = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousTypeByEpisode(SelectedEpisodeId)
         Dim intervenantsLus As New Dictionary(Of Long, Ror)
@@ -2727,19 +2736,21 @@ Public Class RadFEpisodeDetail
         Cursor.Current = Cursors.WaitCursor
         RadAntecedentDataGridView.Rows.Clear()
 
-        If RadChkPublie.Checked = True Then
-            If RadChkParPriorite.Checked = True Then
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, True)
+        Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementAntecedent.Requete")
+            If RadChkPublie.Checked = True Then
+                If RadChkParPriorite.Checked = True Then
+                    antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, True)
+                Else
+                    antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, False)
+                End If
             Else
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, True, False)
+                If RadChkParPriorite.Checked = True Then
+                    antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, True)
+                Else
+                    antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, False)
+                End If
             End If
-        Else
-            If RadChkParPriorite.Checked = True Then
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, True)
-            Else
-                antecedentDataTable = antecedentDao.GetAllAntecedentbyPatient(SelectedPatient.PatientId, False, False)
-            End If
-        End If
+        End Using
 
         'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
         Dim i As Integer

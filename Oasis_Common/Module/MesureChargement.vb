@@ -41,6 +41,13 @@ Public NotInheritable Class MesureChargement
         Return New MesureChargement(nom)
     End Function
 
+    ''' <summary>Exécute traitement sous une mesure nommée nom.</summary>
+    Public Shared Sub Executer(nom As String, traitement As System.Action)
+        Using Demarrer(nom)
+            traitement.Invoke()
+        End Using
+    End Sub
+
     Public Sub Dispose() Implements IDisposable.Dispose
         If _termine Then Return
         _termine = True

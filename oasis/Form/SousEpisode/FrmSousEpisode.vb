@@ -13,8 +13,6 @@ Public Class FrmSousEpisode
 
     Dim sousEpisodeDao As SousEpisodeDao = New SousEpisodeDao
     Dim sousEpisodeTypeDao As SousEpisodeTypeDao = New SousEpisodeTypeDao
-    Dim sousEpisodeSousTypeDao As SousEpisodeSousTypeDao = New SousEpisodeSousTypeDao
-    Dim sousEpisodeSousSousTypeDao As SousEpisodeSousSousTypeDao = New SousEpisodeSousSousTypeDao
     Dim sousEpisodeReponseDao As SousEpisodeReponseDao = New SousEpisodeReponseDao
     Dim parcoursDao As ParcoursDao = New ParcoursDao
 
@@ -26,8 +24,8 @@ Public Class FrmSousEpisode
     Dim isFusionTodo As Boolean
 
     Dim lstSousEpisodeType As List(Of SousEpisodeType)
-    Dim lstSousEpisodeSousType As List(Of SousEpisodeSousType)
-    Dim lstSousEpisodeSousSousType As List(Of SousEpisodeSousSousType)
+    Dim lstSousEpisodeSousType As IReadOnlyList(Of SousEpisodeSousType)
+    Dim lstSousEpisodeSousSousType As IReadOnlyList(Of SousEpisodeSousSousType)
     Dim lstIntervenant As List(Of IntervenantParcours)
 
     ''' <summary>
@@ -282,8 +280,8 @@ Public Class FrmSousEpisode
         ' -- listes de references
         lstIntervenant = parcoursDao.GetListOfIntervenantNonOasisByPatient(patient.PatientId)
         lstSousEpisodeType = sousEpisodeTypeDao.getLstSousEpisodeType()
-        lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
-        lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        lstSousEpisodeSousType = CacheSousEpisode.SousTypes()
+        lstSousEpisodeSousSousType = CacheSousEpisode.SousSousTypes()
 
         With sousEpisode
 

@@ -111,20 +111,20 @@ Public Class RadFSynthese
             actiondao.CreationAction(action)
         End Using
 
-        AfficheTitleForm(Me, "Synthèse patient", userLog)
+        MesureChargement.Executer("RadFSynthese.AfficheTitleForm", Sub() AfficheTitleForm(Me, "Synthèse patient", userLog))
 
         'CreateLog("Test depuis synthese, utilisateur : " & userLog.UtilisateurId.ToString, Me.Name, LogDao.EnumTypeLog.INFO.ToString)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
         ChargementParametreApplication()
-        InitZones()
-        GestionDroitsAcces()
+        MesureChargement.Executer("RadFSynthese.InitZones", AddressOf InitZones)
+        MesureChargement.Executer("RadFSynthese.GestionDroitsAcces", AddressOf GestionDroitsAcces)
         ChargementEtatCivil()
         ChargementAntecedent()
         ChargementTraitement()
         ChargementParcoursDeSoin()
         ChargementContexte()
         ChargementPPS()
-        ControleExistenceEpisode()
+        MesureChargement.Executer("RadFSynthese.ControleExistenceEpisode", AddressOf ControleExistenceEpisode)
         mesureLoad.Dispose()
     End Sub
 
