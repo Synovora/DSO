@@ -22,8 +22,12 @@ $contexte = Join-Path ([IO.Path]::GetTempPath()) ('oasis-web-' + [guid]::NewGuid
 $publication = Join-Path $contexte 'publication'
 New-Item -ItemType Directory -Path $publication | Out-Null
 try {
+    # Sans DeployDefaultTarget=WebPublish et sans profil, DeployOnBuild fabrique un paquet Web Deploy
+    # (obj\Release\Package\Oasis_Web.zip) et ignore PublishUrl. Les chaînes de connexion restent telles
+    # quelles (pas de jetons Web Deploy) : les configuration builders les remplacent au démarrage.
     & msbuild (Join-Path $racine 'Oasis_Web\Oasis_Web.vbproj') /p:Configuration=Release /p:DeployOnBuild=true `
-        /p:WebPublishMethod=FileSystem "/p:PublishUrl=$publication" /p:DeleteExistingFiles=true /nologo /v:minimal
+        /p:DeployDefaultTarget=WebPublish /p:WebPublishMethod=FileSystem "/p:PublishUrl=$publication" /p:DeleteExistingFiles=true `
+        /p:AutoParameterizationWebConfigConnectionStrings=false /nologo /v:minimal
     if ($LASTEXITCODE -ne 0) { throw "La publication d'Oasis_Web a échoué (msbuild, code $LASTEXITCODE)." }
 
     # L'image est publique : le Web.config publié ne doit porter que les valeurs de remplacement.
