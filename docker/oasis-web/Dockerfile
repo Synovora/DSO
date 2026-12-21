@@ -3,6 +3,7 @@
 # Construite par Construire-Image.ps1, qui prépare le contexte (publication\ et Demarrer.ps1).
 ARG VARIANTE
 FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8.1-windowsservercore-${VARIANTE}
+LABEL org.opencontainers.image.source=https://github.com/Synovora/DSO
 
 SHELL ["powershell", "-NoProfile", "-Command", "$ErrorActionPreference = 'Stop';"]
 RUN Remove-Item -Path C:\inetpub\wwwroot\* -Recurse -Force
