@@ -341,7 +341,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 RadButtonDelete.Enabled = True
                 RadButtonOpen.Enabled = True
             Catch err As Exception
-                MsgBox(err.Message() & vbCrLf & "Votre fichier est téléchargé et disponible dans le répertoire suivant : " & vbCrLf & pathDownload)
+                MsgBox(err.Message() & vbCrLf & "Votre fichier est téléchargé et disponible dans le répertoire suivant : " & vbCrLf & path)
             End Try
         Catch Err As Exception
             MsgBox(Err.Message())
