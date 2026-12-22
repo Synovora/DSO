@@ -533,29 +533,7 @@ Public Class EpisodeDao
     End Function
 
     Public Function GetAllEpisodeEnAttenteValidation() As DataTable
-        Dim SQLString As String
-        SQLString = "SELECT E.episode_id, E.patient_id, E.[type], type_activite, date_creation," &
-                    " P.oa_patient_site_id, S.oa_site_description, P.oa_patient_nom, P.oa_patient_prenom, P.oa_patient_date_naissance," &
-                    " ORDO.oa_ordonnance_id, SSP.TotalSSP, SER.totalSER" &
-                    " FROM oasis.oa_episode E" &
-                    " LEFT JOIN oasis.oa_patient P ON P.oa_patient_id = E.patient_id" &
-                    " LEFT JOIN oasis.oa_site S ON P.oa_patient_site_id = S.oa_site_id" &
-                    " OUTER APPLY (Select TOP (1) * FROM oasis.oasis.oa_patient_ordonnance" &
-                        " WHERE oa_ordonnance_episode_id = E.episode_id" &
-                        " AND (oa_ordonnance_inactif = 'False' OR oa_ordonnance_inactif is NULL)" &
-                        " AND oa_ordonnance_date_validation is NULL) AS ORDO" &
-                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode SP" &
-                        " WHERE SP.episode_id = E.episode_id" &
-                        " AND is_inactif = 'False'" &
-                        " AND horodate_validate is NULL) AS SSP(TotalSSP)" &
-                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode_reponse SER" &
-                        " WHERE SER.episode_id = E.episode_id" &
-                        " AND (validate_state = '!' Or validate_state = 'm')) AS SER(totalSER)" &
-                    " WHERE SER.totalSER > 0 OR (E.etat = '" & Episode.EnumEtatEpisode.EN_COURS.ToString & "' OR E.etat = '" & Episode.EnumEtatEpisode.CLOTURE.ToString & "')" &
-                    " AND (E.[type] = '" & Episode.EnumTypeEpisode.CONSULTATION.ToString & "' OR E.[type] = '" & Episode.EnumTypeEpisode.VIRTUEL.ToString & "')" &
-                    " AND (inactif = 'False' OR inactif is Null)" &
-                    " AND (ORDO.oa_ordonnance_id is not NULL OR SSP.TotalSSP > 0)" &
-                    " ORDER BY date_creation"
+        Dim SQLString As String = SqlEpisodesEnAttenteValidation() & " ORDER BY date_creation"
 
         Dim ParcoursDataTable As DataTable = New DataTable()
 
@@ -575,6 +553,54 @@ Public Class EpisodeDao
         End Using
 
         Return ParcoursDataTable
+    End Function
+
+    ''' <summary>
+    ''' Requête de l'écran « Episodes en attente de validation médicale », sans tri.
+    ''' La liste (GetAllEpisodeEnAttenteValidation) et le compteur de la liste des
+    ''' patients (GetNombreEnAttenteValidation) la partagent : ils ne peuvent pas diverger.
+    ''' </summary>
+    Public Shared Function SqlEpisodesEnAttenteValidation() As String
+        Return "SELECT E.episode_id, E.patient_id, E.[type], type_activite, date_creation," &
+                    " P.oa_patient_site_id, S.oa_site_description, P.oa_patient_nom, P.oa_patient_prenom, P.oa_patient_date_naissance," &
+                    " ORDO.oa_ordonnance_id, SSP.TotalSSP, SER.totalSER" &
+                    " FROM oasis.oa_episode E" &
+                    " LEFT JOIN oasis.oa_patient P ON P.oa_patient_id = E.patient_id" &
+                    " LEFT JOIN oasis.oa_site S ON P.oa_patient_site_id = S.oa_site_id" &
+                    " OUTER APPLY (Select TOP (1) * FROM oasis.oasis.oa_patient_ordonnance" &
+                        " WHERE oa_ordonnance_episode_id = E.episode_id" &
+                        " AND (oa_ordonnance_inactif = 'False' OR oa_ordonnance_inactif is NULL)" &
+                        " AND oa_ordonnance_date_validation is NULL) AS ORDO" &
+                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode SP" &
+                        " WHERE SP.episode_id = E.episode_id" &
+                        " AND is_inactif = 'False'" &
+                        " AND horodate_validate is NULL) AS SSP(TotalSSP)" &
+                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode_reponse SER" &
+                        " WHERE SER.episode_id = E.episode_id" &
+                        " AND (validate_state = '!' Or validate_state = 'm')) AS SER(totalSER)" &
+                    " WHERE SER.totalSER > 0 OR (E.etat = '" & Episode.EnumEtatEpisode.EN_COURS.ToString & "' OR E.etat = '" & Episode.EnumEtatEpisode.CLOTURE.ToString & "')" &
+                    " AND (E.[type] = '" & Episode.EnumTypeEpisode.CONSULTATION.ToString & "' OR E.[type] = '" & Episode.EnumTypeEpisode.VIRTUEL.ToString & "')" &
+                    " AND (inactif = 'False' OR inactif is Null)" &
+                    " AND (ORDO.oa_ordonnance_id is not NULL OR SSP.TotalSSP > 0)"
+    End Function
+
+    ''' <summary>
+    ''' Nombre de lignes de l'écran « Episodes en attente de validation médicale » :
+    ''' les épisodes de SqlEpisodesEnAttenteValidation plus les ordonnances vaccinales
+    ''' à signer (CGVDateDao.GetListToSign). Une seule requête, un seul aller-retour.
+    ''' </summary>
+    Public Function GetNombreEnAttenteValidation() As Integer
+        Dim SQLString As String = SqlNombreEnAttenteValidation()
+        Using con As SqlConnection = GetConnection()
+            Using command As New SqlCommand(SQLString, con)
+                Return CInt(command.ExecuteScalar())
+            End Using
+        End Using
+    End Function
+
+    Public Shared Function SqlNombreEnAttenteValidation() As String
+        Return "SELECT (SELECT COUNT(*) FROM (" & SqlEpisodesEnAttenteValidation() & ") AS EPI)" &
+               " + (SELECT COUNT(*) FROM oasis.oa_vaccin_cgv_date WHERE " & CGVDateDao.ClauseASigner & ")"
     End Function
 
     Public Function CreateEpisode(episode As Episode, utilisateurId As Long) As Integer

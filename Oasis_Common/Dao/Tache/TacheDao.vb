@@ -65,7 +65,7 @@ Public Class TacheDao
         SQLString =
             "SELECT CHECKSUM_AGG(cast(id as int)  ) as CHK " & vbCrLf &
             "FROM [oasis].[oa_tache] T " & vbCrLf &
-            "WHERE etat = @etat And type<> @typeSpecialiste AND (type NOT IN (@typeRdv, @typeRdvMission) OR (type IN (@typeRdv, @typeRdvMission) AND CONVERT(date, date_rendez_vous) <= CONVERT(date, @dateRdv))) " & vbCrLf
+            ClauseTacheATraiter
 
         ' --- ajout des filtre
         SQLString += AddFiltreAllTacheATraiter(lstFonction, filtreTache)
@@ -127,7 +127,7 @@ Public Class TacheDao
             "LEFT JOIN  oasis.oa_site S ON S.oa_site_id = T.site_id " & vbCrLf &
             "LEFT JOIN  oasis.oa_r_fonction F ON F.oa_r_fonction_id = T.emetteur_fonction_id " & vbCrLf &
             "LEFT JOIN  oasis.oa_patient P ON P.oa_patient_id = T.patient_id " & vbCrLf &
-            "WHERE etat = @etat And type<> @typeSpecialiste AND (type NOT IN (@typeRdv,@typeRdvMission) OR (type IN (@typeRdv,@typeRdvMission) AND CONVERT(date,date_rendez_vous) <= CONVERT(date, @daterdv))) " & vbCrLf
+            ClauseTacheATraiter
 
         ' --- ajout des filtre
         SQLString += AddFiltreAllTacheATraiter(lstFonction, filtreTache)
@@ -144,7 +144,7 @@ Public Class TacheDao
                 tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@typeSpecialiste", Tache.TypeTache.RDV_SPECIALISTE.ToString)
                 tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@typeRdv", Tache.TypeTache.RDV.ToString)
                 tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@typeRdvMission", Tache.TypeTache.RDV_MISSION.ToString)
-                tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@daterdv", DateTime.Now)
+                tacheDataAdapter.SelectCommand.Parameters.AddWithValue("@dateRdv", DateTime.Now)
                 Dim tacheDataTable As DataTable = New DataTable()
                 Using tacheDataTable
                     Try
@@ -158,7 +158,59 @@ Public Class TacheDao
         End Using
     End Function
 
-    Private Function AddFiltreAllTacheATraiter(lstFonction As List(Of Fonction), filtreTache As FiltreTache) As String
+    ''' <summary>
+    ''' Condition des tâches « à traiter », commune à la liste de l'écran des tâches
+    ''' (GetAllTacheATraiter), à sa somme de contrôle et au compteur de la liste des patients.
+    ''' Paramètres : @etat, @typeSpecialiste, @typeRdv, @typeRdvMission, @dateRdv.
+    ''' </summary>
+    Public Const ClauseTacheATraiter As String =
+        "WHERE etat = @etat And type<> @typeSpecialiste AND (type NOT IN (@typeRdv, @typeRdvMission) OR (type IN (@typeRdv, @typeRdvMission) AND CONVERT(date, date_rendez_vous) <= CONVERT(date, @dateRdv))) " & vbCrLf
+
+    ''' <summary>
+    ''' Nombre de tâches que l'écran des tâches affiche à l'ouverture dans « à traiter » :
+    ''' mêmes conditions, mêmes filtres que GetAllTacheATraiter.
+    ''' </summary>
+    Public Function GetNombreTacheATraiter(lstFonction As List(Of Fonction), filtreTache As FiltreTache) As Integer
+        Dim SQLString As String = SqlNombreTacheATraiter(lstFonction, filtreTache)
+        Using con As SqlConnection = GetConnection()
+            Using command As New SqlCommand(SQLString, con)
+                command.Parameters.AddWithValue("@etat", Tache.EtatTache.EN_ATTENTE.ToString)
+                command.Parameters.AddWithValue("@typeSpecialiste", Tache.TypeTache.RDV_SPECIALISTE.ToString)
+                command.Parameters.AddWithValue("@typeRdv", Tache.TypeTache.RDV.ToString)
+                command.Parameters.AddWithValue("@typeRdvMission", Tache.TypeTache.RDV_MISSION.ToString)
+                command.Parameters.AddWithValue("@dateRdv", DateTime.Now)
+                Return CInt(command.ExecuteScalar())
+            End Using
+        End Using
+    End Function
+
+    Public Shared Function SqlNombreTacheATraiter(lstFonction As List(Of Fonction), filtreTache As FiltreTache) As String
+        Return "SELECT COUNT(*) FROM [oasis].[oa_tache] T " & vbCrLf &
+               ClauseTacheATraiter &
+               AddFiltreAllTacheATraiter(lstFonction, filtreTache)
+    End Function
+
+    ''' <summary>
+    ''' Filtre de structure appliqué par défaut à l'ouverture de l'écran des tâches :
+    ''' l'unité sanitaire de l'utilisateur, réduite à son site s'il en a un, sinon
+    ''' avec tous les sites actifs de l'unité. Vide si l'utilisateur n'a pas d'unité.
+    ''' </summary>
+    Public Shared Function GetFiltreParDefaut(utilisateur As Utilisateur) As FiltreTache
+        Dim filtre As New FiltreTache
+        If utilisateur.UtilisateurUniteSanitaireId <> 0 Then
+            Dim siteDao As New SiteDao
+            Dim uniteSanitaire = New UniteSanitaireDao().getUniteSanitaireById(utilisateur.UtilisateurUniteSanitaireId)
+            If utilisateur.UtilisateurSiteId <> 0 Then
+                uniteSanitaire.AddSite(siteDao.getSiteById(utilisateur.UtilisateurSiteId))
+            Else
+                uniteSanitaire.LstSite = siteDao.getList(False, utilisateur.UtilisateurUniteSanitaireId)
+            End If
+            filtre.AddUniteSanitaire(uniteSanitaire)
+        End If
+        Return filtre
+    End Function
+
+    Private Shared Function AddFiltreAllTacheATraiter(lstFonction As List(Of Fonction), filtreTache As FiltreTache) As String
         Dim SQLString As String = ""
         ' -- filtre fonctions
         If (lstFonction.Count < 1) Then

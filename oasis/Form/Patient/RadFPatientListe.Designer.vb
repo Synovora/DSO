@@ -18,434 +18,717 @@ Partial Class RadFPatientListe
     Private components As System.ComponentModel.IContainer
 
     'NOTE: The following procedure is required by the Windows Form Designer
-    'It can be modified using the Windows Form Designer.  
+    'It can be modified using the Windows Form Designer.
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Me.components = New System.ComponentModel.Container()
         Dim GridViewTextBoxColumn1 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim GridViewTextBoxColumn2 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
+        Dim GridViewDateTimeColumn1 As Telerik.WinControls.UI.GridViewDateTimeColumn = New Telerik.WinControls.UI.GridViewDateTimeColumn()
         Dim GridViewTextBoxColumn3 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim GridViewTextBoxColumn4 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim GridViewTextBoxColumn5 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim GridViewTextBoxColumn6 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
+        Dim GridViewDateTimeColumn2 As Telerik.WinControls.UI.GridViewDateTimeColumn = New Telerik.WinControls.UI.GridViewDateTimeColumn()
+        Dim GridViewDateTimeColumn3 As Telerik.WinControls.UI.GridViewDateTimeColumn = New Telerik.WinControls.UI.GridViewDateTimeColumn()
         Dim GridViewTextBoxColumn7 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
-        Dim GridViewTextBoxColumn8 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
-        Dim GridViewTextBoxColumn9 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
-        Dim GridViewTextBoxColumn10 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim TableViewDefinition1 As Telerik.WinControls.UI.TableViewDefinition = New Telerik.WinControls.UI.TableViewDefinition()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(RadFPatientListe))
-        Me.RadPnlSelectedPatient = New Telerik.WinControls.UI.RadGroupBox()
-        Me.RadGroupBox2 = New Telerik.WinControls.UI.RadGroupBox()
-        Me.RadBtnDetailPatient = New Telerik.WinControls.UI.RadButton()
-        Me.BtnVaccin = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnSynthese = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnLigneDeVie = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnEpisode = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnRendezVous = New Telerik.WinControls.UI.RadButton()
-        Me.LblPatientALD = New System.Windows.Forms.Label()
-        Me.TxtSite = New System.Windows.Forms.TextBox()
-        Me.TxtIdSelected = New System.Windows.Forms.TextBox()
-        Me.TxtPrenomSelected = New System.Windows.Forms.TextBox()
-        Me.LblAgeSelected = New System.Windows.Forms.Label()
-        Me.TxtNirSelected = New System.Windows.Forms.TextBox()
-        Me.LblDateNaissanceSelected = New System.Windows.Forms.Label()
-        Me.TxtNomSelected = New System.Windows.Forms.TextBox()
-        Me.LblDateSortie = New System.Windows.Forms.Label()
-        Me.LblPatientSorti = New System.Windows.Forms.Label()
-        Me.LblLabelDateSortie = New System.Windows.Forms.Label()
-        Me.RadBtnAdmin = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnCreatePatient = New Telerik.WinControls.UI.RadButton()
+        Me.PnlNavigation = New System.Windows.Forms.Panel()
+        Me.FlpNavigation = New System.Windows.Forms.FlowLayoutPanel()
+        Me.BtnNavPatients = New Oasis_WF.BoutonNavigation()
+        Me.LblSectionTravail = New System.Windows.Forms.Label()
+        Me.BtnNavEpisodesEnCours = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavAValider = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavTaches = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavActivite = New Oasis_WF.BoutonNavigation()
+        Me.LblSectionSuivi = New System.Windows.Forms.Label()
+        Me.BtnNavRdvEnCours = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavSansRdv = New Oasis_WF.BoutonNavigation()
+        Me.LblSectionOutils = New System.Windows.Forms.Label()
+        Me.BtnNavResultats = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavRequetes = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavWiki = New Oasis_WF.BoutonNavigation()
+        Me.BtnNavAdministration = New Oasis_WF.BoutonNavigation()
+        Me.PicLogo = New System.Windows.Forms.PictureBox()
+        Me.PnlUtilisateur = New System.Windows.Forms.Panel()
+        Me.BtnDeconnexion = New Oasis_WF.BoutonNavigation()
+        Me.LblVersion = New System.Windows.Forms.Label()
+        Me.LblProfil = New System.Windows.Forms.Label()
+        Me.LblUtilisateur = New System.Windows.Forms.Label()
+        Me.PnlSeparateurNav = New System.Windows.Forms.Panel()
+        Me.PnlRecherche = New System.Windows.Forms.Panel()
+        Me.TlpRecherche = New System.Windows.Forms.TableLayoutPanel()
+        Me.LblNom = New System.Windows.Forms.Label()
+        Me.LblPrenom = New System.Windows.Forms.Label()
+        Me.LblDdn = New System.Windows.Forms.Label()
+        Me.LblPopulation = New System.Windows.Forms.Label()
+        Me.InputNom = New System.Windows.Forms.TextBox()
+        Me.InputPrenom = New System.Windows.Forms.TextBox()
+        Me.InputDdn = New System.Windows.Forms.MaskedTextBox()
+        Me.CbxPopulation = New System.Windows.Forms.ComboBox()
+        Me.FlpSites = New System.Windows.Forms.FlowLayoutPanel()
+        Me.BtnSites = New System.Windows.Forms.Button()
+        Me.BtnEffacerSites = New System.Windows.Forms.Button()
+        Me.BtnRechercher = New System.Windows.Forms.Button()
+        Me.BtnNouveauPatient = New System.Windows.Forms.Button()
+        Me.LblMessage = New System.Windows.Forms.Label()
+        Me.BarreRecherche = New Oasis_WF.BarreActivite()
+        Me.PnlSeparateurHaut = New System.Windows.Forms.Panel()
+        Me.PnlContenu = New System.Windows.Forms.Panel()
         Me.RadPatientGridView = New Telerik.WinControls.UI.RadGridView()
         Me.ContextMenuStrip1 = New System.Windows.Forms.ContextMenuStrip(Me.components)
         Me.CréerLesIntervenantsOasisParDéfautToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
-        Me.RadPanel1 = New Telerik.WinControls.UI.RadPanel()
-        Me.RadChkPatientTous = New Telerik.WinControls.UI.RadRadioButton()
-        Me.RadChkPatientNonOasis = New Telerik.WinControls.UI.RadRadioButton()
-        Me.RadChkPatientOasis = New Telerik.WinControls.UI.RadRadioButton()
-        Me.LblOccurrenceLue = New System.Windows.Forms.Label()
-        Me.BtnRequest = New Telerik.WinControls.UI.RadButton()
-        Me.RadPanel2 = New Telerik.WinControls.UI.RadPanel()
-        Me.RadBtnIntervenantSansRdv = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnRdvEnCours = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnTache = New Telerik.WinControls.UI.RadButton()
-        Me.RadButton1 = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnEpisodeEnCours = New Telerik.WinControls.UI.RadButton()
-        Me.RadButtonAbandon = New Telerik.WinControls.UI.RadButton()
-        Me.BtnResultats = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnWiki = New Telerik.WinControls.UI.RadButton()
-        Me.RadBtnListeAction = New Telerik.WinControls.UI.RadButton()
-        Me.RadPanel3 = New Telerik.WinControls.UI.RadPanel()
-        Me.RadGroupBox1 = New Telerik.WinControls.UI.RadGroupBox()
-        Me.RadPanel4 = New Telerik.WinControls.UI.RadPanel()
+        Me.PnlGrilleEntete = New System.Windows.Forms.Panel()
+        Me.LnkFiltresColonnes = New System.Windows.Forms.LinkLabel()
+        Me.LblResultats = New System.Windows.Forms.Label()
+        Me.PnlSeparateurFiche = New System.Windows.Forms.Panel()
+        Me.PnlFiche = New System.Windows.Forms.Panel()
+        Me.TlpFiche = New System.Windows.Forms.TableLayoutPanel()
+        Me.LblFicheNom = New System.Windows.Forms.Label()
+        Me.LblFicheIdentite = New System.Windows.Forms.Label()
+        Me.LblFicheNir = New System.Windows.Forms.Label()
+        Me.LblFicheSite = New System.Windows.Forms.Label()
+        Me.FlpBadges = New System.Windows.Forms.FlowLayoutPanel()
+        Me.LblBadgeAld = New System.Windows.Forms.Label()
+        Me.LblBadgeEpisode = New System.Windows.Forms.Label()
+        Me.LblFicheChargement = New System.Windows.Forms.Label()
+        Me.LblFicheAvertissement = New System.Windows.Forms.Label()
+        Me.FlpActions = New System.Windows.Forms.FlowLayoutPanel()
+        Me.BtnSynthese = New System.Windows.Forms.Button()
+        Me.BtnEpisode = New System.Windows.Forms.Button()
+        Me.BtnLigneDeVie = New System.Windows.Forms.Button()
+        Me.BtnRendezVous = New System.Windows.Forms.Button()
+        Me.BtnVaccin = New System.Windows.Forms.Button()
+        Me.BtnDetailPatient = New System.Windows.Forms.Button()
+        Me.LblFicheAide = New System.Windows.Forms.Label()
+        Me.PnlFicheVide = New System.Windows.Forms.Panel()
+        Me.LblFicheVideAide = New System.Windows.Forms.Label()
+        Me.LblFicheVideTitre = New System.Windows.Forms.Label()
         Me.ToolTip = New System.Windows.Forms.ToolTip(Me.components)
-        Me.RadButton6 = New Telerik.WinControls.UI.RadButton()
-        Me.RadButton5 = New Telerik.WinControls.UI.RadButton()
-        Me.RadDesktopAlert1 = New Telerik.WinControls.UI.RadDesktopAlert(Me.components)
-        Me.RadPanel6 = New Telerik.WinControls.UI.RadPanel()
-        Me.RadPanel5 = New Telerik.WinControls.UI.RadPanel()
-        Me.InputNom = New Telerik.WinControls.UI.RadTextBox()
-        Me.InputPrenom = New Telerik.WinControls.UI.RadTextBox()
-        Me.BtnFilter = New Telerik.WinControls.UI.RadButton()
-        Me.BtnSearch = New Telerik.WinControls.UI.RadButton()
-        Me.RadLabel3 = New Telerik.WinControls.UI.RadLabel()
-        Me.RadLabel2 = New Telerik.WinControls.UI.RadLabel()
-        Me.RadLabel1 = New Telerik.WinControls.UI.RadLabel()
-        Me.DTPDDN = New System.Windows.Forms.DateTimePicker()
-        Me.TTValidation = New System.Windows.Forms.ToolTip(Me.components)
-        Me.TTSites = New System.Windows.Forms.ToolTip(Me.components)
-        CType(Me.RadPnlSelectedPatient, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPnlSelectedPatient.SuspendLayout()
-        CType(Me.RadGroupBox2, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadGroupBox2.SuspendLayout()
-        CType(Me.RadBtnDetailPatient, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.BtnVaccin, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnSynthese, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnLigneDeVie, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnEpisode, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnRendezVous, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnAdmin, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnCreatePatient, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.TimerRecherche = New System.Windows.Forms.Timer(Me.components)
+        Me.TimerFiche = New System.Windows.Forms.Timer(Me.components)
+        Me.PnlNavigation.SuspendLayout()
+        Me.FlpNavigation.SuspendLayout()
+        CType(Me.PicLogo, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.PnlUtilisateur.SuspendLayout()
+        Me.PnlRecherche.SuspendLayout()
+        Me.TlpRecherche.SuspendLayout()
+        Me.FlpSites.SuspendLayout()
+        Me.PnlContenu.SuspendLayout()
         CType(Me.RadPatientGridView, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.RadPatientGridView.MasterTemplate, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.ContextMenuStrip1.SuspendLayout()
-        CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel1.SuspendLayout()
-        CType(Me.RadChkPatientTous, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadChkPatientNonOasis, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadChkPatientOasis, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.BtnRequest, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadPanel2, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel2.SuspendLayout()
-        CType(Me.RadBtnIntervenantSansRdv, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnRdvEnCours, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnTache, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadButton1, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnEpisodeEnCours, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadButtonAbandon, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.BtnResultats, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnWiki, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadBtnListeAction, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadPanel3, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel3.SuspendLayout()
-        CType(Me.RadGroupBox1, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadGroupBox1.SuspendLayout()
-        CType(Me.RadPanel4, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel4.SuspendLayout()
-        CType(Me.RadButton6, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadButton5, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadPanel6, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel6.SuspendLayout()
-        CType(Me.RadPanel5, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.RadPanel5.SuspendLayout()
-        CType(Me.InputNom, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.InputPrenom, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.BtnFilter, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.BtnSearch, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadLabel3, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadLabel2, System.ComponentModel.ISupportInitialize).BeginInit()
-        CType(Me.RadLabel1, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.PnlGrilleEntete.SuspendLayout()
+        Me.PnlFiche.SuspendLayout()
+        Me.TlpFiche.SuspendLayout()
+        Me.FlpBadges.SuspendLayout()
+        Me.FlpActions.SuspendLayout()
+        Me.PnlFicheVide.SuspendLayout()
         CType(Me, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
-        'RadPnlSelectedPatient
+        'PnlNavigation
         '
-        Me.RadPnlSelectedPatient.AccessibleRole = System.Windows.Forms.AccessibleRole.Grouping
-        Me.RadPnlSelectedPatient.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.RadPnlSelectedPatient.Controls.Add(Me.RadGroupBox2)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblPatientALD)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.TxtSite)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.TxtIdSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.TxtPrenomSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblAgeSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.TxtNirSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblDateNaissanceSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.TxtNomSelected)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblDateSortie)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblPatientSorti)
-        Me.RadPnlSelectedPatient.Controls.Add(Me.LblLabelDateSortie)
-        Me.RadPnlSelectedPatient.Dock = System.Windows.Forms.DockStyle.Left
-        Me.RadPnlSelectedPatient.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadPnlSelectedPatient.HeaderText = "Patient sélectionné"
-        Me.RadPnlSelectedPatient.Location = New System.Drawing.Point(0, 0)
-        Me.RadPnlSelectedPatient.Name = "RadPnlSelectedPatient"
-        Me.RadPnlSelectedPatient.Size = New System.Drawing.Size(329, 522)
-        Me.RadPnlSelectedPatient.TabIndex = 1
-        Me.RadPnlSelectedPatient.Text = "Patient sélectionné"
+        Me.PnlNavigation.BackColor = System.Drawing.Color.FromArgb(CType(CType(246, Byte), Integer), CType(CType(248, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.PnlNavigation.Controls.Add(Me.FlpNavigation)
+        Me.PnlNavigation.Controls.Add(Me.PicLogo)
+        Me.PnlNavigation.Controls.Add(Me.PnlUtilisateur)
+        Me.PnlNavigation.Dock = System.Windows.Forms.DockStyle.Left
+        Me.PnlNavigation.Location = New System.Drawing.Point(0, 0)
+        Me.PnlNavigation.Name = "PnlNavigation"
+        Me.PnlNavigation.Size = New System.Drawing.Size(232, 780)
+        Me.PnlNavigation.TabIndex = 3
         '
-        'RadGroupBox2
+        'FlpNavigation
         '
-        Me.RadGroupBox2.AccessibleRole = System.Windows.Forms.AccessibleRole.Grouping
-        Me.RadGroupBox2.Controls.Add(Me.RadBtnDetailPatient)
-        Me.RadGroupBox2.Controls.Add(Me.BtnVaccin)
-        Me.RadGroupBox2.Controls.Add(Me.RadBtnSynthese)
-        Me.RadGroupBox2.Controls.Add(Me.RadBtnLigneDeVie)
-        Me.RadGroupBox2.Controls.Add(Me.RadBtnEpisode)
-        Me.RadGroupBox2.Controls.Add(Me.RadBtnRendezVous)
-        Me.RadGroupBox2.HeaderText = ""
-        Me.RadGroupBox2.Location = New System.Drawing.Point(6, 313)
-        Me.RadGroupBox2.Name = "RadGroupBox2"
-        Me.RadGroupBox2.Size = New System.Drawing.Size(134, 193)
-        Me.RadGroupBox2.TabIndex = 47
+        Me.FlpNavigation.AutoScroll = True
+        Me.FlpNavigation.Controls.Add(Me.BtnNavPatients)
+        Me.FlpNavigation.Controls.Add(Me.LblSectionTravail)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavEpisodesEnCours)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavAValider)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavTaches)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavActivite)
+        Me.FlpNavigation.Controls.Add(Me.LblSectionSuivi)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavRdvEnCours)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavSansRdv)
+        Me.FlpNavigation.Controls.Add(Me.LblSectionOutils)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavResultats)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavRequetes)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavWiki)
+        Me.FlpNavigation.Controls.Add(Me.BtnNavAdministration)
+        Me.FlpNavigation.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.FlpNavigation.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
+        Me.FlpNavigation.Location = New System.Drawing.Point(0, 84)
+        Me.FlpNavigation.Name = "FlpNavigation"
+        Me.FlpNavigation.Padding = New System.Windows.Forms.Padding(8, 4, 0, 8)
+        Me.FlpNavigation.Size = New System.Drawing.Size(232, 586)
+        Me.FlpNavigation.TabIndex = 1
+        Me.FlpNavigation.WrapContents = False
         '
-        'RadBtnDetailPatient
+        'BtnNavPatients
         '
-        Me.RadBtnDetailPatient.Location = New System.Drawing.Point(13, 11)
-        Me.RadBtnDetailPatient.Name = "RadBtnDetailPatient"
-        Me.RadBtnDetailPatient.Size = New System.Drawing.Size(110, 22)
-        Me.RadBtnDetailPatient.TabIndex = 66
-        Me.RadBtnDetailPatient.Text = "Détail patient"
+        Me.BtnNavPatients.Glyphe = ChrW(&HE716)
+        Me.BtnNavPatients.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavPatients.Name = "BtnNavPatients"
+        Me.BtnNavPatients.Selectionne = True
+        Me.BtnNavPatients.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavPatients.TabIndex = 0
+        Me.BtnNavPatients.Text = "Patients"
         '
-        'BtnVaccin
+        'LblSectionTravail
         '
-        Me.BtnVaccin.Location = New System.Drawing.Point(13, 131)
-        Me.BtnVaccin.Name = "BtnVaccin"
-        Me.BtnVaccin.Size = New System.Drawing.Size(110, 22)
-        Me.BtnVaccin.TabIndex = 68
-        Me.BtnVaccin.Text = "Vaccin"
+        Me.LblSectionTravail.AutoSize = True
+        Me.LblSectionTravail.Font = New System.Drawing.Font("Segoe UI Semibold", 8.25!)
+        Me.LblSectionTravail.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblSectionTravail.Margin = New System.Windows.Forms.Padding(12, 16, 0, 4)
+        Me.LblSectionTravail.Name = "LblSectionTravail"
+        Me.LblSectionTravail.TabIndex = 1
+        Me.LblSectionTravail.Text = "Mon travail"
         '
-        'RadBtnSynthese
+        'BtnNavEpisodesEnCours
         '
-        Me.RadBtnSynthese.Location = New System.Drawing.Point(13, 101)
-        Me.RadBtnSynthese.Name = "RadBtnSynthese"
-        Me.RadBtnSynthese.Size = New System.Drawing.Size(110, 22)
-        Me.RadBtnSynthese.TabIndex = 65
-        Me.RadBtnSynthese.Text = "Outil de synthèse"
+        Me.BtnNavEpisodesEnCours.Glyphe = ChrW(&HE95E)
+        Me.BtnNavEpisodesEnCours.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavEpisodesEnCours.Name = "BtnNavEpisodesEnCours"
+        Me.BtnNavEpisodesEnCours.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavEpisodesEnCours.TabIndex = 2
+        Me.BtnNavEpisodesEnCours.Text = "Épisodes en cours"
         '
-        'RadBtnLigneDeVie
+        'BtnNavAValider
         '
-        Me.RadBtnLigneDeVie.Location = New System.Drawing.Point(13, 71)
-        Me.RadBtnLigneDeVie.Name = "RadBtnLigneDeVie"
-        Me.RadBtnLigneDeVie.Size = New System.Drawing.Size(110, 22)
-        Me.RadBtnLigneDeVie.TabIndex = 68
-        Me.RadBtnLigneDeVie.Text = "Ligne de vie"
+        Me.BtnNavAValider.Glyphe = ChrW(&HE73E)
+        Me.BtnNavAValider.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavAValider.Name = "BtnNavAValider"
+        Me.BtnNavAValider.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavAValider.TabIndex = 3
+        Me.BtnNavAValider.Text = "À valider"
+        Me.ToolTip.SetToolTip(Me.BtnNavAValider, "Épisodes en attente de validation médicale")
         '
-        'RadBtnEpisode
+        'BtnNavTaches
         '
-        Me.RadBtnEpisode.Location = New System.Drawing.Point(13, 161)
-        Me.RadBtnEpisode.Name = "RadBtnEpisode"
-        Me.RadBtnEpisode.Size = New System.Drawing.Size(110, 22)
-        Me.RadBtnEpisode.TabIndex = 67
-        Me.RadBtnEpisode.Text = "Episode"
+        Me.BtnNavTaches.Glyphe = ChrW(&HE8FD)
+        Me.BtnNavTaches.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavTaches.Name = "BtnNavTaches"
+        Me.BtnNavTaches.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavTaches.TabIndex = 4
+        Me.BtnNavTaches.Text = "Tâches"
+        Me.ToolTip.SetToolTip(Me.BtnNavTaches, "Liste des tâches (le nombre est celui des tâches à traiter)")
         '
-        'RadBtnRendezVous
+        'BtnNavActivite
         '
-        Me.RadBtnRendezVous.Location = New System.Drawing.Point(13, 41)
-        Me.RadBtnRendezVous.Name = "RadBtnRendezVous"
-        Me.RadBtnRendezVous.Size = New System.Drawing.Size(110, 22)
-        Me.RadBtnRendezVous.TabIndex = 67
-        Me.RadBtnRendezVous.Text = "Liste rendez-vous"
+        Me.BtnNavActivite.Glyphe = ChrW(&HE9D9)
+        Me.BtnNavActivite.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavActivite.Name = "BtnNavActivite"
+        Me.BtnNavActivite.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavActivite.TabIndex = 5
+        Me.BtnNavActivite.Text = "Activité"
         '
-        'LblPatientALD
+        'LblSectionSuivi
         '
-        Me.LblPatientALD.AutoSize = True
-        Me.LblPatientALD.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
-        Me.LblPatientALD.ForeColor = System.Drawing.Color.Red
-        Me.LblPatientALD.Location = New System.Drawing.Point(11, 192)
-        Me.LblPatientALD.Name = "LblPatientALD"
-        Me.LblPatientALD.Size = New System.Drawing.Size(29, 13)
-        Me.LblPatientALD.TabIndex = 69
-        Me.LblPatientALD.Text = "ALD"
+        Me.LblSectionSuivi.AutoSize = True
+        Me.LblSectionSuivi.Font = New System.Drawing.Font("Segoe UI Semibold", 8.25!)
+        Me.LblSectionSuivi.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblSectionSuivi.Margin = New System.Windows.Forms.Padding(12, 16, 0, 4)
+        Me.LblSectionSuivi.Name = "LblSectionSuivi"
+        Me.LblSectionSuivi.TabIndex = 6
+        Me.LblSectionSuivi.Text = "Suivi"
         '
-        'TxtSite
+        'BtnNavRdvEnCours
         '
-        Me.TxtSite.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TxtSite.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.TxtSite.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TxtSite.Location = New System.Drawing.Point(11, 166)
-        Me.TxtSite.Name = "TxtSite"
-        Me.TxtSite.ReadOnly = True
-        Me.TxtSite.Size = New System.Drawing.Size(228, 13)
-        Me.TxtSite.TabIndex = 68
-        Me.TxtSite.Text = "Site"
+        Me.BtnNavRdvEnCours.Glyphe = ChrW(&HE787)
+        Me.BtnNavRdvEnCours.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavRdvEnCours.Name = "BtnNavRdvEnCours"
+        Me.BtnNavRdvEnCours.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavRdvEnCours.TabIndex = 7
+        Me.BtnNavRdvEnCours.Text = "Rendez-vous en cours"
         '
-        'TxtIdSelected
+        'BtnNavSansRdv
         '
-        Me.TxtIdSelected.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TxtIdSelected.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.TxtIdSelected.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TxtIdSelected.Location = New System.Drawing.Point(11, 31)
-        Me.TxtIdSelected.Name = "TxtIdSelected"
-        Me.TxtIdSelected.ReadOnly = True
-        Me.TxtIdSelected.Size = New System.Drawing.Size(53, 13)
-        Me.TxtIdSelected.TabIndex = 56
-        Me.TxtIdSelected.Text = "Id"
+        Me.BtnNavSansRdv.Glyphe = ChrW(&HE77B)
+        Me.BtnNavSansRdv.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavSansRdv.Name = "BtnNavSansRdv"
+        Me.BtnNavSansRdv.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavSansRdv.TabIndex = 8
+        Me.BtnNavSansRdv.Text = "Intervenants sans RDV"
+        Me.ToolTip.SetToolTip(Me.BtnNavSansRdv, "Intervenants sans rendez-vous")
         '
-        'TxtPrenomSelected
+        'LblSectionOutils
         '
-        Me.TxtPrenomSelected.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TxtPrenomSelected.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.TxtPrenomSelected.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TxtPrenomSelected.Location = New System.Drawing.Point(11, 85)
-        Me.TxtPrenomSelected.Name = "TxtPrenomSelected"
-        Me.TxtPrenomSelected.ReadOnly = True
-        Me.TxtPrenomSelected.Size = New System.Drawing.Size(134, 13)
-        Me.TxtPrenomSelected.TabIndex = 58
-        Me.TxtPrenomSelected.Text = "Prénom"
+        Me.LblSectionOutils.AutoSize = True
+        Me.LblSectionOutils.Font = New System.Drawing.Font("Segoe UI Semibold", 8.25!)
+        Me.LblSectionOutils.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblSectionOutils.Margin = New System.Windows.Forms.Padding(12, 16, 0, 4)
+        Me.LblSectionOutils.Name = "LblSectionOutils"
+        Me.LblSectionOutils.TabIndex = 9
+        Me.LblSectionOutils.Text = "Outils"
         '
-        'LblAgeSelected
+        'BtnNavResultats
         '
-        Me.LblAgeSelected.AutoSize = True
-        Me.LblAgeSelected.Location = New System.Drawing.Point(102, 139)
-        Me.LblAgeSelected.Name = "LblAgeSelected"
-        Me.LblAgeSelected.Size = New System.Drawing.Size(40, 13)
-        Me.LblAgeSelected.TabIndex = 64
-        Me.LblAgeSelected.Text = "20 ans"
+        Me.BtnNavResultats.Glyphe = ChrW(&HE8A5)
+        Me.BtnNavResultats.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavResultats.Name = "BtnNavResultats"
+        Me.BtnNavResultats.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavResultats.TabIndex = 10
+        Me.BtnNavResultats.Text = "Résultats non attribués"
         '
-        'TxtNirSelected
+        'BtnNavRequetes
         '
-        Me.TxtNirSelected.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TxtNirSelected.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.TxtNirSelected.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TxtNirSelected.Location = New System.Drawing.Point(11, 58)
-        Me.TxtNirSelected.Name = "TxtNirSelected"
-        Me.TxtNirSelected.ReadOnly = True
-        Me.TxtNirSelected.Size = New System.Drawing.Size(100, 13)
-        Me.TxtNirSelected.TabIndex = 57
-        Me.TxtNirSelected.Text = "Nir"
+        Me.BtnNavRequetes.Glyphe = ChrW(&HE721)
+        Me.BtnNavRequetes.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavRequetes.Name = "BtnNavRequetes"
+        Me.BtnNavRequetes.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavRequetes.TabIndex = 11
+        Me.BtnNavRequetes.Text = "Requêtes"
         '
-        'LblDateNaissanceSelected
+        'BtnNavWiki
         '
-        Me.LblDateNaissanceSelected.AutoSize = True
-        Me.LblDateNaissanceSelected.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.LblDateNaissanceSelected.Location = New System.Drawing.Point(11, 139)
-        Me.LblDateNaissanceSelected.Name = "LblDateNaissanceSelected"
-        Me.LblDateNaissanceSelected.Size = New System.Drawing.Size(75, 13)
-        Me.LblDateNaissanceSelected.TabIndex = 63
-        Me.LblDateNaissanceSelected.Text = "01/01/2000"
+        Me.BtnNavWiki.Glyphe = ChrW(&HE897)
+        Me.BtnNavWiki.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavWiki.Name = "BtnNavWiki"
+        Me.BtnNavWiki.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavWiki.TabIndex = 12
+        Me.BtnNavWiki.Text = "Wiki tutoriel"
         '
-        'TxtNomSelected
+        'BtnNavAdministration
         '
-        Me.TxtNomSelected.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TxtNomSelected.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.TxtNomSelected.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.TxtNomSelected.Location = New System.Drawing.Point(11, 112)
-        Me.TxtNomSelected.Name = "TxtNomSelected"
-        Me.TxtNomSelected.ReadOnly = True
-        Me.TxtNomSelected.Size = New System.Drawing.Size(228, 13)
-        Me.TxtNomSelected.TabIndex = 59
-        Me.TxtNomSelected.Text = "Nom"
+        Me.BtnNavAdministration.Glyphe = ChrW(&HE713)
+        Me.BtnNavAdministration.Margin = New System.Windows.Forms.Padding(0, 1, 0, 1)
+        Me.BtnNavAdministration.Name = "BtnNavAdministration"
+        Me.BtnNavAdministration.Size = New System.Drawing.Size(216, 34)
+        Me.BtnNavAdministration.TabIndex = 13
+        Me.BtnNavAdministration.Text = "Administration DPI"
         '
-        'LblDateSortie
+        'PicLogo
         '
-        Me.LblDateSortie.AutoSize = True
-        Me.LblDateSortie.Location = New System.Drawing.Point(76, 214)
-        Me.LblDateSortie.Name = "LblDateSortie"
-        Me.LblDateSortie.Size = New System.Drawing.Size(63, 13)
-        Me.LblDateSortie.TabIndex = 62
-        Me.LblDateSortie.Text = "01/01/2000"
+        Me.PicLogo.Dock = System.Windows.Forms.DockStyle.Top
+        Me.PicLogo.Image = CType(resources.GetObject("PicLogo.Image"), System.Drawing.Image)
+        Me.PicLogo.Location = New System.Drawing.Point(0, 0)
+        Me.PicLogo.Name = "PicLogo"
+        Me.PicLogo.Padding = New System.Windows.Forms.Padding(0, 16, 0, 8)
+        Me.PicLogo.Size = New System.Drawing.Size(232, 84)
+        Me.PicLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom
+        Me.PicLogo.TabIndex = 0
+        Me.PicLogo.TabStop = False
         '
-        'LblPatientSorti
+        'PnlUtilisateur
         '
-        Me.LblPatientSorti.AutoSize = True
-        Me.LblPatientSorti.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.LblPatientSorti.ForeColor = System.Drawing.Color.Red
-        Me.LblPatientSorti.Location = New System.Drawing.Point(8, 238)
-        Me.LblPatientSorti.Name = "LblPatientSorti"
-        Me.LblPatientSorti.Size = New System.Drawing.Size(279, 13)
-        Me.LblPatientSorti.TabIndex = 60
-        Me.LblPatientSorti.Text = "Attention, ce patient est sorti du dispositif Oasis"
+        Me.PnlUtilisateur.Controls.Add(Me.BtnDeconnexion)
+        Me.PnlUtilisateur.Controls.Add(Me.LblVersion)
+        Me.PnlUtilisateur.Controls.Add(Me.LblProfil)
+        Me.PnlUtilisateur.Controls.Add(Me.LblUtilisateur)
+        Me.PnlUtilisateur.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.PnlUtilisateur.Location = New System.Drawing.Point(0, 670)
+        Me.PnlUtilisateur.Name = "PnlUtilisateur"
+        Me.PnlUtilisateur.Padding = New System.Windows.Forms.Padding(8, 8, 8, 8)
+        Me.PnlUtilisateur.Size = New System.Drawing.Size(232, 110)
+        Me.PnlUtilisateur.TabIndex = 2
         '
-        'LblLabelDateSortie
+        'BtnDeconnexion
         '
-        Me.LblLabelDateSortie.AutoSize = True
-        Me.LblLabelDateSortie.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.LblLabelDateSortie.Location = New System.Drawing.Point(8, 214)
-        Me.LblLabelDateSortie.Name = "LblLabelDateSortie"
-        Me.LblLabelDateSortie.Size = New System.Drawing.Size(77, 13)
-        Me.LblLabelDateSortie.TabIndex = 61
-        Me.LblLabelDateSortie.Text = "Date sortie :"
+        Me.BtnDeconnexion.Dock = System.Windows.Forms.DockStyle.Top
+        Me.BtnDeconnexion.Glyphe = ChrW(&HE7E8)
+        Me.BtnDeconnexion.Location = New System.Drawing.Point(8, 48)
+        Me.BtnDeconnexion.Name = "BtnDeconnexion"
+        Me.BtnDeconnexion.Size = New System.Drawing.Size(216, 34)
+        Me.BtnDeconnexion.TabIndex = 2
+        Me.BtnDeconnexion.Text = "Se déconnecter"
+        Me.ToolTip.SetToolTip(Me.BtnDeconnexion, "Fermer la liste des patients et revenir à l'écran de connexion")
         '
-        'RadBtnAdmin
+        'LblVersion
         '
-        Me.RadBtnAdmin.Location = New System.Drawing.Point(10, 482)
-        Me.RadBtnAdmin.Name = "RadBtnAdmin"
-        Me.RadBtnAdmin.Size = New System.Drawing.Size(128, 24)
-        Me.RadBtnAdmin.TabIndex = 42
-        Me.RadBtnAdmin.Text = "Administration DPI"
+        Me.LblVersion.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.LblVersion.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.LblVersion.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblVersion.Location = New System.Drawing.Point(8, 84)
+        Me.LblVersion.Name = "LblVersion"
+        Me.LblVersion.Padding = New System.Windows.Forms.Padding(4, 0, 0, 0)
+        Me.LblVersion.Size = New System.Drawing.Size(216, 18)
+        Me.LblVersion.TabIndex = 3
+        Me.LblVersion.Text = "Version"
         '
-        'RadBtnCreatePatient
+        'LblProfil
         '
-        Me.RadBtnCreatePatient.Location = New System.Drawing.Point(12, 9)
-        Me.RadBtnCreatePatient.Name = "RadBtnCreatePatient"
-        Me.RadBtnCreatePatient.Size = New System.Drawing.Size(24, 24)
-        Me.RadBtnCreatePatient.TabIndex = 41
-        Me.RadBtnCreatePatient.Text = "+"
-        Me.ToolTip.SetToolTip(Me.RadBtnCreatePatient, "Créer un patient")
+        Me.LblProfil.AutoEllipsis = True
+        Me.LblProfil.Dock = System.Windows.Forms.DockStyle.Top
+        Me.LblProfil.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.LblProfil.ForeColor = System.Drawing.Color.FromArgb(CType(CType(94, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(110, Byte), Integer))
+        Me.LblProfil.Location = New System.Drawing.Point(8, 28)
+        Me.LblProfil.Name = "LblProfil"
+        Me.LblProfil.Padding = New System.Windows.Forms.Padding(4, 0, 0, 0)
+        Me.LblProfil.Size = New System.Drawing.Size(216, 20)
+        Me.LblProfil.TabIndex = 1
+        Me.LblProfil.Text = "Profil"
+        '
+        'LblUtilisateur
+        '
+        Me.LblUtilisateur.AutoEllipsis = True
+        Me.LblUtilisateur.Dock = System.Windows.Forms.DockStyle.Top
+        Me.LblUtilisateur.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!)
+        Me.LblUtilisateur.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.LblUtilisateur.Location = New System.Drawing.Point(8, 8)
+        Me.LblUtilisateur.Name = "LblUtilisateur"
+        Me.LblUtilisateur.Padding = New System.Windows.Forms.Padding(4, 0, 0, 0)
+        Me.LblUtilisateur.Size = New System.Drawing.Size(216, 20)
+        Me.LblUtilisateur.TabIndex = 0
+        Me.LblUtilisateur.Text = "Utilisateur"
+        '
+        'PnlSeparateurNav
+        '
+        Me.PnlSeparateurNav.BackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.PnlSeparateurNav.Dock = System.Windows.Forms.DockStyle.Left
+        Me.PnlSeparateurNav.Location = New System.Drawing.Point(232, 0)
+        Me.PnlSeparateurNav.Name = "PnlSeparateurNav"
+        Me.PnlSeparateurNav.Size = New System.Drawing.Size(1, 780)
+        Me.PnlSeparateurNav.TabIndex = 2
+        '
+        'PnlRecherche
+        '
+        Me.PnlRecherche.BackColor = System.Drawing.Color.White
+        Me.PnlRecherche.Controls.Add(Me.TlpRecherche)
+        Me.PnlRecherche.Controls.Add(Me.LblMessage)
+        Me.PnlRecherche.Controls.Add(Me.BarreRecherche)
+        Me.PnlRecherche.Controls.Add(Me.PnlSeparateurHaut)
+        Me.PnlRecherche.Dock = System.Windows.Forms.DockStyle.Top
+        Me.PnlRecherche.Location = New System.Drawing.Point(233, 0)
+        Me.PnlRecherche.Name = "PnlRecherche"
+        Me.PnlRecherche.Size = New System.Drawing.Size(1207, 94)
+        Me.PnlRecherche.TabIndex = 0
+        '
+        'TlpRecherche
+        '
+        Me.TlpRecherche.ColumnCount = 8
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 55.0!))
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45.0!))
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 124.0!))
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 172.0!))
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 16.0!))
+        Me.TlpRecherche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+        Me.TlpRecherche.Controls.Add(Me.LblNom, 0, 0)
+        Me.TlpRecherche.Controls.Add(Me.LblPrenom, 1, 0)
+        Me.TlpRecherche.Controls.Add(Me.LblDdn, 2, 0)
+        Me.TlpRecherche.Controls.Add(Me.LblPopulation, 3, 0)
+        Me.TlpRecherche.Controls.Add(Me.InputNom, 0, 1)
+        Me.TlpRecherche.Controls.Add(Me.InputPrenom, 1, 1)
+        Me.TlpRecherche.Controls.Add(Me.InputDdn, 2, 1)
+        Me.TlpRecherche.Controls.Add(Me.CbxPopulation, 3, 1)
+        Me.TlpRecherche.Controls.Add(Me.FlpSites, 4, 1)
+        Me.TlpRecherche.Controls.Add(Me.BtnRechercher, 5, 1)
+        Me.TlpRecherche.Controls.Add(Me.BtnNouveauPatient, 7, 1)
+        Me.TlpRecherche.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.TlpRecherche.Location = New System.Drawing.Point(0, 0)
+        Me.TlpRecherche.Name = "TlpRecherche"
+        Me.TlpRecherche.Padding = New System.Windows.Forms.Padding(16, 10, 16, 0)
+        Me.TlpRecherche.RowCount = 2
+        Me.TlpRecherche.RowStyles.Add(New System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20.0!))
+        Me.TlpRecherche.RowStyles.Add(New System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34.0!))
+        Me.TlpRecherche.Size = New System.Drawing.Size(1207, 68)
+        Me.TlpRecherche.TabIndex = 0
+        '
+        'LblNom
+        '
+        Me.LblNom.AutoSize = True
+        Me.LblNom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblNom.Margin = New System.Windows.Forms.Padding(0, 0, 8, 2)
+        Me.LblNom.Name = "LblNom"
+        Me.LblNom.TabIndex = 0
+        Me.LblNom.Text = "&Nom"
+        '
+        'LblPrenom
+        '
+        Me.LblPrenom.AutoSize = True
+        Me.LblPrenom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblPrenom.Margin = New System.Windows.Forms.Padding(0, 0, 8, 2)
+        Me.LblPrenom.Name = "LblPrenom"
+        Me.LblPrenom.TabIndex = 2
+        Me.LblPrenom.Text = "&Prénom"
+        '
+        'LblDdn
+        '
+        Me.LblDdn.AutoSize = True
+        Me.LblDdn.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblDdn.Margin = New System.Windows.Forms.Padding(0, 0, 8, 2)
+        Me.LblDdn.Name = "LblDdn"
+        Me.LblDdn.TabIndex = 4
+        Me.LblDdn.Text = "Né(e) le"
+        '
+        'LblPopulation
+        '
+        Me.LblPopulation.AutoSize = True
+        Me.LblPopulation.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblPopulation.Margin = New System.Windows.Forms.Padding(0, 0, 8, 2)
+        Me.LblPopulation.Name = "LblPopulation"
+        Me.LblPopulation.TabIndex = 6
+        Me.LblPopulation.Text = "Patients"
+        '
+        'InputNom
+        '
+        Me.InputNom.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.InputNom.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.InputNom.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
+        Me.InputNom.Font = New System.Drawing.Font("Segoe UI", 10.0!)
+        Me.InputNom.Margin = New System.Windows.Forms.Padding(0, 0, 8, 0)
+        Me.InputNom.Name = "InputNom"
+        Me.InputNom.Size = New System.Drawing.Size(300, 25)
+        Me.InputNom.TabIndex = 1
+        '
+        'InputPrenom
+        '
+        Me.InputPrenom.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.InputPrenom.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.InputPrenom.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
+        Me.InputPrenom.Font = New System.Drawing.Font("Segoe UI", 10.0!)
+        Me.InputPrenom.Margin = New System.Windows.Forms.Padding(0, 0, 8, 0)
+        Me.InputPrenom.Name = "InputPrenom"
+        Me.InputPrenom.Size = New System.Drawing.Size(240, 25)
+        Me.InputPrenom.TabIndex = 3
+        '
+        'InputDdn
+        '
+        Me.InputDdn.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.InputDdn.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.InputDdn.Font = New System.Drawing.Font("Segoe UI", 10.0!)
+        Me.InputDdn.HidePromptOnLeave = True
+        Me.InputDdn.Margin = New System.Windows.Forms.Padding(0, 0, 8, 0)
+        Me.InputDdn.Mask = "00/00/0000"
+        Me.InputDdn.Name = "InputDdn"
+        Me.InputDdn.Size = New System.Drawing.Size(116, 25)
+        Me.InputDdn.TabIndex = 5
+        Me.ToolTip.SetToolTip(Me.InputDdn, "Date de naissance, au clavier : jj/mm/aaaa")
+        '
+        'CbxPopulation
+        '
+        Me.CbxPopulation.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.CbxPopulation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.CbxPopulation.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.CbxPopulation.Font = New System.Drawing.Font("Segoe UI", 10.0!)
+        Me.CbxPopulation.Margin = New System.Windows.Forms.Padding(0, 0, 8, 0)
+        Me.CbxPopulation.Name = "CbxPopulation"
+        Me.CbxPopulation.Size = New System.Drawing.Size(164, 25)
+        Me.CbxPopulation.TabIndex = 7
+        '
+        'FlpSites
+        '
+        Me.FlpSites.Anchor = System.Windows.Forms.AnchorStyles.Left
+        Me.FlpSites.AutoSize = True
+        Me.FlpSites.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink
+        Me.FlpSites.Controls.Add(Me.BtnSites)
+        Me.FlpSites.Controls.Add(Me.BtnEffacerSites)
+        Me.FlpSites.Margin = New System.Windows.Forms.Padding(0, 0, 8, 0)
+        Me.FlpSites.Name = "FlpSites"
+        Me.FlpSites.Size = New System.Drawing.Size(150, 28)
+        Me.FlpSites.TabIndex = 8
+        Me.FlpSites.WrapContents = False
+        '
+        'BtnSites
+        '
+        Me.BtnSites.AutoSize = True
+        Me.BtnSites.BackColor = System.Drawing.Color.White
+        Me.BtnSites.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnSites.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnSites.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnSites.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnSites.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnSites.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnSites.Margin = New System.Windows.Forms.Padding(0)
+        Me.BtnSites.MinimumSize = New System.Drawing.Size(0, 27)
+        Me.BtnSites.Name = "BtnSites"
+        Me.BtnSites.Padding = New System.Windows.Forms.Padding(6, 0, 6, 0)
+        Me.BtnSites.Size = New System.Drawing.Size(116, 27)
+        Me.BtnSites.TabIndex = 0
+        Me.BtnSites.Text = "Tous les sites ▾"
+        Me.BtnSites.UseVisualStyleBackColor = False
+        '
+        'BtnEffacerSites
+        '
+        Me.BtnEffacerSites.BackColor = System.Drawing.Color.White
+        Me.BtnEffacerSites.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnEffacerSites.FlatAppearance.BorderSize = 0
+        Me.BtnEffacerSites.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnEffacerSites.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnEffacerSites.ForeColor = System.Drawing.Color.FromArgb(CType(CType(94, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(110, Byte), Integer))
+        Me.BtnEffacerSites.Margin = New System.Windows.Forms.Padding(2, 0, 0, 0)
+        Me.BtnEffacerSites.Name = "BtnEffacerSites"
+        Me.BtnEffacerSites.Size = New System.Drawing.Size(27, 27)
+        Me.BtnEffacerSites.TabIndex = 1
+        Me.BtnEffacerSites.Text = "✕"
+        Me.ToolTip.SetToolTip(Me.BtnEffacerSites, "Retirer le filtre des sites")
+        Me.BtnEffacerSites.UseVisualStyleBackColor = False
+        Me.BtnEffacerSites.Visible = False
+        '
+        'BtnRechercher
+        '
+        Me.BtnRechercher.Anchor = System.Windows.Forms.AnchorStyles.Left
+        Me.BtnRechercher.AutoSize = True
+        Me.BtnRechercher.BackColor = System.Drawing.Color.FromArgb(CType(CType(28, Byte), Integer), CType(CType(151, Byte), Integer), CType(CType(175, Byte), Integer))
+        Me.BtnRechercher.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnRechercher.FlatAppearance.BorderSize = 0
+        Me.BtnRechercher.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(19, Byte), Integer), CType(CType(111, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.BtnRechercher.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(23, Byte), Integer), CType(CType(131, Byte), Integer), CType(CType(153, Byte), Integer))
+        Me.BtnRechercher.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnRechercher.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!)
+        Me.BtnRechercher.ForeColor = System.Drawing.Color.White
+        Me.BtnRechercher.Margin = New System.Windows.Forms.Padding(0)
+        Me.BtnRechercher.MinimumSize = New System.Drawing.Size(0, 27)
+        Me.BtnRechercher.Name = "BtnRechercher"
+        Me.BtnRechercher.Padding = New System.Windows.Forms.Padding(10, 0, 10, 0)
+        Me.BtnRechercher.Size = New System.Drawing.Size(98, 27)
+        Me.BtnRechercher.TabIndex = 9
+        Me.BtnRechercher.Text = "Rechercher"
+        Me.ToolTip.SetToolTip(Me.BtnRechercher, "Relancer la recherche (F5)")
+        Me.BtnRechercher.UseVisualStyleBackColor = False
+        '
+        'BtnNouveauPatient
+        '
+        Me.BtnNouveauPatient.Anchor = System.Windows.Forms.AnchorStyles.Right
+        Me.BtnNouveauPatient.AutoSize = True
+        Me.BtnNouveauPatient.BackColor = System.Drawing.Color.White
+        Me.BtnNouveauPatient.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnNouveauPatient.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(28, Byte), Integer), CType(CType(151, Byte), Integer), CType(CType(175, Byte), Integer))
+        Me.BtnNouveauPatient.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(200, Byte), Integer), CType(CType(228, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.BtnNouveauPatient.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(220, Byte), Integer), CType(CType(238, Byte), Integer), CType(CType(242, Byte), Integer))
+        Me.BtnNouveauPatient.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnNouveauPatient.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!)
+        Me.BtnNouveauPatient.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(110, Byte), Integer), CType(CType(133, Byte), Integer))
+        Me.BtnNouveauPatient.Margin = New System.Windows.Forms.Padding(0)
+        Me.BtnNouveauPatient.MinimumSize = New System.Drawing.Size(0, 27)
+        Me.BtnNouveauPatient.Name = "BtnNouveauPatient"
+        Me.BtnNouveauPatient.Padding = New System.Windows.Forms.Padding(8, 0, 8, 0)
+        Me.BtnNouveauPatient.Size = New System.Drawing.Size(130, 27)
+        Me.BtnNouveauPatient.TabIndex = 10
+        Me.BtnNouveauPatient.Text = "+ Nouveau patient"
+        Me.BtnNouveauPatient.UseVisualStyleBackColor = False
+        '
+        'LblMessage
+        '
+        Me.LblMessage.AutoEllipsis = True
+        Me.LblMessage.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.LblMessage.ForeColor = System.Drawing.Color.FromArgb(CType(CType(94, Byte), Integer), CType(CType(100, Byte), Integer), CType(CType(110, Byte), Integer))
+        Me.LblMessage.Location = New System.Drawing.Point(0, 68)
+        Me.LblMessage.Name = "LblMessage"
+        Me.LblMessage.Padding = New System.Windows.Forms.Padding(16, 0, 16, 0)
+        Me.LblMessage.Size = New System.Drawing.Size(1207, 22)
+        Me.LblMessage.TabIndex = 1
+        Me.LblMessage.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        '
+        'BarreRecherche
+        '
+        Me.BarreRecherche.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.BarreRecherche.Location = New System.Drawing.Point(0, 90)
+        Me.BarreRecherche.Name = "BarreRecherche"
+        Me.BarreRecherche.Size = New System.Drawing.Size(1207, 3)
+        Me.BarreRecherche.TabIndex = 2
+        '
+        'PnlSeparateurHaut
+        '
+        Me.PnlSeparateurHaut.BackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.PnlSeparateurHaut.Dock = System.Windows.Forms.DockStyle.Bottom
+        Me.PnlSeparateurHaut.Location = New System.Drawing.Point(0, 93)
+        Me.PnlSeparateurHaut.Name = "PnlSeparateurHaut"
+        Me.PnlSeparateurHaut.Size = New System.Drawing.Size(1207, 1)
+        Me.PnlSeparateurHaut.TabIndex = 3
+        '
+        'PnlContenu
+        '
+        Me.PnlContenu.BackColor = System.Drawing.Color.White
+        Me.PnlContenu.Controls.Add(Me.RadPatientGridView)
+        Me.PnlContenu.Controls.Add(Me.PnlGrilleEntete)
+        Me.PnlContenu.Controls.Add(Me.PnlSeparateurFiche)
+        Me.PnlContenu.Controls.Add(Me.PnlFiche)
+        Me.PnlContenu.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.PnlContenu.Location = New System.Drawing.Point(233, 94)
+        Me.PnlContenu.Name = "PnlContenu"
+        Me.PnlContenu.Size = New System.Drawing.Size(1207, 686)
+        Me.PnlContenu.TabIndex = 1
         '
         'RadPatientGridView
         '
-        Me.RadPatientGridView.BackColor = System.Drawing.Color.FromArgb(CType(CType(191, Byte), Integer), CType(CType(219, Byte), Integer), CType(CType(255, Byte), Integer))
+        Me.RadPatientGridView.BackColor = System.Drawing.Color.White
         Me.RadPatientGridView.ContextMenuStrip = Me.ContextMenuStrip1
         Me.RadPatientGridView.Cursor = System.Windows.Forms.Cursors.Default
         Me.RadPatientGridView.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadPatientGridView.EnableHotTracking = False
-        Me.RadPatientGridView.Font = New System.Drawing.Font("Segoe UI", 8.25!)
-        Me.RadPatientGridView.ForeColor = System.Drawing.Color.Black
+        Me.RadPatientGridView.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.RadPatientGridView.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
         Me.RadPatientGridView.ImeMode = System.Windows.Forms.ImeMode.NoControl
-        Me.RadPatientGridView.Location = New System.Drawing.Point(0, 0)
+        Me.RadPatientGridView.Location = New System.Drawing.Point(0, 34)
         '
         '
         '
         Me.RadPatientGridView.MasterTemplate.AllowAddNewRow = False
         Me.RadPatientGridView.MasterTemplate.AllowCellContextMenu = False
+        Me.RadPatientGridView.MasterTemplate.AllowDeleteRow = False
+        Me.RadPatientGridView.MasterTemplate.AllowEditRow = False
+        Me.RadPatientGridView.MasterTemplate.AutoSizeColumnsMode = Telerik.WinControls.UI.GridViewAutoSizeColumnsMode.Fill
         GridViewTextBoxColumn1.EnableExpressionEditor = False
-        GridViewTextBoxColumn1.HeaderText = "Id"
-        GridViewTextBoxColumn1.Name = "oa_patient_id"
-        GridViewTextBoxColumn1.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
+        GridViewTextBoxColumn1.HeaderText = "Nom"
+        GridViewTextBoxColumn1.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewTextBoxColumn1.Name = "Nom"
+        GridViewTextBoxColumn1.Width = 150
         GridViewTextBoxColumn2.EnableExpressionEditor = False
         GridViewTextBoxColumn2.HeaderText = "Prénom"
         GridViewTextBoxColumn2.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
-        GridViewTextBoxColumn2.Name = "oa_patient_prenom"
+        GridViewTextBoxColumn2.Name = "Prenom"
         GridViewTextBoxColumn2.Width = 120
+        GridViewDateTimeColumn1.EnableExpressionEditor = False
+        GridViewDateTimeColumn1.FormatString = "{0:dd/MM/yyyy}"
+        GridViewDateTimeColumn1.HeaderText = "Naissance"
+        GridViewDateTimeColumn1.Name = "Naissance"
+        GridViewDateTimeColumn1.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewDateTimeColumn1.Width = 90
+        GridViewTextBoxColumn3.AllowSort = False
         GridViewTextBoxColumn3.EnableExpressionEditor = False
-        GridViewTextBoxColumn3.HeaderText = "Nom"
+        GridViewTextBoxColumn3.HeaderText = "Âge"
         GridViewTextBoxColumn3.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
-        GridViewTextBoxColumn3.Name = "oa_patient_nom"
-        GridViewTextBoxColumn3.Width = 180
+        GridViewTextBoxColumn3.Name = "Age"
+        GridViewTextBoxColumn3.Width = 75
         GridViewTextBoxColumn4.EnableExpressionEditor = False
-        GridViewTextBoxColumn4.HeaderText = "NIR"
-        GridViewTextBoxColumn4.Name = "oa_patient_nir"
-        GridViewTextBoxColumn4.TextAlignment = System.Drawing.ContentAlignment.TopCenter
+        GridViewTextBoxColumn4.HeaderText = "Site"
+        GridViewTextBoxColumn4.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewTextBoxColumn4.Name = "Site"
         GridViewTextBoxColumn4.Width = 110
         GridViewTextBoxColumn5.EnableExpressionEditor = False
-        GridViewTextBoxColumn5.HeaderText = "Site"
+        GridViewTextBoxColumn5.HeaderText = "NIR"
         GridViewTextBoxColumn5.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
-        GridViewTextBoxColumn5.Name = "site"
-        GridViewTextBoxColumn5.Width = 100
+        GridViewTextBoxColumn5.Name = "Nir"
+        GridViewTextBoxColumn5.Width = 195
         GridViewTextBoxColumn6.EnableExpressionEditor = False
-        GridViewTextBoxColumn6.HeaderText = "Naissance"
-        GridViewTextBoxColumn6.Name = "oa_patient_date_naissance"
-        GridViewTextBoxColumn6.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        GridViewTextBoxColumn6.Width = 80
+        GridViewTextBoxColumn6.HeaderText = "Lieu de naissance"
+        GridViewTextBoxColumn6.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewTextBoxColumn6.Name = "LieuNaissance"
+        GridViewTextBoxColumn6.Width = 125
+        GridViewDateTimeColumn2.EnableExpressionEditor = False
+        GridViewDateTimeColumn2.FormatString = "{0:dd/MM/yyyy}"
+        GridViewDateTimeColumn2.HeaderText = "Entrée"
+        GridViewDateTimeColumn2.Name = "Entree"
+        GridViewDateTimeColumn2.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewDateTimeColumn2.Width = 85
+        GridViewDateTimeColumn3.EnableExpressionEditor = False
+        GridViewDateTimeColumn3.FormatString = "{0:dd/MM/yyyy}"
+        GridViewDateTimeColumn3.HeaderText = "Sortie"
+        GridViewDateTimeColumn3.Name = "Sortie"
+        GridViewDateTimeColumn3.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewDateTimeColumn3.Width = 85
         GridViewTextBoxColumn7.EnableExpressionEditor = False
-        GridViewTextBoxColumn7.HeaderText = "Age"
-        GridViewTextBoxColumn7.Name = "age"
-        GridViewTextBoxColumn7.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        GridViewTextBoxColumn7.Width = 85
-        GridViewTextBoxColumn8.EnableExpressionEditor = False
-        GridViewTextBoxColumn8.HeaderText = "Lieu naissance"
-        GridViewTextBoxColumn8.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
-        GridViewTextBoxColumn8.Name = "oa_patient_lieu_naissance"
-        GridViewTextBoxColumn8.Width = 150
-        GridViewTextBoxColumn9.EnableExpressionEditor = False
-        GridViewTextBoxColumn9.HeaderText = "Date entrée"
-        GridViewTextBoxColumn9.Name = "oa_patient_date_entree_oasis"
-        GridViewTextBoxColumn9.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        GridViewTextBoxColumn9.Width = 80
-        GridViewTextBoxColumn10.EnableExpressionEditor = False
-        GridViewTextBoxColumn10.HeaderText = "Sortie"
-        GridViewTextBoxColumn10.Name = "oa_patient_date_sortie_oasis"
-        GridViewTextBoxColumn10.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        GridViewTextBoxColumn10.Width = 80
-        Me.RadPatientGridView.MasterTemplate.Columns.AddRange(New Telerik.WinControls.UI.GridViewDataColumn() {GridViewTextBoxColumn1, GridViewTextBoxColumn2, GridViewTextBoxColumn3, GridViewTextBoxColumn4, GridViewTextBoxColumn5, GridViewTextBoxColumn6, GridViewTextBoxColumn7, GridViewTextBoxColumn8, GridViewTextBoxColumn9, GridViewTextBoxColumn10})
+        GridViewTextBoxColumn7.HeaderText = "N°"
+        GridViewTextBoxColumn7.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
+        GridViewTextBoxColumn7.Name = "Id"
+        GridViewTextBoxColumn7.Width = 60
+        Me.RadPatientGridView.MasterTemplate.Columns.AddRange(New Telerik.WinControls.UI.GridViewDataColumn() {GridViewTextBoxColumn1, GridViewTextBoxColumn2, GridViewDateTimeColumn1, GridViewTextBoxColumn3, GridViewTextBoxColumn4, GridViewTextBoxColumn5, GridViewTextBoxColumn6, GridViewDateTimeColumn2, GridViewDateTimeColumn3, GridViewTextBoxColumn7})
         Me.RadPatientGridView.MasterTemplate.EnableFiltering = True
+        Me.RadPatientGridView.MasterTemplate.EnableGrouping = False
+        Me.RadPatientGridView.MasterTemplate.ShowFilteringRow = False
+        Me.RadPatientGridView.MasterTemplate.ShowRowHeaderColumn = False
         Me.RadPatientGridView.MasterTemplate.ViewDefinition = TableViewDefinition1
         Me.RadPatientGridView.Name = "RadPatientGridView"
         Me.RadPatientGridView.ReadOnly = True
         Me.RadPatientGridView.RightToLeft = System.Windows.Forms.RightToLeft.No
-        Me.RadPatientGridView.Size = New System.Drawing.Size(1057, 522)
-        Me.RadPatientGridView.TabIndex = 0
+        Me.RadPatientGridView.ShowGroupPanel = False
+        Me.RadPatientGridView.Size = New System.Drawing.Size(906, 652)
+        Me.RadPatientGridView.TabIndex = 1
         '
         'ContextMenuStrip1
         '
@@ -460,323 +743,391 @@ Partial Class RadFPatientListe
         Me.CréerLesIntervenantsOasisParDéfautToolStripMenuItem.Size = New System.Drawing.Size(275, 22)
         Me.CréerLesIntervenantsOasisParDéfautToolStripMenuItem.Text = "Créer les intervenants Oasis par défaut"
         '
-        'RadPanel1
-        '
-        Me.RadPanel1.Controls.Add(Me.RadChkPatientTous)
-        Me.RadPanel1.Controls.Add(Me.RadChkPatientNonOasis)
-        Me.RadPanel1.Controls.Add(Me.RadBtnCreatePatient)
-        Me.RadPanel1.Controls.Add(Me.RadChkPatientOasis)
-        Me.RadPanel1.Dock = System.Windows.Forms.DockStyle.Left
-        Me.RadPanel1.Location = New System.Drawing.Point(0, 0)
-        Me.RadPanel1.Name = "RadPanel1"
-        Me.RadPanel1.Size = New System.Drawing.Size(319, 50)
-        Me.RadPanel1.TabIndex = 43
-        '
-        'RadChkPatientTous
-        '
-        Me.RadChkPatientTous.Location = New System.Drawing.Point(262, 12)
-        Me.RadChkPatientTous.Name = "RadChkPatientTous"
-        Me.RadChkPatientTous.Size = New System.Drawing.Size(44, 18)
-        Me.RadChkPatientTous.TabIndex = 2
-        Me.RadChkPatientTous.Text = "Tous"
-        '
-        'RadChkPatientNonOasis
-        '
-        Me.RadChkPatientNonOasis.Location = New System.Drawing.Point(144, 12)
-        Me.RadChkPatientNonOasis.Name = "RadChkPatientNonOasis"
-        Me.RadChkPatientNonOasis.Size = New System.Drawing.Size(112, 18)
-        Me.RadChkPatientNonOasis.TabIndex = 1
-        Me.RadChkPatientNonOasis.Text = "Patients non Oasis"
-        '
-        'RadChkPatientOasis
-        '
-        Me.RadChkPatientOasis.Location = New System.Drawing.Point(48, 12)
-        Me.RadChkPatientOasis.Name = "RadChkPatientOasis"
-        Me.RadChkPatientOasis.Size = New System.Drawing.Size(90, 18)
-        Me.RadChkPatientOasis.TabIndex = 0
-        Me.RadChkPatientOasis.Text = "Patients Oasis"
-        '
-        'LblOccurrenceLue
-        '
-        Me.LblOccurrenceLue.AutoSize = True
-        Me.LblOccurrenceLue.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
-        Me.LblOccurrenceLue.ForeColor = System.Drawing.Color.DarkRed
-        Me.LblOccurrenceLue.Location = New System.Drawing.Point(338, 9)
-        Me.LblOccurrenceLue.Name = "LblOccurrenceLue"
-        Me.LblOccurrenceLue.Size = New System.Drawing.Size(0, 13)
-        Me.LblOccurrenceLue.TabIndex = 3
-        '
-        'BtnRequest
-        '
-        Me.BtnRequest.Location = New System.Drawing.Point(10, 117)
-        Me.BtnRequest.Name = "BtnRequest"
-        Me.BtnRequest.Size = New System.Drawing.Size(128, 24)
-        Me.BtnRequest.TabIndex = 68
-        Me.BtnRequest.Text = "Requêtes"
-        '
-        'RadPanel2
-        '
-        Me.RadPanel2.Controls.Add(Me.RadBtnIntervenantSansRdv)
-        Me.RadPanel2.Controls.Add(Me.RadBtnRdvEnCours)
-        Me.RadPanel2.Controls.Add(Me.RadBtnTache)
-        Me.RadPanel2.Controls.Add(Me.RadButton1)
-        Me.RadPanel2.Controls.Add(Me.RadBtnEpisodeEnCours)
-        Me.RadPanel2.Controls.Add(Me.RadButtonAbandon)
-        Me.RadPanel2.Dock = System.Windows.Forms.DockStyle.Bottom
-        Me.RadPanel2.Location = New System.Drawing.Point(0, 572)
-        Me.RadPanel2.Name = "RadPanel2"
-        Me.RadPanel2.Size = New System.Drawing.Size(1542, 38)
-        Me.RadPanel2.TabIndex = 44
-        '
-        'RadBtnIntervenantSansRdv
-        '
-        Me.RadBtnIntervenantSansRdv.Location = New System.Drawing.Point(528, 6)
-        Me.RadBtnIntervenantSansRdv.Name = "RadBtnIntervenantSansRdv"
-        Me.RadBtnIntervenantSansRdv.Size = New System.Drawing.Size(175, 24)
-        Me.RadBtnIntervenantSansRdv.TabIndex = 47
-        Me.RadBtnIntervenantSansRdv.Text = "Intervenants sans rendez-vous"
-        '
-        'RadBtnRdvEnCours
-        '
-        Me.RadBtnRdvEnCours.Location = New System.Drawing.Point(709, 6)
-        Me.RadBtnRdvEnCours.Name = "RadBtnRdvEnCours"
-        Me.RadBtnRdvEnCours.Size = New System.Drawing.Size(175, 24)
-        Me.RadBtnRdvEnCours.TabIndex = 46
-        Me.RadBtnRdvEnCours.Text = "Liste des rendez-vous en cours"
-        '
-        'RadBtnTache
-        '
-        Me.RadBtnTache.Location = New System.Drawing.Point(412, 6)
-        Me.RadBtnTache.Name = "RadBtnTache"
-        Me.RadBtnTache.Size = New System.Drawing.Size(110, 24)
-        Me.RadBtnTache.TabIndex = 45
-        Me.RadBtnTache.Text = "Liste des tâches"
-        '
-        'RadButton1
-        '
-        Me.RadButton1.Location = New System.Drawing.Point(167, 6)
-        Me.RadButton1.Name = "RadButton1"
-        Me.RadButton1.Size = New System.Drawing.Size(239, 24)
-        Me.RadButton1.TabIndex = 44
-        Me.RadButton1.Text = "Episodes en attente de validation médicale"
-        '
-        'RadBtnEpisodeEnCours
-        '
-        Me.RadBtnEpisodeEnCours.Location = New System.Drawing.Point(12, 6)
-        Me.RadBtnEpisodeEnCours.Name = "RadBtnEpisodeEnCours"
-        Me.RadBtnEpisodeEnCours.Size = New System.Drawing.Size(149, 24)
-        Me.RadBtnEpisodeEnCours.TabIndex = 43
-        Me.RadBtnEpisodeEnCours.Text = "Liste des épisodes en cours"
-        '
-        'RadButtonAbandon
-        '
-        Me.RadButtonAbandon.DialogResult = System.Windows.Forms.DialogResult.Cancel
-        Me.RadButtonAbandon.ForeColor = System.Drawing.Color.Black
-        Me.RadButtonAbandon.Image = CType(resources.GetObject("RadButtonAbandon.Image"), System.Drawing.Image)
-        Me.RadButtonAbandon.ImageAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        Me.RadButtonAbandon.Location = New System.Drawing.Point(1499, 6)
-        Me.RadButtonAbandon.Name = "RadButtonAbandon"
-        Me.RadButtonAbandon.Size = New System.Drawing.Size(31, 24)
-        Me.RadButtonAbandon.TabIndex = 43
-        '
-        'BtnResultats
-        '
-        Me.BtnResultats.Location = New System.Drawing.Point(10, 57)
-        Me.BtnResultats.Name = "BtnResultats"
-        Me.BtnResultats.Size = New System.Drawing.Size(128, 24)
-        Me.BtnResultats.TabIndex = 49
-        Me.BtnResultats.Text = "Résultats non attribués"
-        '
-        'RadBtnWiki
-        '
-        Me.RadBtnWiki.Location = New System.Drawing.Point(10, 27)
-        Me.RadBtnWiki.Name = "RadBtnWiki"
-        Me.RadBtnWiki.Size = New System.Drawing.Size(128, 24)
-        Me.RadBtnWiki.TabIndex = 48
-        Me.RadBtnWiki.Text = "WiKi tutoriel"
-        '
-        'RadBtnListeAction
-        '
-        Me.RadBtnListeAction.Location = New System.Drawing.Point(10, 87)
-        Me.RadBtnListeAction.Name = "RadBtnListeAction"
-        Me.RadBtnListeAction.Size = New System.Drawing.Size(128, 24)
-        Me.RadBtnListeAction.TabIndex = 43
-        Me.RadBtnListeAction.Text = "Activité"
-        '
-        'RadPanel3
-        '
-        Me.RadPanel3.Controls.Add(Me.RadGroupBox1)
-        Me.RadPanel3.Controls.Add(Me.RadPnlSelectedPatient)
-        Me.RadPanel3.Dock = System.Windows.Forms.DockStyle.Right
-        Me.RadPanel3.Location = New System.Drawing.Point(1057, 50)
-        Me.RadPanel3.Name = "RadPanel3"
-        Me.RadPanel3.Size = New System.Drawing.Size(485, 522)
-        Me.RadPanel3.TabIndex = 45
-        '
-        'RadGroupBox1
-        '
-        Me.RadGroupBox1.AccessibleRole = System.Windows.Forms.AccessibleRole.Grouping
-        Me.RadGroupBox1.BackColor = System.Drawing.Color.FromArgb(CType(CType(191, Byte), Integer), CType(CType(219, Byte), Integer), CType(CType(255, Byte), Integer))
-        Me.RadGroupBox1.Controls.Add(Me.BtnRequest)
-        Me.RadGroupBox1.Controls.Add(Me.BtnResultats)
-        Me.RadGroupBox1.Controls.Add(Me.RadBtnWiki)
-        Me.RadGroupBox1.Controls.Add(Me.RadBtnListeAction)
-        Me.RadGroupBox1.Controls.Add(Me.RadBtnAdmin)
-        Me.RadGroupBox1.Dock = System.Windows.Forms.DockStyle.Right
-        Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Fonctions générales"
-        Me.RadGroupBox1.Location = New System.Drawing.Point(335, 0)
-        Me.RadGroupBox1.Name = "RadGroupBox1"
-        Me.RadGroupBox1.Size = New System.Drawing.Size(150, 522)
-        Me.RadGroupBox1.TabIndex = 70
-        Me.RadGroupBox1.Text = "Fonctions générales"
-        '
-        'RadPanel4
-        '
-        Me.RadPanel4.Controls.Add(Me.RadPatientGridView)
-        Me.RadPanel4.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.RadPanel4.Location = New System.Drawing.Point(0, 50)
-        Me.RadPanel4.Name = "RadPanel4"
-        Me.RadPanel4.Size = New System.Drawing.Size(1057, 522)
-        Me.RadPanel4.TabIndex = 46
-        '
-        'RadButton6
-        '
-        Me.RadButton6.Location = New System.Drawing.Point(818, 10)
-        Me.RadButton6.Name = "RadButton6"
-        Me.RadButton6.Size = New System.Drawing.Size(28, 28)
-        Me.RadButton6.TabIndex = 53
-        Me.RadButton6.Text = "⟳"
-        Me.ToolTip.SetToolTip(Me.RadButton6, "Réinitialisation des filtres")
-        '
-        'RadButton5
-        '
-        Me.RadButton5.Location = New System.Drawing.Point(645, 10)
-        Me.RadButton5.Name = "RadButton5"
-        Me.RadButton5.Size = New System.Drawing.Size(28, 28)
-        Me.RadButton5.TabIndex = 52
-        Me.RadButton5.Text = "⟳"
-        Me.ToolTip.SetToolTip(Me.RadButton5, "Réinitialisation de la date de naissance")
-        '
-        'RadDesktopAlert1
-        '
-        Me.RadDesktopAlert1.AutoCloseDelay = 5
-        Me.RadDesktopAlert1.FadeAnimationSpeed = 5
-        Me.RadDesktopAlert1.Opacity = 0.9!
-        Me.RadDesktopAlert1.ScreenPosition = Telerik.WinControls.UI.AlertScreenPosition.TopCenter
-        Me.RadDesktopAlert1.ThemeName = ""
-        '
-        'RadPanel6
-        '
-        Me.RadPanel6.Controls.Add(Me.LblOccurrenceLue)
-        Me.RadPanel6.Controls.Add(Me.RadPanel1)
-        Me.RadPanel6.Controls.Add(Me.RadPanel5)
-        Me.RadPanel6.Dock = System.Windows.Forms.DockStyle.Top
-        Me.RadPanel6.Location = New System.Drawing.Point(0, 0)
-        Me.RadPanel6.Name = "RadPanel6"
-        Me.RadPanel6.Size = New System.Drawing.Size(1542, 50)
-        Me.RadPanel6.TabIndex = 48
-        '
-        'RadPanel5
-        '
-        Me.RadPanel5.Controls.Add(Me.InputNom)
-        Me.RadPanel5.Controls.Add(Me.InputPrenom)
-        Me.RadPanel5.Controls.Add(Me.RadButton6)
-        Me.RadPanel5.Controls.Add(Me.RadButton5)
-        Me.RadPanel5.Controls.Add(Me.BtnFilter)
-        Me.RadPanel5.Controls.Add(Me.BtnSearch)
-        Me.RadPanel5.Controls.Add(Me.RadLabel3)
-        Me.RadPanel5.Controls.Add(Me.RadLabel2)
-        Me.RadPanel5.Controls.Add(Me.RadLabel1)
-        Me.RadPanel5.Controls.Add(Me.DTPDDN)
-        Me.RadPanel5.Dock = System.Windows.Forms.DockStyle.Right
-        Me.RadPanel5.Location = New System.Drawing.Point(528, 0)
-        Me.RadPanel5.Name = "RadPanel5"
-        Me.RadPanel5.Size = New System.Drawing.Size(1014, 50)
-        Me.RadPanel5.TabIndex = 47
-        '
-        'InputNom
-        '
-        Me.InputNom.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
-        Me.InputNom.Location = New System.Drawing.Point(276, 10)
-        Me.InputNom.Name = "InputNom"
-        Me.InputNom.ShowClearButton = True
-        Me.InputNom.Size = New System.Drawing.Size(167, 20)
-        Me.InputNom.TabIndex = 55
-        '
-        'InputPrenom
-        '
-        Me.InputPrenom.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
-        Me.InputPrenom.Location = New System.Drawing.Point(60, 10)
-        Me.InputPrenom.Name = "InputPrenom"
-        Me.InputPrenom.ShowClearButton = True
-        Me.InputPrenom.Size = New System.Drawing.Size(167, 20)
-        Me.InputPrenom.TabIndex = 54
-        '
-        'BtnFilter
-        '
-        Me.BtnFilter.Location = New System.Drawing.Point(690, 10)
-        Me.BtnFilter.Name = "BtnFilter"
-        Me.BtnFilter.Size = New System.Drawing.Size(122, 27)
-        Me.BtnFilter.TabIndex = 50
-        Me.BtnFilter.Text = "Filtre des sites ▼"
-        '
-        'BtnSearch
-        '
-        Me.BtnSearch.Location = New System.Drawing.Point(874, 10)
-        Me.BtnSearch.Name = "BtnSearch"
-        Me.BtnSearch.Size = New System.Drawing.Size(128, 28)
-        Me.BtnSearch.TabIndex = 49
-        Me.BtnSearch.Text = "Rechercher"
-        '
-        'RadLabel3
-        '
-        Me.RadLabel3.Location = New System.Drawing.Point(447, 12)
-        Me.RadLabel3.Name = "RadLabel3"
-        Me.RadLabel3.Size = New System.Drawing.Size(36, 18)
-        Me.RadLabel3.TabIndex = 50
-        Me.RadLabel3.Text = "DDN :"
-        '
-        'RadLabel2
-        '
-        Me.RadLabel2.Location = New System.Drawing.Point(233, 12)
-        Me.RadLabel2.Name = "RadLabel2"
-        Me.RadLabel2.Size = New System.Drawing.Size(37, 18)
-        Me.RadLabel2.TabIndex = 49
-        Me.RadLabel2.Text = "Nom :"
-        '
-        'RadLabel1
-        '
-        Me.RadLabel1.Location = New System.Drawing.Point(3, 12)
-        Me.RadLabel1.Name = "RadLabel1"
-        Me.RadLabel1.Size = New System.Drawing.Size(51, 18)
-        Me.RadLabel1.TabIndex = 46
-        Me.RadLabel1.Text = "Prenom :"
-        '
-        'DTPDDN
-        '
-        Me.DTPDDN.Location = New System.Drawing.Point(489, 10)
-        Me.DTPDDN.Name = "DTPDDN"
-        Me.DTPDDN.Size = New System.Drawing.Size(150, 20)
-        Me.DTPDDN.TabIndex = 45
-        '
-        'TTValidation
-        '
-        Me.TTValidation.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.TTValidation.ForeColor = System.Drawing.Color.Red
+        'PnlGrilleEntete
+        '
+        Me.PnlGrilleEntete.Controls.Add(Me.LnkFiltresColonnes)
+        Me.PnlGrilleEntete.Controls.Add(Me.LblResultats)
+        Me.PnlGrilleEntete.Dock = System.Windows.Forms.DockStyle.Top
+        Me.PnlGrilleEntete.Location = New System.Drawing.Point(0, 0)
+        Me.PnlGrilleEntete.Name = "PnlGrilleEntete"
+        Me.PnlGrilleEntete.Padding = New System.Windows.Forms.Padding(16, 0, 12, 0)
+        Me.PnlGrilleEntete.Size = New System.Drawing.Size(906, 34)
+        Me.PnlGrilleEntete.TabIndex = 0
+        '
+        'LnkFiltresColonnes
+        '
+        Me.LnkFiltresColonnes.ActiveLinkColor = System.Drawing.Color.FromArgb(CType(CType(19, Byte), Integer), CType(CType(111, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.LnkFiltresColonnes.Dock = System.Windows.Forms.DockStyle.Right
+        Me.LnkFiltresColonnes.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline
+        Me.LnkFiltresColonnes.LinkColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(110, Byte), Integer), CType(CType(133, Byte), Integer))
+        Me.LnkFiltresColonnes.Location = New System.Drawing.Point(654, 0)
+        Me.LnkFiltresColonnes.Name = "LnkFiltresColonnes"
+        Me.LnkFiltresColonnes.Size = New System.Drawing.Size(240, 34)
+        Me.LnkFiltresColonnes.TabIndex = 1
+        Me.LnkFiltresColonnes.TabStop = True
+        Me.LnkFiltresColonnes.Text = "Filtrer dans la liste"
+        Me.LnkFiltresColonnes.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.ToolTip.SetToolTip(Me.LnkFiltresColonnes, "Affiche une ligne de filtres sous les en-têtes : elle filtre les patients déjà trouvés, sans nouvelle lecture en base")
+        '
+        'LblResultats
+        '
+        Me.LblResultats.AutoEllipsis = True
+        Me.LblResultats.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.LblResultats.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!)
+        Me.LblResultats.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblResultats.Location = New System.Drawing.Point(16, 0)
+        Me.LblResultats.Name = "LblResultats"
+        Me.LblResultats.Size = New System.Drawing.Size(638, 34)
+        Me.LblResultats.TabIndex = 0
+        Me.LblResultats.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        '
+        'PnlSeparateurFiche
+        '
+        Me.PnlSeparateurFiche.BackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.PnlSeparateurFiche.Dock = System.Windows.Forms.DockStyle.Right
+        Me.PnlSeparateurFiche.Location = New System.Drawing.Point(906, 0)
+        Me.PnlSeparateurFiche.Name = "PnlSeparateurFiche"
+        Me.PnlSeparateurFiche.Size = New System.Drawing.Size(1, 686)
+        Me.PnlSeparateurFiche.TabIndex = 2
+        '
+        'PnlFiche
+        '
+        Me.PnlFiche.Controls.Add(Me.TlpFiche)
+        Me.PnlFiche.Controls.Add(Me.PnlFicheVide)
+        Me.PnlFiche.Dock = System.Windows.Forms.DockStyle.Right
+        Me.PnlFiche.Location = New System.Drawing.Point(907, 0)
+        Me.PnlFiche.Name = "PnlFiche"
+        Me.PnlFiche.Padding = New System.Windows.Forms.Padding(16, 14, 16, 12)
+        Me.PnlFiche.Size = New System.Drawing.Size(300, 686)
+        Me.PnlFiche.TabIndex = 3
+        '
+        'TlpFiche
+        '
+        Me.TlpFiche.ColumnCount = 1
+        Me.TlpFiche.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100.0!))
+        Me.TlpFiche.Controls.Add(Me.LblFicheNom, 0, 0)
+        Me.TlpFiche.Controls.Add(Me.LblFicheIdentite, 0, 1)
+        Me.TlpFiche.Controls.Add(Me.LblFicheNir, 0, 2)
+        Me.TlpFiche.Controls.Add(Me.LblFicheSite, 0, 3)
+        Me.TlpFiche.Controls.Add(Me.FlpBadges, 0, 4)
+        Me.TlpFiche.Controls.Add(Me.LblFicheAvertissement, 0, 5)
+        Me.TlpFiche.Controls.Add(Me.FlpActions, 0, 6)
+        Me.TlpFiche.Controls.Add(Me.LblFicheAide, 0, 7)
+        Me.TlpFiche.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.TlpFiche.Location = New System.Drawing.Point(16, 14)
+        Me.TlpFiche.Name = "TlpFiche"
+        Me.TlpFiche.RowCount = 9
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle())
+        Me.TlpFiche.RowStyles.Add(New System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100.0!))
+        Me.TlpFiche.Size = New System.Drawing.Size(268, 660)
+        Me.TlpFiche.TabIndex = 0
+        Me.TlpFiche.Visible = False
+        '
+        'LblFicheNom
+        '
+        Me.LblFicheNom.AutoSize = True
+        Me.LblFicheNom.Font = New System.Drawing.Font("Segoe UI Semibold", 12.0!)
+        Me.LblFicheNom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.LblFicheNom.Margin = New System.Windows.Forms.Padding(0, 0, 0, 2)
+        Me.LblFicheNom.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheNom.Name = "LblFicheNom"
+        Me.LblFicheNom.TabIndex = 0
+        Me.LblFicheNom.Text = "NOM Prénom"
+        '
+        'LblFicheIdentite
+        '
+        Me.LblFicheIdentite.AutoSize = True
+        Me.LblFicheIdentite.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblFicheIdentite.Margin = New System.Windows.Forms.Padding(0, 0, 0, 2)
+        Me.LblFicheIdentite.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheIdentite.Name = "LblFicheIdentite"
+        Me.LblFicheIdentite.TabIndex = 1
+        Me.LblFicheIdentite.Text = "Né(e) le"
+        '
+        'LblFicheNir
+        '
+        Me.LblFicheNir.AutoSize = True
+        Me.LblFicheNir.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblFicheNir.Margin = New System.Windows.Forms.Padding(0, 0, 0, 2)
+        Me.LblFicheNir.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheNir.Name = "LblFicheNir"
+        Me.LblFicheNir.TabIndex = 2
+        Me.LblFicheNir.Text = "NIR"
+        '
+        'LblFicheSite
+        '
+        Me.LblFicheSite.AutoSize = True
+        Me.LblFicheSite.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblFicheSite.Margin = New System.Windows.Forms.Padding(0, 0, 0, 8)
+        Me.LblFicheSite.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheSite.Name = "LblFicheSite"
+        Me.LblFicheSite.TabIndex = 3
+        Me.LblFicheSite.Text = "Site"
+        '
+        'FlpBadges
+        '
+        Me.FlpBadges.AutoSize = True
+        Me.FlpBadges.Controls.Add(Me.LblBadgeAld)
+        Me.FlpBadges.Controls.Add(Me.LblBadgeEpisode)
+        Me.FlpBadges.Controls.Add(Me.LblFicheChargement)
+        Me.FlpBadges.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.FlpBadges.MinimumSize = New System.Drawing.Size(0, 22)
+        Me.FlpBadges.Name = "FlpBadges"
+        Me.FlpBadges.Size = New System.Drawing.Size(268, 22)
+        Me.FlpBadges.TabIndex = 4
+        '
+        'LblBadgeAld
+        '
+        Me.LblBadgeAld.AutoSize = True
+        Me.LblBadgeAld.BackColor = System.Drawing.Color.FromArgb(CType(CType(252, Byte), Integer), CType(CType(235, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.LblBadgeAld.Font = New System.Drawing.Font("Segoe UI Semibold", 8.25!)
+        Me.LblBadgeAld.ForeColor = System.Drawing.Color.FromArgb(CType(CType(163, Byte), Integer), CType(CType(45, Byte), Integer), CType(CType(45, Byte), Integer))
+        Me.LblBadgeAld.Margin = New System.Windows.Forms.Padding(0, 0, 6, 4)
+        Me.LblBadgeAld.Name = "LblBadgeAld"
+        Me.LblBadgeAld.Padding = New System.Windows.Forms.Padding(6, 2, 6, 2)
+        Me.LblBadgeAld.TabIndex = 0
+        Me.LblBadgeAld.Text = "ALD"
+        Me.LblBadgeAld.Visible = False
+        '
+        'LblBadgeEpisode
+        '
+        Me.LblBadgeEpisode.AutoSize = True
+        Me.LblBadgeEpisode.BackColor = System.Drawing.Color.FromArgb(CType(CType(250, Byte), Integer), CType(CType(238, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.LblBadgeEpisode.Font = New System.Drawing.Font("Segoe UI Semibold", 8.25!)
+        Me.LblBadgeEpisode.ForeColor = System.Drawing.Color.FromArgb(CType(CType(133, Byte), Integer), CType(CType(79, Byte), Integer), CType(CType(11, Byte), Integer))
+        Me.LblBadgeEpisode.Margin = New System.Windows.Forms.Padding(0, 0, 6, 4)
+        Me.LblBadgeEpisode.Name = "LblBadgeEpisode"
+        Me.LblBadgeEpisode.Padding = New System.Windows.Forms.Padding(6, 2, 6, 2)
+        Me.LblBadgeEpisode.TabIndex = 1
+        Me.LblBadgeEpisode.Text = "Épisode en cours"
+        Me.LblBadgeEpisode.Visible = False
+        '
+        'LblFicheChargement
+        '
+        Me.LblFicheChargement.AutoSize = True
+        Me.LblFicheChargement.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.LblFicheChargement.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblFicheChargement.Margin = New System.Windows.Forms.Padding(0, 2, 0, 4)
+        Me.LblFicheChargement.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheChargement.Name = "LblFicheChargement"
+        Me.LblFicheChargement.TabIndex = 2
+        Me.LblFicheChargement.Text = "Lecture du dossier…"
+        Me.LblFicheChargement.Visible = False
+        '
+        'LblFicheAvertissement
+        '
+        Me.LblFicheAvertissement.AutoSize = True
+        Me.LblFicheAvertissement.BackColor = System.Drawing.Color.FromArgb(CType(CType(252, Byte), Integer), CType(CType(235, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.LblFicheAvertissement.ForeColor = System.Drawing.Color.FromArgb(CType(CType(163, Byte), Integer), CType(CType(45, Byte), Integer), CType(CType(45, Byte), Integer))
+        Me.LblFicheAvertissement.Margin = New System.Windows.Forms.Padding(0, 0, 0, 10)
+        Me.LblFicheAvertissement.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheAvertissement.MinimumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheAvertissement.Name = "LblFicheAvertissement"
+        Me.LblFicheAvertissement.Padding = New System.Windows.Forms.Padding(8, 6, 8, 6)
+        Me.LblFicheAvertissement.TabIndex = 5
+        Me.LblFicheAvertissement.Text = "Avertissement"
+        Me.LblFicheAvertissement.Visible = False
+        '
+        'FlpActions
+        '
+        Me.FlpActions.AutoSize = True
+        Me.FlpActions.Controls.Add(Me.BtnSynthese)
+        Me.FlpActions.Controls.Add(Me.BtnEpisode)
+        Me.FlpActions.Controls.Add(Me.BtnLigneDeVie)
+        Me.FlpActions.Controls.Add(Me.BtnRendezVous)
+        Me.FlpActions.Controls.Add(Me.BtnVaccin)
+        Me.FlpActions.Controls.Add(Me.BtnDetailPatient)
+        Me.FlpActions.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
+        Me.FlpActions.Margin = New System.Windows.Forms.Padding(0)
+        Me.FlpActions.Name = "FlpActions"
+        Me.FlpActions.Size = New System.Drawing.Size(268, 216)
+        Me.FlpActions.TabIndex = 6
+        Me.FlpActions.WrapContents = False
+        '
+        'BtnSynthese
+        '
+        Me.BtnSynthese.BackColor = System.Drawing.Color.FromArgb(CType(CType(28, Byte), Integer), CType(CType(151, Byte), Integer), CType(CType(175, Byte), Integer))
+        Me.BtnSynthese.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnSynthese.FlatAppearance.BorderSize = 0
+        Me.BtnSynthese.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(19, Byte), Integer), CType(CType(111, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.BtnSynthese.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(23, Byte), Integer), CType(CType(131, Byte), Integer), CType(CType(153, Byte), Integer))
+        Me.BtnSynthese.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnSynthese.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!)
+        Me.BtnSynthese.ForeColor = System.Drawing.Color.White
+        Me.BtnSynthese.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnSynthese.Name = "BtnSynthese"
+        Me.BtnSynthese.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnSynthese.Size = New System.Drawing.Size(268, 34)
+        Me.BtnSynthese.TabIndex = 0
+        Me.BtnSynthese.Text = "Outil de synthèse"
+        Me.BtnSynthese.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnSynthese.UseVisualStyleBackColor = False
+        '
+        'BtnEpisode
+        '
+        Me.BtnEpisode.BackColor = System.Drawing.Color.White
+        Me.BtnEpisode.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnEpisode.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnEpisode.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnEpisode.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnEpisode.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnEpisode.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnEpisode.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnEpisode.Name = "BtnEpisode"
+        Me.BtnEpisode.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnEpisode.Size = New System.Drawing.Size(268, 32)
+        Me.BtnEpisode.TabIndex = 1
+        Me.BtnEpisode.Text = "Épisode"
+        Me.BtnEpisode.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnEpisode.UseVisualStyleBackColor = False
+        '
+        'BtnLigneDeVie
+        '
+        Me.BtnLigneDeVie.BackColor = System.Drawing.Color.White
+        Me.BtnLigneDeVie.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnLigneDeVie.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnLigneDeVie.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnLigneDeVie.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnLigneDeVie.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnLigneDeVie.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnLigneDeVie.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnLigneDeVie.Name = "BtnLigneDeVie"
+        Me.BtnLigneDeVie.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnLigneDeVie.Size = New System.Drawing.Size(268, 32)
+        Me.BtnLigneDeVie.TabIndex = 2
+        Me.BtnLigneDeVie.Text = "Ligne de vie"
+        Me.BtnLigneDeVie.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnLigneDeVie.UseVisualStyleBackColor = False
+        '
+        'BtnRendezVous
+        '
+        Me.BtnRendezVous.BackColor = System.Drawing.Color.White
+        Me.BtnRendezVous.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnRendezVous.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnRendezVous.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnRendezVous.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnRendezVous.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnRendezVous.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnRendezVous.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnRendezVous.Name = "BtnRendezVous"
+        Me.BtnRendezVous.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnRendezVous.Size = New System.Drawing.Size(268, 32)
+        Me.BtnRendezVous.TabIndex = 3
+        Me.BtnRendezVous.Text = "Rendez-vous"
+        Me.BtnRendezVous.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnRendezVous.UseVisualStyleBackColor = False
+        '
+        'BtnVaccin
+        '
+        Me.BtnVaccin.BackColor = System.Drawing.Color.White
+        Me.BtnVaccin.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnVaccin.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnVaccin.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnVaccin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnVaccin.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnVaccin.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnVaccin.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnVaccin.Name = "BtnVaccin"
+        Me.BtnVaccin.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnVaccin.Size = New System.Drawing.Size(268, 32)
+        Me.BtnVaccin.TabIndex = 4
+        Me.BtnVaccin.Text = "Vaccins"
+        Me.BtnVaccin.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnVaccin.UseVisualStyleBackColor = False
+        '
+        'BtnDetailPatient
+        '
+        Me.BtnDetailPatient.BackColor = System.Drawing.Color.White
+        Me.BtnDetailPatient.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.BtnDetailPatient.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(206, Byte), Integer), CType(CType(212, Byte), Integer), CType(CType(218, Byte), Integer))
+        Me.BtnDetailPatient.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(CType(CType(222, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.BtnDetailPatient.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(245, Byte), Integer))
+        Me.BtnDetailPatient.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.BtnDetailPatient.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(37, Byte), Integer), CType(CType(41, Byte), Integer))
+        Me.BtnDetailPatient.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+        Me.BtnDetailPatient.Name = "BtnDetailPatient"
+        Me.BtnDetailPatient.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
+        Me.BtnDetailPatient.Size = New System.Drawing.Size(268, 32)
+        Me.BtnDetailPatient.TabIndex = 5
+        Me.BtnDetailPatient.Text = "Détail du patient"
+        Me.BtnDetailPatient.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.BtnDetailPatient.UseVisualStyleBackColor = False
+        '
+        'LblFicheAide
+        '
+        Me.LblFicheAide.AutoSize = True
+        Me.LblFicheAide.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.LblFicheAide.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblFicheAide.Margin = New System.Windows.Forms.Padding(0, 8, 0, 0)
+        Me.LblFicheAide.MaximumSize = New System.Drawing.Size(268, 0)
+        Me.LblFicheAide.Name = "LblFicheAide"
+        Me.LblFicheAide.TabIndex = 7
+        Me.LblFicheAide.Text = "Entrée ou double clic : outil de synthèse"
+        '
+        'PnlFicheVide
+        '
+        Me.PnlFicheVide.Controls.Add(Me.LblFicheVideAide)
+        Me.PnlFicheVide.Controls.Add(Me.LblFicheVideTitre)
+        Me.PnlFicheVide.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.PnlFicheVide.Location = New System.Drawing.Point(16, 14)
+        Me.PnlFicheVide.Name = "PnlFicheVide"
+        Me.PnlFicheVide.Padding = New System.Windows.Forms.Padding(0, 120, 0, 0)
+        Me.PnlFicheVide.Size = New System.Drawing.Size(268, 660)
+        Me.PnlFicheVide.TabIndex = 1
+        '
+        'LblFicheVideAide
+        '
+        Me.LblFicheVideAide.Dock = System.Windows.Forms.DockStyle.Top
+        Me.LblFicheVideAide.ForeColor = System.Drawing.Color.FromArgb(CType(CType(134, Byte), Integer), CType(CType(142, Byte), Integer), CType(CType(150, Byte), Integer))
+        Me.LblFicheVideAide.Location = New System.Drawing.Point(0, 146)
+        Me.LblFicheVideAide.Name = "LblFicheVideAide"
+        Me.LblFicheVideAide.Size = New System.Drawing.Size(268, 60)
+        Me.LblFicheVideAide.TabIndex = 1
+        Me.LblFicheVideAide.Text = "Sa fiche s'affiche ici, avec ses alertes et les actions possibles."
+        Me.LblFicheVideAide.TextAlign = System.Drawing.ContentAlignment.TopCenter
+        '
+        'LblFicheVideTitre
+        '
+        Me.LblFicheVideTitre.Dock = System.Windows.Forms.DockStyle.Top
+        Me.LblFicheVideTitre.Font = New System.Drawing.Font("Segoe UI Semibold", 10.0!)
+        Me.LblFicheVideTitre.ForeColor = System.Drawing.Color.FromArgb(CType(CType(73, Byte), Integer), CType(CType(80, Byte), Integer), CType(CType(87, Byte), Integer))
+        Me.LblFicheVideTitre.Location = New System.Drawing.Point(0, 120)
+        Me.LblFicheVideTitre.Name = "LblFicheVideTitre"
+        Me.LblFicheVideTitre.Size = New System.Drawing.Size(268, 26)
+        Me.LblFicheVideTitre.TabIndex = 0
+        Me.LblFicheVideTitre.Text = "Sélectionnez un patient"
+        Me.LblFicheVideTitre.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        '
+        'TimerRecherche
+        '
+        Me.TimerRecherche.Interval = 500
+        '
+        'TimerFiche
+        '
+        Me.TimerFiche.Interval = 250
         '
         'RadFPatientListe
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.CancelButton = Me.RadButtonAbandon
-        Me.ClientSize = New System.Drawing.Size(1542, 610)
-        Me.Controls.Add(Me.RadPanel4)
-        Me.Controls.Add(Me.RadPanel3)
-        Me.Controls.Add(Me.RadPanel2)
-        Me.Controls.Add(Me.RadPanel6)
+        Me.BackColor = System.Drawing.Color.White
+        Me.ClientSize = New System.Drawing.Size(1440, 780)
+        Me.Controls.Add(Me.PnlContenu)
+        Me.Controls.Add(Me.PnlRecherche)
+        Me.Controls.Add(Me.PnlSeparateurNav)
+        Me.Controls.Add(Me.PnlNavigation)
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.Icon = CType(resources.GetObject("$this.Icon"), System.Drawing.Icon)
+        Me.KeyPreview = True
         Me.MinimizeBox = False
+        Me.MinimumSize = New System.Drawing.Size(1100, 620)
         Me.Name = "RadFPatientListe"
         '
         '
@@ -784,123 +1135,105 @@ Partial Class RadFPatientListe
         Me.RootElement.ApplyShapeToControl = True
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
         Me.Text = "Liste des patients"
-        CType(Me.RadPnlSelectedPatient, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPnlSelectedPatient.ResumeLayout(False)
-        Me.RadPnlSelectedPatient.PerformLayout()
-        CType(Me.RadGroupBox2, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadGroupBox2.ResumeLayout(False)
-        CType(Me.RadBtnDetailPatient, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.BtnVaccin, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnSynthese, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnLigneDeVie, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnEpisode, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnRendezVous, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnAdmin, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnCreatePatient, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.PnlNavigation.ResumeLayout(False)
+        Me.FlpNavigation.ResumeLayout(False)
+        Me.FlpNavigation.PerformLayout()
+        CType(Me.PicLogo, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.PnlUtilisateur.ResumeLayout(False)
+        Me.PnlRecherche.ResumeLayout(False)
+        Me.TlpRecherche.ResumeLayout(False)
+        Me.TlpRecherche.PerformLayout()
+        Me.FlpSites.ResumeLayout(False)
+        Me.FlpSites.PerformLayout()
         CType(Me.RadPatientGridView.MasterTemplate, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadPatientGridView, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.PnlContenu.ResumeLayout(False)
         Me.ContextMenuStrip1.ResumeLayout(False)
-        CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel1.ResumeLayout(False)
-        Me.RadPanel1.PerformLayout()
-        CType(Me.RadChkPatientTous, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadChkPatientNonOasis, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadChkPatientOasis, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.BtnRequest, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadPanel2, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel2.ResumeLayout(False)
-        CType(Me.RadBtnIntervenantSansRdv, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnRdvEnCours, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnTache, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadButton1, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnEpisodeEnCours, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadButtonAbandon, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.BtnResultats, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnWiki, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadBtnListeAction, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadPanel3, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel3.ResumeLayout(False)
-        CType(Me.RadGroupBox1, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadGroupBox1.ResumeLayout(False)
-        CType(Me.RadPanel4, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel4.ResumeLayout(False)
-        CType(Me.RadButton6, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadButton5, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadPanel6, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel6.ResumeLayout(False)
-        Me.RadPanel6.PerformLayout()
-        CType(Me.RadPanel5, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.RadPanel5.ResumeLayout(False)
-        Me.RadPanel5.PerformLayout()
-        CType(Me.InputNom, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.InputPrenom, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.BtnFilter, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.BtnSearch, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadLabel3, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadLabel2, System.ComponentModel.ISupportInitialize).EndInit()
-        CType(Me.RadLabel1, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.PnlGrilleEntete.ResumeLayout(False)
+        Me.PnlFiche.ResumeLayout(False)
+        Me.TlpFiche.ResumeLayout(False)
+        Me.TlpFiche.PerformLayout()
+        Me.FlpBadges.ResumeLayout(False)
+        Me.FlpBadges.PerformLayout()
+        Me.FlpActions.ResumeLayout(False)
+        Me.PnlFicheVide.ResumeLayout(False)
         CType(Me, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
-    Friend WithEvents RadPnlSelectedPatient As Telerik.WinControls.UI.RadGroupBox
-    Friend WithEvents RadBtnDetailPatient As Telerik.WinControls.UI.RadButton
-    Friend WithEvents TxtIdSelected As TextBox
-    Friend WithEvents RadBtnSynthese As Telerik.WinControls.UI.RadButton
-    Friend WithEvents TxtPrenomSelected As TextBox
-    Friend WithEvents LblAgeSelected As Label
-    Friend WithEvents TxtNirSelected As TextBox
-    Friend WithEvents LblDateNaissanceSelected As Label
-    Friend WithEvents TxtNomSelected As TextBox
-    Friend WithEvents LblDateSortie As Label
-    Friend WithEvents LblPatientSorti As Label
-    Friend WithEvents LblLabelDateSortie As Label
-    Friend WithEvents RadBtnAdmin As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadBtnCreatePatient As Telerik.WinControls.UI.RadButton
+
+    Friend WithEvents PnlNavigation As Panel
+    Friend WithEvents FlpNavigation As FlowLayoutPanel
+    Friend WithEvents BtnNavPatients As BoutonNavigation
+    Friend WithEvents LblSectionTravail As Label
+    Friend WithEvents BtnNavEpisodesEnCours As BoutonNavigation
+    Friend WithEvents BtnNavAValider As BoutonNavigation
+    Friend WithEvents BtnNavTaches As BoutonNavigation
+    Friend WithEvents BtnNavActivite As BoutonNavigation
+    Friend WithEvents LblSectionSuivi As Label
+    Friend WithEvents BtnNavRdvEnCours As BoutonNavigation
+    Friend WithEvents BtnNavSansRdv As BoutonNavigation
+    Friend WithEvents LblSectionOutils As Label
+    Friend WithEvents BtnNavResultats As BoutonNavigation
+    Friend WithEvents BtnNavRequetes As BoutonNavigation
+    Friend WithEvents BtnNavWiki As BoutonNavigation
+    Friend WithEvents BtnNavAdministration As BoutonNavigation
+    Friend WithEvents PicLogo As PictureBox
+    Friend WithEvents PnlUtilisateur As Panel
+    Friend WithEvents BtnDeconnexion As BoutonNavigation
+    Friend WithEvents LblVersion As Label
+    Friend WithEvents LblProfil As Label
+    Friend WithEvents LblUtilisateur As Label
+    Friend WithEvents PnlSeparateurNav As Panel
+    Friend WithEvents PnlRecherche As Panel
+    Friend WithEvents TlpRecherche As TableLayoutPanel
+    Friend WithEvents LblNom As Label
+    Friend WithEvents LblPrenom As Label
+    Friend WithEvents LblDdn As Label
+    Friend WithEvents LblPopulation As Label
+    Friend WithEvents InputNom As TextBox
+    Friend WithEvents InputPrenom As TextBox
+    Friend WithEvents InputDdn As MaskedTextBox
+    Friend WithEvents CbxPopulation As ComboBox
+    Friend WithEvents FlpSites As FlowLayoutPanel
+    Friend WithEvents BtnSites As Button
+    Friend WithEvents BtnEffacerSites As Button
+    Friend WithEvents BtnRechercher As Button
+    Friend WithEvents BtnNouveauPatient As Button
+    Friend WithEvents LblMessage As Label
+    Friend WithEvents BarreRecherche As BarreActivite
+    Friend WithEvents PnlSeparateurHaut As Panel
+    Friend WithEvents PnlContenu As Panel
     Friend WithEvents RadPatientGridView As Telerik.WinControls.UI.RadGridView
-    Friend WithEvents RadPanel1 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadPanel2 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadPanel3 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadPanel4 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadChkPatientTous As Telerik.WinControls.UI.RadRadioButton
-    Friend WithEvents RadChkPatientNonOasis As Telerik.WinControls.UI.RadRadioButton
-    Friend WithEvents RadChkPatientOasis As Telerik.WinControls.UI.RadRadioButton
-    Friend WithEvents RadButtonAbandon As Telerik.WinControls.UI.RadButton
     Friend WithEvents ContextMenuStrip1 As ContextMenuStrip
     Friend WithEvents CréerLesIntervenantsOasisParDéfautToolStripMenuItem As ToolStripMenuItem
-    Friend WithEvents RadBtnEpisode As Telerik.WinControls.UI.RadButton
+    Friend WithEvents PnlGrilleEntete As Panel
+    Friend WithEvents LnkFiltresColonnes As LinkLabel
+    Friend WithEvents LblResultats As Label
+    Friend WithEvents PnlSeparateurFiche As Panel
+    Friend WithEvents PnlFiche As Panel
+    Friend WithEvents TlpFiche As TableLayoutPanel
+    Friend WithEvents LblFicheNom As Label
+    Friend WithEvents LblFicheIdentite As Label
+    Friend WithEvents LblFicheNir As Label
+    Friend WithEvents LblFicheSite As Label
+    Friend WithEvents FlpBadges As FlowLayoutPanel
+    Friend WithEvents LblBadgeAld As Label
+    Friend WithEvents LblBadgeEpisode As Label
+    Friend WithEvents LblFicheChargement As Label
+    Friend WithEvents LblFicheAvertissement As Label
+    Friend WithEvents FlpActions As FlowLayoutPanel
+    Friend WithEvents BtnSynthese As Button
+    Friend WithEvents BtnEpisode As Button
+    Friend WithEvents BtnLigneDeVie As Button
+    Friend WithEvents BtnRendezVous As Button
+    Friend WithEvents BtnVaccin As Button
+    Friend WithEvents BtnDetailPatient As Button
+    Friend WithEvents LblFicheAide As Label
+    Friend WithEvents PnlFicheVide As Panel
+    Friend WithEvents LblFicheVideAide As Label
+    Friend WithEvents LblFicheVideTitre As Label
     Friend WithEvents ToolTip As ToolTip
-    Friend WithEvents RadBtnRendezVous As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadDesktopAlert1 As Telerik.WinControls.UI.RadDesktopAlert
-    Friend WithEvents RadBtnEpisodeEnCours As Telerik.WinControls.UI.RadButton
-    Friend WithEvents TxtSite As TextBox
-    Friend WithEvents LblOccurrenceLue As Label
-    Friend WithEvents RadBtnListeAction As Telerik.WinControls.UI.RadButton
-    Friend WithEvents LblPatientALD As Label
-    Friend WithEvents RadBtnLigneDeVie As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadButton1 As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadBtnTache As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadBtnRdvEnCours As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadBtnIntervenantSansRdv As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadBtnWiki As Telerik.WinControls.UI.RadButton
-    Friend WithEvents BtnResultats As Telerik.WinControls.UI.RadButton
-    Friend WithEvents BtnVaccin As Telerik.WinControls.UI.RadButton
-    Friend WithEvents BtnRequest As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadGroupBox1 As Telerik.WinControls.UI.RadGroupBox
-    Friend WithEvents RadGroupBox2 As Telerik.WinControls.UI.RadGroupBox
-    Friend WithEvents RadPanel6 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadPanel5 As Telerik.WinControls.UI.RadPanel
-    Friend WithEvents RadButton6 As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadButton5 As Telerik.WinControls.UI.RadButton
-    Friend WithEvents BtnFilter As Telerik.WinControls.UI.RadButton
-    Friend WithEvents BtnSearch As Telerik.WinControls.UI.RadButton
-    Friend WithEvents RadLabel3 As Telerik.WinControls.UI.RadLabel
-    Friend WithEvents RadLabel2 As Telerik.WinControls.UI.RadLabel
-    Friend WithEvents RadLabel1 As Telerik.WinControls.UI.RadLabel
-    Friend WithEvents DTPDDN As DateTimePicker
-    Friend WithEvents InputNom As Telerik.WinControls.UI.RadTextBox
-    Friend WithEvents InputPrenom As Telerik.WinControls.UI.RadTextBox
-    Friend WithEvents TTValidation As ToolTip
-    Friend WithEvents TTSites As ToolTip
+    Friend WithEvents TimerRecherche As System.Windows.Forms.Timer
+    Friend WithEvents TimerFiche As System.Windows.Forms.Timer
 End Class
-

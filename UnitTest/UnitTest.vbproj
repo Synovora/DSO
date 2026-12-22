@@ -321,6 +321,7 @@
     <Compile Include="Bean\SousEpisodeSousType.test.vb" />
     <Compile Include="Bean\ParametreMail.test.vb" />
     <Compile Include="Bean\Patient.test.vb" />
+    <Compile Include="Bean\CritereRecherchePatient.test.vb" />
     <Compile Include="Bean\SousEpisodeFichiers.test.vb" />
     <Compile Include="Bean\Structure.test.vb" />
     <Compile Include="Bean\Tache.test.vb" />

@@ -89,11 +89,17 @@ Public Class CGVDateDao
         Return cgvDates
     End Function
 
+    ''' <summary>
+    ''' Ordonnances vaccinales réalisées mais pas encore signées. Partagée avec le
+    ''' compteur de la liste des patients (EpisodeDao.GetNombreEnAttenteValidation).
+    ''' </summary>
+    Public Const ClauseASigner As String = "operated_by IS NOT NULL AND signed_by IS NULL"
+
     Public Function GetListToSign() As DataTable
         Dim SQLString As String
         SQLString = "SELECT D.*, P.oa_patient_prenom,P.oa_patient_nom,P.oa_patient_date_naissance FROM oasis.oa_vaccin_cgv_date D " &
                 " LEFT JOIN oasis.oa_patient P ON P.oa_patient_id = D.patient" &
-                " WHERE operated_by IS NOT NULL AND signed_by IS NULL;"
+                " WHERE " & ClauseASigner & ";"
 
         Dim ParcoursDataTable As DataTable = New DataTable()
 

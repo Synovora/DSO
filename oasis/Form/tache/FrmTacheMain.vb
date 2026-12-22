@@ -154,23 +154,11 @@ Public Class FrmTacheMain
     End Sub
 
     Private Sub initFiltre()
-        Dim siteDao = New SiteDao
-        Dim uniteSanitaireDao = New UniteSanitaireDao
-        Dim uniteSanitaire As UniteSanitaire
-
         filterTache = New FiltreTache
 
         Try
-            If userLog.UtilisateurUniteSanitaireId <> 0 Then
-                uniteSanitaire = uniteSanitaireDao.getUniteSanitaireById(userLog.UtilisateurUniteSanitaireId)
-                If userLog.UtilisateurSiteId <> 0 Then
-                    uniteSanitaire.AddSite(siteDao.getSiteById(userLog.UtilisateurSiteId))
-                Else
-                    uniteSanitaire.LstSite = siteDao.getList(False, userLog.UtilisateurUniteSanitaireId)
-                End If
-                filterTache.AddUniteSanitaire(uniteSanitaire)
-            End If
-
+            ' Même filtre que le compteur « Tâches » de la liste des patients
+            filterTache = TacheDao.GetFiltreParDefaut(userLog)
         Catch err As Exception
             MsgBox(err.Message)
         End Try
