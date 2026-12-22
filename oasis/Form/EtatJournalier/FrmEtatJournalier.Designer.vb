@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FrmEtatJournalier
-    Inherits Telerik.WinControls.UI.RadForm
+    Inherits FormulaireOasis
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -105,7 +105,6 @@ Partial Class FrmEtatJournalier
         Me.RadGridView.RightToLeft = System.Windows.Forms.RightToLeft.No
         Me.RadGridView.Size = New System.Drawing.Size(858, 450)
         Me.RadGridView.TabIndex = 0
-        Me.RadGridView.ThemeName = "ControlDefault"
         '
         'RadDateTimePicker
         '

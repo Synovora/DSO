@@ -380,6 +380,10 @@
       <HintPath>$(TelerikWinFormsDir)\Telerik.WinControls.Scheduler.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="Telerik.WinControls.Themes.Fluent, Version=2022.2.622.40, Culture=neutral, PublicKeyToken=5bb2a467cbec794e, processorArchitecture=MSIL">
+      <HintPath>$(TelerikWinFormsDir)\Telerik.WinControls.Themes.Fluent.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Telerik.WinControls.Themes.Office2007Silver, Version=2022.2.622.40, Culture=neutral, PublicKeyToken=5bb2a467cbec794e, processorArchitecture=MSIL">
       <HintPath>$(TelerikWinFormsDir)\Telerik.WinControls.Themes.Office2007Silver.dll</HintPath>
       <Private>True</Private>
@@ -1249,10 +1253,14 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UtilsUI\EcranChargement.vb" />
+    <Compile Include="UtilsUI\FormulaireOasis.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="UtilsUI\LectureParallele.vb" />
     <Compile Include="UtilsUI\Notification.vb" />
     <Compile Include="UtilsUI\OasisTextTools.vb" />
     <Compile Include="UtilsUI\RadInputBox.vb" />
+    <Compile Include="UtilsUI\ThemeOasis.vb" />
     <Compile Include="UniteSanitaireDataSet.Designer.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

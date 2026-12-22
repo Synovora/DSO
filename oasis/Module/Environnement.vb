@@ -27,7 +27,7 @@ Module Environnement
                 Try
                     .FormElement.TitleBar.TitlePrimitive.StretchHorizontally = True
                     .FormElement.TitleBar.TitlePrimitive.TextAlignment = ContentAlignment.MiddleCenter
-                    .FormElement.TitleBar.TitlePrimitive.ForeColor = Color.DarkBlue
+                    .FormElement.TitleBar.TitlePrimitive.ForeColor = Palette.Texte
                     '.FormElement.TitleBar.TitlePrimitive.Font = New Font(.FormElement.TitleBar.Font, FontStyle.Bold)
                 Catch
                 Finally

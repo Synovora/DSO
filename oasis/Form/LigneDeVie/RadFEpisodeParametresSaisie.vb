@@ -350,7 +350,7 @@ Public Class RadFEpisodeParametresSaisie
                 RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
                 ToolTip1.SetToolTip(RadBtnParametre, "Des paramètres requis ne sont pas saisis")
             Else
-                RadBtnParametre.ForeColor = Color.FromArgb(21, 66, 139)
+                RadBtnParametre.ForeColor = Palette.Texte
                 RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Regular)
                 ToolTip1.SetToolTip(RadBtnParametre, "")
             End If

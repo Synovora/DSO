@@ -3121,7 +3121,7 @@ Public Class RadFSynthese
             TypeActiviteEpisode = episodeDao.GetItemTypeActiviteByCode(episode.TypeActivite)
             ToolTip.SetToolTip(RadBtnEpisode, "Un épisode de type : " & episode.Type & " " & TypeActiviteEpisode & " est en cours pour ce patient")
         Else
-            RadBtnEpisode.ForeColor = Color.FromArgb(21, 66, 139)
+            RadBtnEpisode.ForeColor = Palette.Texte
             RadBtnEpisode.Font = New Font(RadBtnEpisode.Font, FontStyle.Regular)
             ToolTip.SetToolTip(RadBtnEpisode, "")
         End If

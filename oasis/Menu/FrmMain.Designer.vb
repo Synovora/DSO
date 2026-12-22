@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FrmMain
-    Inherits Telerik.WinControls.UI.RadForm
+    Inherits FormulaireOasis
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -116,7 +116,6 @@ Partial Class FrmMain
         Me.RadPanorama1.ShowGroups = True
         Me.RadPanorama1.Size = New System.Drawing.Size(1523, 643)
         Me.RadPanorama1.TabIndex = 1
-        Me.RadPanorama1.ThemeName = "ControlDefault"
         '
         'RadBtnAbandon
         '

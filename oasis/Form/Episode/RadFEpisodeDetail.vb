@@ -214,7 +214,7 @@ Public Class RadFEpisodeDetail
         Dim mesureLoad = MesureChargement.Demarrer("RadFEpisodeDetail.Chargement")
         ecran.Etape("Ouverture de l'épisode")
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
@@ -615,9 +615,9 @@ Public Class RadFEpisodeDetail
             OrdonnanceToolStripMenuItem.ForeColor = Color.Black
             'RadPageView1.Pages(1).Item.ForeColor = Color.Black
             RadPageView1.Pages(1).Item.DrawFill = True
-            RadPageView1.Pages(1).Item.BackColor = Color.FromArgb(191, 219, 255)
+            RadPageView1.Pages(1).Item.BackColor = Palette.Surface
             RadPageView1.Pages(1).Item.GradientStyle = GradientStyles.Solid
-            RadBtnOrdonnance.BackColor = Color.FromArgb(233, 240, 249)
+            RadBtnOrdonnance.BackColor = Palette.Surface
             ToolTip.SetToolTip(RadBtnOrdonnance, "Création ordonnance")
             ControleOrdonnanceExiste = False
             ControleOrdonnanceValide = False
@@ -965,7 +965,7 @@ Public Class RadFEpisodeDetail
             RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
             ToolTip.SetToolTip(RadBtnParametre, "Des paramètres requis ne sont pas saisis")
         Else
-            RadBtnParametre.ForeColor = Color.FromArgb(21, 66, 139)
+            RadBtnParametre.ForeColor = Palette.Texte
             RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Regular)
             ToolTip.SetToolTip(RadBtnParametre, "")
         End If
@@ -1899,7 +1899,7 @@ Public Class RadFEpisodeDetail
                     'RadBtnWorkflowMed.Hide()
                     RadBtnWorkflowMed.Show()
                     RadBtnWorkflowMed.Enabled = False
-                    RadBtnWorkflowMed.ForeColor = Color.FromArgb(21, 66, 139)
+                    RadBtnWorkflowMed.ForeColor = Palette.Texte
                     RadBtnWorkflowMed.Font = New Font(RadBtnWorkflowMed.Font, FontStyle.Regular)
                     LblWorkFlow.Text = "<-----------------------------------"
                     LblWorkFlow.Show()
@@ -1932,7 +1932,7 @@ Public Class RadFEpisodeDetail
                     'RadBtnWorkflowIde.Hide()
                     RadBtnWorkflowIde.Show()
                     RadBtnWorkflowIde.Enabled = False
-                    RadBtnWorkflowIde.ForeColor = Color.FromArgb(21, 66, 139)
+                    RadBtnWorkflowIde.ForeColor = Palette.Texte
                     RadBtnWorkflowIde.Font = New Font(RadBtnWorkflowIde.Font, FontStyle.Regular)
                     LblWorkFlow.Text = "----------------------------------->"
                     LblWorkFlow.Show()
@@ -1955,9 +1955,9 @@ Public Class RadFEpisodeDetail
                 LblWorkFlow.Hide()
                 LblWorkFlow.Text = ""
             Else
-                RadBtnWorkflowIde.ForeColor = Color.FromArgb(21, 66, 139)
+                RadBtnWorkflowIde.ForeColor = Palette.Texte
                 RadBtnWorkflowIde.Font = New Font(RadBtnWorkflowIde.Font, FontStyle.Regular)
-                RadBtnWorkflowMed.ForeColor = Color.FromArgb(21, 66, 139)
+                RadBtnWorkflowMed.ForeColor = Palette.Texte
                 RadBtnWorkflowMed.Font = New Font(RadBtnWorkflowMed.Font, FontStyle.Regular)
                 Select Case userLog.TypeProfil
                     Case ProfilDao.EnumProfilType.PARAMEDICAL.ToString
@@ -5820,7 +5820,7 @@ Public Class RadFEpisodeDetail
             RadBtnSousEpisode.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
             ToolTip.SetToolTip(RadBtnSousEpisode, "")
         Else
-            RadBtnSousEpisode.ForeColor = Color.FromArgb(21, 66, 139)
+            RadBtnSousEpisode.ForeColor = Palette.Texte
             RadBtnSousEpisode.Font = New Font(RadBtnParametre.Font, FontStyle.Regular)
             ToolTip.SetToolTip(RadBtnSousEpisode, "")
         End If

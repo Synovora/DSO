@@ -39,8 +39,8 @@ Public NotInheritable Class EcranChargement
         If form Is Nothing Then Throw New ArgumentNullException(NameOf(form))
         _form = form
         _nombreEtapes = Math.Max(1, nombreEtapes)
-        _policeTitre = New Font(form.Font.FontFamily, 13.0F, FontStyle.Bold)
-        _policeLibelle = New Font(form.Font.FontFamily, 10.0F, FontStyle.Regular)
+        _policeTitre = New Font("Segoe UI Semibold", 13.0F)
+        _policeLibelle = New Font("Segoe UI", 10.0F)
 
         Dim lblTitre As New Label With {
             .Text = titre,
@@ -49,7 +49,7 @@ Public NotInheritable Class EcranChargement
             .Height = 34,
             .TextAlign = ContentAlignment.MiddleCenter,
             .Font = _policeTitre,
-            .ForeColor = Color.DarkBlue
+            .ForeColor = Palette.AccentTexte
         }
         _libelle = New Label With {
             .Text = "",
@@ -57,11 +57,12 @@ Public NotInheritable Class EcranChargement
             .Dock = DockStyle.Top,
             .Height = 26,
             .TextAlign = ContentAlignment.MiddleCenter,
-            .Font = _policeLibelle
+            .Font = _policeLibelle,
+            .ForeColor = Palette.TexteSecondaire
         }
         _barre = New ProgressBar With {
             .Dock = DockStyle.Top,
-            .Height = 22,
+            .Height = 8,
             .Minimum = 0,
             .Maximum = _nombreEtapes,
             .Value = 0,
@@ -78,7 +79,7 @@ Public NotInheritable Class EcranChargement
             .Dock = DockStyle.Fill,
             .ColumnCount = 1,
             .RowCount = 1,
-            .BackColor = SystemColors.Control
+            .BackColor = Palette.Surface
         }
         _panneau.Controls.Add(bloc, 0, 0)
 

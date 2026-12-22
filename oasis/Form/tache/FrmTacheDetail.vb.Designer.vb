@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FrmTacheDetail_vb
-    Inherits Telerik.WinControls.UI.RadForm
+    Inherits FormulaireOasis
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -102,7 +102,6 @@ Partial Class FrmTacheDetail_vb
         Me.GbxSortieOasis.Size = New System.Drawing.Size(726, 117)
         Me.GbxSortieOasis.TabIndex = 2
         Me.GbxSortieOasis.Text = "Emetteur Tâche"
-        Me.GbxSortieOasis.ThemeName = "ControlDefault"
         CType(Me.GbxSortieOasis.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.GbxSortieOasis.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.GbxSortieOasis.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -512,7 +511,6 @@ Partial Class FrmTacheDetail_vb
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
         Me.Text = "Détail Tâche"
-        Me.ThemeName = "ControlDefault"
         CType(Me.GbxSortieOasis, System.ComponentModel.ISupportInitialize).EndInit()
         Me.GbxSortieOasis.ResumeLayout(False)
         Me.GbxSortieOasis.PerformLayout()

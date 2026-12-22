@@ -263,6 +263,7 @@ Telerik.WinControls.UI.dll                       Telerik.WinControls.GridView.dl
 Telerik.WinControls.ChartView.dll                Telerik.WinControls.Scheduler.dll
 Telerik.WinControls.RichTextEditor.dll           Telerik.Windows.Documents.Core.dll
 Telerik.WinControls.Themes.Office2007Silver.dll  Telerik.Windows.Zip.dll
+Telerik.WinControls.Themes.Fluent.dll
 ```
 
 If Telerik cannot be found the build stops with one message rather than hundreds of type errors:

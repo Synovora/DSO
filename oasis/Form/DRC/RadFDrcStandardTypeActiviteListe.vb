@@ -237,15 +237,15 @@ Public Class RadFDrcStandardTypeActiviteListe
     End Sub
 
     Private Sub GestionBtnSelection()
-        RadBtnSuiviGrossesse.ForeColor = Color.FromArgb(21, 66, 139)
+        RadBtnSuiviGrossesse.ForeColor = Palette.Texte
         RadBtnSuiviGrossesse.Font = New Font(RadBtnSuiviGrossesse.Font, FontStyle.Regular)
-        RadBtnSuiviGynecologique.ForeColor = Color.FromArgb(21, 66, 139)
+        RadBtnSuiviGynecologique.ForeColor = Palette.Texte
         RadBtnSuiviGynecologique.Font = New Font(RadBtnSuiviGynecologique.Font, FontStyle.Regular)
-        RadBtnSuiviEnfantPreScolaire.ForeColor = Color.FromArgb(21, 66, 139)
+        RadBtnSuiviEnfantPreScolaire.ForeColor = Palette.Texte
         RadBtnSuiviEnfantPreScolaire.Font = New Font(RadBtnSuiviEnfantPreScolaire.Font, FontStyle.Regular)
-        RadBtnSuiviEnfantScolaire.ForeColor = Color.FromArgb(21, 66, 139)
+        RadBtnSuiviEnfantScolaire.ForeColor = Palette.Texte
         RadBtnSuiviEnfantScolaire.Font = New Font(RadBtnSuiviEnfantScolaire.Font, FontStyle.Regular)
-        RadBtnPathologieAigue.ForeColor = Color.FromArgb(21, 66, 139)
+        RadBtnPathologieAigue.ForeColor = Palette.Texte
         RadBtnPathologieAigue.Font = New Font(RadBtnPathologieAigue.Font, FontStyle.Regular)
     End Sub
 

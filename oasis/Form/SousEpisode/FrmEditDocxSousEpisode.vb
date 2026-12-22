@@ -10,7 +10,7 @@ Imports Telerik.WinForms.Documents.TextSearch
 Imports Telerik.WinForms.RichTextEditor
 
 Public Class FrmEditDocxSousEpisode
-    Inherits RadForm
+    Inherits FormulaireOasis
 
     Dim sousEpisode As SousEpisode
     Dim isDocumentChange As Boolean = False

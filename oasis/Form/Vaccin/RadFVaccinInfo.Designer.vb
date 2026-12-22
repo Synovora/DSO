@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class RadFVaccinInfo
-    Inherits Telerik.WinControls.UI.RadForm
+    Inherits FormulaireOasis
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -341,11 +341,11 @@ Partial Class RadFVaccinInfo
         Me.LblNonOasis.AutoSize = True
         Me.LblNonOasis.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold)
         Me.LblNonOasis.ForeColor = System.Drawing.Color.Red
-        Me.LblNonOasis.Location = New System.Drawing.Point(231, 17)
+        Me.LblNonOasis.Location = New System.Drawing.Point(231, 21)
         Me.LblNonOasis.Name = "LblNonOasis"
         Me.LblNonOasis.Size = New System.Drawing.Size(432, 19)
         Me.LblNonOasis.TabIndex = 44
-        Me.LblNonOasis.Text = "++++++++++ !!! Patient hors système Oasis !!! ++++++++++"
+        Me.LblNonOasis.Text = "Patient hors système Oasis"
         '
         'LblALD
         '

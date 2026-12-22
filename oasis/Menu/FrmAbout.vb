@@ -7,7 +7,7 @@ Imports System.Windows.Forms
 Imports System.Reflection
 
 Public Partial Class FrmAbout
-    Inherits Telerik.WinControls.UI.RadForm
+    Inherits FormulaireOasis
 
     Public Sub New()
         InitializeComponent()

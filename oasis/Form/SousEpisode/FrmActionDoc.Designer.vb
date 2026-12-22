@@ -87,7 +87,6 @@ Partial Class FrmActionDoc
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.Manual
         Me.Text = "FrmActionDoc"
-        Me.ThemeName = "ControlDefault"
         CType(Me.BtnEnregistrer, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.BtnAnnulation, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RBtnQuitterSansEnreg, System.ComponentModel.ISupportInitialize).EndInit()
