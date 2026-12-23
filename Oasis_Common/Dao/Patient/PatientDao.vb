@@ -520,7 +520,8 @@ Public Class PatientDao
             conxn.Close()
         End Try
 
-        If lignesModifiees = 0 Then Throw New ArgumentException("Patient inexistant !")
+        'Sans patient (0), rien à mettre à jour : la modification d'une note de vaccin appelle ainsi
+        If lignesModifiees = 0 AndAlso patientId <> 0 Then Throw New ArgumentException("Patient inexistant !")
 
         Return codeRetour
     End Function
