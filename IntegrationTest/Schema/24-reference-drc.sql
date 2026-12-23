@@ -23,11 +23,11 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9401)
         INSERT INTO oasis.oa_r_categorie_majeure
             (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-        VALUES (9401, 'ITA', 'Catégorie majeure de test A', 0);
+        VALUES (9401, 'TA', 'Catégorie majeure de test A', 0);
     IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9402)
         INSERT INTO oasis.oa_r_categorie_majeure
             (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-        VALUES (9402, 'ITB', 'Catégorie majeure de test B', 0);
+        VALUES (9402, 'TB', 'Catégorie majeure de test B', 0);
     SET IDENTITY_INSERT oasis.oa_r_categorie_majeure OFF;
 END
 ELSE
@@ -35,9 +35,9 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9401)
         INSERT INTO oasis.oa_r_categorie_majeure
             (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-        VALUES (9401, 'ITA', 'Catégorie majeure de test A', 0);
+        VALUES (9401, 'TA', 'Catégorie majeure de test A', 0);
     IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9402)
         INSERT INTO oasis.oa_r_categorie_majeure
             (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-        VALUES (9402, 'ITB', 'Catégorie majeure de test B', 0);
+        VALUES (9402, 'TB', 'Catégorie majeure de test B', 0);
 END

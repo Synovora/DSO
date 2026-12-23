@@ -321,6 +321,7 @@
   <ItemGroup>
     <Compile Include="Dao\ActionDao.test.vb" />
     <Compile Include="Dao\FonctionDao.test.vb" />
+    <Compile Include="Dao\LecturesGroupees.test.vb" />
     <Compile Include="Dao\OrdonnanceDao.test.vb" />
     <Compile Include="Dao\OrdonnanceDetailDao.test.vb" />
     <Compile Include="Dao\ProfilDao.test.vb" />

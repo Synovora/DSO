@@ -87,8 +87,9 @@ Public Module JeuxInternaute
     ''' </summary>
     Sub PoserParametreOasis(id As Integer, description As String, valeur As Date?)
         Executer("DELETE FROM oasis.oa_parametre_oasis WHERE oa_parametre_oasis_id = @p0;" &
+                 " SET IDENTITY_INSERT oasis.oa_parametre_oasis ON;" &
                  " INSERT INTO oasis.oa_parametre_oasis (oa_parametre_oasis_id, oa_parametre_oasis_description, oa_parametre_oasis_date)" &
-                 " VALUES (@p0, @p1, @p2)",
+                 " VALUES (@p0, @p1, @p2); SET IDENTITY_INSERT oasis.oa_parametre_oasis OFF",
                  id, description, If(valeur.HasValue, CObj(valeur.Value), Nothing))
     End Sub
 

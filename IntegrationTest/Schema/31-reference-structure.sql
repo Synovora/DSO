@@ -47,13 +47,13 @@ IF COLUMNPROPERTY(OBJECT_ID('oasis.oa_r_categorie_majeure'), 'oa_r_categorie_maj
 IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9403)
     INSERT INTO oasis.oa_r_categorie_majeure
         (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-    VALUES (9403, 'ITC', N'Catégorie majeure inactive de test', 1);
+    VALUES (9403, 'TC', N'Catégorie majeure inactive de test', 1);
 
 IF COLUMNPROPERTY(OBJECT_ID('oasis.oa_r_categorie_majeure'), 'oa_r_categorie_majeure_inactif', 'AllowsNull') = 1
     AND NOT EXISTS (SELECT 1 FROM oasis.oa_r_categorie_majeure WHERE oa_r_categorie_majeure_id = 9404)
     INSERT INTO oasis.oa_r_categorie_majeure
         (oa_r_categorie_majeure_id, oa_r_categorie_majeure_code, oa_r_categorie_majeure_description, oa_r_categorie_majeure_inactif)
-    VALUES (9404, 'ITD', N'Catégorie majeure sans indicateur de test', NULL);
+    VALUES (9404, 'TD', N'Catégorie majeure sans indicateur de test', NULL);
 
 IF COLUMNPROPERTY(OBJECT_ID('oasis.oa_r_categorie_majeure'), 'oa_r_categorie_majeure_id', 'IsIdentity') = 1
     SET IDENTITY_INSERT oasis.oa_r_categorie_majeure OFF;

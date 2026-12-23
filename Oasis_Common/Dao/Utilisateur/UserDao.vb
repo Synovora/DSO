@@ -76,7 +76,7 @@ Public Class UserDao
                 .AddWithValue("@oa_utilisateur_telephone", utilisateur.UtilisateurTelephone)
                 .AddWithValue("@oa_utilisateur_fax", utilisateur.UtilisateurFax)
                 .AddWithValue("@oa_utilisateur_mail", utilisateur.UtilisateurMail)
-                .AddWithValue("@oa_utilisateur_rpps", utilisateur.UtilisateurRPPS)
+                .AddWithValue("@oa_utilisateur_rpps", If(utilisateur.UtilisateurRPPS, ""))
                 .AddWithValue("@oa_utilisateur_password_is_unique_usage", utilisateur.IsPasswordUniqueUsage)
             End With
 
@@ -132,7 +132,7 @@ Public Class UserDao
                 .AddWithValue("@oa_utilisateur_telephone", utilisateur.UtilisateurTelephone)
                 .AddWithValue("@oa_utilisateur_fax", utilisateur.UtilisateurFax)
                 .AddWithValue("@oa_utilisateur_mail", utilisateur.UtilisateurMail)
-                .AddWithValue("@oa_utilisateur_rpps", utilisateur.UtilisateurRPPS)
+                .AddWithValue("@oa_utilisateur_rpps", If(utilisateur.UtilisateurRPPS, ""))
                 ' -- pour le where
                 .AddWithValue("@oa_utilisateur_id", utilisateur.UtilisateurId)
             End With

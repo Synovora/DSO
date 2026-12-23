@@ -181,17 +181,15 @@ Imports Oasis_Web.Oasis_Web.Controllers
         Assert.AreEqual(0, EpisodesAutoSuivi(idPatient))
     End Sub
 
-    <TestMethod()> Public Sub UneVirguleDecimaleEstLueCommeSeparateurDeMilliers()
+    <TestMethod()> Public Sub UneVirguleDecimaleEstLueCommeUnPoint()
         Dim idPatient = CreerPatient()
         Dim idInternaute = CreerComptePortail(idPatient)
         Dim poids = ParametrePropose(idPatient, "Poids")
 
         VerifierStatutPortail(Envoyer(idInternaute, $"{poids}=72,5"), 200)
 
-        ' Comportement actuel : la valeur est lue en culture invariante avec
-        ' NumberStyles.Number, qui accepte la virgule comme séparateur de milliers.
-        ' « 72,5 », saisi à la française, est enregistré 725.
-        Assert.AreEqual(725D, CDec(Scalaire("SELECT valeur FROM oasis.oa_episode_parametre WHERE patient_id = @p0 AND parametre_id = @p1",
+        ' « 72,5 », saisi à la française, était enregistré 725.
+        Assert.AreEqual(72.5D, CDec(Scalaire("SELECT valeur FROM oasis.oa_episode_parametre WHERE patient_id = @p0 AND parametre_id = @p1",
                                             idPatient, poids)))
     End Sub
 

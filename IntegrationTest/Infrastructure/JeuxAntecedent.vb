@@ -201,10 +201,12 @@ Public Module JeuxAntecedent
     Sub AssurerSousCategoriePps(categorie As Integer, sousCategorie As Integer, ordreAffichage As Integer,
                                 Optional typeSousCategorie As String = "")
         Executer("IF NOT EXISTS (SELECT 1 FROM oasis.oa_r_pps_sous_categorie" &
-                 " WHERE oa_r_pps_categorie_id = @p0 AND oa_r_pps_sous_categorie_id = @p1)" &
+                 " WHERE oa_r_pps_categorie_id = @p0 AND oa_r_pps_sous_categorie_id = @p1) BEGIN" &
+                 " SET IDENTITY_INSERT oasis.oa_r_pps_sous_categorie ON;" &
                  " INSERT INTO oasis.oa_r_pps_sous_categorie (oa_r_pps_categorie_id, oa_r_pps_sous_categorie_id," &
                  " oa_r_pps_sous_categorie_type, oa_r_pps_sous_categorie_ordre_affichage)" &
-                 " VALUES (@p0, @p1, @p2, @p3)",
+                 " VALUES (@p0, @p1, @p2, @p3);" &
+                 " SET IDENTITY_INSERT oasis.oa_r_pps_sous_categorie OFF; END",
                  categorie, sousCategorie, typeSousCategorie, ordreAffichage)
     End Sub
 
