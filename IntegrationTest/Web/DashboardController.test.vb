@@ -94,14 +94,16 @@ Imports Oasis_Web.Oasis_Web.Controllers
         CollectionAssert.AreEqual(ids.Take(6).ToArray(), connexions.Select(Function(c) c.Id).ToArray())
     End Sub
 
-    <TestMethod()> Public Sub UnParcoursMasqueOuAnnuleSuitLaRequete()
+    <TestMethod()> Public Sub UnParcoursMasqueOuAnnuleNEstPasMontre()
         ExigerBaseOasis()
         Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
         Dim idPatient = CreerPatient()
         Dim idInternaute = CreerComptePortail(idPatient)
         Dim actif = CreerParcoursPortail(idPatient, idUtilisateur)
         Dim annule = CreerParcoursPortail(idPatient, idUtilisateur, ParcoursDao.EnumParcoursBaseCode.TousLes2Ans)
+        Dim masque = CreerParcoursPortail(idPatient, idUtilisateur, ParcoursDao.EnumParcoursBaseCode.TousLes5Ans)
         Executer("UPDATE oasis.oa_patient_parcours SET oa_parcours_inactif = 1 WHERE oa_parcours_id = @p0", annule)
+        Executer("UPDATE oasis.oa_patient_parcours SET oa_parcours_cacher = 1 WHERE oa_parcours_id = @p0", masque)
 
         Dim parcours = ParcoursAffiches(Tableau(idInternaute))
 

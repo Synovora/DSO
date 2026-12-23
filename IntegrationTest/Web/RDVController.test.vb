@@ -93,6 +93,18 @@ Imports Oasis_Web.Oasis_Web.Controllers
         Assert.AreEqual(0, RendezVous(idInternaute).Count)
     End Sub
 
+    <TestMethod()> Public Sub UnParcoursMasqueNEstPasMontre()
+        ExigerBaseOasis()
+        Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
+        Dim idPatient = CreerPatient()
+        Dim idInternaute = CreerComptePortail(idPatient)
+        Dim visible = CreerParcoursPortail(idPatient, idUtilisateur)
+        Dim masque = CreerParcoursPortail(idPatient, idUtilisateur, ParcoursDao.EnumParcoursBaseCode.TousLes2Ans)
+        Executer("UPDATE oasis.oa_patient_parcours SET oa_parcours_cacher = 1 WHERE oa_parcours_id = @p0", masque)
+
+        CollectionAssert.AreEqual(New String() {CStr(visible)}, RendezVous(idInternaute).Select(Function(r) r(0)).ToArray())
+    End Sub
+
     <TestMethod()> Public Sub LaMiseEnPageParDefautEstVerticale()
         ExigerBaseOasis()
         Dim idInternaute = CreerComptePortail(CreerPatient())

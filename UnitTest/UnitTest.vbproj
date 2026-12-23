@@ -409,6 +409,7 @@
     <Compile Include="Module\FichiersRecus.test.vb" />
     <Compile Include="Module\HabilitationsDocuments.test.vb" />
     <Compile Include="Web\AuthentificationApi.test.vb" />
+    <Compile Include="Web\AutoSuivi.test.vb" />
     <Compile Include="Module\ModuleUtils.test.vb" />
     <Compile Include="Module\ModuleUtilsBase.test.vb" />
     <Compile Include="Module\OutilsComplements.test.vb" />

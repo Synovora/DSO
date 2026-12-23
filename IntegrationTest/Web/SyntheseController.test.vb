@@ -237,6 +237,21 @@ Imports Oasis_Common
         Assert.AreEqual(0, Liste(page, "Traitements").Count)
     End Sub
 
+    <TestMethod()> Public Sub UnIntervenantMasqueNApparaitNiDansLeParcoursNiDansLePps()
+        ExigerBaseOasis()
+        Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
+        AssurerSousCategoriePps(3, 3, 1)
+        Dim idPatient = CreerPatient("SYNTHESE", "Masque")
+        Dim masque = CreerParcoursSyntheseDeTest(idPatient, idUtilisateur, 3, "Suivi confidentiel")
+        Executer("UPDATE oasis.oa_patient_parcours SET oa_parcours_cacher = 1 WHERE oa_parcours_id = @p0", masque)
+
+        Dim page = Vue(Consulter(CreerAccesPortailDeTest(idPatient)))
+
+        Assert.AreEqual(0, Liste(page, "PS").Count)
+        Assert.AreEqual(0, Liste(page, "PPS").Count)
+        Assert.IsFalse(TexteAffiche(page).Contains("confidentiel"))
+    End Sub
+
     ' --- Mise en page ----------------------------------------------------------------
 
     <TestMethod()> Public Sub LaMiseEnPageParDefautEstVerticale()

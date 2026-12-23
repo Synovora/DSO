@@ -37,7 +37,7 @@ End Section
                                     <div Class="d-flex flex-row">
                                         <div Class="">
                                             <div class="input-group">
-                                                <input type="text" class="form-control" maxlength="11" id="@("ParametreAutoSuivi-" & ViewBag.ParametresAutoSuivi(i)".Id) name="@ViewBag.ParametresAutoSuivi(i).Id" placeholder="">
+                                                <input type="text" class="form-control" maxlength="11" id="@("ParametreAutoSuivi-" & ViewBag.ParametresAutoSuivi(i).Id)" name="@ViewBag.ParametresAutoSuivi(i).Id" placeholder="">
                                                 @If (ViewBag.ParametresAutoSuivi(i).Description <> "PAS") Then
                                                     @<div class="input-group-append">
                                                         <span class="input-group-text" style="width: 80px" id="validationTooltipUsernamePrepend">@ViewBag.ParametresAutoSuivi(i).Unite</span>
@@ -122,6 +122,9 @@ End section
                         Swal.fire("Envoye", "Vos parametres d'auto-suivi ont ete envoyes.", "success");
                         $("#autoSuiviCard").hide();
                         $("#btnParametreAutoSuiviAdd").removeAttr("disabled");
+                    },
+                    error: function () {
+                        Swal.fire("Erreur", "Vos parametres n'ont pas pu etre envoyes. Verifiez les valeurs saisies, puis reessayez.", "error");
                     }
                 })
             }
