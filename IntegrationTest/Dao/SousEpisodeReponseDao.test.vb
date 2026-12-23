@@ -320,7 +320,7 @@ Imports Oasis_Common
         ExigerUneBaseNommeeOasis()
         ' Jointure interne sur le type d'activité de l'épisode (PATHOLOGIE_AIGUE pour CreerEpisode).
         If CInt(Scalaire("SELECT COUNT(*) FROM oasis.oa_r_activite_episode WHERE oa_activite_type = 'PATHOLOGIE_AIGUE'")) = 0 Then
-            Assert.Inconclusive("Type d'activité PATHOLOGIE_AIGUE absent du référentiel de l'instantané.")
+            CreerActiviteEpisode("PATHOLOGIE_AIGUE", 1)
         End If
         UtiliserCompte(Compte.Web)
         Dim dossier = NouveauDossier(SousTypeSeCompteRendu)

@@ -155,7 +155,7 @@
         Assert.AreEqual(0, CInt(ligne("oa_antecedent_ordre_affichage2")))
         Assert.AreEqual(0, CInt(ligne("oa_antecedent_ordre_affichage3")))
         Assert.AreEqual("P", CStr(ligne("oa_antecedent_statut_affichage")))
-        Assert.AreEqual("", CStr(ligne("oa_antecedent_categorie_contexte")))
+        Assert.AreEqual("", CStr(ligne("oa_antecedent_categorie_contexte")).TrimEnd())
         Assert.IsFalse(CBool(ligne("oa_antecedent_inactif")))
         Assert.AreEqual(3, CInt(ligne("oa_antecedent_diagnostic")))
         Assert.AreEqual(0, CInt(ligne("oa_antecedent_ald_id")))

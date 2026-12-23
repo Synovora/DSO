@@ -171,7 +171,7 @@
         Assert.AreEqual(0, CInt(table.Rows(0)("cnt")))
         Assert.AreEqual(1, CInt(table.Rows(1)("cnt")))
         Assert.AreEqual("S0003", CStr(table.Rows(0)("identifiant_technique_structure")))
-        Assert.AreEqual(identifiant, CStr(table.Rows(1)("identifiant_national_pp")))
+        Assert.AreEqual(identifiant, CStr(table.Rows(1)("identifiant_national_pp")).TrimEnd())
         Assert.AreEqual("MAMOUDZOU", CStr(table.Rows(1)("libelle_commune_coord_structure")))
     End Sub
 

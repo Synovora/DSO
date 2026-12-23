@@ -1,4 +1,5 @@
-﻿Imports Oasis_Common
+﻿Imports System.Data.SqlClient
+Imports Oasis_Common
 
 ''' <summary>
 ''' SousEpisodeReponseMailAttachmentDao contre la base. Le client lourd liste et
@@ -46,9 +47,12 @@
         Assert.AreEqual(3L, relue.Part)
     End Sub
 
-    <TestMethod()> Public Sub GetById_NomDeFichierNull_DonneNothing()
-        Dim id = CreerPieceJointeMailSousEpisode(CreerMailReponseSousEpisode(), 1, Nothing)
-        Assert.IsNull(dao.GetSousEpisodeReponseMailAttachmentById(id).Filename)
+    <TestMethod()> Public Sub GetById_NomDeFichierVide_EstReluVide()
+        Dim idMail = CreerMailReponseSousEpisode()
+        Dim erreur = Assert.ThrowsException(Of SqlException)(Sub() CreerPieceJointeMailSousEpisode(idMail, 1, Nothing))
+        Assert.AreEqual(515, erreur.Number, "le schéma refuse NULL")
+        Dim id = CreerPieceJointeMailSousEpisode(idMail, 1, "")
+        Assert.AreEqual("", dao.GetSousEpisodeReponseMailAttachmentById(id).Filename)
     End Sub
 
     <TestMethod()> <ExpectedException(GetType(ArgumentException))>

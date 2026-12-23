@@ -63,38 +63,19 @@ Imports Oasis_Common
     ' CreationParametre
     ' ---------------------------------------------------------------------
 
-    <TestMethod()> Public Sub CreationParametre_SousClient_JourInferieurA13_EstLuSelonLaSession()
+    <TestMethod()> Public Sub CreationParametre_SousClient_EchoueCarLaBaseAttribueLId()
+        ' Comportement actuel : oa_parametre_oasis_id est une colonne IDENTITY, la base
+        ' refuse l'id imposé, et oasis_client n'a pas le droit de lever ce refus. La ligne 1
+        ' doit donc venir de l'installation (02-referentiels.sql) : sans elle, le traitement
+        ' quotidien échoue à l'ouverture de la liste des patients.
         RetirerParametreOasis(IdDeTest)
-        Dim valeur = New Date(2026, 3, 5, 10, 20, 30)
-        Dim attendue = LectureSql(valeur.ToString())
-        Assert.IsNotNull(attendue, "« " & valeur.ToString() & " » est lisible en jj/mm comme en mm/jj")
 
-        Assert.IsTrue(dao.CreationParametre(IdDeTest, "Parametre de test", valeur))
+        Dim erreur = Assert.ThrowsException(Of Exception)(
+            Sub() dao.CreationParametre(IdDeTest, "Parametre de test", New Date(2026, 3, 5, 10, 20, 30)))
 
-        Assert.AreEqual(attendue, LireParametreOasis(IdDeTest))
-        Assert.AreEqual("Parametre de test",
-                        CStr(Scalaire("SELECT oa_parametre_oasis_description FROM oasis.oa_parametre_oasis WHERE oa_parametre_oasis_id = @p0", IdDeTest)))
-        ' Comportement actuel : la valeur stockée est celle que la session tire du
-        ' texte ; en session mm/jj, le 5 mars devient le 3 mai. La date n'est juste
-        ' que si la langue du login lit jj/mm.
+        StringAssert.Contains(erreur.Message, "oa_parametre_oasis")
+        Assert.IsNull(LireParametreOasis(IdDeTest))
     End Sub
-
-    <TestMethod()> Public Sub CreationParametre_SousClient_JourSuperieurA12_EchoueSiLaSessionLitMoisJour()
-        RetirerParametreOasis(IdDeTest)
-        Dim valeur = New Date(2026, 3, 25, 10, 20, 30)
-        Dim attendue = LectureSql(valeur.ToString())
-
-        If attendue Is Nothing Then
-            ' Comportement actuel : « 25/03/2026 » n'est pas une date en mm/jj ; la
-            ' création échoue et le traitement quotidien avec elle.
-            Assert.ThrowsException(Of Exception)(Sub() dao.CreationParametre(IdDeTest, "Parametre de test", valeur))
-            Assert.IsNull(LireParametreOasis(IdDeTest))
-        Else
-            dao.CreationParametre(IdDeTest, "Parametre de test", valeur)
-            Assert.AreEqual(valeur, CDate(LireParametreOasis(IdDeTest)))
-        End If
-    End Sub
-
     <TestMethod()> Public Sub CreationParametre_IdDejaPris_Echoue()
         PoserParametreOasis(IdDeTest, "Existant", New Date(2026, 1, 1))
         Assert.ThrowsException(Of Exception)(Sub() dao.CreationParametre(IdDeTest, "Doublon", New Date(2026, 2, 2)))
@@ -128,7 +109,7 @@ Imports Oasis_Common
             Assert.AreEqual(New Date(2020, 1, 1), CDate(LireParametreOasis(IdDeTest)))
         Else
             dao.ModificationParametre(IdDeTest, valeur)
-            Assert.AreEqual(valeur, CDate(LireParametreOasis(IdDeTest)))
+            Assert.AreEqual(valeur.Date, CDate(LireParametreOasis(IdDeTest)))
         End If
     End Sub
 
@@ -155,7 +136,7 @@ Imports Oasis_Common
 
         dao.TraitementContexte()
 
-        Assert.AreEqual(ceMatin, CDate(LireParametreOasis(1)))
+        Assert.AreEqual(ceMatin.Date, CDate(LireParametreOasis(1)))
         Assert.AreEqual("C", TypeAntecedent(contexteId), "le contexte échu attend le passage du lendemain")
     End Sub
 

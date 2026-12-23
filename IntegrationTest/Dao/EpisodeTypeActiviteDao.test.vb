@@ -59,14 +59,24 @@ Imports Oasis_Common
 
         Dim libelles = dao.GetTypeActiviteEpisodeByPatient(patiente)
 
-        ' Sans limiteAgeEnfant ni AgeMinPreventionFemme dans la configuration, l'âge ne
-        ' filtre rien. Un code sans libellé est écarté.
+        ' app.config : limiteAgeEnfant 16, AgeMinPreventionFemme 12. Une adulte ne voit
+        ' pas les activités d'enfant. Un code sans libellé est écarté.
         CollectionAssert.AreEqual(New String() {
             "Pathologie Aiguë",
             "Suivi gynécologique",
-            "Prévention de l'enfant en âge scolaire (à partir de 3 ans)",
             "Autre prévention"
         }, libelles)
+    End Sub
+
+    <TestMethod()> Public Sub UneEnfantSeVoitProposerLesActivitesDEnfantPasLesFeminines()
+        PoserReferentielDActivites()
+        Dim enfant As New Patient With {.PatientGenreId = "F", .PatientDateNaissance = Date.Today.AddYears(-8)}
+
+        CollectionAssert.AreEqual(New String() {
+            "Pathologie Aiguë",
+            "Prévention de l'enfant en âge scolaire (à partir de 3 ans)",
+            "Autre prévention"
+        }, dao.GetTypeActiviteEpisodeByPatient(enfant))
     End Sub
 
     <TestMethod()> Public Sub UnPatientNeSeVoitPasProposerLesActivitesFeminines()
