@@ -10,17 +10,20 @@ Public Class RadFCGV
     Dim valences As List(Of CGVValence)
     Dim relations As List(Of RelationValenceDate) = New List(Of RelationValenceDate)
     Dim cgvDates As List(Of CGVDate)
+    Private enOuverture As Boolean
 
     Private Sub RadFATCListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Vaccin - Calendrier General", userLog)
         RBDateAll.CheckState = True
-        ChargementValence()
-        ChargementDate()
+        enOuverture = True
+        ChargementValence() 'charge aussi les dates
+        enOuverture = False
     End Sub
 
     Private Sub ChargementValence()
         Grid.Columns.Clear()
-        Me.Enabled = False
+        'À l'ouverture, griser puis rétablir chaque contrôle coûtait plus que le chargement
+        If Not enOuverture Then Me.Enabled = False
         Cursor.Current = Cursors.WaitCursor
         Dim iGrid As Integer = 0
 

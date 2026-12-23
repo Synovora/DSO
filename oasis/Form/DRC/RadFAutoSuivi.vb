@@ -15,18 +15,18 @@ Public Class RadFAutoSuivi
 
     Private Sub BuildList()
         Dim ListParametres As List(Of Long) = episodeProtocoleCollaboratifDao.GetListeParametreByPatientEtTypeEpisode(SelectedPatient.PatientId, TypeActiviteAcode)
-        For i = 0 To ListParametres.Count - 1
-            Dim parametre = parametreDao.GetParametreById(ListParametres.Item(i))
+        'Deux requêtes pour toute la liste, au lieu de deux par paramètre
+        Dim avecAutoSuivi = autoSuiviDao.GetParametreIdsByPatient(SelectedPatient.PatientId)
+        For Each parametre In parametreDao.GetParametresById(ListParametres)
             If parametre.ExclusionAutoSuivi = True Then
                 Continue For
             End If
-            Dim autoSuivi = autoSuiviDao.GetAutoSuiviByPatientIdAndParametreId(SelectedPatient.PatientId, ListParametres.Item(i))
 
             parametres.Add(New AutoSuiviItem With {
                 .PatientId = SelectedPatient.PatientId,
                 .ParametreId = parametre.Id,
                 .Description = If(parametre.DescriptionPatient = "", parametre.Description, parametre.DescriptionPatient),
-                .IsActif = autoSuivi Is Nothing
+                .IsActif = Not avecAutoSuivi.Contains(parametre.Id)
             })
         Next
     End Sub

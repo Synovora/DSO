@@ -347,7 +347,7 @@ Module Environnement
     ''' est vu au prochain lancement d'Oasis.
     '''
     ''' Réservé à l'affichage : les droits et le profil de l'utilisateur connecté se
-    ''' lisent toujours en base.
+    ''' lisent toujours en base. LstFonction n'est pas lue.
     ''' </summary>
     Public NotInheritable Class CacheUtilisateur
         Private Shared ReadOnly _lus As New Dictionary(Of Long, Utilisateur)
@@ -359,13 +359,52 @@ Module Environnement
             SyncLock _lus
                 Dim utilisateur As Utilisateur = Nothing
                 If Not _lus.TryGetValue(utilisateurId, utilisateur) Then
-                    utilisateur = New UserDao().GetUserById(utilisateurId)
+                    Dim dao As New UserDao
+                    'Un identifiant inconnu lève la même exception qu'avant, par GetUserById
+                    If Not dao.GetUsersByIds({utilisateurId}).TryGetValue(utilisateurId, utilisateur) Then utilisateur = dao.GetUserById(utilisateurId)
                     _lus(utilisateurId) = utilisateur
                 End If
                 Return utilisateur
             End SyncLock
         End Function
+
+        ''' <summary>
+        ''' Lit en une seule requête les utilisateurs qui ne sont pas encore connus, avant une
+        ''' boucle qui appelle Lire ligne par ligne. Un identifiant inconnu est ignoré ici :
+        ''' c'est Lire qui le signale.
+        ''' </summary>
+        Public Shared Sub Precharger(utilisateurIds As IEnumerable(Of Long))
+            SyncLock _lus
+                Dim manquants = utilisateurIds.Where(Function(id) id <> 0 AndAlso Not _lus.ContainsKey(id)).Distinct().ToList()
+                If manquants.Count = 0 Then Return
+                For Each lu In New UserDao().GetUsersByIds(manquants)
+                    _lus(lu.Key) = lu.Value
+                Next
+            End SyncLock
+        End Sub
+
+        Public Shared Sub Precharger(table As DataTable, colonne As String)
+            Precharger(IdsColonne(table, colonne))
+        End Sub
     End Class
+
+    ''' <summary>Identifiants distincts d'une colonne, sans les vides ni les zéros.</summary>
+    Public Function IdsColonne(table As DataTable, colonne As String) As List(Of Long)
+        Return table.Rows.Cast(Of DataRow)().
+            Where(Function(ligne) ligne(colonne) IsNot DBNull.Value).
+            Select(Function(ligne) CLng(ligne(colonne))).
+            Where(Function(id) id <> 0).Distinct().ToList()
+    End Function
+
+    ''' <summary>
+    ''' Intervenant parmi ceux lus d'avance par RorDao.GetRorsByIds. S'il n'y est pas, il est
+    ''' demandé seul à la base, qui signale l'identifiant inconnu comme avant.
+    ''' </summary>
+    Public Function RorLu(rors As Dictionary(Of Long, Ror), rorId As Long) As Ror
+        Dim ror As Ror = Nothing
+        If rors.TryGetValue(rorId, ror) Then Return ror
+        Return New RorDao().GetRorById(rorId)
+    End Function
 
 
 

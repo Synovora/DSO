@@ -46,6 +46,7 @@ Public Class RadFPPSHistoListe
     Private Sub ChargementHistorique()
         Dim ppsHistoDataTable As DataTable
         ppsHistoDataTable = ppsHistoDao.GetAllPPSHistobyPPSId(SelectedPPSId)
+        CacheUtilisateur.Precharger(ppsHistoDataTable, "oa_pps_histo_utilisateur_historisation")
 
         Dim i As Integer
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable

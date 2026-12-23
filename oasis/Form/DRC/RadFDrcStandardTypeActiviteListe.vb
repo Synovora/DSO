@@ -31,13 +31,15 @@ Public Class RadFDrcStandardTypeActiviteListe
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DrcDataTable.Rows.Count - 1
+        'Toutes les DRC en une requête, au lieu d'une par ligne
+        Dim drcs = drcdao.GetDrcsByIds(IdsColonne(DrcDataTable, "drc_id"))
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         Using New RemplissageGrille(RadGridViewDrcAsso)
             For i = 0 To rowCount Step 1
-                Dim drc As Drc = New Drc
+                Dim drc As Drc = Nothing
                 DrcId = Coalesce(DrcDataTable.Rows(i)("drc_id"), 0)
                 If DrcId <> 0 Then
-                    drcdao.GetDrc(drc, DrcId)
+                    If Not drcs.TryGetValue(DrcId, drc) Then drc = New Drc
                 Else
                     Continue For
                 End If

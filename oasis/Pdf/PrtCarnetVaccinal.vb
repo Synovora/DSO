@@ -172,6 +172,10 @@ Public Class PrtCarnetVaccinal
             'Réalisations et administrations de tout le calendrier en deux requêtes, au lieu de plusieurs par date
             Dim realisationsParDate = vaccinDao.GetVaccinProgramRelationsParDate(SelectedPatient.PatientId)
             Dim administrationsParRelation = vaccinDao.GetVaccinProgramAdministrationsParRelation(SelectedPatient.PatientId)
+            'Vaccinateurs de tout le calendrier, en une requête chacun
+            Dim realisationsLues = realisationsParDate.Values.SelectMany(Function(liste) liste).ToList()
+            CacheUtilisateur.Precharger(realisationsLues.Select(Function(r) r.RealisationOperator))
+            Dim rors = rorDao.GetRorsByIds(realisationsLues.Where(Function(r) r.RealisationOperatorRor <> 0).Select(Function(r) r.RealisationOperatorRor))
             For Each cgvDate As CGVDate In cgvDates
                 Dim VaccinPrograms As List(Of VaccinProgramRelation) = Nothing
                 If Not realisationsParDate.TryGetValue(cgvDate.Id, VaccinPrograms) Then Continue For
@@ -205,7 +209,7 @@ Public Class PrtCarnetVaccinal
                             If (VaccinProgram.RealisationOperator <> Nothing) Then
                                 Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
                             ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
-                                Text = GetProfilUserString(rorDao.GetRorById(VaccinProgram.RealisationOperatorRor))
+                                Text = GetProfilUserString(RorLu(rors, VaccinProgram.RealisationOperatorRor))
                             ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
                                 Text = VaccinProgram.RealisationOperatorText
                             End If

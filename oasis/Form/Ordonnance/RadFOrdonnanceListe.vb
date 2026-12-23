@@ -19,6 +19,7 @@ Public Class RadFOrdonnanceListe
             Dim ordonnanceDao As New OrdonnanceDao
             Dim iGrid As Integer = 0
             ordonnances = ordonnanceDao.GetAllOrdonnanceByPatient(SelectedPatient.PatientId)
+            CacheUtilisateur.Precharger(ordonnances.Select(Function(o) CLng(o.UtilisateurCreation)))
 
             Using New RemplissageGrille(RadOrdonnanceDataGridView)
                 For Each ordonnance In ordonnances

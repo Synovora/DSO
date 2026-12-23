@@ -25,9 +25,10 @@ Public Class RadFDrcParametresEdit
 
     Private Sub ChargementParametres()
         Dim parametreDao As New ParametreDao
-        Dim parametreDrc As ParametreDrc
         Dim parametreDt As DataTable
         parametreDt = parametreDao.GetAllParametre()
+        'Paramètres déjà associés à la DRC, en une requête au lieu d'une par ligne
+        Dim associes = parametreDrcDao.GetParametreIdsByDrc(Me.DrcId)
         Dim ParametreId As Long
 
         Dim i As Integer
@@ -43,12 +44,7 @@ Public Class RadFDrcParametresEdit
                 RadGridViewParm.Rows(iGrid).Cells("description").Value = parametreDt.Rows(i)("description")
                 RadGridViewParm.Rows(iGrid).Cells("unite").Value = parametreDt.Rows(i)("unite")
                 ParametreId = Coalesce(parametreDt.Rows(i)("id"), 0)
-                parametreDrc = parametreDrcDao.GetParametreByDrcAndId(Me.DrcId, ParametreId) 'TODO: check Me.DrcId
-                If parametreDrc.Id <> 0 Then
-                    RadGridViewParm.Rows(iGrid).Cells("selection").Value = True
-                Else
-                    RadGridViewParm.Rows(iGrid).Cells("selection").Value = False
-                End If
+                RadGridViewParm.Rows(iGrid).Cells("selection").Value = associes.Contains(ParametreId)
             Next
         End Using
     End Sub

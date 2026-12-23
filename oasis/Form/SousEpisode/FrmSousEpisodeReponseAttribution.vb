@@ -92,6 +92,15 @@ Public Class FrmSousEpisodeReponseAttribution
         RadGridViewSousEpisode.Rows.Clear()
         RadGridViewSousEpisode.Enabled = False
 
+        'Détails et intervenants de toute la liste d'avance, au lieu d'une lecture par ligne
+        Dim details As New Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
+        For Each idEpisode In sousEpisodes.Select(Function(s) s.EpisodeId).Distinct()
+            For Each detail In sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousTypeByEpisode(idEpisode)
+                details(detail.Key) = detail.Value
+            Next
+        Next
+        Dim rors = rorDao.GetRorsByIds(sousEpisodes.Where(Function(s) s.SousTypeLibelle = "Courrier" AndAlso s.IdIntervenant <> 0).Select(Function(s) s.IdIntervenant))
+
         Dim iGrid As Integer = 0
         Using New RemplissageGrille(RadGridViewSousEpisode)
             For Each sousEpisode As SousEpisode In sousEpisodes
@@ -99,7 +108,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 RadGridViewSousEpisode.Rows.Add(iGrid)
                 RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Value = sousEpisode.SousTypeLibelle
                 RadGridViewSousEpisode.Rows(iGrid).Cells("id").Value = sousEpisode.Id
-                sousEpisode.lstDetail = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousType(sousEpisode.Id)
+                sousEpisode.lstDetail = If(details.ContainsKey(sousEpisode.Id), details(sousEpisode.Id), New List(Of SousEpisodeDetailSousType))
                 For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
                     If sousEpisodeSousType.Id <> sousEpisode.IdSousEpisodeSousType Then Continue For
                     For Each sousEpisodeSousSousType As SousEpisodeSousSousType In lstSousEpisodeSousSousType
@@ -110,7 +119,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 Next
 
                 If sousEpisode.SousTypeLibelle = "Courrier" Then
-                    Dim intervenant = rorDao.GetRorById(sousEpisode.IdIntervenant)
+                    Dim intervenant = RorLu(rors, sousEpisode.IdIntervenant)
                     Dim specialite = Table_specialite.GetSpecialiteDescription(intervenant.SpecialiteId)
                     Text = "Intervenant: " & intervenant.Nom & " - " & specialite
                 End If

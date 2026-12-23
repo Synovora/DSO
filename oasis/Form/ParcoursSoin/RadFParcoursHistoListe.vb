@@ -98,6 +98,10 @@ Public Class RadFParcoursHistoListe
         specialiteString = ""
         intervenantString = ""
 
+        'Auteurs et intervenants de toutes les lignes, en une requête chacun
+        CacheUtilisateur.Precharger(parcoursHistoDataTable, "oa_parcours_histo_user_historisation")
+        Dim rors = New RorDao().GetRorsByIds(IdsColonne(parcoursHistoDataTable, "oa_parcours_ror_id"))
+
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         Using New RemplissageGrille(RadParcoursDataGridView)
             For i = 0 To rowCount Step 1
@@ -123,10 +127,7 @@ Public Class RadFParcoursHistoListe
 
                 intervenantId = Coalesce(parcoursHistoDataTable.Rows(i)("oa_parcours_ror_id"), 0)
                 If intervenantId <> 0 Then
-                    Dim rordao As New RorDao
-                    Dim ror As Ror
-                    ror = rordao.GetRorById(intervenantId)
-                    intervenantString = ror.Nom
+                    intervenantString = RorLu(rors, intervenantId).Nom
                 End If
 
                 'Alimentation de la >Grid

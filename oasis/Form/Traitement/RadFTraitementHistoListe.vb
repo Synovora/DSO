@@ -85,6 +85,7 @@ Public Class RadFTraitementHistoListe
     Private Sub ChargementTraitement()
         Dim traitementDataTable As DataTable = New DataTable()
         traitementDataTable = TraitementHistoDao.GetAllHistoTraitementbyId(SelectedTraitementId)
+        CacheUtilisateur.Precharger(traitementDataTable, "oa_traitement_histo_utilisateur_historisation")
 
         'Ajout d'une colonne 'oa_traitement_posologie' dans le DataTable de traitement
         traitementDataTable.Columns.Add("oa_traitement_posologie", Type.GetType("System.String"))

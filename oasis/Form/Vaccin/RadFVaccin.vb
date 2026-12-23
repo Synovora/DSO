@@ -6,6 +6,7 @@ Public Class RadFVaccin
 
     Property SelectedClasseAtc As String
     Dim PremierPassage As Boolean
+    Private enOuverture As Boolean
 
     ReadOnly theriaqueDao As New TheriaqueDao
     ReadOnly valenceDao As New ValenceDao
@@ -16,14 +17,17 @@ Public Class RadFVaccin
 
     Private Sub RadFATCListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Thériaque - Vaccin", userLog)
+        enOuverture = True
         ChargementATC3("J07")
         ChargementValence()
+        enOuverture = False
 
         LblOccurrencesLues.Text = ""
     End Sub
 
     Private Sub ChargementValence()
-        Me.Enabled = False
+        'À l'ouverture, griser puis rétablir chaque contrôle coûtait plus que le chargement
+        If Not enOuverture Then Me.Enabled = False
         Cursor.Current = Cursors.WaitCursor
 
         GridValence.Rows.Clear()
@@ -134,7 +138,7 @@ Public Class RadFVaccin
     End Sub
 
     Private Sub ChargementATC3(CodeATC As String)
-        Me.Enabled = False
+        If Not enOuverture Then Me.Enabled = False
         Cursor.Current = Cursors.WaitCursor
 
         RadGridViewATC3.Rows.Clear()

@@ -9,6 +9,8 @@ Imports System.Diagnostics
 
 Public Class FrmEtatJournalier
     ReadOnly episodeDao As New EpisodeDao
+    'Vrai une fois la date initiale posée : la poser chargeait la liste plusieurs fois
+    Private dateInitialisee As Boolean
 
     Private Sub FrmEpisode_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste Etats Journaliers", userLog)
@@ -17,6 +19,7 @@ Public Class FrmEtatJournalier
         parametreOasisDao.TraitementContexte()
 
         RadDateTimePicker.Value = Date.Now()
+        dateInitialisee = True
 
         ChargementPatient()
         Cursor.Current = Cursors.Default
@@ -53,6 +56,7 @@ Public Class FrmEtatJournalier
     End Sub
 
     Private Sub RadDateTimePicker_ValueChanged(sender As Object, e As EventArgs) Handles RadDateTimePicker.ValueChanged
+        If Not dateInitialisee Then Return
         ChargementPatient()
     End Sub
 

@@ -123,6 +123,11 @@ Public Class RadFAntecedentHistoListe
 
         Dim premierPassage As Boolean = True
 
+        'Auteurs, DRC et ALD : lus une fois, pas une fois par ligne
+        CacheUtilisateur.Precharger(antecedentHistoDataTable, "oa_antecedent_histo_utilisateur_historisation")
+        Dim drcs = New DrcDao().GetDrcsByIds(IdsColonne(antecedentHistoDataTable, "oa_antecedent_drc_id"))
+        Dim aldsLues As New Dictionary(Of Integer, Ald)
+
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         Using New RemplissageGrille(RadAntecedentDataGridView)
             For i = 0 To rowCount Step 1
@@ -261,13 +266,9 @@ Public Class RadFAntecedentHistoListe
 
                 'DRC
                 RadAntecedentDataGridView.Rows(iGrid).Cells("drc").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id")
-                Dim drcdao As New DrcDao
-                Dim drc As Drc = New Drc()
-                If drcdao.GetDrc(drc, antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id")) = True Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Value = drc.DrcLibelle
-                Else
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Value = ""
-                End If
+                Dim drc As Drc = Nothing
+                If Not drcs.TryGetValue(CLng(antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id")), drc) Then drc = New Drc()
+                RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Value = drc.DrcLibelle
                 If antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id").ToString <> DrcComp And premierPassage = False Then
                     RadAntecedentDataGridView.Rows(iGrid).Cells("drc").Style.ForeColor = Color.Red
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Style.ForeColor = Color.Red
@@ -348,7 +349,10 @@ Public Class RadFAntecedentHistoListe
                 ALDId = Coalesce(antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_id"), 0)
                 If ALDId <> 0 Then
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_id").Value = ALDId.ToString
-                    ald = alddao.GetAldById(ALDId)
+                    If Not aldsLues.TryGetValue(ALDId, ald) Then
+                        ald = alddao.GetAldById(ALDId)
+                        aldsLues(ALDId) = ald
+                    End If
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_ald_description").Value = ald.AldDescription
 
                     ALDCim10Id = Coalesce(antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_cim_10_id"), 0)

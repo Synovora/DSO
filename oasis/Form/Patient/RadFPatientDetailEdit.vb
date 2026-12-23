@@ -870,6 +870,7 @@ Public Class RadFPatientDetailEdit
     Private Sub ChargementNotesPatient()
         Dim patientNoteDao As New PatientNoteDao
         Dim dt As DataTable = patientNoteDao.getAllNotebyPatient(patientUpdate.PatientId)
+        CacheUtilisateur.Precharger(dt, "oa_patient_note_utilisateur_creation")
 
         'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
         Dim i As Integer

@@ -33,13 +33,15 @@ Public Class RadFDrcActePMAssocieEdit
         DrcDataTable = drcActeParamedicalAssoDao.GetAllActeParamedicalAssoByProtocoleCollaboratifId(ProtocoleCollaboratifDrcId)
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DrcDataTable.Rows.Count - 1
+        'Toutes les DRC en une requête, au lieu d'une par ligne
+        Dim drcs = drcdao.GetDrcsByIds(IdsColonne(DrcDataTable, "drc_acte_paramedical_id"))
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         Using New RemplissageGrille(RadGridViewDrcAsso)
             For i = 0 To rowCount Step 1
-                Dim drc As Drc = New Drc
+                Dim drc As Drc = Nothing
                 ActeParamedicalDrcId = Coalesce(DrcDataTable.Rows(i)("drc_acte_paramedical_id"), 0)
                 If ActeParamedicalDrcId <> 0 Then
-                    drcdao.GetDrc(drc, ActeParamedicalDrcId)
+                    If Not drcs.TryGetValue(ActeParamedicalDrcId, drc) Then drc = New Drc
                     If ListDrcAssocie.Contains(ActeParamedicalDrcId) = False Then
                         ListDrcAssocie.Add(ActeParamedicalDrcId)
                     End If

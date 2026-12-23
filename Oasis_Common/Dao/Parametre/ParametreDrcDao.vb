@@ -69,6 +69,22 @@ Public Class ParametreDrcDao
         Return parametreDrc
     End Function
 
+    ''' <summary>Identifiants de tous les paramètres associés à une DRC.</summary>
+    Public Function GetParametreIdsByDrc(drcId As Long) As HashSet(Of Long)
+        Dim ids As New HashSet(Of Long)
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT * FROM oasis.oa_drc_parametre WHERE drc_id = @drcId"
+            command.Parameters.AddWithValue("@drcId", drcId)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    ids.Add(BuildBean(reader).ParametreId)
+                End While
+            End Using
+        End Using
+        Return ids
+    End Function
+
     Public Sub CreationParametreDrc(parametreDrc As ParametreDrc)
         Dim da As SqlDataAdapter = New SqlDataAdapter
         Dim con As SqlConnection = GetConnection()

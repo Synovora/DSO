@@ -110,6 +110,7 @@ Public Class RadFPatientNoteListe
         Dim AfficheDateCreation, NotePatient, Auteur As String
         Dim AuteurId As Integer
         Dim rowCount As Integer = NotePatientDataTable.Rows.Count - 1
+        CacheUtilisateur.Precharger(NotePatientDataTable, "oa_patient_note_utilisateur_creation")
 
         'Parcours du DataTable pour alimenter le DataGridView
         Using New RemplissageGrille(RadNotePatientDataGridView)
