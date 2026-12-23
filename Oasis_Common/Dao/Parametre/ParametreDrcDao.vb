@@ -155,4 +155,29 @@ Public Class ParametreDrcDao
         End Using
     End Function
 
+    ''' <summary>
+    ''' Ids des paramètres de ces groupes, sans doublon, groupe par groupe dans l'ordre
+    ''' de drcIds : ce que donnait un GetParametresByDrcId par groupe, en une requête.
+    ''' </summary>
+    Public Function GetParametreIdsByDrcIds(drcIds As List(Of Long)) As List(Of Long)
+        Dim ids As New List(Of Long)
+        If drcIds.Count = 0 Then Return ids
+
+        Dim dt As New DataTable()
+        Using con As SqlConnection = GetConnection()
+            Using da As New SqlDataAdapter(New SqlCommand("SELECT drc_id, parametre_id FROM oasis.oa_drc_parametre" &
+                                                          " WHERE drc_id IN (" & String.Join(",", drcIds) & ")", con))
+                da.Fill(dt)
+            End Using
+        End Using
+
+        For Each drcId In drcIds
+            For Each ligne As DataRow In dt.Select("drc_id = " & drcId.ToString)
+                Dim parametreId As Long = Coalesce(ligne("parametre_id"), 0)
+                If Not ids.Contains(parametreId) Then ids.Add(parametreId)
+            Next
+        Next
+        Return ids
+    End Function
+
 End Class

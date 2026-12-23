@@ -21,6 +21,7 @@ Public Class RadFDrcListe
     Dim SelectAld As Boolean
     ReadOnly drcdao As New DrcDao
     ReadOnly alddao As New AldDao
+    Private ReadOnly recherche As New RechercheDifferee(Me, AddressOf ChargementDrc)
 
     Private Sub RadFDrcListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AjustementEcran.Adapter(Me)
@@ -41,6 +42,7 @@ Public Class RadFDrcListe
     End Sub
 
     Private Sub ChargementDrc()
+        recherche.Annuler()
         Cursor.Current = Cursors.WaitCursor
         drcSynonymeDataTable.Rows.Clear()
         DrcDataGridView.Rows.Clear()
@@ -242,14 +244,10 @@ Public Class RadFDrcListe
     End Sub
 
     Private Sub TxtFiltreDescription_TextChanged(sender As Object, e As EventArgs) Handles TxtFiltreDescription.TextChanged
-        If TxtFiltreDescription.Text.Trim <> "" Then
-            If Len(TxtFiltreDescription.Text) > 2 Then
-                Application.DoEvents()
-                ChargementDrc()
-            End If
+        If TxtFiltreDescription.Text.Trim = "" OrElse Len(TxtFiltreDescription.Text) > 2 Then
+            recherche.Programmer()
         Else
-            Application.DoEvents()
-            ChargementDrc()
+            recherche.Annuler()
         End If
     End Sub
 

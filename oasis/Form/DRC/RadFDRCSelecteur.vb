@@ -61,6 +61,7 @@ Public Class RadFDRCSelecteur
     ReadOnly drcSynonymeDataTable As DataTable = New DataTable()
     ReadOnly instanceDrc As New Drc
     ReadOnly drcdao As New DrcDao
+    Private ReadOnly recherche As New RechercheDifferee(Me, AddressOf ChargementDrc)
 
     Private Sub RadFDRCSelecteur_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AjustementEcran.Adapter(Me)
@@ -83,6 +84,7 @@ Public Class RadFDRCSelecteur
     End Sub
 
     Private Sub ChargementDrc()
+        recherche.Annuler()
         Cursor.Current = Cursors.WaitCursor
 
         drcSynonymeDataTable.Rows.Clear()
@@ -326,16 +328,17 @@ Public Class RadFDRCSelecteur
     End Sub
 
     Private Sub TxtDrc_TextChanged(sender As Object, e As EventArgs) Handles TxtDrc.TextChanged
+        recherche.Annuler()
         If TxtDrc.Text.Trim <> "" Then
             If Len(TxtDrc.Text) > 2 Then
-                ChargementDrc()
+                recherche.Programmer()
             End If
         Else
             If CategorieOasis = Drc.EnumCategorieOasisCode.Contexte Then
                 drcSynonymeDataTable.Rows.Clear()
                 DrcDataGridView.Rows.Clear()
             Else
-                ChargementDrc()
+                recherche.Programmer()
             End If
             'Application.DoEvents()
             'ChargementDrc()

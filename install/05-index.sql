@@ -129,6 +129,18 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_vaccin_cgv_valence
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_vaccin_cgv_relation_valence_date_patient' AND object_id = OBJECT_ID(N'oasis.oa_vaccin_cgv_relation_valence_date'))
     CREATE NONCLUSTERED INDEX [IX_oa_vaccin_cgv_relation_valence_date_patient] ON [oasis].[oa_vaccin_cgv_relation_valence_date] ([patient]);
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_patient_ordonnance_oa_ordonnance_episode_id' AND object_id = OBJECT_ID(N'oasis.oa_patient_ordonnance'))
+    CREATE NONCLUSTERED INDEX [IX_oa_patient_ordonnance_oa_ordonnance_episode_id] ON [oasis].[oa_patient_ordonnance] ([oa_ordonnance_episode_id]);
+
+-- Dernière valeur connue d'un paramètre du patient (poids sur les ordonnances et
+-- les documents : GetPoidsByEpisodeIdOrLastKnow, GET_PARAMETRE_FUSION_DOC).
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_episode_parametre_patient_id' AND object_id = OBJECT_ID(N'oasis.oa_episode_parametre'))
+    CREATE NONCLUSTERED INDEX [IX_oa_episode_parametre_patient_id] ON [oasis].[oa_episode_parametre] ([patient_id], [parametre_id], [episode_id]) INCLUDE ([valeur], [inactif]);
+
+-- Liste des épisodes en cours, tous patients (EpisodeDao).
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_episode_etat_type' AND object_id = OBJECT_ID(N'oasis.oa_episode'))
+    CREATE NONCLUSTERED INDEX [IX_oa_episode_etat_type] ON [oasis].[oa_episode] ([etat], [type]) INCLUDE ([patient_id], [date_creation], [inactif]);
+
 -- Liste des tâches à traiter, relue toutes les 30 secondes par chaque poste
 -- ouvert sur l'écran des tâches (TacheDao.GetAllTacheATraiterChk).
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_oa_tache_etat_type' AND object_id = OBJECT_ID(N'oasis.oa_tache'))

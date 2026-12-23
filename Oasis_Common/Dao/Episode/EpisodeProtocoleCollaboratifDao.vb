@@ -5,63 +5,37 @@ Public Class EpisodeProtocoleCollaboratifDao
     Inherits StandardDao
 
     Public Sub GenerateParametreEtProtocoleCollaboratifByEpisode(episode As Episode)
-        Dim ListActePara As List(Of Long)
-        Dim ListParam As List(Of Long)
+        'Les deux listes partent des mêmes lectures : une seule fois chacune
+        Dim patient As Patient = New PatientDao().GetPatient(episode.PatientId)
+        Dim standards As DataTable = New DrcStandardDao().GetAllDrcByTypeActivite(episode.TypeActivite)
+        Dim consignes As DataTable = New ParcoursConsigneDao().GetDrcPatientByTypeActiviteEtPatient(episode.TypeActivite, episode.PatientId)
 
-        ListParam = GetListeParametreByPatientEtTypeEpisode(episode.PatientId, episode.TypeActivite)
         'Lecture de la liste des paramètres et création des paramètres attachés à l'épisode
-        Dim parametreDao As New ParametreDao
+        Dim ListParam As List(Of Long) = GetListeParametreByPatientEtTypeEpisode(episode.PatientId, episode.TypeActivite, patient, standards, consignes)
+        Dim parametres As List(Of Parametre) = New ParametreDao().GetParametresById(ListParam)
         Dim episodeParametreDao As New EpisodeParametreDao
-        Dim patientDao As New PatientDao
-        Dim parametre As Parametre
-        For i = 0 To ListParam.Count - 1
-            parametre = parametreDao.GetParametreById(ListParam.Item(i))
-            'Creation
-            Dim episodeParametre As EpisodeParametre = New EpisodeParametre With {
-                .EpisodeId = episode.Id,
-                .ParametreId = parametre.Id,
-                .PatientId = episode.PatientId,
-                .Entier = parametre.Entier,
-                .Decimal = parametre.Decimal,
-                .Unite = parametre.Unite,
-                .Ordre = parametre.Ordre,
-                .Description = parametre.Description,
-                .Valeur = 0,
-                .Inactif = False
-            }
-            episodeParametreDao.CreateEpisodeParametre(episodeParametre)
-        Next
+        episodeParametreDao.CreateParametresDeLEpisode(episode.Id, episode.PatientId, parametres, 0D)
 
-        ListActePara = GetListeActeParamedicalByPatientEtTypeEpisode(episode.PatientId, episode.TypeActivite)
         'Lecture de la liste des actes paramédicaux et création des actes paramédicaux attachés à l'épisode
+        Dim ListActePara As List(Of Long) = GetListeActeParamedicalByPatientEtTypeEpisode(episode.PatientId, episode.TypeActivite, patient, standards, consignes)
         Dim episodeActeParamedicalDao As New EpisodeActeParamedicalDao
-        For i = 0 To ListActePara.Count - 1
-            'parametre = parametreDao.GetParametreById(ListParam.Item(i))
-            'Creation
-            Dim episodeActeParamedical As EpisodeActeParamedical = New EpisodeActeParamedical With {
-                .EpisodeId = episode.Id,
-                .PatientId = episode.PatientId,
-                .DrcId = ListActePara.Item(i),
-                .Observation = "",
-                .TypeObservation = EpisodeObservation.EnumTypeEpisodeObservation.PARAMEDICAL.ToString,
-                .UserId = 0,
-                .DateObservation = Nothing,
-                .DateModification = Nothing,
-                .Inactif = False
-            }
-            episodeActeParamedicalDao.CreateEpisodeActeParamedical(episodeActeParamedical)
-        Next
+        episodeActeParamedicalDao.CreateActesDeLEpisode(episode.Id, episode.PatientId, ListActePara)
     End Sub
 
-    Public Function GetListeActeParamedicalByPatientEtTypeEpisode(patientId As Long, TypeActiviteEpisode As String) As List(Of Long)
+    ''' <param name="patient">Patient déjà lu par l'appelant ; sinon lu ici.</param>
+    ''' <param name="standards">Résultat de GetAllDrcByTypeActivite déjà lu par l'appelant ; sinon lu ici.</param>
+    ''' <param name="consignes">Résultat de GetDrcPatientByTypeActiviteEtPatient déjà lu par l'appelant ; sinon lu ici.</param>
+    Public Function GetListeActeParamedicalByPatientEtTypeEpisode(patientId As Long, TypeActiviteEpisode As String,
+                                                                  Optional patient As Patient = Nothing,
+                                                                  Optional standards As DataTable = Nothing,
+                                                                  Optional consignes As DataTable = Nothing) As List(Of Long)
         Dim ListActePara = New List(Of Long)
         Dim ListProtocol = New List(Of Long)
         Dim patientDao As New PatientDao
 
-        Dim patient As Patient
         Dim agePatientEnJour As Integer = 0
         Dim agePatientEnAnnee As Integer = 0
-        patient = patientDao.GetPatient(patientId)
+        If patient Is Nothing Then patient = patientDao.GetPatient(patientId)
         Select Case TypeActiviteEpisode
             Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE
                 'Calcul âge enfant en jour
@@ -76,7 +50,7 @@ Public Class EpisodeProtocoleCollaboratifDao
         'Protocole standard par activité
         Dim DrcStandardDatatable As DataTable
         Dim drcStandardDao As New DrcStandardDao
-        DrcStandardDatatable = drcStandardDao.GetAllDrcByTypeActivite(TypeActiviteEpisode)
+        DrcStandardDatatable = If(standards, drcStandardDao.GetAllDrcByTypeActivite(TypeActiviteEpisode))
         Dim i As Integer
         Dim drcId As Long
         Dim ageMinDrc, AgeMaxDrc As Integer
@@ -130,7 +104,7 @@ Public Class EpisodeProtocoleCollaboratifDao
         'Protocole associée au patient
         Dim DrcConsignedDatatable As DataTable
         Dim parcoursConsigneDao As New ParcoursConsigneDao
-        DrcConsignedDatatable = parcoursConsigneDao.GetDrcPatientByTypeActiviteEtPatient(TypeActiviteEpisode, patientId)
+        DrcConsignedDatatable = If(consignes, parcoursConsigneDao.GetDrcPatientByTypeActiviteEtPatient(TypeActiviteEpisode, patientId))
 
         rowCount = DrcConsignedDatatable.Rows.Count - 1
         For i = 0 To rowCount Step 1
@@ -194,32 +168,29 @@ Public Class EpisodeProtocoleCollaboratifDao
 
         'Récupération des actes paramédicaux associés aux protocoles collaboratifs
         Dim drcActeParamedicalAssoDao As New DrcActeParamedicalAssoDao
-        Dim DrcDt As DataTable
-        'Lecture groupe de paramètres
-        For i = 0 To ListProtocol.Count - 1
-            DrcDt = drcActeParamedicalAssoDao.GetAllActeParamedicalAssoByProtocoleCollaboratifId(ListProtocol.Item(i))
-            rowCount = DrcDt.Rows.Count - 1
-            For J = 0 To rowCount Step 1
-                drcId = Coalesce(DrcDt.Rows(J)("drc_acte_paramedical_id"), 0)
-                If Not ListActePara.Contains(drcId) Then
-                    ListActePara.Add(drcId)
-                End If
-            Next
+        For Each acteId In drcActeParamedicalAssoDao.GetActeParamedicalIdsByProtocoles(ListProtocol)
+            If Not ListActePara.Contains(acteId) Then
+                ListActePara.Add(acteId)
+            End If
         Next
 
         Return ListActePara
     End Function
 
-    Public Function GetListeParametreByPatientEtTypeEpisode(patientId As Long, TypeActiviteEpisode As String) As List(Of Long)
+    ''' <param name="patient">Patient déjà lu par l'appelant ; sinon lu ici.</param>
+    ''' <param name="standards">Résultat de GetAllDrcByTypeActivite déjà lu par l'appelant ; sinon lu ici.</param>
+    ''' <param name="consignes">Résultat de GetDrcPatientByTypeActiviteEtPatient déjà lu par l'appelant ; sinon lu ici.</param>
+    Public Function GetListeParametreByPatientEtTypeEpisode(patientId As Long, TypeActiviteEpisode As String,
+                                                            Optional patient As Patient = Nothing,
+                                                            Optional standards As DataTable = Nothing,
+                                                            Optional consignes As DataTable = Nothing) As List(Of Long)
         Dim patientDao As New PatientDao
         Dim ListGroupeParam = New List(Of Long)
-        Dim ListParam = New List(Of Long)
 
-        Dim patient As Patient
         Dim agePatientEnJour As Integer = 0
         Dim agePatientEnAnnee As Integer = 0
 
-        patient = patientDao.GetPatient(patientId)
+        If patient Is Nothing Then patient = patientDao.GetPatient(patientId)
         Select Case TypeActiviteEpisode
             Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE
                 'Calcul âge enfant en jour
@@ -234,7 +205,7 @@ Public Class EpisodeProtocoleCollaboratifDao
         'Protocole standard
         Dim DrcStandardDatatable As DataTable
         Dim drcStandardDao As New DrcStandardDao
-        DrcStandardDatatable = drcStandardDao.GetAllDrcByTypeActivite(TypeActiviteEpisode)
+        DrcStandardDatatable = If(standards, drcStandardDao.GetAllDrcByTypeActivite(TypeActiviteEpisode))
         Dim i As Integer
         Dim drcId As Long
         Dim ageMinDrc, AgeMaxDrc As Integer
@@ -284,7 +255,7 @@ Public Class EpisodeProtocoleCollaboratifDao
         'Protocole associée au patient
         Dim DrcConsignedDatatable As DataTable
         Dim parcoursConsigneDao As New ParcoursConsigneDao
-        DrcConsignedDatatable = parcoursConsigneDao.GetDrcPatientByTypeActiviteEtPatient(TypeActiviteEpisode, patientId)
+        DrcConsignedDatatable = If(consignes, parcoursConsigneDao.GetDrcPatientByTypeActiviteEtPatient(TypeActiviteEpisode, patientId))
 
         rowCount = DrcConsignedDatatable.Rows.Count - 1
         For i = 0 To rowCount Step 1
@@ -344,20 +315,7 @@ Public Class EpisodeProtocoleCollaboratifDao
 
         'Récupération de la liste des paramètres à mesurer pour l'épisode patient
         Dim parametreDrcDao As New ParametreDrcDao
-        Dim ParamDt As DataTable
-        'Lecture groupe de paramètres
-        For i = 0 To ListGroupeParam.Count - 1
-            ParamDt = parametreDrcDao.GetParametresByDrcId(ListGroupeParam.Item(i))
-            rowCount = ParamDt.Rows.Count - 1
-            For J = 0 To rowCount Step 1
-                Dim ParamId As Integer = Coalesce(ParamDt.Rows(J)("parametre_id"), 0)
-                If Not ListParam.Contains(ParamId) Then
-                    ListParam.Add(ParamId)
-                End If
-            Next
-        Next
-
-        Return ListParam
+        Return parametreDrcDao.GetParametreIdsByDrcIds(ListGroupeParam)
     End Function
 
 End Class

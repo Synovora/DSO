@@ -95,11 +95,12 @@ Public Class RadFEpisodeParametreDetailEdit
         End If
     End Sub
 
-    Private Sub ChargementParametres(Optional Index As Integer = -1)
+    ''' <param name="parametresRelus">Liste déjà relue par l'enregistrement ; sinon elle est lue ici.</param>
+    Private Sub ChargementParametres(Optional Index As Integer = -1, Optional parametresRelus As DataTable = Nothing)
         FinChargementParametres = False
         RadGridViewParm.Rows.Clear()
 
-        Dim parmDataTable As DataTable = episodeParametreDao.getAllParametreEpisodeByEpisodeId(SelectedEpisodeId)
+        Dim parmDataTable As DataTable = If(parametresRelus, episodeParametreDao.getAllParametreEpisodeByEpisodeId(SelectedEpisodeId))
         Dim i, entier, nombreDecimal As Integer
         Dim Valeur As Decimal?
         Dim ValeurString As String
@@ -291,6 +292,7 @@ Public Class RadFEpisodeParametreDetailEdit
         Dim MiseAJour As Boolean = False
         Dim ParmRowIndex As Integer = 0
         Dim patientDao As New PatientDao
+        Dim parametresRelus As DataTable = Nothing
 
         For Each rowInfo As GridViewRowInfo In RadGridViewParm.Rows
             Dim valeurInput As Decimal? = Nothing
@@ -330,7 +332,11 @@ Public Class RadFEpisodeParametreDetailEdit
                 Return
             End If
             'If valeurInput IsNot Nothing Then
-            episodeParametreDao.ModificationValeurEpisodeParametre(id, valeurInput)
+            If row IsNot Nothing Then
+                parametresRelus = episodeParametreDao.ModifierValeurEtRelire(id, valeurInput, SelectedEpisodeId)
+            Else
+                episodeParametreDao.ModificationValeurEpisodeParametre(id, valeurInput)
+            End If
             If parametreId = ParametreIdTaille Then
                 Select Case SelectedPatient.PatientGenreId
                     Case "M"
@@ -362,7 +368,7 @@ Public Class RadFEpisodeParametreDetailEdit
             Me.RadDesktopAlert1.Show()
 
             'Rechargement grid
-            ChargementParametres(ParmRowIndex)
+            ChargementParametres(ParmRowIndex, parametresRelus)
             CodeRetour = True
         End If
     End Sub

@@ -89,7 +89,6 @@ Public Class RadFEpisodeParametresCreation
             If episodeId <> 0 Then
                 'Création parametres aigus standards
                 Dim ListGroupeParam = New List(Of Long)
-                Dim ListParam = New List(Of Long)
                 'Groupe de paramètres Protocole standard pathologie aiguë
                 Dim DrcStandardDatatable As DataTable
                 Dim drcStandardDao As New DrcStandardDao
@@ -111,39 +110,12 @@ Public Class RadFEpisodeParametresCreation
 
                 'Récupération de la liste des paramètres à mesurer pour l'épisode patient
                 Dim parametreDrcDao As New ParametreDrcDao
-                Dim ParamDt As DataTable
-                'Lecture groupe de paramètres
-                For i = 0 To ListGroupeParam.Count - 1
-                    ParamDt = parametreDrcDao.GetParametresByDrcId(ListGroupeParam.Item(i))
-                    rowCount = ParamDt.Rows.Count - 1
-                    For J = 0 To rowCount Step 1
-                        Dim ParamId As Integer = Coalesce(ParamDt.Rows(J)("parametre_id"), 0)
-                        If Not ListParam.Contains(ParamId) Then
-                            ListParam.Add(ParamId)
-                        End If
-                    Next
-                Next
+                Dim ListParam As List(Of Long) = parametreDrcDao.GetParametreIdsByDrcIds(ListGroupeParam)
 
+                'Création des paramètres, sans valeur, en un seul envoi
                 Dim parametreDao As New ParametreDao
                 Dim episodeParametreDao As New EpisodeParametreDao
-                Dim parametre As Parametre
-                For i = 0 To ListParam.Count - 1
-                    parametre = parametreDao.GetParametreById(ListParam.Item(i))
-                    'Creation
-                    Dim episodeParametre As EpisodeParametre = New EpisodeParametre With {
-                        .EpisodeId = episodeId,
-                        .ParametreId = parametre.Id,
-                        .PatientId = episode.PatientId,
-                        .Entier = parametre.Entier,
-                        .Decimal = parametre.Decimal,
-                        .Unite = parametre.Unite,
-                        .Ordre = parametre.Ordre,
-                        .Description = parametre.Description,
-                        .Valeur = Nothing,
-                        .Inactif = False
-                    }
-                    episodeParametreDao.CreateEpisodeParametre(episodeParametre)
-                Next
+                episodeParametreDao.CreateParametresDeLEpisode(episodeId, episode.PatientId, parametreDao.GetParametresById(ListParam), Nothing)
 
                 Using form As New RadFEpisodeParametresSaisie
                     form.SelectedPatient = SelectedPatient

@@ -50,10 +50,6 @@ Public Class RadFPatientListe
 
         TTValidation.ForeColor = Color.Red
 
-        'Traitement des contextes obsolètes
-        Dim parametreOasisDao As ParametreOasisDao = New ParametreOasisDao
-        parametreOasisDao.TraitementContexte()
-
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
 
         'Provque le chargement de la liste des patients
@@ -64,6 +60,34 @@ Public Class RadFPatientListe
         InitZonesSelectionPatient()
 
         Cursor.Current = Cursors.Default
+    End Sub
+
+    'Traitement quotidien des contextes obsolètes, en cours hors du thread de l'interface
+    Private traitementContextes As Task(Of Boolean)
+
+    ''' <summary>
+    ''' Lance le traitement des contextes obsolètes une fois la fenêtre affichée : il
+    ''' retardait son apparition d'au moins un aller-retour vers la base.
+    ''' </summary>
+    Private Async Sub RadFPatientListe_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        Try
+            traitementContextes = LectureParallele.Demarrer(Function()
+                                                                Dim dao As New ParametreOasisDao
+                                                                dao.TraitementContexte()
+                                                                Return True
+                                                            End Function)
+            Await traitementContextes
+        Catch ex As Exception
+            MsgBox("Traitement des contextes obsolètes : " & ex.Message)
+        End Try
+    End Sub
+
+    ''' <summary>
+    ''' Laisse finir le traitement des contextes avant de fermer : il note d'abord qu'il
+    ''' a été fait aujourd'hui, et ne serait pas repris s'il était interrompu.
+    ''' </summary>
+    Private Sub RadFPatientListe_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        If traitementContextes IsNot Nothing Then LectureParallele.Attendre(traitementContextes)
     End Sub
 
     Private Sub ShowFilter()
@@ -189,7 +213,26 @@ Public Class RadFPatientListe
     End Sub
 
     Private Sub RadGridView1_CellClick(sender As Object, e As Telerik.WinControls.UI.GridViewCellEventArgs) Handles RadPatientGridView.CellClick
+        SelectionPatientParClic()
+    End Sub
+
+    Private patientClique As String
+    Private finSelectionParClic As Date
+
+    ''' <summary>
+    ''' Un double clic déclenche aussi les clics simples : le même patient était lu en
+    ''' base deux ou trois fois avant l'ouverture de sa synthèse. Le même patient n'est
+    ''' pas relu dans la seconde qui suit sa lecture.
+    ''' </summary>
+    Private Sub SelectionPatientParClic()
+        Dim ligne = RadPatientGridView.CurrentRow
+        Dim aRow = RadPatientGridView.Rows.IndexOf(ligne)
+        Dim patientId As String = If(aRow >= 0, CStr(ligne.Cells("oa_patient_id").Value), "")
+        If patientId <> "" AndAlso patientId = patientClique AndAlso patientId = TxtIdSelected.Text AndAlso
+            (Date.UtcNow - finSelectionParClic).TotalSeconds < 1 Then Return
         SelectionPatient()
+        patientClique = patientId
+        finSelectionParClic = Date.UtcNow
     End Sub
 
     Private Sub SelectionPatient()
@@ -207,11 +250,7 @@ Public Class RadFPatientListe
             Dim idPatient As Integer = CInt(TxtIdSelected.Text)
             Dim aldLu = LectureParallele.Demarrer(Function() New AldDao().LireALD(idPatient))
             Dim episodeLu = LectureParallele.Demarrer(Function() New EpisodeDao().GetEpisodeEnCoursByPatientId(idPatient))
-            Try
-                Task.WaitAll(aldLu, episodeLu)
-            Catch ex As AggregateException
-                'Une lecture en échec est refaite ci-dessous sur ce thread, qui peut proposer de réessayer
-            End Try
+            LectureParallele.Attendre(aldLu, episodeLu)
             If RadPatientGridView.Rows(aRow).Cells("oa_patient_nir").Value Is DBNull.Value Then
                 TxtNirSelected.Text = 0
             Else
@@ -325,7 +364,7 @@ Public Class RadFPatientListe
 
 
     Private Sub RadPatientGridView_DoubleClick(sender As Object, e As EventArgs) Handles RadPatientGridView.DoubleClick
-        SelectionPatient()
+        SelectionPatientParClic()
         If userLog.TypeProfil = ProfilDao.EnumProfilType.MEDICAL.ToString OrElse userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString Then
             Synthese()
         End If

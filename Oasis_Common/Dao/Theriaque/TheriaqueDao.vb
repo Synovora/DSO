@@ -38,26 +38,29 @@ Public Class TheriaqueDao
         PARA_CLINIQUE_SURDOSAGE = 4
     End Enum
 
+    'La base Theriak est nommée dans chaque requête : SqlConnection.ChangeDatabase
+    'coûtait un aller-retour réseau de plus à chaque lecture.
+
     Public Function GetSpecialiteById(SpecialiteId As Integer) As SpecialiteTheriaque
-        Dim specialite As New SpecialiteTheriaque
-        Dim dt As DataTable
+        Return SpecialiteLue(LireSpecialite(SpecialiteId))
+    End Function
 
-        Try
-            dt = getSpecialiteByArgument(SpecialiteId, EnumGetSpecialite.ID_THERIAQUE, TheriaqueDao.EnumMonoVir.NULL)
-            Dim rowCount As Integer = dt.Rows.Count
-            If dt.Rows.Count > 0 Then
-                specialite = BuildBean(dt)
-            Else
-                specialite.Id = 0
-                specialite.CodeAtc = ""
-                specialite.Dci = ""
-                specialite.DciLongue = ""
-            End If
-        Catch ex As Exception
-            Throw ex
-        End Try
+    ''' <summary>
+    ''' Ligne Theriaque d'une spécialité (vide si elle n'existe pas) : elle donne à la
+    ''' fois le nom (SpecialiteLue) et le code ATC (CodeAtcLu).
+    ''' </summary>
+    Public Function LireSpecialite(specialiteId As Long) As DataTable
+        Return GetSpecialiteByArgument(specialiteId.ToString, EnumGetSpecialite.ID_THERIAQUE, EnumMonoVir.NULL)
+    End Function
 
-        Return specialite
+    Private Shared Function SpecialiteLue(dt As DataTable) As SpecialiteTheriaque
+        If dt.Rows.Count > 0 Then Return BuildBean(dt)
+        Return New SpecialiteTheriaque With {.Id = 0, .CodeAtc = "", .Dci = "", .DciLongue = ""}
+    End Function
+
+    Private Shared Function CodeAtcLu(dt As DataTable) As String
+        If dt.Rows.Count > 0 Then Return dt.Rows(0)("SP_CATC_CODE_FK")
+        Return ""
     End Function
 
     ''' <summary>
@@ -111,9 +114,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_ATC_ATC", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_ATC_ATC", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeATC)
 
                 Dim da As New SqlDataAdapter(command)
@@ -136,9 +138,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_ATC_ID", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_ATC_ID", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
 
                 Dim da As New SqlDataAdapter(command)
@@ -169,9 +170,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SPECIALITE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SPECIALITE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@VarTyp", VarTyp)
                 command.Parameters.AddWithValue("@MonoVir", If(Monovir = TheriaqueDao.EnumMonoVir.NULL, DBNull.Value, Monovir))
@@ -195,9 +195,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SPECIALITE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SPECIALITE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@VarTyp", EnumGetSpecialite.ID_THERIAQUE)
                 'command.Parameters.AddWithValue("@MonoVir", EnumMonoVir.VIRTUEL)
@@ -226,9 +225,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SPECIALITE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SPECIALITE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@VarTyp", EnumGetSpecialite.ID_THERIAQUE)
                 'command.Parameters.AddWithValue("@MonoVir", EnumMonoVir.VIRTUEL)
@@ -258,9 +256,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_CINETIQUE_SPE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_CINETIQUE_SPE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
 
                 Dim da As New SqlDataAdapter(command)
@@ -294,9 +291,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_EFFIND_SPE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_EFFIND_SPE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@CodeId", CodeId)
                 command.Parameters.AddWithValue("@TypId", Type)
 
@@ -332,9 +328,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_DET_PHDYNA", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_DET_PHDYNA", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@typId", 1)
 
@@ -374,9 +369,8 @@ Public Class TheriaqueDao
             Dim command As SqlCommand = con.CreateCommand()
 
             command.CommandText =
-                "SELECT * FROM theriaque.GSAC_PERE_SUBACT WHERE GSAC_CODE_SQ_PK = @id"
+                "SELECT * FROM Theriak.theriaque.GSAC_PERE_SUBACT WHERE GSAC_CODE_SQ_PK = @id"
 
-            command.Connection.ChangeDatabase("Theriak")
             command.Parameters.AddWithValue("@id", substancePereId)
             Using reader As SqlDataReader = command.ExecuteReader()
                 If reader.Read() Then
@@ -404,9 +398,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SUB_ID", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SUB_ID", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@VarType", 1) 'Substance active
 
@@ -443,9 +436,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SUB_SPE", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SUB_SPE", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@typId", 2) 'Substance active
 
@@ -479,9 +471,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_SUB_ID", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_SUB_ID", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", CodeId)
                 command.Parameters.AddWithValue("@VarType", 1) 'Substance active
 
@@ -511,9 +502,8 @@ Public Class TheriaqueDao
 
         Using con As SqlConnection = GetConnection()
             Try
-                Dim command As New SqlCommand("theriaque.GET_THE_DET_SUBACT", con)
+                Dim command As New SqlCommand("Theriak.theriaque.GET_THE_DET_SUBACT", con)
                 command.CommandType = CommandType.StoredProcedure
-                command.Connection.ChangeDatabase("Theriak")
                 command.Parameters.AddWithValue("@codeId", SubstanceId)
                 command.Parameters.AddWithValue("@typId", 4) 'ATC
 
@@ -540,7 +530,7 @@ Public Class TheriaqueDao
 
     Public Function GetSubstanceActiveBySubstancePereId(SubstancePereId As Integer) As DataTable
         Dim SQLString As String
-        SQLString = "SELECT * FROM theriaque.SAC_SUBACTIVE" &
+        SQLString = "SELECT * FROM Theriak.theriaque.SAC_SUBACTIVE" &
                     " WHERE SAC_GSAC_CODE_FK = @substancePereId"
 
         Dim dt As DataTable = New DataTable()
@@ -549,7 +539,6 @@ Public Class TheriaqueDao
             Dim da As SqlDataAdapter = New SqlDataAdapter()
             Using da
                 da.SelectCommand = New SqlCommand(SQLString, con)
-                da.SelectCommand.Connection.ChangeDatabase("Theriak")
                 da.SelectCommand.Parameters.AddWithValue("@substancePereId", SubstancePereId)
 
                 Dim tacheDataTable As DataTable = New DataTable()
@@ -574,21 +563,26 @@ Public Class TheriaqueDao
     ''' <param name="contreIndicationsATC">Résultat de getAllContreIndicationATCbyPatient, à charger une fois
     ''' par l'appelant qui contrôle plusieurs spécialités du même patient (une requête distante de moins par appel).</param>
     ''' <param name="contreIndicationsSubstance">Idem pour getAllContreIndicationSubstancebyPatient.</param>
+    ''' <param name="ligneSpecialite">Résultat de LireSpecialite pour cette spécialité, si l'appelant l'a déjà.</param>
+    ''' <param name="substances">Résultat de GetSubstanceCodeListBySpecialite pour cette spécialité, si l'appelant l'a déjà.</param>
     Public Function IsSpecialiteContreIndique(patient As Patient, specialiteId As Long,
                                               Optional contreIndicationsATC As DataTable = Nothing,
-                                              Optional contreIndicationsSubstance As DataTable = Nothing) As SpecialiteContreIndique
+                                              Optional contreIndicationsSubstance As DataTable = Nothing,
+                                              Optional ligneSpecialite As DataTable = Nothing,
+                                              Optional substances As List(Of Integer) = Nothing) As SpecialiteContreIndique
         Dim specialiteContreIndique As New SpecialiteContreIndique
         specialiteContreIndique.ContreIndication = False
         specialiteContreIndique.MessageContreIndication = ""
 
-        Dim specialite As SpecialiteTheriaque
-        specialite = GetSpecialiteById(specialiteId)
+        'Nom et code ATC viennent de la même ligne, lue une seule fois
+        If ligneSpecialite Is Nothing Then ligneSpecialite = LireSpecialite(specialiteId)
+        Dim specialite As SpecialiteTheriaque = SpecialiteLue(ligneSpecialite)
 
         'Contrôle contre-indication (ATC)
         Dim contreIndicationATCDao As New ContreIndicationATCDao
         Dim dt As DataTable
 
-        Dim codeAtcSpecialite As String = getCodeAtcBySpecialiteId(specialiteId)
+        Dim codeAtcSpecialite As String = CodeAtcLu(ligneSpecialite)
 
         dt = If(contreIndicationsATC, contreIndicationATCDao.getAllContreIndicationATCbyPatient(patient.patientId))
         Dim rowCount As Integer = dt.Rows.Count - 1
@@ -615,7 +609,7 @@ Public Class TheriaqueDao
         'Contrôle contre-indication (Substance)
         '--> Liste des substances du médicament
         Dim SubstanceListe As List(Of Integer)
-        SubstanceListe = GetSubstanceCodeListBySpecialite(specialiteId)
+        SubstanceListe = If(substances, GetSubstanceCodeListBySpecialite(specialiteId))
 
         '--> Liste des substances en contre-indication pour le patient
         Dim contreIndicationSubstanceDao As New ContreIndicationSubstanceDao
@@ -677,22 +671,24 @@ Public Class TheriaqueDao
     '=============================================================================================
     ''' <param name="allergies">Résultat de getAllAllergiebyPatient, à charger une fois par l'appelant
     ''' qui contrôle plusieurs spécialités du même patient.</param>
+    ''' <param name="ligneSpecialite">Résultat de LireSpecialite pour cette spécialité, si l'appelant l'a déjà.</param>
+    ''' <param name="substances">Résultat de GetSubstanceCodeListBySpecialite pour cette spécialité, si l'appelant l'a déjà.</param>
     Public Function IsSpecialiteAllergique(patient As Patient, specialiteId As Long,
-                                           Optional allergies As DataTable = Nothing) As SpecialiteAllergique
+                                           Optional allergies As DataTable = Nothing,
+                                           Optional ligneSpecialite As DataTable = Nothing,
+                                           Optional substances As List(Of Integer) = Nothing) As SpecialiteAllergique
         Dim specialiteAllergique As New SpecialiteAllergique
         specialiteAllergique.Allergie = False
         specialiteAllergique.MessageAllergie = ""
 
-        Dim specialite As SpecialiteTheriaque
-        specialite = GetSpecialiteById(specialiteId)
+        If ligneSpecialite Is Nothing Then ligneSpecialite = LireSpecialite(specialiteId)
+        Dim specialite As SpecialiteTheriaque = SpecialiteLue(ligneSpecialite)
 
         Dim dt As DataTable
 
-        Dim codeAtcSpecialite As String = getCodeAtcBySpecialiteId(specialiteId)
-
         '--> Liste des substances du médicament
         Dim SubstanceListe As List(Of Integer)
-        SubstanceListe = GetSubstanceCodeListBySpecialite(specialiteId)
+        SubstanceListe = If(substances, GetSubstanceCodeListBySpecialite(specialiteId))
 
 
         '--> Liste des substances déclarées en allergie pour le patient

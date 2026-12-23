@@ -45,7 +45,12 @@ Public Class RadFPatientRendezVousListe
 
         RadGridViewRDV.Rows.Clear()
 
-        RdvDataTable = tacheDao.GetRDVByPatient(SelectedPatient.patientId)
+        'Les deux lectures ensemble ; la seconde remplace une lecture par ligne
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim lectureRdv = LectureParallele.Demarrer(Function() New TacheDao().GetRDVByPatient(patientId))
+        Dim derniersRendezVous = tacheDao.GetDatesDerniersRendezVous(patientId)
+        LectureParallele.Attendre(lectureRdv)
+        RdvDataTable = LectureParallele.Prendre(lectureRdv, Function() tacheDao.GetRDVByPatient(patientId))
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = RdvDataTable.Rows.Count - 1
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
@@ -98,12 +103,8 @@ Public Class RadFPatientRendezVousListe
             End Select
 
             RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = ""
-            If parcoursId <> 0 Then
-                tache = tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.patientId, parcoursId)
-                lastRendezVous = tache.DateRendezVous
-                If lastRendezVous <> Nothing Then
-                    RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = lastRendezVous.ToString("dd.MM.yyyy")
-                End If
+            If parcoursId <> 0 AndAlso derniersRendezVous.TryGetValue(parcoursId, lastRendezVous) Then
+                RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = lastRendezVous.ToString("dd.MM.yyyy")
             End If
         Next
 

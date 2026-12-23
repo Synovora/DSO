@@ -15,14 +15,17 @@ Public Class RadFCPV
     Dim valences As List(Of CGVValence)
     Dim relations As New List(Of RelationValenceDate)
     Dim cgvDates As List(Of CGVDate)
+    'Le filtre initial ne recharge pas la grille : Load le fait juste après
+    Private enOuverture As Boolean
 
     Private Sub RadFATCListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Vaccin - Calendrier Personnalise", userLog)
+        enOuverture = True
         RBDateAll.CheckState = True
+        enOuverture = False
 
         ChargementEtatCivil()
-        ChargementValence()
-        ChargementDate()
+        ChargementValence() 'charge aussi les dates
     End Sub
 
     Private Sub ChargementEtatCivil()
@@ -299,6 +302,7 @@ Public Class RadFCPV
     End Sub
 
     Private Sub RadChkPatientTous_ToggleStateChanged(sender As Object, args As Telerik.WinControls.UI.StateChangedEventArgs) Handles RBDateAll.ToggleStateChanged, RBDateActif.ToggleStateChanged, RBDateInactif.ToggleStateChanged
+        If enOuverture Then Return
 
         If RBDateAll.CheckState = CheckState.Checked OrElse RBDateActif.CheckState = CheckState.Checked OrElse RBDateInactif.CheckState = CheckState.Checked Then
             Application.DoEvents()
@@ -322,7 +326,9 @@ Public Class RadFCPV
         'If (cgvDates.Count = 0) Then
         cgvDates = cgvDateDao.GetListFromPatient(0)
         relations = cgvDateDao.GetRelationListFromPatient(0)
+        Dim joursDesDates As New Dictionary(Of Long, Long)
         For Each cgvDate As CGVDate In cgvDates
+            joursDesDates(cgvDate.Id) = cgvDate.Days
             If relations.Any(Function(x) x.Date = cgvDate.Id) Then
                 Dim newDate = cgvDate
                 newDate.Patient = Patient.PatientId
@@ -331,16 +337,15 @@ Public Class RadFCPV
         Next
         cgvDates = cgvDateDao.GetListFromPatient(Patient.PatientId)
         'End If
-        relations = cgvDateDao.GetRelationListFromPatient(0)
+        'Correspondance date générale -> date du patient (même nombre de jours), établie sur
+        'les listes déjà lues au lieu de deux lectures par relation
+        Dim datesDuPatient As New Dictionary(Of Long, Long)
+        For Each cgvDate As CGVDate In cgvDates
+            If Not datesDuPatient.ContainsKey(cgvDate.Days) Then datesDuPatient(cgvDate.Days) = cgvDate.Id
+        Next
         For Each relation As RelationValenceDate In relations
-            Dim oldDate = cgvDateDao.GetById(relation.Date)
-            Dim newDate = cgvDateDao.GetByDaysPatient(New CGVDate With {
-                   .Days = oldDate.Days,
-                   .Patient = Patient.PatientId
-                   })
-
             cgvDateDao.CreateRelation(New RelationValenceDate With {
-                    .Date = newDate.Id,
+                    .Date = datesDuPatient(joursDesDates(relation.Date)),
                     .Valence = relation.Valence,
                     .Patient = Patient.PatientId
                  })
@@ -350,7 +355,6 @@ Public Class RadFCPV
         Me.Enabled = True
         Cursor.Current = Cursors.Default
         ChargementValence()
-        ChargementDate()
     End Sub
 
     Private Sub BtnCarnet_Click(sender As Object, e As EventArgs) Handles BtnCarnet.Click

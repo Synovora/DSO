@@ -190,7 +190,7 @@ Public Class RadF_CI_ATC_Selecteur
         If codeATCFocus = "" Then
             RadGridViewATC1.Rows.Clear()
             Dim dt As DataTable
-            dt = theriaqueDao.GetAllATC()
+            dt = CacheAtc.PremierNiveauAtc()
 
             Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
             Dim rowCount As Integer = dt.Rows.Count - 1
@@ -222,7 +222,7 @@ Public Class RadF_CI_ATC_Selecteur
     Private Sub ChargementATC2(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC2.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
@@ -254,7 +254,7 @@ Public Class RadF_CI_ATC_Selecteur
     Private Sub ChargementATC3(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC3.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
@@ -286,7 +286,7 @@ Public Class RadF_CI_ATC_Selecteur
     Private Sub ChargementATC4(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC4.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
@@ -318,7 +318,7 @@ Public Class RadF_CI_ATC_Selecteur
     Private Sub ChargementATC5(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC5.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1

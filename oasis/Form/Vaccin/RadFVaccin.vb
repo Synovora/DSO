@@ -136,7 +136,7 @@ Public Class RadFVaccin
         Cursor.Current = Cursors.WaitCursor
 
         RadGridViewATC3.Rows.Clear()
-        Dim dt As DataTable = theriaqueDao.GetATCListeByATCPere(CodeATC)
+        Dim dt As DataTable = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = 0
         Dim rowCount As Integer = dt.Rows.Count - 1
@@ -157,7 +157,7 @@ Public Class RadFVaccin
 
         RadGridViewATC4.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.GetATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = 0
         Dim rowCount As Integer = dt.Rows.Count - 1

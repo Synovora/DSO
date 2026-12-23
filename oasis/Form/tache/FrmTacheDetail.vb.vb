@@ -1,4 +1,5 @@
 ﻿Imports System.Configuration
+Imports System.Threading.Tasks
 Imports Oasis_Common
 
 Public Class FrmTacheDetail_vb
@@ -36,7 +37,7 @@ Public Class FrmTacheDetail_vb
             " - Etat : " & tache.Etat.ToString, userLog)
 
         ' -- recherche beans associes à la tache et init des controls
-        tacheBeanAssocie = tacheDao.GetTacheBeanAssocie(tache)
+        tacheBeanAssocie = LireBeansAssocies(tache)
         With tacheBeanAssocie
             Me.TxtUtilisateur.Text = .UserEmetteur.UtilisateurPrenom + " " + .UserEmetteur.UtilisateurNom
             If Not IsNothing(.FonctionEmetteur) Then Me.TxtFonction.Text = .FonctionEmetteur.Designation
@@ -114,6 +115,45 @@ Public Class FrmTacheDetail_vb
         End If
 
     End Sub
+
+    ''' <summary>
+    ''' Même résultat que TacheDao.GetTacheBeanAssocie, avec les lectures indépendantes
+    ''' en parallèle : la fiche s'ouvre en deux ou trois allers-retours au lieu d'une dizaine.
+    ''' </summary>
+    Private Shared Function LireBeansAssocies(tache As Tache) As TacheBeanAssocie
+        Dim userEmetteur = LectureParallele.Demarrer(Function() New UserDao().GetUserById(tache.EmetteurUserId))
+        Dim fonctionEmetteur = LectureParallele.Demarrer(Function() If(tache.EmetteurFonctionId <> 0, New FonctionDao().GetFonctionById(tache.EmetteurFonctionId), Nothing))
+        Dim uniteSanitaire = LectureParallele.Demarrer(Function() New UniteSanitaireDao().getUniteSanitaireById(tache.UniteSanitaireId, True))
+        Dim site = LectureParallele.Demarrer(Function() New SiteDao().getSiteById(tache.SiteId, True))
+        Dim patient = LectureParallele.Demarrer(Function() New PatientDao().GetPatient(tache.PatientId))
+        Dim parcours = LectureParallele.Demarrer(Function() If(tache.ParcoursId <> 0, New ParcoursDao().GetParcoursById(tache.ParcoursId), Nothing))
+        Dim fonctionTraiteur = LectureParallele.Demarrer(Function() If(tache.TraiteFonctionId <> 0, New FonctionDao().GetFonctionById(tache.TraiteFonctionId), Nothing))
+        Dim userTraiteur = LectureParallele.Demarrer(Function() If(tache.TraiteUserId <> 0, New UserDao().GetUserById(tache.TraiteUserId), Nothing))
+
+        Dim lectures As Task() = {userEmetteur, fonctionEmetteur, uniteSanitaire, site, patient, parcours, fonctionTraiteur, userTraiteur}
+        LectureParallele.Attendre(lectures)
+        'Une lecture a échoué : la version séquentielle, sur ce thread, peut proposer de réessayer
+        If lectures.Any(Function(t) t.Status <> TaskStatus.RanToCompletion) Then Return New TacheDao().GetTacheBeanAssocie(tache)
+
+        Dim beans As New TacheBeanAssocie With {
+            .UserEmetteur = userEmetteur.Result,
+            .FonctionEmetteur = fonctionEmetteur.Result,
+            .UniteSanitaire = uniteSanitaire.Result,
+            .Site = site.Result,
+            .Patient = patient.Result,
+            .Parcours = parcours.Result,
+            .FonctionTraiteur = fonctionTraiteur.Result,
+            .UserTraiteur = userTraiteur.Result
+        }
+        If beans.Parcours IsNot Nothing AndAlso beans.Parcours.SpecialiteId <> 0 Then
+            beans.Specialite = Table_specialite.GetSpecialiteById(beans.Parcours.SpecialiteId)
+            If beans.Specialite.Oasis = False Then
+                ' -- on recherche le nom de l'intervenant
+                beans.Intervenant = New RorDao().GetRorById(beans.Parcours.RorId).Nom
+            End If
+        End If
+        Return beans
+    End Function
 
     Private Sub metEnExergue(label As Label, txtBox As TextBox)
         label.ForeColor = Color.DarkRed

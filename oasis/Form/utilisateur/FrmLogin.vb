@@ -23,7 +23,6 @@ Public Class FrmLogin
 
         Dim contactAdmin = ConfigurationManager.AppSettings("ContactAdministrateur")
         LblContactAdmin.Text = contactAdmin
-        System.Threading.Thread.Sleep(2000)
     End Sub
 
     ''' <summary>
@@ -110,6 +109,7 @@ Public Class FrmLogin
                 StandardDao.FixConnectionString(reponse.ChaineConnexion)
                 userLog = reponse.Utilisateur
             End Using
+            PreparationSession.Demarrer()
         Catch ex As Exception
             Me.Cursor = Cursors.Default
             If ex.Message = "Identifiant et/ou mot de passe erroné !" AndAlso IsPermission(True) = False Then PasLeDroitLala()

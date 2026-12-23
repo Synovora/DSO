@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Diagnostics
+Imports System.Threading.Tasks
 Imports Oasis_Common
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
@@ -85,6 +86,7 @@ Public Class RadFEpisodeLigneDeVie
         Else
             RadBtnCreationEpisodeParametre.Enabled = False
         End If
+        PrechargerPatient()
         RefreshChaineEpisode()
         GetParametresEtFiltres()
         InitFiltre()
@@ -92,18 +94,46 @@ Public Class RadFEpisodeLigneDeVie
         ChargementEpisode(ligneDeVie)
     End Sub
 
-    Private Sub GetParametresEtFiltres()
-        ConfigurationParametreExiste = True
+    'Lectures lancées ensemble à l'ouverture (voir LectureParallele) : chacune coûte un
+    'aller-retour vers la base distante. Prises une fois ; les rappels relisent la base.
+    Private antecedentsLus, contextesLus As Task(Of List(Of Antecedent))
+    Private parametresLdvLus As Task(Of PatientParametreLdv)
+    Private aldLue As Task(Of String)
+
+    Private Sub PrechargerPatient()
+        Dim patientId = SelectedPatient.PatientId
+        Dim inclureCaches = (RadChkCEPublie.Checked = False)
+        antecedentsLus = LectureParallele.Demarrer(Function() LireAntecedents(patientId, inclureCaches))
+        contextesLus = LectureParallele.Demarrer(Function() LireContextes(patientId, inclureCaches))
+        parametresLdvLus = LectureParallele.Demarrer(Function() LireParametresLdv(patientId))
+        aldLue = LectureParallele.Demarrer(Function() New AldDao().DateFinALD(patientId))
+        LectureParallele.Attendre(antecedentsLus, contextesLus, parametresLdvLus, aldLue)
+    End Sub
+
+    Private Shared Function LireAntecedents(patientId As Integer, inclureCaches As Boolean) As List(Of Antecedent)
+        Return New AntecedentDao().GetListByPatient(patientId, "A", inclureCaches, exclureInactifs:=True, trierParOrdreAffichage:=True)
+    End Function
+
+    Private Shared Function LireContextes(patientId As Integer, inclureCaches As Boolean) As List(Of Antecedent)
+        Return New AntecedentDao().GetListByPatient(patientId, "C", inclureCaches, exclureArretes:=True, exclureInactifs:=True, trierParOrdreAffichage:=True)
+    End Function
+
+    ''' <summary>Configuration de la ligne de vie du patient, Nothing s'il n'en a pas.</summary>
+    Private Shared Function LireParametresLdv(patientId As Integer) As PatientParametreLdv
         Try
-            patientParametreLdv = patientParametreLdvDao.GetParametreByPatientId(SelectedPatient.PatientId)
-        Catch ex As Exception
-            Dim messageErreur As String = ex.Message
-            If messageErreur.StartsWith("RNF") Then
-                ConfigurationParametreExiste = False
-                patientParametreLdv = New PatientParametreLdv()
-                patientParametreLdv.PatientId = SelectedPatient.PatientId
-            End If
+            Return New PatientParametreLdvDao().GetParametreByPatientId(patientId)
+        Catch ex As ArgumentException When ex.Message.StartsWith("RNF")
+            Return Nothing
         End Try
+    End Function
+
+    Private Sub GetParametresEtFiltres()
+        patientParametreLdv = LectureParallele.Prendre(parametresLdvLus, Function() LireParametresLdv(SelectedPatient.PatientId))
+        ConfigurationParametreExiste = patientParametreLdv IsNot Nothing
+        If Not ConfigurationParametreExiste Then
+            patientParametreLdv = New PatientParametreLdv()
+            patientParametreLdv.PatientId = SelectedPatient.PatientId
+        End If
     End Sub
 
     Private Sub InitFiltre()
@@ -277,7 +307,27 @@ Public Class RadFEpisodeLigneDeVie
 
     End Sub
 
+    'Paramètres déjà lus par cet écran : ajouter ou retirer une colonne ne les relit pas
+    Private ReadOnly parametresLus As New Dictionary(Of Long, Parametre)
+
+    ''' <summary>Lit ensemble les paramètres affichés qui ne l'ont pas encore été.</summary>
+    Private Sub LireParametresAffiches()
+        Dim lectures As New Dictionary(Of Long, Task(Of Parametre))
+        For Each id In listeParametreaAfficher.Take(5).Distinct().Where(Function(p) Not parametresLus.ContainsKey(p))
+            Dim parametreId = id
+            lectures.Add(parametreId, LectureParallele.Demarrer(Function() New ParametreDao().GetParametreById(parametreId)))
+        Next
+        If lectures.Count = 0 Then Return
+        LectureParallele.Attendre(lectures.Values.ToArray())
+        For Each lecture In lectures
+            Dim parametreId = lecture.Key
+            Dim tache = lecture.Value
+            parametresLus(parametreId) = LectureParallele.Prendre(tache, Function() parametreDao.GetParametreById(parametreId))
+        Next
+    End Sub
+
     Private Sub AfficheParametres()
+        LireParametresAffiches()
         Lblparametre1.Text = ""
         LblParametre2.Text = ""
         LblParametre3.Text = ""
@@ -315,7 +365,7 @@ Public Class RadFEpisodeLigneDeVie
             If i <= 5 Then
                 Dim parametre As Parametre
                 Dim parametreId As Long = ParametreEnumerator.Current
-                parametre = parametreDao.GetParametreById(parametreId)
+                parametre = parametresLus(parametreId)
                 Select Case i
                     Case 1
                         Lblparametre1.Text = parametre.Description & vbCrLf & parametre.Unite
@@ -357,6 +407,7 @@ Public Class RadFEpisodeLigneDeVie
     Private Sub ChargementEpisode(ligneDeVie As LigneDeVie)
         Cursor.Current = Cursors.WaitCursor
         RadGridViewEpisode.Rows.Clear()
+        sousEpisodesInfobulle.Clear()
 
         Dim episodeDao As New EpisodeDao
         Dim chaineEpisodes As New List(Of Long)
@@ -394,164 +445,169 @@ Public Class RadFEpisodeLigneDeVie
         Dim etatCode As String
         Dim DatePrecedente As Date = Date.Now()
 
-        If Lblparametre1.Text <> "" Then
-            RadGridViewEpisode.Columns.Item("parametre1").HeaderText = Lblparametre1.Text
-            RadGridViewEpisode.Columns.Item("parametre1").IsVisible = True
-        Else
-            RadGridViewEpisode.Columns.Item("parametre1").IsVisible = False
-        End If
-        If LblParametre2.Text <> "" Then
-            RadGridViewEpisode.Columns.Item("parametre2").HeaderText = LblParametre2.Text
-            RadGridViewEpisode.Columns.Item("parametre2").IsVisible = True
-        Else
-            RadGridViewEpisode.Columns.Item("parametre2").IsVisible = False
-        End If
-        If LblParametre3.Text <> "" Then
-            RadGridViewEpisode.Columns.Item("parametre3").HeaderText = LblParametre3.Text
-            RadGridViewEpisode.Columns.Item("parametre3").IsVisible = True
-        Else
-            RadGridViewEpisode.Columns.Item("parametre3").IsVisible = False
-        End If
-        If LblParametre4.Text <> "" Then
-            RadGridViewEpisode.Columns.Item("parametre4").HeaderText = LblParametre4.Text
-            RadGridViewEpisode.Columns.Item("parametre4").IsVisible = True
-        Else
-            RadGridViewEpisode.Columns.Item("parametre4").IsVisible = False
-        End If
-        If LblParametre5.Text <> "" Then
-            RadGridViewEpisode.Columns.Item("parametre5").HeaderText = LblParametre5.Text
-            RadGridViewEpisode.Columns.Item("parametre5").IsVisible = True
-        Else
-            RadGridViewEpisode.Columns.Item("parametre5").IsVisible = False
-        End If
-
-        'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadGridViewEpisode.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            Dim episodeId As Long = dt.Rows(i)("episode_id")
-
-            RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = dt.Rows(i)("episode_id")
-            RadGridViewEpisode.Rows(iGrid).Cells("type").Value = Coalesce(dt.Rows(i)("type"), "")
-            RadGridViewEpisode.Rows(iGrid).Cells("nb_sous_episode").Value = If(dt.Rows(i)("nb_sous_episode") = "0", "", dt.Rows(i)("nb_sous_episode"))
-
-            If dt.Rows(i)("type_activite") = Episode.EnumTypeEpisode.PARAMETRE.ToString Then
-                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "Prise de paramètres"
+        RadGridViewEpisode.BeginUpdate()
+        Try
+            If Lblparametre1.Text <> "" Then
+                RadGridViewEpisode.Columns.Item("parametre1").HeaderText = Lblparametre1.Text
+                RadGridViewEpisode.Columns.Item("parametre1").IsVisible = True
             Else
-                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = episodeDao.GetItemTypeActiviteByCode(Coalesce(dt.Rows(i)("type_activite"), ""))
+                RadGridViewEpisode.Columns.Item("parametre1").IsVisible = False
             End If
-
-            'Activité pour un épisode virtuel
-            If RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "" Then
-                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(dt.Rows(i)("type"), "")
-            End If
-
-            RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Value = Coalesce(dt.Rows(i)("type_profil"), "")
-            RadGridViewEpisode.Rows(iGrid).Cells("description_activite").Value = Coalesce(dt.Rows(i)("description_activite"), "")
-
-            'Conclusion selon le type de l'épisode
-            conclusionMedicale = Coalesce(dt.Rows(i)("observation_medical"), "")
-            If conclusionMedicale <> "" Then
-                RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = conclusionMedicale
+            If LblParametre2.Text <> "" Then
+                RadGridViewEpisode.Columns.Item("parametre2").HeaderText = LblParametre2.Text
+                RadGridViewEpisode.Columns.Item("parametre2").IsVisible = True
             Else
-                RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = Coalesce(dt.Rows(i)("observation_paramedical"), "")
+                RadGridViewEpisode.Columns.Item("parametre2").IsVisible = False
             End If
-
-            If RadGridViewEpisode.Columns.Item("parametre1").IsVisible = True Then
-                RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Value = ""
-                If Parametre1Id <> 0 Then
-                    ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam1"), Nothing)
-                    If ValeurParametre.HasValue Then
-                        ValeurString = FormatParametre(Entier1, Decimale1, ValeurParametre)
-                        RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Value = ValeurString
-                    End If
-                End If
-            End If
-
-            If RadGridViewEpisode.Columns.Item("parametre2").IsVisible = True Then
-                RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Value = ""
-                If Parametre2Id <> 0 Then
-                    ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam2"), Nothing)
-                    If ValeurParametre.HasValue Then
-                        ValeurString = FormatParametre(Entier2, Decimale2, ValeurParametre)
-                        RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Value = ValeurString
-                    End If
-                End If
-            End If
-
-            If RadGridViewEpisode.Columns.Item("parametre3").IsVisible = True Then
-                RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Value = ""
-                If Parametre3Id <> 0 Then
-                    ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam3"), Nothing)
-                    If ValeurParametre.HasValue Then
-                        ValeurString = FormatParametre(Entier3, Decimale3, ValeurParametre)
-                        RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Value = ValeurString
-                    End If
-                End If
-            End If
-
-            If RadGridViewEpisode.Columns.Item("parametre4").IsVisible = True Then
-                RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Value = ""
-                If Parametre4Id <> 0 Then
-                    ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam4"), Nothing)
-                    If ValeurParametre.HasValue Then
-                        ValeurString = FormatParametre(Entier4, Decimale4, ValeurParametre)
-                        RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Value = ValeurString
-                    End If
-                End If
-            End If
-
-            If RadGridViewEpisode.Columns.Item("parametre5").IsVisible = True Then
-                RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Value = ""
-                If Parametre5Id <> 0 Then
-                    ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam5"), Nothing)
-                    If ValeurParametre.HasValue Then
-                        ValeurString = FormatParametre(Entier5, Decimale5, ValeurParametre)
-                        RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Value = ValeurString
-                    End If
-                End If
-            End If
-
-            dateCreation = Coalesce(dt.Rows(i)("date_creation"), Nothing)
-            If dateCreation <> Nothing Then
-                RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Value = dateCreation.ToString("dd.MM.yyyy")
+            If LblParametre3.Text <> "" Then
+                RadGridViewEpisode.Columns.Item("parametre3").HeaderText = LblParametre3.Text
+                RadGridViewEpisode.Columns.Item("parametre3").IsVisible = True
             Else
-                RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Value = ""
+                RadGridViewEpisode.Columns.Item("parametre3").IsVisible = False
             End If
-
-            Dim periode As String = CalculDureeEnJourString(dateCreation, DatePrecedente)
-            RadGridViewEpisode.Rows(iGrid).Cells("periode").Value = periode
-            DatePrecedente = dateCreation
-
-            Dim OrdonnanceId = Coalesce(dt.Rows(i)("oa_ordonnance_id"), 0)
-            If OrdonnanceId <> 0 Then
-                RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
+            If LblParametre4.Text <> "" Then
+                RadGridViewEpisode.Columns.Item("parametre4").HeaderText = LblParametre4.Text
+                RadGridViewEpisode.Columns.Item("parametre4").IsVisible = True
             Else
-                RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = False
+                RadGridViewEpisode.Columns.Item("parametre4").IsVisible = False
+            End If
+            If LblParametre5.Text <> "" Then
+                RadGridViewEpisode.Columns.Item("parametre5").HeaderText = LblParametre5.Text
+                RadGridViewEpisode.Columns.Item("parametre5").IsVisible = True
+            Else
+                RadGridViewEpisode.Columns.Item("parametre5").IsVisible = False
             End If
 
-            etatCode = Coalesce(dt.Rows(i)("etat"), "")
-            Select Case etatCode
-                Case Episode.EnumEtatEpisode.EN_COURS.ToString
-                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "En cours"
-                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Style.ForeColor = Color.Red
-                Case Episode.EnumEtatEpisode.CLOTURE.ToString
-                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "Clôturé"
-                Case Else
-                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "Inconnu !"
-            End Select
-        Next
+            'Parcours du DataTable pour alimenter le DataGridView
+            For i = 0 To rowCount Step 1
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadGridViewEpisode.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                Dim episodeId As Long = dt.Rows(i)("episode_id")
+
+                RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = dt.Rows(i)("episode_id")
+                RadGridViewEpisode.Rows(iGrid).Cells("type").Value = Coalesce(dt.Rows(i)("type"), "")
+                RadGridViewEpisode.Rows(iGrid).Cells("nb_sous_episode").Value = If(dt.Rows(i)("nb_sous_episode") = "0", "", dt.Rows(i)("nb_sous_episode"))
+
+                If dt.Rows(i)("type_activite") = Episode.EnumTypeEpisode.PARAMETRE.ToString Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "Prise de paramètres"
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = episodeDao.GetItemTypeActiviteByCode(Coalesce(dt.Rows(i)("type_activite"), ""))
+                End If
+
+                'Activité pour un épisode virtuel
+                If RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "" Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(dt.Rows(i)("type"), "")
+                End If
+
+                RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Value = Coalesce(dt.Rows(i)("type_profil"), "")
+                RadGridViewEpisode.Rows(iGrid).Cells("description_activite").Value = Coalesce(dt.Rows(i)("description_activite"), "")
+
+                'Conclusion selon le type de l'épisode
+                conclusionMedicale = Coalesce(dt.Rows(i)("observation_medical"), "")
+                If conclusionMedicale <> "" Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = conclusionMedicale
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = Coalesce(dt.Rows(i)("observation_paramedical"), "")
+                End If
+
+                If RadGridViewEpisode.Columns.Item("parametre1").IsVisible = True Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Value = ""
+                    If Parametre1Id <> 0 Then
+                        ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam1"), Nothing)
+                        If ValeurParametre.HasValue Then
+                            ValeurString = FormatParametre(Entier1, Decimale1, ValeurParametre)
+                            RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Value = ValeurString
+                        End If
+                    End If
+                End If
+
+                If RadGridViewEpisode.Columns.Item("parametre2").IsVisible = True Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Value = ""
+                    If Parametre2Id <> 0 Then
+                        ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam2"), Nothing)
+                        If ValeurParametre.HasValue Then
+                            ValeurString = FormatParametre(Entier2, Decimale2, ValeurParametre)
+                            RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Value = ValeurString
+                        End If
+                    End If
+                End If
+
+                If RadGridViewEpisode.Columns.Item("parametre3").IsVisible = True Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Value = ""
+                    If Parametre3Id <> 0 Then
+                        ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam3"), Nothing)
+                        If ValeurParametre.HasValue Then
+                            ValeurString = FormatParametre(Entier3, Decimale3, ValeurParametre)
+                            RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Value = ValeurString
+                        End If
+                    End If
+                End If
+
+                If RadGridViewEpisode.Columns.Item("parametre4").IsVisible = True Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Value = ""
+                    If Parametre4Id <> 0 Then
+                        ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam4"), Nothing)
+                        If ValeurParametre.HasValue Then
+                            ValeurString = FormatParametre(Entier4, Decimale4, ValeurParametre)
+                            RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Value = ValeurString
+                        End If
+                    End If
+                End If
+
+                If RadGridViewEpisode.Columns.Item("parametre5").IsVisible = True Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Value = ""
+                    If Parametre5Id <> 0 Then
+                        ValeurParametre = Coalesce(dt.Rows(i)("ValeurParam5"), Nothing)
+                        If ValeurParametre.HasValue Then
+                            ValeurString = FormatParametre(Entier5, Decimale5, ValeurParametre)
+                            RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Value = ValeurString
+                        End If
+                    End If
+                End If
+
+                dateCreation = Coalesce(dt.Rows(i)("date_creation"), Nothing)
+                If dateCreation <> Nothing Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Value = dateCreation.ToString("dd.MM.yyyy")
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Value = ""
+                End If
+
+                Dim periode As String = CalculDureeEnJourString(dateCreation, DatePrecedente)
+                RadGridViewEpisode.Rows(iGrid).Cells("periode").Value = periode
+                DatePrecedente = dateCreation
+
+                Dim OrdonnanceId = Coalesce(dt.Rows(i)("oa_ordonnance_id"), 0)
+                If OrdonnanceId <> 0 Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = False
+                End If
+
+                etatCode = Coalesce(dt.Rows(i)("etat"), "")
+                Select Case etatCode
+                    Case Episode.EnumEtatEpisode.EN_COURS.ToString
+                        RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "En cours"
+                        RadGridViewEpisode.Rows(iGrid).Cells("etat").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Style.ForeColor = Color.Red
+                        RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Style.ForeColor = Color.Red
+                    Case Episode.EnumEtatEpisode.CLOTURE.ToString
+                        RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "Clôturé"
+                    Case Else
+                        RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "Inconnu !"
+                End Select
+            Next
+        Finally
+            RadGridViewEpisode.EndUpdate()
+        End Try
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewEpisode.Rows.Count > 0 Then
@@ -573,8 +629,7 @@ Public Class RadFEpisodeLigneDeVie
         'Vérification de l'existence d'ALD
         LblALD.Hide()
         Dim StringTooltip As String
-        Dim aldDao As New AldDao
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.PatientId)
+        StringTooltip = LectureParallele.Prendre(aldLue, Function() New AldDao().DateFinALD(Me.SelectedPatient.PatientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip1.SetToolTip(LblALD, StringTooltip)
@@ -910,13 +965,22 @@ Public Class RadFEpisodeLigneDeVie
         Next
     End Sub
 
+    'Infobulles des sous-épisodes déjà lues : la base l'était à chaque survol de la colonne.
+    'Vidé à chaque rechargement de la liste.
+    Private ReadOnly sousEpisodesInfobulle As New Dictionary(Of Long, String)
+
     Private Sub MasterTemplate_ToolTipTextNeeded(sender As Object, e As Telerik.WinControls.ToolTipTextNeededEventArgs) Handles RadGridViewEpisode.ToolTipTextNeeded
         Dim hoveredCell As GridDataCellElement = TryCast(sender, GridDataCellElement)
         If hoveredCell IsNot Nothing Then
             If hoveredCell.ColumnIndex = 7 Then
-                Dim episodeId = RadGridViewEpisode.Rows(hoveredCell.RowIndex).Cells("episode_id").Value
-                Dim sousEpisodes = sousEpisodeDao.GetLstSousEpisodeByEpisodeId(Convert.ToInt64(episodeId))
-                e.ToolTipText = String.Join(vbCrLf, sousEpisodes.Select(Function(m) m.SousTypeLibelle).ToArray())
+                Dim episodeId = Convert.ToInt64(RadGridViewEpisode.Rows(hoveredCell.RowIndex).Cells("episode_id").Value)
+                Dim texte As String = Nothing
+                If Not sousEpisodesInfobulle.TryGetValue(episodeId, texte) Then
+                    Dim sousEpisodes = sousEpisodeDao.GetLstSousEpisodeByEpisodeId(episodeId)
+                    texte = String.Join(vbCrLf, sousEpisodes.Select(Function(m) m.SousTypeLibelle).ToArray())
+                    sousEpisodesInfobulle(episodeId) = texte
+                End If
+                e.ToolTipText = texte
             Else
                 If hoveredCell.ColumnInfo.Name = "type_activite" Then
                     e.ToolTipText = hoveredCell.RowInfo.Cells("type_activite").Value & " " & hoveredCell.RowInfo.Cells("description_activite").Value
@@ -1098,7 +1162,7 @@ Public Class RadFEpisodeLigneDeVie
         ' Critères typés : le DAO construit lui-même la clause (plus de fragment SQL).
         Dim inclureCaches = (RadChkCEPublie.Checked = False)
 
-        Dim antecedents = antecedentDao.GetListByPatient(SelectedPatient.PatientId, "A", inclureCaches, exclureInactifs:=True, trierParOrdreAffichage:=True)
+        Dim antecedents = LectureParallele.Prendre(antecedentsLus, Function() LireAntecedents(SelectedPatient.PatientId, inclureCaches))
 
         RadGridViewChaineEpisodeAntecedent.Rows.Clear()
         For Each antecedent In antecedents
@@ -1108,7 +1172,7 @@ Public Class RadFEpisodeLigneDeVie
             RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = True
         Next
 
-        antecedents = antecedentDao.GetListByPatient(SelectedPatient.PatientId, "C", inclureCaches, exclureArretes:=True, exclureInactifs:=True, trierParOrdreAffichage:=True)
+        antecedents = LectureParallele.Prendre(contextesLus, Function() LireContextes(SelectedPatient.PatientId, inclureCaches))
 
         RadGridViewChaineEpisodeContexte.Rows.Clear()
         For Each antecedent In antecedents

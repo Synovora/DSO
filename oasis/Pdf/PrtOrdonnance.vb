@@ -1,4 +1,5 @@
-﻿Imports Telerik.WinForms.Documents.Model
+﻿Imports System.Threading.Tasks
+Imports Telerik.WinForms.Documents.Model
 Imports Telerik.WinForms.Documents.Layout
 Imports Telerik.WinControls.RichTextEditor.UI
 Imports Oasis_Common
@@ -60,10 +61,36 @@ Public Class PrtOrdonnance
         End Try
     End Function
 
+    'Lectures du document, lancées ensemble. Prendre refait ici celle qui aurait échoué.
+    Private lecturePoids As Task(Of Double)
+    Private lectureLignesAld As Task(Of DataTable)
+    Private lectureLignesNonAld As Task(Of DataTable)
+    Private lectureSignataire As Task(Of Tuple(Of Utilisateur, Profil))
+    Private signataire As Tuple(Of Utilisateur, Profil)
+
+    Private Shared Function LireSignataire(utilisateurId As Long) As Tuple(Of Utilisateur, Profil)
+        Dim medecin As Utilisateur = New UserDao().GetUserById(utilisateurId)
+        Return Tuple.Create(medecin, New ProfilDao().getProfilById(medecin.UtilisateurProfilId))
+    End Function
+
     Private Sub GenereDocument()
 
-        ordonnance = ordonnanceDao.GetOrdonnaceById(SelectedOrdonnanceId)
-        If aldDao.IsPatientALD(SelectedPatient.PatientId) Then
+        Dim ordonnanceId As Long = SelectedOrdonnanceId
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim lectureOrdonnance = LectureParallele.Demarrer(Function() New OrdonnanceDao().GetOrdonnaceById(ordonnanceId))
+        Dim lectureALD = LectureParallele.Demarrer(Function() New AldDao().IsPatientALD(patientId))
+        lecturePoids = LectureParallele.Demarrer(Function() New EpisodeParametreDao().GetPoidsByEpisodeIdOrLastKnow(0, patientId))
+        lectureLignesAld = LectureParallele.Demarrer(Function() New OrdonnanceDetailDao().GetAllOrdonnanceLigneSelectAldByOrdonnanceId(ordonnanceId, True))
+        lectureLignesNonAld = LectureParallele.Demarrer(Function() New OrdonnanceDetailDao().GetAllOrdonnanceLigneSelectAldByOrdonnanceId(ordonnanceId, False))
+        EditTools.PreparerEntete(SelectedPatient)
+
+        LectureParallele.Attendre(lectureOrdonnance)
+        ordonnance = LectureParallele.Prendre(lectureOrdonnance, Function() ordonnanceDao.GetOrdonnaceById(SelectedOrdonnanceId))
+        Dim signataireId As Long = ordonnance.UserValidation
+        lectureSignataire = LectureParallele.Demarrer(Function() LireSignataire(signataireId))
+        LectureParallele.Attendre(lectureALD, lecturePoids, lectureLignesAld, lectureLignesNonAld)
+
+        If LectureParallele.Prendre(lectureALD, Function() aldDao.IsPatientALD(patientId)) Then
             PatientIsAld = True
         End If
 
@@ -107,7 +134,7 @@ Public Class PrtOrdonnance
     Private Sub PrintEtatCivil(section As Section)
         With EditTools
             .CreateParagraphIntoSection(section,, RadTextAlignment.Left)
-            Dim Poids As Double = episodeParametreDao.GetPoidsByEpisodeIdOrLastKnow(0, SelectedPatient.PatientId)
+            Dim Poids As Double = LectureParallele.Prendre(lecturePoids, Function() episodeParametreDao.GetPoidsByEpisodeIdOrLastKnow(0, SelectedPatient.PatientId))
             If Poids > 0 Then
                 .AddTexteLine("Poids : " & Poids & " Kg")
             End If
@@ -169,8 +196,14 @@ Public Class PrtOrdonnance
             }
 
             Dim dt As DataTable
-            dt = ordonnanceDetailDao.GetAllOrdonnanceLigneSelectAldByOrdonnanceId(SelectedOrdonnanceId, SelectionALD)
-
+            Dim lireLignes = Function() ordonnanceDetailDao.GetAllOrdonnanceLigneSelectAldByOrdonnanceId(SelectedOrdonnanceId, SelectionALD)
+            If SelectionALD Then
+                dt = LectureParallele.Prendre(lectureLignesAld, lireLignes)
+            Else
+                dt = LectureParallele.Prendre(lectureLignesNonAld, lireLignes)
+            End If
+            Dim traitements = traitementDao.GetTraitementsById(
+                From ligne In dt.AsEnumerable() Let id = CLng(Coalesce(ligne("oa_traitement_id"), 0)) Where id <> 0 Select id)
             Dim i As Integer
             Dim rowCount As Integer = dt.Rows.Count - 1
 
@@ -239,8 +272,9 @@ Public Class PrtOrdonnance
                     Dim traitementId As Long = Coalesce(dt.Rows(i)("oa_traitement_id"), 0)
 
                     Dim traitement As New Traitement
-                    If traitementId <> 0 Then
-                        traitement = traitementDao.GetTraitementById(traitementId)
+                    If traitementId <> 0 AndAlso Not traitements.TryGetValue(traitementId, traitement) Then
+                        'Même erreur que TraitementDao.GetTraitementById
+                        Throw New ArgumentException("Traitement inexistant !")
                     End If
 
                     Dim duree As Integer = Coalesce(dt.Rows(i)("oa_traitement_duree"), 0)
@@ -341,14 +375,17 @@ Public Class PrtOrdonnance
 
     Private Sub PrintBasPage(section As Section)
         Try
-            Dim ordonnance As Ordonnance = ordonnanceDao.GetOrdonnaceById(SelectedOrdonnanceId)
             Dim QG As QRCodeGenerator = New QRCoder.QRCodeGenerator()
             Dim Data As QRCodeData = QG.CreateQrCode(SIGN_URL & Base64Url.Encoder(ordonnance.Signature.HexToByteArray()), QRCodeGenerator.ECCLevel.L)
             Dim my_qrCode = New QRCode(Data)
             With EditTools
                 .CreateParagraphIntoSection(section,, RadTextAlignment.Right)
-                Dim Medecin As Utilisateur = userDao.GetUserById(ordonnance.UserValidation)
-                Dim profil As Profil = profilDao.getProfilById(Medecin.UtilisateurProfilId)
+                If signataire Is Nothing Then
+                    If lectureSignataire IsNot Nothing Then LectureParallele.Attendre(lectureSignataire)
+                    signataire = LectureParallele.Prendre(lectureSignataire, Function() LireSignataire(ordonnance.UserValidation))
+                End If
+                Dim Medecin As Utilisateur = signataire.Item1
+                Dim profil As Profil = signataire.Item2
                 .AddTexteLine(Medecin.UtilisateurPrenom & " " & Medecin.UtilisateurNom & ", " & profil.Designation)
                 .AddTexteLine("RPPS : " & Medecin.UtilisateurRPPS)
                 .AddImage(New WriteableBitmap(my_qrCode.GetGraphic(3)), New Size(150, 150))

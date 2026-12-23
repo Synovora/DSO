@@ -71,9 +71,33 @@ Public MustInherit Class StandardDao
         If DBCS.ConnectionString = "" Then
             Dim writable = GetType(ConfigurationElement).GetField("_bReadOnly", BindingFlags.Instance Or BindingFlags.NonPublic)
             writable.SetValue(DBCS, False)
-            DBCS.ConnectionString = newConnectionStringIfEmpty
+            DBCS.ConnectionString = AvecConnexionsPretes(newConnectionStringIfEmpty)
         End If
     End Sub
+
+    ''' <summary>
+    ''' Connexions gardées ouvertes par le client lourd. Un épisode lance une
+    ''' vingtaine de lectures en parallèle : dix connexions les servent en deux vagues.
+    ''' </summary>
+    Private Const ConnexionsPretes As Integer = 10
+
+    ''' <summary>
+    ''' Ajoute à la chaîne du client lourd un nombre minimal de connexions gardées
+    ''' ouvertes (Min Pool Size), sauf si le serveur en a déjà fixé un.
+    '''
+    ''' Ouvrir une connexion chiffrée coûte plusieurs allers-retours (TCP, TLS,
+    ''' authentification), et le pool de SqlClient n'en ouvre qu'une à la fois : des
+    ''' lectures lancées en parallèle sur un pool vide attendaient donc l'une derrière
+    ''' l'autre, au premier écran et après quelques minutes d'inactivité. Avec un
+    ''' minimum, le pool se remplit en arrière-plan dès la première connexion et ne se
+    ''' vide plus.
+    ''' </summary>
+    Public Shared Function AvecConnexionsPretes(chaineConnexion As String) As String
+        Dim chaine As New SqlConnectionStringBuilder(chaineConnexion)
+        If Not chaine.Pooling OrElse chaine.MinPoolSize > 0 Then Return chaineConnexion
+        chaine.MinPoolSize = Math.Min(ConnexionsPretes, chaine.MaxPoolSize)
+        Return chaine.ConnectionString
+    End Function
 
     Public Shared Function IsConnectionStringFixed() As Boolean
         Dim DBCS = ConfigurationManager.ConnectionStrings("Oasis_WF.My.MySettings.oasisConnection")

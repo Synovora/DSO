@@ -49,6 +49,34 @@ Public Class ParametreDao
         Return parametre
     End Function
 
+    ''' <summary>
+    ''' Paramètres demandés, dans l'ordre des ids et en une seule requête. Comme
+    ''' GetParametreById, lit aussi les inactifs et échoue si l'un d'eux n'existe pas.
+    ''' </summary>
+    Public Function GetParametresById(parametreIds As List(Of Long)) As List(Of Parametre)
+        Dim parametres As New List(Of Parametre)
+        If parametreIds.Count = 0 Then Return parametres
+
+        Dim lus As New Dictionary(Of Long, Parametre)
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT * FROM oasis.oa_r_parametre WHERE id IN (" & String.Join(",", parametreIds) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim parametre As Parametre = BuildBean(reader)
+                    lus(parametre.Id) = parametre
+                End While
+            End Using
+        End Using
+
+        For Each parametreId In parametreIds
+            Dim parametre As Parametre = Nothing
+            If Not lus.TryGetValue(parametreId, parametre) Then Throw New ArgumentException("Paramètre inexistant !")
+            parametres.Add(parametre)
+        Next
+        Return parametres
+    End Function
+
     'TODO: change it
     Public Function GetAllParametre() As DataTable
         Dim SQLString As String = "SELECT * FROM oasis.oasis.oa_r_parametre" &

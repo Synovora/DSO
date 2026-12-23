@@ -1,4 +1,5 @@
 ﻿Imports System.Configuration
+Imports System.Threading.Tasks
 Imports Oasis_WF
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
@@ -112,8 +113,37 @@ Public Class RadFParcoursDetailEdit
     Dim DateRendezVous As Date
     Dim RendezVousPlanifieExiste As Boolean = False
 
+    'Lectures lancées ensemble ; chaque Chargement* prend la sienne, ou relit la base si elle n'a pas été lancée
+    Private lectureFinALD As Task(Of String)
+    Private lectureParcours As Task(Of Parcours)
+    Private lectureRor As Task(Of Ror)
+    Private lectureDernierRdv As Task(Of Tache)
+    Private lectureProchainRdv As Task(Of Tache)
+    Private lectureDemandeRdv As Task(Of Tache)
+
+    Private Sub DemarrerLecturesRendezVous()
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim parcoursId As Long = SelectedParcoursId
+        lectureDernierRdv = LectureParallele.Demarrer(Function() New TacheDao().GetDernierRenezVousByPatientId(patientId, parcoursId))
+        lectureProchainRdv = LectureParallele.Demarrer(Function() New TacheDao().GetProchainRendezVousByPatientIdEtParcours(patientId, parcoursId))
+        'Ne sert que sans rendez-vous planifié, mais n'ajoute pas d'attente si elle est lue avec les autres
+        lectureDemandeRdv = LectureParallele.Demarrer(Function() New TacheDao().GetProchaineDemandeRendezVousByPatientId(patientId, parcoursId))
+    End Sub
+
     Private Sub RadFParcoursDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Init()
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim parcoursId As Integer = SelectedParcoursId
+        lectureFinALD = LectureParallele.Demarrer(Function() New AldDao().DateFinALD(patientId))
+        If parcoursId <> 0 Then
+            lectureParcours = LectureParallele.Demarrer(Function() New ParcoursDao().GetParcoursById(parcoursId))
+            DemarrerLecturesRendezVous()
+            LectureParallele.Attendre(lectureFinALD, lectureParcours, lectureDernierRdv, lectureProchainRdv, lectureDemandeRdv)
+        Else
+            Dim rorId As Integer = SelectedRorId
+            lectureRor = LectureParallele.Demarrer(Function() New RorDao().GetRorById(rorId))
+            LectureParallele.Attendre(lectureFinALD, lectureRor)
+        End If
         ChargementEtatCivil()
         DroitAcces()
 
@@ -145,7 +175,7 @@ Public Class RadFParcoursDetailEdit
             End If
 
             'Données ROR
-            ror = rordao.GetRorById(Me.SelectedRorId)
+            ror = LectureParallele.Prendre(lectureRor, Function() rordao.GetRorById(Me.SelectedRorId))
             ParcoursUpdate.RorId = Me.SelectedRorId
             TxtNomIntervenant.Text = ror.Nom
             TxtTypeIntervenant.Text = ror.Type
@@ -266,7 +296,7 @@ Public Class RadFParcoursDetailEdit
         LblALD.Hide()
         Dim StringTooltip As String
         Dim aldDao As New AldDao
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        StringTooltip = LectureParallele.Prendre(lectureFinALD, Function() aldDao.DateFinALD(Me.SelectedPatient.PatientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip1.SetToolTip(LblALD, StringTooltip)
@@ -275,7 +305,7 @@ Public Class RadFParcoursDetailEdit
 
     Private Sub ChargementParcours()
         Dim dateCreation, dateModification As Date
-        parcoursRead = ParcoursDao.GetParcoursById(SelectedParcoursId)
+        parcoursRead = LectureParallele.Prendre(lectureParcours, Function() ParcoursDao.GetParcoursById(SelectedParcoursId))
         ParcoursUpdate = ParcoursDao.CloneParcours(parcoursRead)
 
         'Cacher le bouton d'annulation de l'intervenant pour le Médecin référent et l'IDE sur site
@@ -379,7 +409,12 @@ Public Class RadFParcoursDetailEdit
         Dim dateLast, dateNext As Date
         Dim tache As Tache
 
-        tache = tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.patientId, SelectedParcoursId)
+        'Oublie aussi une demande lue la fois précédente et restée inutilisée
+        If lectureDernierRdv Is Nothing Then
+            DemarrerLecturesRendezVous()
+            LectureParallele.Attendre(lectureDernierRdv, lectureProchainRdv, lectureDemandeRdv)
+        End If
+        tache = LectureParallele.Prendre(lectureDernierRdv, Function() tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.PatientId, SelectedParcoursId))
         dateLast = tache.DateRendezVous
         If dateLast <> Nothing Then
             LblDateDernierRendezVous.Text = outils.FormatageDateAffichage(dateLast, True)
@@ -388,7 +423,7 @@ Public Class RadFParcoursDetailEdit
         End If
 
         'Recherche prochain rendez-vous
-        tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.patientId, SelectedParcoursId)
+        tache = LectureParallele.Prendre(lectureProchainRdv, Function() tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.PatientId, SelectedParcoursId))
         dateNext = tache.DateRendezVous
         If dateNext <> Nothing Then
             LblDateProchainRendezVous.Text = dateNext.ToString("dd.MM.yyyy")
@@ -409,7 +444,7 @@ Public Class RadFParcoursDetailEdit
             DemandeRendezVousEnCours = False
         Else
             'Recherche si existe demande de rendez-vous
-            tache = tacheDao.GetProchaineDemandeRendezVousByPatientId(SelectedPatient.patientId, SelectedParcoursId)
+            tache = LectureParallele.Prendre(lectureDemandeRdv, Function() tacheDao.GetProchaineDemandeRendezVousByPatientId(SelectedPatient.PatientId, SelectedParcoursId))
             dateNext = tache.DateRendezVous
             If dateNext <> Nothing Then
                 Select Case tache.TypedemandeRendezVous

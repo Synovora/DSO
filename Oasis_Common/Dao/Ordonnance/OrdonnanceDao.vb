@@ -303,6 +303,7 @@ Public Class OrdonnanceDao
             Dim rowCount As Long = TraitementDataTable.Rows.Count - 1
 
             Dim DateFin, DateDebut As Date
+            Dim ordonnanceDetails As New List(Of OrdonnanceDetail)
 
             For i = 0 To rowCount Step 1
                 'Exclusion des médicaments déclarés 'allergique'
@@ -568,8 +569,9 @@ Public Class OrdonnanceDao
                     ordonnanceDetail.Ald = False
                 End If
 
-                OrdonnanceDetailDao.CreationOrdonnanceDetail(ordonnanceDetail)
+                ordonnanceDetails.Add(ordonnanceDetail)
             Next
+            OrdonnanceDetailDao.CreationOrdonnanceDetails(ordonnanceDetails)
         Catch ex As Exception
             ' Un DAO ne doit pas afficher de boîte de dialogue : côté serveur elle
             ' bloque le thread. L'appelant décide de l'affichage.

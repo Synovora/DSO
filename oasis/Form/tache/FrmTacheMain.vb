@@ -15,6 +15,130 @@ Public Class FrmTacheMain
 
     Private tacheDao As TacheDao = New TacheDao
     Private chkATraite As Integer = 0        ' --  chk pour rafraichissement 
+    Private ReadOnly pictos As New Dictionary(Of String, Image)
+
+#Region "RAFRAICHISSEMENT"
+
+    ''' <summary>Parties de l'écran lues en base.</summary>
+    <Flags>
+    Private Enum Volet
+        ATraiter = 1
+        EnCours = 2
+        Emises = 4
+        Agenda = 8
+    End Enum
+
+    ' -- vrai une fois le filtre par défaut lu : les événements levés avant, pendant la
+    '    construction de l'écran, ne lisent rien
+    Private chargementPret As Boolean = False
+    Private rafraichissementsEnCours As Integer = 0
+    ' -- numéro de la dernière demande par volet : une réponse arrivée après une demande
+    '    plus récente (filtre ou date changés entre-temps) est ignorée
+    Private ReadOnly demandes As New Dictionary(Of Volet, Integer)
+
+    Private Function NouvelleDemande(volet As Volet) As Integer
+        Dim numero As Integer = 0
+        demandes.TryGetValue(volet, numero)
+        demandes(volet) = numero + 1
+        Return numero + 1
+    End Function
+
+    ''' <summary>Lance lecture une fois precedente finie, réussie ou non.</summary>
+    Private Shared Async Function LireApres(precedente As Task, lecture As Func(Of DataTable)) As Task(Of DataTable)
+        Await Task.WhenAny(precedente).ConfigureAwait(False)
+        Return Await LectureParallele.Demarrer(lecture).ConfigureAwait(False)
+    End Function
+
+    ''' <summary>
+    ''' Relit les volets demandés en parallèle, hors du thread de l'interface, puis les
+    ''' affiche : la base est distante, et la fenêtre se figeait le temps de chaque
+    ''' lecture. Chaque volet n'est lu qu'une fois par appel.
+    ''' </summary>
+    ''' <param name="chk">somme de contrôle des tâches à traiter si elle vient d'être lue, sinon -1</param>
+    Private Async Sub Rafraichir(volets As Volet, Optional chk As Integer = -1)
+        If Not chargementPret Then Return
+
+        ' -- les tâches en cours de mes fonctions dépendent du même filtre que les tâches
+        '    à traiter, et l'agenda de celui des tâches en cours
+        If volets.HasFlag(Volet.ATraiter) AndAlso RadioTachesFonctionEnCours.IsChecked Then volets = volets Or Volet.EnCours
+        If volets.HasFlag(Volet.EnCours) Then
+            volets = volets Or Volet.Agenda
+            dateRefDeb = RadScheduler1.ActiveView.StartDate
+            dateRefFin = RadScheduler1.ActiveView.EndDate
+        End If
+
+        ' -- critères figés ici : l'utilisateur peut les changer pendant la lecture
+        Dim fonctions As New List(Of Fonction)(lstFonctionChoisie)
+        Dim filtre = filterTache
+        Dim utilisateur = userLog
+        Dim mesTaches As Boolean = RadioMesTachesEnCours.IsChecked
+        Dim nonAttribuees As Boolean = RadChkNonAttribuee.Checked
+        Dim emisesNonFinies As Boolean = RadioTacheEmiseEnCours.IsChecked
+        Dim debut = dateRefDeb, fin = dateRefFin
+
+        Dim lireATraiter As Func(Of DataTable) = Function() New TacheDao().GetAllTacheATraiter(fonctions, filtre)
+        Dim lireChk As Func(Of Integer) = Function() New TacheDao().GetAllTacheATraiterChk(fonctions, filtre)
+        Dim lireEnCours As Func(Of DataTable) = Function() New TacheDao().GetAllTacheEnCours(mesTaches, fonctions, filtre, nonAttribuees, utilisateur)
+        Dim lireEmises As Func(Of DataTable) = Function() New TacheDao().GetAllTacheEmise(emisesNonFinies, utilisateur)
+        Dim lireAgenda As Func(Of DataTable) = Function() New TacheDao().GetAgendaMyRDV(debut, fin, mesTaches, fonctions, filtre, nonAttribuees, utilisateur)
+
+        Dim aTraiter, enCours, emises, agenda As Task(Of DataTable)
+        Dim chkLu As Task(Of Integer) = Nothing
+        Dim noATraiter, noEnCours, noEmises, noAgenda As Integer
+        aTraiter = Nothing : enCours = Nothing : emises = Nothing : agenda = Nothing
+
+        rafraichissementsEnCours += 1
+        Me.Cursor = Cursors.WaitCursor
+        Try
+            If volets.HasFlag(Volet.ATraiter) Then
+                noATraiter = NouvelleDemande(Volet.ATraiter)
+                ' -- somme de contrôle lue avant la liste : une tâche arrivée entre les deux
+                '    est alors vue au prochain passage du timer, jamais manquée
+                If chk = -1 Then chkLu = LectureParallele.Demarrer(lireChk)
+                aTraiter = If(chkLu Is Nothing, LectureParallele.Demarrer(lireATraiter), LireApres(chkLu, lireATraiter))
+            End If
+            If volets.HasFlag(Volet.EnCours) Then
+                noEnCours = NouvelleDemande(Volet.EnCours)
+                enCours = LectureParallele.Demarrer(lireEnCours)
+            End If
+            If volets.HasFlag(Volet.Emises) Then
+                noEmises = NouvelleDemande(Volet.Emises)
+                emises = LectureParallele.Demarrer(lireEmises)
+            End If
+            If volets.HasFlag(Volet.Agenda) Then
+                noAgenda = NouvelleDemande(Volet.Agenda)
+                agenda = LectureParallele.Demarrer(lireAgenda)
+            End If
+
+            ' -- une lecture en échec est refaite par Prendre, qui peut proposer de réessayer
+            Dim enAttente = New Task() {aTraiter, enCours, emises, agenda}.Where(Function(t) t IsNot Nothing).ToList()
+            While enAttente.Count > 0
+                Dim finie = Await Task.WhenAny(enAttente)
+                enAttente.Remove(finie)
+                If IsDisposed Then Return
+                If finie Is aTraiter Then
+                    If demandes(Volet.ATraiter) = noATraiter Then
+                        Dim nouveauChk = If(chk <> -1, chk, LectureParallele.Prendre(chkLu, lireChk))
+                        AfficherTachesATraiter(LectureParallele.Prendre(aTraiter, lireATraiter))
+                        chkATraite = nouveauChk
+                    End If
+                ElseIf finie Is enCours Then
+                    If demandes(Volet.EnCours) = noEnCours Then AfficherTachesEnCours(LectureParallele.Prendre(enCours, lireEnCours))
+                ElseIf finie Is emises Then
+                    If demandes(Volet.Emises) = noEmises Then AfficherTachesEmises(LectureParallele.Prendre(emises, lireEmises))
+                ElseIf finie Is agenda Then
+                    If demandes(Volet.Agenda) = noAgenda Then AfficherAgenda(LectureParallele.Prendre(agenda, lireAgenda))
+                End If
+            End While
+        Catch err As Exception
+            If Not IsDisposed Then MsgBox(err.Message)
+        Finally
+            rafraichissementsEnCours -= 1
+            If rafraichissementsEnCours = 0 AndAlso Not IsDisposed Then Me.Cursor = Cursors.Default
+        End Try
+    End Sub
+
+#End Region
 
 #Region "INITIALISATION"
 
@@ -36,18 +160,34 @@ Public Class FrmTacheMain
 
         initScheduler()
         initChkBoxFonction()
-        initFiltre()
-
-        ' -- load des grid
-        refreshGridTacheATraiter()
-        'RadioMesTachesEnCours.CheckState = CheckState.Checked
         RadioTachesFonctionEnCours.CheckState = CheckState.Checked
-        'refreshGridTacheEnCours() : pas besoin fait par l'evenement du bouton radio qui est checked par defaut (RadioTachesFonctionEnCours)
-        If RadTacheEnCoursGrid.Rows.Count > 0 Then
-            Me.RadTacheEnCoursGrid.CurrentRow = RadTacheEnCoursGrid.Rows(0)
-        End If
-        'AddHandler PageTache.SelectedPageChanged, AddressOf PageTache_SelectedPageChanged
 
+        ' -- les données sont lues une fois la fenêtre affichée : voir FrmTacheMain_Shown
+    End Sub
+
+    ''' <summary>
+    ''' Lit le filtre par défaut puis remplit les grilles et l'agenda. Fait dans le
+    ''' constructeur, ce chargement retardait l'apparition de la fenêtre de tous ses
+    ''' allers-retours vers la base.
+    ''' </summary>
+    Private Async Sub FrmTacheMain_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        Me.Cursor = Cursors.WaitCursor
+        Try
+            Dim utilisateur = userLog
+            Dim lecture = LectureParallele.Demarrer(Function() LireFiltreInitial(utilisateur))
+            Await Task.WhenAny(lecture)
+            If IsDisposed Then Return
+            filterTache = LectureParallele.Prendre(lecture, Function() LireFiltreInitial(utilisateur))
+        Catch err As Exception
+            MsgBox(err.Message)
+        Finally
+            If Not IsDisposed Then Me.Cursor = Cursors.Default
+        End Try
+        If IsDisposed Then Return
+        refreshPanelFilter()
+
+        chargementPret = True
+        Rafraichir(Volet.ATraiter Or Volet.EnCours)
         TimerRefreshTaches.Enabled = True
     End Sub
 
@@ -153,30 +293,21 @@ Public Class FrmTacheMain
 
     End Sub
 
-    Private Sub initFiltre()
-        Dim siteDao = New SiteDao
-        Dim uniteSanitaireDao = New UniteSanitaireDao
-        Dim uniteSanitaire As UniteSanitaire
-
-        filterTache = New FiltreTache
-
-        Try
-            If userLog.UtilisateurUniteSanitaireId <> 0 Then
-                uniteSanitaire = uniteSanitaireDao.getUniteSanitaireById(userLog.UtilisateurUniteSanitaireId)
-                If userLog.UtilisateurSiteId <> 0 Then
-                    uniteSanitaire.AddSite(siteDao.getSiteById(userLog.UtilisateurSiteId))
-                Else
-                    uniteSanitaire.LstSite = siteDao.getList(False, userLog.UtilisateurUniteSanitaireId)
-                End If
-                filterTache.AddUniteSanitaire(uniteSanitaire)
+    ''' <summary>Filtre par défaut : l'unité sanitaire de l'utilisateur, et son site s'il en a un.</summary>
+    Private Shared Function LireFiltreInitial(utilisateur As Utilisateur) As FiltreTache
+        Dim filtre As New FiltreTache
+        If utilisateur.UtilisateurUniteSanitaireId <> 0 Then
+            Dim siteDao = New SiteDao
+            Dim uniteSanitaire = New UniteSanitaireDao().getUniteSanitaireById(utilisateur.UtilisateurUniteSanitaireId)
+            If utilisateur.UtilisateurSiteId <> 0 Then
+                uniteSanitaire.AddSite(siteDao.getSiteById(utilisateur.UtilisateurSiteId))
+            Else
+                uniteSanitaire.LstSite = siteDao.getList(False, utilisateur.UtilisateurUniteSanitaireId)
             End If
-
-        Catch err As Exception
-            MsgBox(err.Message)
-        End Try
-        refreshPanelFilter()
-
-    End Sub
+            filtre.AddUniteSanitaire(uniteSanitaire)
+        End If
+        Return filtre
+    End Function
 
 #End Region
 
@@ -186,7 +317,7 @@ Public Class FrmTacheMain
         'load the data here
         Select Case e.PropertyName
             Case "StartDate", "DayCount", "EndDate"
-                refreshSchedulerVisible(False)
+                refreshSchedulerVisible()
         End Select
     End Sub
 
@@ -197,58 +328,38 @@ Public Class FrmTacheMain
         RemoveHandler e.OldView.PropertyChanged, AddressOf ActiveView_PropertyChanged
         AddHandler e.NewView.PropertyChanged, AddressOf ActiveView_PropertyChanged
 
-        refreshScheduler(e.NewView.StartDate, e.NewView.EndDate, False)
+        refreshScheduler(e.NewView.StartDate, e.NewView.EndDate)
     End Sub
 
     Private Sub RadScheduler1_ActiveViewChanged(sender As Object, e As SchedulerViewChangedEventArgs) Handles RadScheduler1.ActiveViewChanged
         setStepScheduler()  ' pas d'un quart d'heure ...etc
     End Sub
 
-    Private Sub refreshSchedulerVisible(force As Boolean)
-        Dim dateDeb As Date = RadScheduler1.ActiveView.StartDate
-        Dim dateFin As Date = RadScheduler1.ActiveView.EndDate
-        refreshScheduler(dateDeb, dateFin, force)
+    Private Sub refreshSchedulerVisible()
+        refreshScheduler(RadScheduler1.ActiveView.StartDate, RadScheduler1.ActiveView.EndDate)
     End Sub
 
-    Private Sub refreshScheduler(dateDebut As Date, dateFin As Date, force As Boolean)
-        'Dim exId As Long, index As Integer = -1, exPosit = 0
-        Me.Cursor = Cursors.WaitCursor
+    ''' <summary>Relit l'agenda si la période affichée a changé.</summary>
+    Private Sub refreshScheduler(dateDebut As Date, dateFin As Date)
+        If Not chargementPret Then Return
+        If dateRefDeb.Equals(dateDebut) AndAlso dateRefFin.Equals(dateFin) Then Return
+        dateRefDeb = dateDebut
+        dateRefFin = dateFin
+        Rafraichir(Volet.Agenda)
+    End Sub
+
+    Private Sub AfficherAgenda(data As DataTable)
+        ' -- un seul signal à l'agenda, à la fin : il se recalculait à chaque rendez-vous ajouté
+        lstAppointments.RaiseListChangedEvents = False
         Try
-            Dim numRowGrid As Integer = 0
-            If (force = False) Then
-                If (dateRefDeb.Equals(dateDebut) AndAlso dateRefFin.Equals(dateFin)) Then Return
-            End If
-            Console.WriteLine("rechargement agenda : " & dateDebut & " - " & dateFin & " - force = " & force)
-            dateRefDeb = dateDebut
-            dateRefFin = dateFin
-            Me.Cursor = Cursors.WaitCursor
-            RadScheduler1.Enabled = False
-            Application.DoEvents()
-
-            Dim isMyTache As Boolean = RadioMesTachesEnCours.IsChecked
-            Dim isWithNonAttribue = RadChkNonAttribuee.Checked
-            Dim data As DataTable = tacheDao.GetAgendaMyRDV(dateDebut, dateFin, isMyTache, lstFonctionChoisie, filterTache, isWithNonAttribue, userLog)
-
             lstAppointments.Clear()
-
-            Dim rdv As AppointmentOasis
-            For Each row In data.Rows
-                rdv = New AppointmentOasis(row)
-                lstAppointments.Add(rdv)
-
-                numRowGrid += 1
+            For Each row As DataRow In data.Rows
+                lstAppointments.Add(New AppointmentOasis(row))
             Next
-
-            'RadScheduler1.Enabled = True
-            lstAppointments.ResetBindings()
-
-        Catch err As Exception
-            MsgBox(err.Message)
         Finally
-            Me.Cursor = Cursors.Default
-            RadScheduler1.Enabled = True
+            lstAppointments.RaiseListChangedEvents = True
+            lstAppointments.ResetBindings()
         End Try
-
     End Sub
 
 #End Region
@@ -271,7 +382,7 @@ Public Class FrmTacheMain
                 Next
 
                 ' -- refresh du grid
-                refreshGridTacheATraiter()
+                Rafraichir(Volet.ATraiter)
         End Select
     End Sub
 
@@ -284,6 +395,7 @@ Public Class FrmTacheMain
     End Sub
 
     Private Sub ShowFiltre()
+        If Not chargementPret Then Return
         Try
             Me.Enabled = False
             Using frmFiltreTacheATraiter = New FrmFiltreTacheATraiter(filterTache)
@@ -292,7 +404,7 @@ Public Class FrmTacheMain
                 If Not frmFiltreTacheATraiter.filtreTacheNouveau Is Nothing Then
                     filterTache = frmFiltreTacheATraiter.filtreTacheNouveau
                     refreshPanelFilter()
-                    refreshGridTacheATraiter()
+                    Rafraichir(Volet.ATraiter)
                 End If
             End Using
         Catch err As Exception
@@ -303,16 +415,12 @@ Public Class FrmTacheMain
         End Try
     End Sub
 
-    Private Sub refreshGridTacheATraiter(Optional chk As Integer = -1)
+    Private Sub AfficherTachesATraiter(data As DataTable)
         Dim exId As Long, index As Integer = -1, exPosit = 0
         Dim dateRdv As Date, strToolTip As String
-        Me.Cursor = Cursors.WaitCursor
+        RadTacheToTreatGrid.BeginUpdate()
         Try
-            Dim data As DataTable = tacheDao.getAllTacheATraiter(lstFonctionChoisie, filterTache)
-            chkATraite = If(chk <> -1, chk, tacheDao.getAllTacheATraiterChk(lstFonctionChoisie, filterTache)) '' refixe valeur chk
-
             Dim numRowGrid As Integer = 0
-
             ' -- recup eventuelle precedente selectionnée
             If RadTacheToTreatGrid.Rows.Count > 0 AndAlso Not IsNothing(Me.RadTacheToTreatGrid.CurrentRow) Then
                 exId = Me.RadTacheToTreatGrid.CurrentRow.Cells("id").Value
@@ -346,7 +454,7 @@ Public Class FrmTacheMain
 
                         End Try
                     End If
-                    RadTacheToTreatGrid.Rows.Last.Tag = strToolTip &
+                    .Tag = strToolTip &
                                                         .Cells("patient_nom").Value & vbCrLf &
                                                         "---- Emetteur ----" & vbCrLf &
                                                         row("emetteur_fonction") & vbCrLf &
@@ -356,29 +464,25 @@ Public Class FrmTacheMain
                 numRowGrid += 1
 
             Next
-            ' -- positionnement a la ligne la plus proche de la precedente
-            If data.Rows.Count > 0 Then
-                'Me.RadTacheToTreatGrid.CurrentRow = RadTacheToTreatGrid.ChildRows(If(index >= 0, index, exPosit))
-                Me.RadTacheToTreatGrid.CurrentRow = RadTacheToTreatGrid.Rows(If(index >= 0, index, exPosit))
-            End If
-            Me.Cursor = Cursors.Default
-
-            ' --- refresh eventuels tache en cours si 
-            If RadioTachesFonctionEnCours.IsChecked Then
-                refreshGridTacheEnCours()
-            End If
-
-        Catch err As Exception
-            MsgBox(err.Message)
         Finally
-            Me.Cursor = Cursors.Default
+            RadTacheToTreatGrid.EndUpdate()
         End Try
 
-
+        ' -- positionnement a la ligne la plus proche de la precedente
+        If data.Rows.Count > 0 Then
+            Me.RadTacheToTreatGrid.CurrentRow = RadTacheToTreatGrid.Rows(If(index >= 0, index, exPosit))
+        End If
     End Sub
 
     Private Function getPictoType(typeStr As String, priorite As Integer) As Image
-        Return ImageList1.Images(typeStr + If(typeStr.StartsWith("AVIS"), "/" & priorite, ""))
+        ' -- ImageList.Images crée une nouvelle image à chaque lecture : une seule par type suffit
+        Dim cle As String = typeStr + If(typeStr.StartsWith("AVIS"), "/" & priorite, "")
+        Dim picto As Image = Nothing
+        If Not pictos.TryGetValue(cle, picto) Then
+            picto = ImageList1.Images(cle)
+            pictos(cle) = picto
+        End If
+        Return picto
     End Function
 
     Private Sub RadTextBox1_ToolTipTextNeeded(sender As Object, e As Telerik.WinControls.ToolTipTextNeededEventArgs) Handles RadTextBox1.ToolTipTextNeeded
@@ -414,22 +518,19 @@ Public Class FrmTacheMain
     Private Sub refreshGridDroitOngletActif()
         Select Case PageTache.SelectedPage.Name
             Case "PageTachesEnCours"
-                refreshGridTacheEnCours()
+                Rafraichir(Volet.EnCours)
             Case "PageTachesEmises"
-                refreshGridTacheEmise()
+                Rafraichir(Volet.Emises)
         End Select
 
     End Sub
 
-    Private Sub refreshGridTacheEnCours()
+    Private Sub AfficherTachesEnCours(data As DataTable)
         Dim dateRdv As Date, strToolTip As String
+        Dim exId As Long, index As Integer = -1, exPosit = 0
+        RadTacheEnCoursGrid.BeginUpdate()
         Try
-            Me.Cursor = Cursors.WaitCursor
-
-            Dim isMyTache As Boolean = RadioMesTachesEnCours.IsChecked
-            Dim data As DataTable = tacheDao.GetAllTacheEnCours(isMyTache, lstFonctionChoisie, filterTache, RadChkNonAttribuee.IsChecked, userLog)
             Dim numRowGrid As Integer = 0
-            Dim exId As Long, index As Integer = -1, exPosit = 0
             Dim typeTache As String
             ' -- recup eventuelle precedente selectionnée
             If RadTacheEnCoursGrid.Rows.Count > 0 AndAlso Not IsNothing(Me.RadTacheEnCoursGrid.CurrentRow) Then
@@ -473,7 +574,7 @@ Public Class FrmTacheMain
 
                         End Try
                     End If
-                    RadTacheEnCoursGrid.Rows.Last.Tag = strToolTip &
+                    .Tag = strToolTip &
                                                         .Cells("patient_nom").Value & vbCrLf &
                                                         "---- Emetteur ----" & vbCrLf &
                                                         row("emetteur_fonction") & vbCrLf &
@@ -483,20 +584,14 @@ Public Class FrmTacheMain
                 numRowGrid += 1
 
             Next
-            ' -- positionnement a la ligne la plus proche de la precedente
-            If data.Rows.Count > 0 Then
-                Me.RadTacheEnCoursGrid.CurrentRow = RadTacheEnCoursGrid.Rows(If(index >= 0, index, exPosit))
-            End If
-            Me.Cursor = Cursors.Default
-
-            refreshSchedulerVisible(True)
-
-        Catch err As Exception
-            MsgBox(err.Message)
         Finally
-            Me.Cursor = Cursors.Default
+            RadTacheEnCoursGrid.EndUpdate()
         End Try
 
+        ' -- positionnement a la ligne la plus proche de la precedente
+        If data.Rows.Count > 0 Then
+            Me.RadTacheEnCoursGrid.CurrentRow = RadTacheEnCoursGrid.Rows(If(index >= 0, index, exPosit))
+        End If
     End Sub
 
     Private Sub RadTacheToTreatGrid_CellFormatting(sender As Object, e As CellFormattingEventArgs) Handles RadTacheToTreatGrid.CellFormatting
@@ -531,6 +626,7 @@ Public Class FrmTacheMain
             End Try
         End If
     End Sub
+
     Private Sub RadTacheEnCoursGrid_CellPaint(sender As Object, e As GridViewCellPaintEventArgs) Handles RadTacheEnCoursGrid.CellPaint
         traceTriangle(sender, e)
     End Sub
@@ -558,6 +654,7 @@ Public Class FrmTacheMain
         End If
 
     End Sub
+
     Private Sub RadTacheToTreatGrid_MouseDoubleClick(sender As Object, e As MouseEventArgs) Handles RadTacheToTreatGrid.MouseDoubleClick
         If Me.RadTacheToTreatGrid.Rows.Count = 0 OrElse Me.RadTacheToTreatGrid.CurrentRow.IsSelected = False Then Return
         Dim idTache As Long = Me.RadTacheToTreatGrid.CurrentRow.Cells("id").Value
@@ -581,8 +678,7 @@ Public Class FrmTacheMain
 
     Private Sub prendreTacheATraiter(idTache As Long)
         If tacheDao.AttribueTacheToUserLog(idTache, userLog) Then
-            refreshGridTacheATraiter()
-            refreshGridTacheEnCours()
+            Rafraichir(Volet.ATraiter Or Volet.EnCours)
         End If
         goToDetailTache(idTache)
 
@@ -624,9 +720,7 @@ Public Class FrmTacheMain
 
     Private Sub refreshAll()
         ' -- refresh des grids tache et rdv
-        refreshGridTacheATraiter()
-        refreshGridDroitOngletActif()
-        'refreshSchedulerVisible(True)
+        Rafraichir(Volet.ATraiter Or If(PageTache.SelectedPage.Name = "PageTachesEmises", Volet.Emises, Volet.EnCours))
     End Sub
 
     Private Sub RadTacheEnCoursGrid_MouseDoubleClick(sender As Object, e As MouseEventArgs) Handles RadTacheEnCoursGrid.MouseDoubleClick
@@ -644,11 +738,13 @@ Public Class FrmTacheMain
     Private Sub RadioTachesFonctionEnCours_CheckStateChanged(sender As Object, e As EventArgs) Handles RadioTachesFonctionEnCours.CheckStateChanged
         If RadioTachesFonctionEnCours.IsChecked Then refreshGridDroitOngletActif()
     End Sub
+
     Private Sub RadioTacheEmiseEnCours_CheckStateChanged(sender As Object, e As EventArgs) Handles RadioTacheEmiseEnCours.CheckStateChanged
         If RadioTacheEmiseEnCours.IsChecked AndAlso PageTache.SelectedPage.Name = "PageTachesEmises" Then
             refreshGridDroitOngletActif()
         End If
     End Sub
+
     Private Sub RadioTacheEmiseToute_CheckStateChanged(sender As Object, e As EventArgs) Handles RadioTacheEmiseToute.CheckStateChanged
         If RadioTacheEmiseToute.IsChecked Then refreshGridDroitOngletActif()
     End Sub
@@ -661,6 +757,7 @@ Public Class FrmTacheMain
             goToDetailTache(appointment.Id)
         End If
     End Sub
+
     Private Sub RadScheduler1_ToolTipTextNeeded(sender As Object, e As ToolTipTextNeededEventArgs) Handles RadScheduler1.ToolTipTextNeeded
         Dim AppointmentElement As AppointmentElement = TryCast(sender, AppointmentElement)
 
@@ -695,7 +792,7 @@ Public Class FrmTacheMain
                 Function() New TacheDao().GetAllTacheATraiterChk(fonctions, filtre)))
             If IsDisposed Then Return
             If chk <> chkATraite AndAlso Me.Enabled AndAlso Me.Cursor <> Cursors.WaitCursor Then
-                refreshGridTacheATraiter(chk)
+                Rafraichir(Volet.ATraiter, chk)
             End If
         Catch err As Exception
         Finally
@@ -709,14 +806,12 @@ Public Class FrmTacheMain
         End If
     End Sub
 
-    Private Sub refreshGridTacheEmise()
+    Private Sub AfficherTachesEmises(data As DataTable)
         Dim dateRdv As Date, strToolTip As String
         Dim exId As Long, index As Integer = -1, exPosit = 0
         Dim typeTache As String
-        Me.Cursor = Cursors.WaitCursor
+        RadTacheEmiseGrid.BeginUpdate()
         Try
-            Dim isNotFinal As Boolean = RadioTacheEmiseEnCours.IsChecked
-            Dim data As DataTable = tacheDao.GetAllTacheEmise(isNotFinal, userLog)
             Dim numRowGrid As Integer = 0
 
             ' -- recup eventuelle precedente selectionnée
@@ -759,7 +854,7 @@ Public Class FrmTacheMain
 
                         End Try
                     End If
-                    RadTacheEmiseGrid.Rows.Last.Tag = strToolTip &
+                    .Tag = strToolTip &
                                                         .Cells("patient_nom").Value & vbCrLf &
                                                         "---- Emetteur ----" & vbCrLf &
                                                         row("emetteur_fonction") & vbCrLf &
@@ -771,20 +866,15 @@ Public Class FrmTacheMain
                 numRowGrid += 1
 
             Next
-            ' -- positionnement a la ligne la plus proche de la precedente
-            If data.Rows.Count > 0 Then
-                Me.RadTacheEmiseGrid.CurrentRow = RadTacheEmiseGrid.Rows(If(index >= 0, index, exPosit))
-            End If
-            Me.Cursor = Cursors.Default
-        Catch err As Exception
-            MsgBox(err.Message)
         Finally
-            Me.Cursor = Cursors.Default
+            RadTacheEmiseGrid.EndUpdate()
         End Try
 
+        ' -- positionnement a la ligne la plus proche de la precedente
+        If data.Rows.Count > 0 Then
+            Me.RadTacheEmiseGrid.CurrentRow = RadTacheEmiseGrid.Rows(If(index >= 0, index, exPosit))
+        End If
     End Sub
-
-
 
 
 #End Region

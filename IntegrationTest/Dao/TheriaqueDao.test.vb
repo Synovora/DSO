@@ -4,11 +4,9 @@ Imports Oasis_Common
 ''' <summary>
 ''' TheriaqueDao contre la base de test. Toutes ses méthodes lisent la base de
 ''' médicaments Theriaque, installée sur la même instance que la base oasis sous le
-''' nom Theriak : procédures stockées theriaque.GET_THE_* après
-''' SqlConnection.ChangeDatabase("Theriak"), lecture directe des tables
-''' theriaque.GSAC_PERE_SUBACT et theriaque.SAC_SUBACTIVE après le même
-''' ChangeDatabase, et nom en trois parties [Theriak].[theriaque].[CATC_CLASSEATC]
-''' pour GetAllATC. Ce n'est ni un serveur lié ni une table de la base oasis :
+''' nom Theriak : procédures stockées Theriak.theriaque.GET_THE_* et tables, toujours
+''' par leur nom en trois parties (un SqlConnection.ChangeDatabase coûterait un
+''' aller-retour de plus). Ce n'est ni un serveur lié ni une table de la base oasis :
 ''' l'export du schéma d'oasis n'en contient rien, et ces requêtes ne peuvent pas
 ''' tourner ici sur des lignes préparées.
 '''

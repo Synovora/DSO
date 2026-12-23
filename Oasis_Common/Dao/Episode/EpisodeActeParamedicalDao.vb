@@ -156,6 +156,43 @@ Public Class EpisodeActeParamedicalDao
         Return episodeActeParamedicalIdCree
     End Function
 
+    ''' <summary>
+    ''' Attache ces actes, sans observation, à l'épisode en un seul envoi. Comme un
+    ''' CreateEpisodeActeParamedical par acte : un acte déjà présent est ignoré et une
+    ''' erreur n'est pas remontée.
+    ''' </summary>
+    Public Sub CreateActesDeLEpisode(episodeId As Long, patientId As Long, drcIds As List(Of Long))
+        'Chaque envoi reste loin des 2 100 paramètres admis par SQL Server
+        Const ActesParEnvoi As Integer = 500
+        For debut = 0 To drcIds.Count - 1 Step ActesParEnvoi
+            Dim sql As New System.Text.StringBuilder()
+            Using con As SqlConnection = GetConnection()
+                Dim cmd As New SqlCommand() With {.Connection = con}
+                With cmd.Parameters
+                    .AddWithValue("@episodeId", episodeId)
+                    .AddWithValue("@patientId", patientId)
+                    .AddWithValue("@observation", "")
+                    .AddWithValue("@typeObservation", EpisodeObservation.EnumTypeEpisodeObservation.PARAMEDICAL.ToString)
+                    .AddWithValue("@inactif", False)
+                End With
+                For i = debut To Math.Min(debut + ActesParEnvoi, drcIds.Count) - 1
+                    Dim drc = "@drcId" & i.ToString
+                    sql.AppendLine("IF NOT EXISTS (SELECT 1 FROM oasis.oa_episode_acte_paramedical WHERE episode_id = @episodeId AND drc_id = " & drc & " AND (inactif = Null OR inactif = '0'))" &
+                                   " INSERT INTO oasis.oa_episode_acte_paramedical" &
+                                   " (drc_id, episode_id, patient_id, observation, type_observation, inactif)" &
+                                   " VALUES (" & drc & ", @episodeId, @patientId, @observation, @typeObservation, @inactif);")
+                    cmd.Parameters.AddWithValue(drc, drcIds(i))
+                Next
+                cmd.CommandText = sql.ToString()
+                Try
+                    cmd.ExecuteNonQuery()
+                Catch ex As Exception
+                    Debug.WriteLine("CreateActesDeLEpisode : " & ex.Message)
+                End Try
+            End Using
+        Next
+    End Sub
+
     Public Function ModificationEpisodeActeParamedical(episodeActeParamedical As EpisodeActeParamedical) As Boolean
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim codeRetour As Boolean = True

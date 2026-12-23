@@ -168,11 +168,12 @@ Public Class ParcoursDao
     End Function
 
     Public Function GetListOfIntervenantNonOasisByPatient(patientId As Integer) As List(Of IntervenantParcours)
-        Dim rorDao As New RorDao
-
         Dim ListIntervenant As New List(Of IntervenantParcours)
         Dim SQLString As String
-        SQLString = "SELECT * FROM oasis.oa_patient_parcours" &
+        'Nom et structure dans la même requête : une lecture du ROR par ligne coûtait un aller-retour chacune
+        SQLString = "SELECT oa_parcours_ror_id, oa_parcours_patient_id, oa_parcours_specialite, oa_ror_id, oa_ror_nom, oa_ror_structure_nom" &
+                    " FROM oasis.oa_patient_parcours" &
+                    " LEFT JOIN oasis.oa_ror ON oa_ror_id = oa_parcours_ror_id" &
                     " WHERE (oa_parcours_inactif = 'False' OR oa_parcours_inactif IS Null)" &
                     " AND oa_parcours_patient_id = " & patientId.ToString &
                     " AND (oa_parcours_intervenant_oasis = 'False' OR oa_parcours_intervenant_oasis IS Null)" &
@@ -197,10 +198,10 @@ Public Class ParcoursDao
                     Dim intervenantParcours As New IntervenantParcours
                     intervenantParcours.IntervenantId = row("oa_parcours_ror_id")
                     intervenantParcours.PatientId = row("oa_parcours_patient_id")
-                    Dim Intervenant As Ror
-                    Intervenant = rorDao.GetRorById(intervenantParcours.IntervenantId)
-                    intervenantParcours.Nom = Intervenant.Nom
-                    intervenantParcours.Structure = Intervenant.StructureNom
+                    'Même erreur que RorDao.GetRorById
+                    If IsDBNull(row("oa_ror_id")) Then Throw New ArgumentException("ROR inexistant !")
+                    intervenantParcours.Nom = Coalesce(row("oa_ror_nom"), "")
+                    intervenantParcours.Structure = Coalesce(row("oa_ror_structure_nom"), "")
 
                     Dim SpecialiteId As Long = row("oa_parcours_specialite")
                     intervenantParcours.Specialite = Table_specialite.GetSpecialiteDescription(SpecialiteId)

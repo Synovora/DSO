@@ -9,6 +9,13 @@ Namespace My
     ' NetworkAvailabilityChanged : Déclenché quand la connexion réseau est connectée ou déconnectée.
     Partial Friend Class MyApplication
 
+        Protected Overrides Function OnInitialize(commandLineArgs As System.Collections.ObjectModel.ReadOnlyCollection(Of String)) As Boolean
+            ' L'écran d'accueil reste le temps de préparer la connexion, sans les
+            ' deux secondes minimales que Visual Basic lui impose par défaut.
+            MinimumSplashScreenDisplayTime = 0
+            Return MyBase.OnInitialize(commandLineArgs)
+        End Function
+
         Private Sub MyApplication_Startup(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.StartupEventArgs) Handles Me.Startup
             ' Le client lourd est interactif : il peut proposer de réessayer une
             ' connexion à la base. StandardDao ne le fait plus de lui-même, car la

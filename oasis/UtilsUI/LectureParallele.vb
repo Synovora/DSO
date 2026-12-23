@@ -27,6 +27,18 @@ Public NotInheritable Class LectureParallele
     End Function
 
     ''' <summary>
+    ''' Attend la fin des lectures en bloquant l'appelant. Un échec n'est pas levé ici :
+    ''' Prendre refait la lecture sur le thread de l'interface.
+    ''' </summary>
+    Public Shared Sub Attendre(ParamArray lectures As Task())
+        If lectures Is Nothing Then Throw New ArgumentNullException(NameOf(lectures))
+        Try
+            Task.WaitAll(lectures)
+        Catch ex As AggregateException
+        End Try
+    End Sub
+
+    ''' <summary>
     ''' Résultat de la lecture préchargée, qui est ensuite oubliée : un Chargement*
     ''' rappelé plus tard relit la base. Sans lecture préchargée, ou si elle a
     ''' échoué, lectureDirecte est exécutée ici.

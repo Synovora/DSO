@@ -491,13 +491,14 @@ Public Class PatientDao
     End Function
 
     Public Function ModificationDateMajSynthesePatient(patientId As Integer, userLog As Utilisateur) As Boolean
-        'Dim da As MySqlDataAdapter = New MySqlDataAdapter()
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim codeRetour As Boolean = True
+        Dim lignesModifiees As Integer
 
-        Dim patient As Patient = GetPatient(patientId)
-
-        Dim SQLstring As String = "UPDATE oasis.oa_patient SET oa_patient_synthese_date_maj = @date WHERE oa_patient_id = @patientId"
+        'Une saisie médicale bloque aussi la fiche (voir BlocageMedical), dans la même
+        'requête : cet appel suit chaque enregistrement clinique, un aller-retour suffit
+        Dim blocage As String = If(userLog.TypeProfil = ProfilDao.EnumProfilType.MEDICAL.ToString, ", oa_patient_blocage_medical = 1", "")
+        Dim SQLstring As String = "UPDATE oasis.oa_patient SET oa_patient_synthese_date_maj = @date" & blocage & " WHERE oa_patient_id = @patientId"
 
         Dim conxn As New SqlConnection(GetConnectionString())
         Dim cmd As New SqlCommand(SQLstring, conxn)
@@ -510,7 +511,7 @@ Public Class PatientDao
         Try
             conxn.Open()
             da.UpdateCommand = cmd
-            da.UpdateCommand.ExecuteNonQuery()
+            lignesModifiees = da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
             Throw New Exception("2" & ex.Message)
             Throw ex
@@ -519,9 +520,7 @@ Public Class PatientDao
             conxn.Close()
         End Try
 
-        If patient.BlocageMedical = False AndAlso userLog.TypeProfil = ProfilDao.EnumProfilType.MEDICAL.ToString Then
-            BlocageMedical(patientId)
-        End If
+        If lignesModifiees = 0 Then Throw New ArgumentException("Patient inexistant !")
 
         Return codeRetour
     End Function

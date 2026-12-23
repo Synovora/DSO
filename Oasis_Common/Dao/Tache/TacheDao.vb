@@ -602,6 +602,42 @@ Public Class TacheDao
         End Using
     End Function
 
+    ''' <summary>
+    ''' Date du dernier rendez-vous terminé de chaque parcours du patient, en une requête :
+    ''' mêmes critères que GetDernierRenezVousByPatientId. Un parcours sans rendez-vous
+    ''' terminé, ou sans date, est absent.
+    ''' </summary>
+    Public Function GetDatesDerniersRendezVous(patientId As Long) As Dictionary(Of Long, Date)
+        Dim dates As New Dictionary(Of Long, Date)
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText =
+                "SELECT parcours_id, MAX(date_rendez_vous) AS dernier FROM oasis.oa_tache" &
+                " WHERE patient_id = @patientId" &
+                " AND parcours_id IS NOT NULL" &
+                " AND etat = @etat" &
+                " AND categorie = @categorie" &
+                " AND ([type] = @type OR [type] = @type2)" &
+                " AND (nature = @nature OR nature = @nature2)" &
+                " GROUP BY parcours_id"
+            With command.Parameters
+                .AddWithValue("@patientId", patientId)
+                .AddWithValue("@etat", Tache.EtatTache.TERMINEE.ToString)
+                .AddWithValue("@categorie", Tache.CategorieTache.SOIN.ToString)
+                .AddWithValue("@type", Tache.TypeTache.RDV.ToString)
+                .AddWithValue("@type2", Tache.TypeTache.RDV_SPECIALISTE.ToString)
+                .AddWithValue("@nature", Tache.NatureTache.RDV.ToString)
+                .AddWithValue("@nature2", Tache.NatureTache.RDV_SPECIALISTE.ToString)
+            End With
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    If reader("dernier") IsNot DBNull.Value Then dates(CLng(reader("parcours_id"))) = CDate(reader("dernier"))
+                End While
+            End Using
+        End Using
+        Return dates
+    End Function
+
     Public Function GetDernierRenezVousByPatientId(patientId As Long, parcoursId As Long) As Tache
         Dim con As SqlConnection
         Dim tache As New Tache

@@ -240,6 +240,56 @@ Public Class EpisodeParametreDao
         Return codeRetour
     End Function
 
+    ''' <summary>
+    ''' Attache ces paramètres à l'épisode en un seul envoi, avec le même contrôle et la
+    ''' même erreur qu'un CreateEpisodeParametre par paramètre.
+    ''' </summary>
+    ''' <param name="valeur">Valeur initiale commune (Nothing : pas encore mesurée).</param>
+    Public Sub CreateParametresDeLEpisode(episodeId As Long, patientId As Long, parametres As List(Of Parametre), valeur As Decimal?)
+        'Six paramètres SQL par ligne : chaque envoi reste loin des 2 100 admis par SQL Server
+        Const LignesParEnvoi As Integer = 200
+        For debut = 0 To parametres.Count - 1 Step LignesParEnvoi
+            Dim nombre = Math.Min(LignesParEnvoi, parametres.Count - debut)
+            Dim sql As New System.Text.StringBuilder()
+            Using con As SqlConnection = GetConnection()
+                Dim cmd As New SqlCommand() With {.Connection = con}
+                With cmd.Parameters
+                    .AddWithValue("@episodeId", episodeId)
+                    .AddWithValue("@patientId", patientId)
+                    'Typé : DBNull seul serait envoyé en nvarchar
+                    .Add(New SqlParameter("@valeur", SqlDbType.Decimal) With {.Value = If(valeur.HasValue, CObj(valeur.Value), DBNull.Value)})
+                    .AddWithValue("@parametreAjoute", New EpisodeParametre().ParametreAjoute)
+                    .AddWithValue("@inactif", False)
+                End With
+                For i = debut To debut + nombre - 1
+                    Dim n = i.ToString
+                    sql.AppendLine("IF NOT EXISTS (SELECT 1 FROM oasis.oa_episode_parametre WHERE episode_id = @episodeId AND parametre_id = @parametreId" & n & " AND (inactif = Null OR inactif = '0'))" &
+                                   " INSERT INTO oasis.oa_episode_parametre" &
+                                   " (parametre_id, episode_id, patient_id, valeur, description, entier," &
+                                   " decimal, unite, parametre_ajoute, ordre, inactif)" &
+                                   " VALUES (@parametreId" & n & ", @episodeId, @patientId, @valeur, @description" & n & ", @entier" & n & "," &
+                                   " @decimal" & n & ", @unite" & n & ", @parametreAjoute, @ordre" & n & ", @inactif);")
+                    With cmd.Parameters
+                        .AddWithValue("@parametreId" & n, parametres(i).Id)
+                        .AddWithValue("@description" & n, parametres(i).Description)
+                        .AddWithValue("@entier" & n, parametres(i).Entier)
+                        .AddWithValue("@decimal" & n, parametres(i).Decimal)
+                        .AddWithValue("@unite" & n, parametres(i).Unite)
+                        .AddWithValue("@ordre" & n, parametres(i).Ordre)
+                    End With
+                Next
+                cmd.CommandText = sql.ToString()
+                Dim crees As Integer
+                Try
+                    crees = cmd.ExecuteNonQuery()
+                Catch ex As Exception
+                    Throw New Exception(ex.Message)
+                End Try
+                If crees < nombre Then Throw New Exception("Collision: Le paramètre existe déjà pour cet épisode")
+            End Using
+        Next
+    End Sub
+
     Public Function ModificationEpisodeParametre(episodeParametre As EpisodeParametre) As Boolean
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim codeRetour As Boolean = True
@@ -308,6 +358,33 @@ Public Class EpisodeParametreDao
         End Try
 
         Return codeRetour
+    End Function
+
+    ''' <summary>
+    ''' ModificationValeurEpisodeParametre puis getAllParametreEpisodeByEpisodeId en un
+    ''' seul aller-retour : la saisie recharge la liste après chaque valeur.
+    ''' </summary>
+    Public Function ModifierValeurEtRelire(episodeParametreId As Long, valeur As Decimal?, episodeId As Long) As DataTable
+        Dim SQLString As String = "UPDATE oasis.oa_episode_parametre SET valeur = @valeur WHERE episode_parametre_id = @Id;" &
+            " SELECT * FROM oasis.oa_episode_parametre" &
+            " WHERE episode_id = @episodeId" &
+            " AND (inactif = '0' OR inactif is Null)" &
+            " ORDER BY ordre"
+        Using con As SqlConnection = GetConnection()
+            Dim cmd As New SqlCommand(SQLString, con)
+            cmd.Parameters.AddWithValue("@Id", episodeParametreId)
+            cmd.Parameters.AddWithValue("@valeur", If(valeur.HasValue, valeur.Value, DBNull.Value))
+            cmd.Parameters.AddWithValue("@episodeId", episodeId)
+            Using da As New SqlDataAdapter(cmd)
+                Dim dt As New DataTable()
+                Try
+                    da.Fill(dt)
+                Catch ex As Exception
+                    Throw New Exception(ex.Message)
+                End Try
+                Return dt
+            End Using
+        End Using
     End Function
 
     Public Function AnnulationEpisodeParametre(episodeParametreId As Long) As Boolean

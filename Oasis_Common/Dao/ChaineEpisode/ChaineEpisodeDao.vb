@@ -231,6 +231,35 @@ Public Class ChaineEpisodeDao
         Return id
     End Function
 
+    ''' <summary>
+    ''' Rattache l'épisode à toutes ces chaînes en un seul envoi : toutes ou aucune.
+    ''' </summary>
+    Public Sub AddRelations(episodeId As Long, chaineIds As List(Of Long))
+        Const LignesParEnvoi As Integer = 1000
+        If chaineIds.Count = 0 Then Return
+        Using con As SqlConnection = GetConnection()
+            Using transaction As SqlTransaction = con.BeginTransaction()
+                Try
+                    For debut = 0 To chaineIds.Count - 1 Step LignesParEnvoi
+                        Dim cmd As New SqlCommand() With {.Connection = con, .Transaction = transaction}
+                        cmd.Parameters.AddWithValue("@episode_id", episodeId)
+                        Dim lignes As New List(Of String)
+                        For i = debut To Math.Min(debut + LignesParEnvoi, chaineIds.Count) - 1
+                            lignes.Add("(@chaine_id" & i.ToString & ", @episode_id)")
+                            cmd.Parameters.AddWithValue("@chaine_id" & i.ToString, chaineIds(i))
+                        Next
+                        cmd.CommandText = "INSERT INTO oasis.oa_relation_chaine_episode (chaine_id, episode_id) VALUES " & String.Join(", ", lignes)
+                        cmd.ExecuteNonQuery()
+                    Next
+                    transaction.Commit()
+                Catch ex As Exception
+                    transaction.Rollback()
+                    Throw New Exception(ex.Message)
+                End Try
+            End Using
+        End Using
+    End Sub
+
     Public Function DeleteRelation(relationChaineEpisode As RelationChaineEpisode) As Long
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim con As SqlConnection = GetConnection()
