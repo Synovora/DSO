@@ -23,6 +23,7 @@ Open source dependencies
   QRCoder                                      MIT
   X.PagedList                                  MIT
   Portable.BouncyCastle                        MIT
+  BouncyCastle.Cryptography                    MIT
   Microsoft ASP.NET MVC, Web API, Razor        Apache-2.0
   Microsoft.Extensions.*                       MIT
 

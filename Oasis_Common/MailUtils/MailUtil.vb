@@ -86,16 +86,10 @@ Public Class MailUtil
     ''' Mode de sécurité de la liaison SMTP, réglé par MailSecuriteSmtp.
     '''
     ''' Par défaut SslOnConnect : TLS dès l'ouverture de la connexion, sans
-    ''' négociation en clair. C'était le comportement obtenu jusqu'ici, et il faut
-    ''' le conserver par défaut tant que MailKit n'est pas monté de version.
-    '''
-    ''' MailKit 2.13 est concerné par une injection de réponse pendant STARTTLS,
-    ''' qui permet à un intercepteur de forcer le choix d'un mécanisme SASL plus
-    ''' faible (GHSA, alerte Dependabot ouverte sur Oasis_Common). Le passage à
-    ''' Auto, motivé par les fournisseurs qui n'écoutent qu'en 587, place la
-    ''' liaison sur ce chemin de négociation : c'est un réglage à faire
-    ''' délibérément, pas une valeur par défaut, et la vraie réponse est de monter
-    ''' MailKit et MimeKit en 4.x sur les deux projets.
+    ''' négociation en clair. Un fournisseur qui n'écoute qu'en 587 demande
+    ''' StartTls : c'est un réglage à faire délibérément. Ne pas revenir sous
+    ''' MailKit 4.16, où un intercepteur pouvait injecter une réponse pendant
+    ''' STARTTLS et affaiblir l'authentification (GHSA-9j88-vvj5-vhgr).
     '''
     ''' Valeurs acceptées : SslOnConnect, StartTls, StartTlsWhenAvailable, Auto,
     ''' None. Valeur absente ou non reconnue : SslOnConnect.
