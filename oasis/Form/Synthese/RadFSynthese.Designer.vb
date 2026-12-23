@@ -1417,7 +1417,7 @@ Partial Class RadFSynthese
         '
         'Panel1
         '
-        Me.Panel1.BackColor = System.Drawing.Color.FromArgb(CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer))
+        Me.Panel1.BackColor = System.Drawing.Color.Transparent
         Me.Panel1.Location = New System.Drawing.Point(691, 911)
         Me.Panel1.Name = "Panel1"
         Me.Panel1.Size = New System.Drawing.Size(96, 24)
@@ -1425,7 +1425,7 @@ Partial Class RadFSynthese
         '
         'Panel2
         '
-        Me.Panel2.BackColor = System.Drawing.Color.FromArgb(CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer), CType(CType(224, Byte), Integer))
+        Me.Panel2.BackColor = System.Drawing.Color.Transparent
         Me.Panel2.Location = New System.Drawing.Point(221, 911)
         Me.Panel2.Name = "Panel2"
         Me.Panel2.Size = New System.Drawing.Size(75, 24)

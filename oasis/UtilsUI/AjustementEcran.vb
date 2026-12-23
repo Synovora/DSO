@@ -49,10 +49,19 @@ Public NotInheritable Class AjustementEcran
 
     ''' <summary>
     ''' Ouvre la fenêtre en plein écran, son contenu suivant ensuite toute taille. À appeler
-    ''' au début du Load, avant l'ajout d'un EcranChargement.
+    ''' dans le constructeur, après InitializeComponent, et avant l'ajout d'un EcranChargement :
+    ''' agrandie plus tard, la fenêtre s'affiche d'abord à sa taille d'origine.
     ''' </summary>
     Public Shared Sub PleinEcran(form As Form)
         If form Is Nothing OrElse Not Marquer(form) Then Return
+        If Not form.IsHandleCreated Then
+            'Windows agrandit la fenêtre sur l'écran où elle se trouve : celui de la fenêtre appelante
+            Dim appelante = Form.ActiveForm
+            If appelante IsNot Nothing Then
+                form.StartPosition = FormStartPosition.Manual
+                Recadrer(form, Screen.FromControl(appelante).WorkingArea)
+            End If
+        End If
         Dim plan As New Plan(form)
         AddHandler form.SizeChanged,
             Sub(sender, e)

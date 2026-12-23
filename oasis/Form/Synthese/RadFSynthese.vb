@@ -81,13 +81,29 @@ Public Class RadFSynthese
     Dim NiveauAntecedentAOrdonner As Integer
     Dim antecedentIdADeplacer, IndexAntecedentADeplacer As Integer
 
-    Private Sub RadFSynthese_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        'Toute la synthèse tient dans l'écran, et les colonnes suivent la largeur des grilles
+    Public Sub New()
+        InitializeComponent()
+
+        'Avant l'affichage : agrandie dans Load, la fenêtre apparaissait d'abord petite et vide
         AjustementEcran.PleinEcran(Me)
         For Each grille In {RadAntecedentDataGridView, RadTraitementDataGridView, RadParcoursDataGridView, RadContexteDataGridView, RadPPSDataGridView}
+            'Telerik n'étire pas une colonne dont AllowResize est False : la grille restait à moitié vide
+            For Each colonne In grille.Columns
+                colonne.AllowResize = True
+            Next
             grille.MasterTemplate.AutoSizeColumnsMode = GridViewAutoSizeColumnsMode.Fill
         Next
 
+        'Chaque zone n'est construite qu'une fois remplie, derrière l'écran de chargement : la fenêtre
+        's'affiche aussitôt, au lieu de rester à moitié dessinée pendant la création des grilles
+        For Each zone In {RadGroupBoxEtatCivil, RadGroupBoxAntecedent, RadGroupBoxTraitement, RadGroupBoxParcours, RadGroupBoxContexte, RadGroupBoxPPS}
+            zone.Visible = False
+        Next
+        'Sinon le haut du texte est caché par les libellés de la première ligne
+        LblNonOasis.BringToFront()
+    End Sub
+
+    Private Sub RadFSynthese_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         'Contrôle d'accès aux écran Synthèse, épisode et ligne de vie
         ControleAccesForm.AddFormToControl(EnumForm.SYNTHESE.ToString)
 
@@ -107,6 +123,30 @@ Public Class RadFSynthese
         'Le chargement se fait dans Shown, derrière un écran de chargement (voir
         'RadFEpisodeDetail) : le Load d'un ShowDialog s'exécute avant l'affichage.
         ecranChargement = New EcranChargement(Me, "Chargement de la synthèse", NombreEtapesChargement)
+
+        'Les lectures partent dès maintenant, une fois les filtres réglés (InitZones) : elles
+        'avancent pendant que la fenêtre se construit
+        MesureChargement.Executer("RadFSynthese.InitZones", AddressOf InitZones)
+        LancerLectures()
+        Dim acces As New Action With {
+            .UtilisateurId = userLog.UtilisateurId,
+            .PatientId = SelectedPatient.PatientId,
+            .Action = "Accès synthèse patient",
+            .Fonction = ActionDao.EnumFonctionCode.SYNTHESE,
+            .FonctionId = 0
+        }
+        enregistrerAcces = Function() New ActionDao().CreationAction(acces)
+        traceAcces = LectureParallele.Demarrer(enregistrerAcces)
+    End Sub
+
+    'Trace de l'accès au dossier : enregistrée en parallèle des lectures, attendue avant la fin du chargement
+    Dim enregistrerAcces As Func(Of Boolean)
+    Dim traceAcces As Task(Of Boolean)
+
+    'Toutes les lectures de la synthèse en parallèle, avec les filtres affichés
+    Private Sub LancerLectures()
+        precharge = PrechargementSynthese.Lancer(SelectedPatient.PatientId, RadChkPublie.Checked,
+                                                 RadChkParPriorite.Checked, RadChkContextePublie.Checked)
     End Sub
 
     Const NombreEtapesChargement As Integer = 8   'plus une par lecture parallèle (AjouterEtapes)
@@ -141,46 +181,38 @@ Public Class RadFSynthese
     Private Async Function ChargementEcranAsync(ecran As EcranChargement) As Task
         Dim mesureLoad = MesureChargement.Demarrer("RadFSynthese.Chargement")
         ecran.Etape("Ouverture de la synthèse")
-        Dim actiondao As New ActionDao
-        Dim action As New Action With {
-            .UtilisateurId = userLog.UtilisateurId,
-            .PatientId = SelectedPatient.PatientId,
-            .Action = "Accès synthèse patient",
-            .Fonction = ActionDao.EnumFonctionCode.SYNTHESE,
-            .FonctionId = 0
-        }
-        Using MesureChargement.Demarrer("RadFSynthese.TraceOaAction")
-            actiondao.CreationAction(action)
-        End Using
-
         MesureChargement.Executer("RadFSynthese.AfficheTitleForm", Sub() AfficheTitleForm(Me, "Synthèse patient", userLog))
 
         'CreateLog("Test depuis synthese, utilisateur : " & userLog.UtilisateurId.ToString, Me.Name, LogDao.EnumTypeLog.INFO.ToString)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
         ChargementParametreApplication()
-        MesureChargement.Executer("RadFSynthese.InitZones", AddressOf InitZones)
         MesureChargement.Executer("RadFSynthese.GestionDroitsAcces", AddressOf GestionDroitsAcces)
 
-        'Toutes les lectures de la synthèse en parallèle, une fois les filtres réglés
-        '(InitZones). La fenêtre reste fluide ; la barre avance à chaque lecture finie.
+        'Lectures lancées dans Load. La fenêtre reste fluide ; la barre avance à chaque lecture finie.
         Using MesureChargement.Demarrer("RadFSynthese.LecturesParalleles")
-            precharge = PrechargementSynthese.Lancer(SelectedPatient.PatientId, RadChkPublie.Checked,
-                                                     RadChkParPriorite.Checked, RadChkContextePublie.Checked)
-            Await LectureParallele.AttendreAsync(precharge.Lectures(), ecran, "Lecture des données du patient").ConfigureAwait(True)
+            Await LectureParallele.AttendreAsync(precharge.Lectures().Concat({traceAcces}), ecran, "Lecture des données du patient").ConfigureAwait(True)
         End Using
+        'Refait ici si elle a échoué : pas de synthèse affichée sans trace de l'accès
+        LectureParallele.Prendre(traceAcces, enregistrerAcces)
 
         ecran.Etape("Informations patient")
         ChargementEtatCivil()
+        RadGroupBoxEtatCivil.Visible = True
         ecran.Etape("Antécédents")
         ChargementAntecedent()
+        RadGroupBoxAntecedent.Visible = True
         ecran.Etape("Traitements")
         ChargementTraitement()
+        RadGroupBoxTraitement.Visible = True
         ecran.Etape("Parcours de soin")
         ChargementParcoursDeSoin()
+        RadGroupBoxParcours.Visible = True
         ecran.Etape("Contextes")
         ChargementContexte()
+        RadGroupBoxContexte.Visible = True
         ecran.Etape("Plan personnalisé de soins")
         ChargementPPS()
+        RadGroupBoxPPS.Visible = True
         ecran.Etape("Épisode en cours")
         MesureChargement.Executer("RadFSynthese.ControleExistenceEpisode", AddressOf ControleExistenceEpisode)
         mesureLoad.Dispose()
@@ -3140,13 +3172,20 @@ Public Class RadFSynthese
     Private Sub RadBtnRefresh_Click(sender As Object, e As EventArgs) Handles RadBtnRefresh.Click
         Cursor.Current = Cursors.WaitCursor
 
-        ChargementEtatCivil()
-        ChargementAntecedent()
-        ChargementTraitement()
-        ChargementParcoursDeSoin()
-        ChargementContexte()
-        ChargementPPS()
-        ControleExistenceEpisode()
+        Try
+            'En parallèle : une seule attente au lieu d'une par zone
+            LancerLectures()
+            LectureParallele.Attendre(precharge.Lectures())
+            ChargementEtatCivil()
+            ChargementAntecedent()
+            ChargementTraitement()
+            ChargementParcoursDeSoin()
+            ChargementContexte()
+            ChargementPPS()
+            ControleExistenceEpisode()
+        Finally
+            precharge = New PrechargementSynthese
+        End Try
 
         Cursor.Current = Cursors.Default
     End Sub
@@ -3170,6 +3209,9 @@ Public Class RadFSynthese
         Public Contextes As Task(Of DataTable)
         Public PPS As Task(Of DataTable)
         Public EpisodeEnCours As Task(Of Episode)
+        'Tables gardées pour la session : lues ici à la première synthèse seulement
+        Public Sites As Task(Of String)
+        Public Specialites As Task(Of String)
 
         ''' <summary>Lance toutes les lectures ; les paramètres sont lus sur le thread de l'interface.</summary>
         Public Shared Function Lancer(patientId As Long, antecedentsPublies As Boolean, antecedentsParPriorite As Boolean,
@@ -3183,13 +3225,15 @@ Public Class RadFSynthese
                 .Parcours = LectureParallele.Demarrer(Function() New ParcoursDao().GetAllParcoursbyPatient(patientId)),
                 .Contextes = LectureParallele.Demarrer(Function() New AntecedentDao().GetContextebyPatient(patientId, contextesPublies)),
                 .PPS = LectureParallele.Demarrer(Function() New PpsDao().getAllPPSbyPatient(patientId, actifsAu:=jour)),
-                .EpisodeEnCours = LectureParallele.Demarrer(Function() New EpisodeDao().GetEpisodeEnCoursByPatientId(patientId))
+                .EpisodeEnCours = LectureParallele.Demarrer(Function() New EpisodeDao().GetEpisodeEnCoursByPatientId(patientId)),
+                .Sites = LectureParallele.Demarrer(Function() Environnement.Table_site.GetSiteDescription("0")),
+                .Specialites = LectureParallele.Demarrer(Function() Table_specialite.GetSpecialiteDescription(0))
             }
         End Function
 
         ''' <summary>Les lectures lancées, pour attendre leur fin.</summary>
         Public Function Lectures() As Task()
-            Return New Task() {Alertes, Antecedents, TraitementsEnCours, TraitementsArretes, Parcours, Contextes, PPS, EpisodeEnCours}
+            Return New Task() {Alertes, Antecedents, TraitementsEnCours, TraitementsArretes, Parcours, Contextes, PPS, EpisodeEnCours, Sites, Specialites}
         End Function
     End Class
 End Class

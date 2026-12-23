@@ -122,14 +122,15 @@ Public NotInheritable Class EcranChargement
     End Sub
 
     ''' <summary>
-    ''' Avance la barre d'un cran et change le libellé. Sans DoEvents : à appeler
-    ''' après un Await, quand la boucle de messages tourne déjà.
+    ''' Avance la barre d'un cran et change le libellé, redessinés aussitôt : Windows ne le
+    ''' fait qu'une fois inactif, et l'écran de chargement restait vide pendant la lecture.
     ''' </summary>
     Public Sub Avancer(libelle As String)
         If _termine Then Return
         _etapesFaites += 1
         _barre.Value = Math.Min(_etapesFaites, _nombreEtapes)
         _libelle.Text = libelle & "…"
+        _panneau.Refresh()
     End Sub
 
     ''' <summary>Retire l'écran : le contenu, désormais chargé, apparaît d'un coup.</summary>
