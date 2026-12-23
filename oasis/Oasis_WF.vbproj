@@ -98,6 +98,17 @@
          code de l'organisation (horodaté). Renseigner le certificat dans les
          propriétés du projet, onglet Signature, avant publication. -->
     <SignManifests>true</SignManifests>
+    <!-- Exception pour le développement : une compilation Debug se passe du
+         certificat. Elle ne peut pas être publiée, voir RefuserPublicationNonSignee. -->
+    <SignManifests Condition=" '$(Configuration)' == 'Debug' ">false</SignManifests>
+    <!-- De même en Release sur un poste où le certificat n'est ni dans le magasin
+         personnel de l'utilisateur (un fichier par empreinte), ni à côté du projet :
+         on peut compiler et tester, toujours pas publier. Windows laisse un fichier
+         vide à la place d'un certificat supprimé, d'où le test sur la taille. -->
+    <_FichierCertificat>$(APPDATA)\Microsoft\SystemCertificates\My\Certificates\$(ManifestCertificateThumbprint)</_FichierCertificat>
+    <_TailleCertificat>0</_TailleCertificat>
+    <_TailleCertificat Condition=" Exists('$(_FichierCertificat)') ">$([System.IO.File]::ReadAllText('$(_FichierCertificat)').Length)</_TailleCertificat>
+    <SignManifests Condition=" '$(_TailleCertificat)' == '0' AND !Exists('$(MSBuildProjectDirectory)\$(ManifestKeyFile)') ">false</SignManifests>
   </PropertyGroup>
   <PropertyGroup>
     <TargetZone>LocalIntranet</TargetZone>
@@ -1880,6 +1891,14 @@
     <Analyzer Include="..\packages\Microsoft.NetFramework.Analyzers.3.3.0\analyzers\dotnet\vb\Microsoft.NetFramework.VisualBasic.Analyzers.dll" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+  <!-- SetGenerateManifests ne s'exécute que pour une publication ClickOnce : une
+       publication non signée s'arrête ici, avant tout envoi. -->
+  <Target Name="RefuserPublicationNonSignee" BeforeTargets="SetGenerateManifests;Publish;PublishOnly">
+    <Error Condition=" '$(SignManifests)' != 'true' " Text="Publication refusée : les manifestes ClickOnce ne sont pas signés. Publiez en configuration Release, avec le certificat de signature de code installé." />
+  </Target>
+  <Target Name="SignalerReleaseNonSignee" BeforeTargets="PrepareForBuild" Condition=" '$(Configuration)' == 'Release' AND '$(SignManifests)' != 'true' ">
+    <Warning Text="Certificat de signature $(ManifestCertificateThumbprint) absent de ce poste : manifestes non signés. Cette compilation sert aux tests et ne peut pas être publiée." />
+  </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>Ce projet fait référence à des packages NuGet qui sont manquants sur cet ordinateur. Utilisez l'option de restauration des packages NuGet pour les télécharger. Pour plus d'informations, consultez http://go.microsoft.com/fwlink/?LinkID=322105. Le fichier manquant est : {0}.</ErrorText>
