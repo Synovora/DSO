@@ -48,19 +48,21 @@ Public Class RadFParametreSelecteur
         Dim rowCount As Integer = parmDataTable.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            Dim parametreId As Long = parmDataTable.Rows(i)("id")
-            If ListeParametreExistant.Contains(parametreId) Then
-                Continue For
-            End If
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadGridViewParm.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadGridViewParm.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
-            RadGridViewParm.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
-            RadGridViewParm.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
-        Next
+        Using New RemplissageGrille(RadGridViewParm)
+            For i = 0 To rowCount Step 1
+                Dim parametreId As Long = parmDataTable.Rows(i)("id")
+                If ListeParametreExistant.Contains(parametreId) Then
+                    Continue For
+                End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadGridViewParm.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadGridViewParm.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
+                RadGridViewParm.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
+                RadGridViewParm.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewParm.Rows.Count > 0 Then

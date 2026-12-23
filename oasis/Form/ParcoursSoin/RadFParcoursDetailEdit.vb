@@ -1,4 +1,5 @@
 ﻿Imports System.Configuration
+Imports System.Threading.Tasks
 Imports Oasis_WF
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
@@ -112,8 +113,37 @@ Public Class RadFParcoursDetailEdit
     Dim DateRendezVous As Date
     Dim RendezVousPlanifieExiste As Boolean = False
 
+    'Lectures lancées ensemble ; chaque Chargement* prend la sienne, ou relit la base si elle n'a pas été lancée
+    Private lectureFinALD As Task(Of String)
+    Private lectureParcours As Task(Of Parcours)
+    Private lectureRor As Task(Of Ror)
+    Private lectureDernierRdv As Task(Of Tache)
+    Private lectureProchainRdv As Task(Of Tache)
+    Private lectureDemandeRdv As Task(Of Tache)
+
+    Private Sub DemarrerLecturesRendezVous()
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim parcoursId As Long = SelectedParcoursId
+        lectureDernierRdv = LectureParallele.Demarrer(Function() New TacheDao().GetDernierRenezVousByPatientId(patientId, parcoursId))
+        lectureProchainRdv = LectureParallele.Demarrer(Function() New TacheDao().GetProchainRendezVousByPatientIdEtParcours(patientId, parcoursId))
+        'Ne sert que sans rendez-vous planifié, mais n'ajoute pas d'attente si elle est lue avec les autres
+        lectureDemandeRdv = LectureParallele.Demarrer(Function() New TacheDao().GetProchaineDemandeRendezVousByPatientId(patientId, parcoursId))
+    End Sub
+
     Private Sub RadFParcoursDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Init()
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim parcoursId As Integer = SelectedParcoursId
+        lectureFinALD = LectureParallele.Demarrer(Function() New AldDao().DateFinALD(patientId))
+        If parcoursId <> 0 Then
+            lectureParcours = LectureParallele.Demarrer(Function() New ParcoursDao().GetParcoursById(parcoursId))
+            DemarrerLecturesRendezVous()
+            LectureParallele.Attendre(lectureFinALD, lectureParcours, lectureDernierRdv, lectureProchainRdv, lectureDemandeRdv)
+        Else
+            Dim rorId As Integer = SelectedRorId
+            lectureRor = LectureParallele.Demarrer(Function() New RorDao().GetRorById(rorId))
+            LectureParallele.Attendre(lectureFinALD, lectureRor)
+        End If
         ChargementEtatCivil()
         DroitAcces()
 
@@ -145,7 +175,7 @@ Public Class RadFParcoursDetailEdit
             End If
 
             'Données ROR
-            ror = rordao.GetRorById(Me.SelectedRorId)
+            ror = LectureParallele.Prendre(lectureRor, Function() rordao.GetRorById(Me.SelectedRorId))
             ParcoursUpdate.RorId = Me.SelectedRorId
             TxtNomIntervenant.Text = ror.Nom
             TxtTypeIntervenant.Text = ror.Type
@@ -206,7 +236,7 @@ Public Class RadFParcoursDetailEdit
     End Sub
 
     Private Sub Init()
-        AfficheTitleForm(Me, "Parcours de soin", userLog)
+        AfficheTitleForm(Me, "Parcours de soin", userLog, largeurVariable:=True)
         Me.Width = 980
         Me.Height = 650
         DureeRendezVous = 15
@@ -266,7 +296,7 @@ Public Class RadFParcoursDetailEdit
         LblALD.Hide()
         Dim StringTooltip As String
         Dim aldDao As New AldDao
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        StringTooltip = LectureParallele.Prendre(lectureFinALD, Function() aldDao.DateFinALD(Me.SelectedPatient.PatientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip1.SetToolTip(LblALD, StringTooltip)
@@ -275,7 +305,7 @@ Public Class RadFParcoursDetailEdit
 
     Private Sub ChargementParcours()
         Dim dateCreation, dateModification As Date
-        parcoursRead = ParcoursDao.GetParcoursById(SelectedParcoursId)
+        parcoursRead = LectureParallele.Prendre(lectureParcours, Function() ParcoursDao.GetParcoursById(SelectedParcoursId))
         ParcoursUpdate = ParcoursDao.CloneParcours(parcoursRead)
 
         'Cacher le bouton d'annulation de l'intervenant pour le Médecin référent et l'IDE sur site
@@ -349,7 +379,7 @@ Public Class RadFParcoursDetailEdit
 
         If ParcoursUpdate.UserCreation <> 0 Then
             Dim userDao As New UserDao
-            UtilisateurHisto = userDao.GetUserById(ParcoursUpdate.UserCreation)
+            UtilisateurHisto = CacheUtilisateur.Lire(ParcoursUpdate.UserCreation)
             LblUtilisateurCreation.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
         End If
 
@@ -365,7 +395,7 @@ Public Class RadFParcoursDetailEdit
         LblUtilisateurModification.Text = ""
         If ParcoursUpdate.UserModification <> 0 Then
             Dim userDao As New UserDao
-            UtilisateurHisto = userDao.GetUserById(ParcoursUpdate.UserModification)
+            UtilisateurHisto = CacheUtilisateur.Lire(ParcoursUpdate.UserModification)
             LblUtilisateurModification.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
         End If
     End Sub
@@ -379,7 +409,12 @@ Public Class RadFParcoursDetailEdit
         Dim dateLast, dateNext As Date
         Dim tache As Tache
 
-        tache = tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.patientId, SelectedParcoursId)
+        'Oublie aussi une demande lue la fois précédente et restée inutilisée
+        If lectureDernierRdv Is Nothing Then
+            DemarrerLecturesRendezVous()
+            LectureParallele.Attendre(lectureDernierRdv, lectureProchainRdv, lectureDemandeRdv)
+        End If
+        tache = LectureParallele.Prendre(lectureDernierRdv, Function() tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.PatientId, SelectedParcoursId))
         dateLast = tache.DateRendezVous
         If dateLast <> Nothing Then
             LblDateDernierRendezVous.Text = outils.FormatageDateAffichage(dateLast, True)
@@ -388,7 +423,7 @@ Public Class RadFParcoursDetailEdit
         End If
 
         'Recherche prochain rendez-vous
-        tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.patientId, SelectedParcoursId)
+        tache = LectureParallele.Prendre(lectureProchainRdv, Function() tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.PatientId, SelectedParcoursId))
         dateNext = tache.DateRendezVous
         If dateNext <> Nothing Then
             LblDateProchainRendezVous.Text = dateNext.ToString("dd.MM.yyyy")
@@ -409,7 +444,7 @@ Public Class RadFParcoursDetailEdit
             DemandeRendezVousEnCours = False
         Else
             'Recherche si existe demande de rendez-vous
-            tache = tacheDao.GetProchaineDemandeRendezVousByPatientId(SelectedPatient.patientId, SelectedParcoursId)
+            tache = LectureParallele.Prendre(lectureDemandeRdv, Function() tacheDao.GetProchaineDemandeRendezVousByPatientId(SelectedPatient.PatientId, SelectedParcoursId))
             dateNext = tache.DateRendezVous
             If dateNext <> Nothing Then
                 Select Case tache.TypedemandeRendezVous
@@ -476,37 +511,39 @@ Public Class RadFParcoursDetailEdit
         Dim rowCount As Integer = ParcoursConsigneDataTable.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadParcoursConsigneDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("consigneId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_id")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_drc_id")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_drc_libelle"), "")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_commentaire"), "")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("activite_type_episode").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "")
+        Using New RemplissageGrille(RadParcoursConsigneDataGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadParcoursConsigneDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("consigneId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_id")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_drc_id")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_drc_libelle"), "")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_commentaire"), "")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("activite_type_episode").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "")
 
-            DateDebut = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_debut"), Nothing)
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = ""
-            If DateDebut <> Nothing Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = DateDebut.ToString("dd.MM.yyyy")
-            End If
+                DateDebut = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_debut"), Nothing)
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = ""
+                If DateDebut <> Nothing Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = DateDebut.ToString("dd.MM.yyyy")
+                End If
 
-            DateFin = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_fin"), Nothing)
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = ""
-            If DateFin.Date <> MaxDate.Date Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = DateFin.ToString("dd.MM.yyyy")
-            End If
+                DateFin = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_fin"), Nothing)
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = ""
+                If DateFin.Date <> MaxDate.Date Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = DateFin.ToString("dd.MM.yyyy")
+                End If
 
-            If Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "") = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
-            End If
+                If Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "") = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
+                End If
 
-        Next
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadParcoursConsigneDataGridView.Rows.Count > 0 Then
@@ -1105,7 +1142,7 @@ Public Class RadFParcoursDetailEdit
 
                     Me.Enabled = True
                 Else
-                    Dim user As Utilisateur = userDao.GetUserById(tache.TraiteUserId)
+                    Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
                     MessageBox.Show("Le rendez-vous n'est pas modifiable, il est en cours de traitement par : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 End If
             End If

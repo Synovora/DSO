@@ -7,8 +7,12 @@ Public Class SousEpisodeTypeDao
     Public Function getLstSousEpisodeType() As List(Of SousEpisodeType)
         Dim lst As List(Of SousEpisodeType) = New List(Of SousEpisodeType)
         Dim data As DataTable = getTableSousEpisodeType()
+        'Tous les sous-types en une requête, répartis par type : une requête par type
+        'coûtait un aller-retour réseau de plus par type à l'ouverture d'un sous-épisode
+        Dim sousTypesParType = New SousEpisodeSousTypeDao().getLstSousEpisodeSousType().
+            ToLookup(Function(s) s.IdSousEpisodeType)
         For Each row In data.Rows
-            lst.Add(buildBean(row))
+            lst.Add(buildBean(row, sousTypesParType))
         Next
         Return lst
     End Function
@@ -87,14 +91,14 @@ Public Class SousEpisodeTypeDao
         Return codeRetour
     End Function
 
-    Private Function buildBean(row As DataRow) As SousEpisodeType
+    Private Function buildBean(row As DataRow, sousTypesParType As ILookup(Of Long, SousEpisodeSousType)) As SousEpisodeType
         Dim seType As New SousEpisodeType
         seType.Id = row("id")
         seType.Category = Coalesce(row("categorie"), "")
         seType.HorodateCreation = row("horodate_creation")
         seType.Libelle = row("libelle")
         seType.IsWithDestinataire = Coalesce(row("is_with_destinataire"), False)
-        seType.LstSousEpisodeSousType = New SousEpisodeSousTypeDao().getLstSousEpisodeSousType(seType.Id)
+        seType.LstSousEpisodeSousType = sousTypesParType(seType.Id).ToList()
         Return seType
     End Function
 

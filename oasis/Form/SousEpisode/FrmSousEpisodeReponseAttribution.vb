@@ -13,8 +13,6 @@ Public Class FrmSousEpisodeReponseAttribution
     ReadOnly patientDao As New PatientDao
     ReadOnly episodeDao As New EpisodeDao
     ReadOnly sousEpisodeDao As New SousEpisodeDao
-    ReadOnly sousEpisodeSousTypeDao As New SousEpisodeSousTypeDao
-    ReadOnly sousEpisodeSousSousTypeDao As New SousEpisodeSousSousTypeDao
     ReadOnly sousEpisodeDetailSousTypeDao As New SousEpisodeDetailSousTypeDao
     ReadOnly sousEpisodeReponseMailAttachmentDao As New SousEpisodeReponseMailAttachmentDao
     ReadOnly sousEpisodeReponseMailDao As New SousEpisodeReponseMailDao
@@ -23,16 +21,17 @@ Public Class FrmSousEpisodeReponseAttribution
 
     Dim page = 1
 
-    Dim lstSousEpisodeSousType As List(Of SousEpisodeSousType)
-    Dim lstSousEpisodeSousSousType As List(Of SousEpisodeSousSousType)
+    Dim lstSousEpisodeSousType As IReadOnlyList(Of SousEpisodeSousType)
+    Dim lstSousEpisodeSousSousType As IReadOnlyList(Of SousEpisodeSousSousType)
     Dim lstMail As List(Of SousEpisodeReponseMail)
     Dim lstAttachment As List(Of SousEpisodeReponseMailAttachment)
 
     Private Sub FrmSousEpisodeReponseAttribution_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste des mails a traiter", userLog)
 
-        lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
-        lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        'Tables de référence, lues une fois par session (voir CacheSousEpisode)
+        lstSousEpisodeSousType = CacheSousEpisode.SousTypes()
+        lstSousEpisodeSousSousType = CacheSousEpisode.SousSousTypes()
 
         ChargementMails()
         InitFrm()
@@ -58,20 +57,22 @@ Public Class FrmSousEpisodeReponseAttribution
             '    exPosit = Me.RadSousEpisodeGrid.CurrentRow.Index
             'End If
             RadGridViewMail.Rows.Clear()
-            For Each mail In lstMail
-                If mail.Status = "processed" Then
-                    Continue For
-                End If
-                Dim newRow As GridViewRowInfo = RadGridViewMail.Rows.NewRow()
-                With newRow
-                    .Cells("id").Value = mail.Id
-                    .Cells("objet").Value = mail.Objet
-                    .Cells("auteur").Value = mail.Auteur
-                    .Cells("date").Value = mail.HorodateCreation.ToShortDateString
-                End With
-                RadGridViewMail.Rows.Add(newRow)
-                numRowGrid += 1
-            Next
+            Using New RemplissageGrille(RadGridViewMail)
+                For Each mail In lstMail
+                    If mail.Status = "processed" Then
+                        Continue For
+                    End If
+                    Dim newRow As GridViewRowInfo = RadGridViewMail.Rows.NewRow()
+                    With newRow
+                        .Cells("id").Value = mail.Id
+                        .Cells("objet").Value = mail.Objet
+                        .Cells("auteur").Value = mail.Auteur
+                        .Cells("date").Value = mail.HorodateCreation.ToShortDateString
+                    End With
+                    RadGridViewMail.Rows.Add(newRow)
+                    numRowGrid += 1
+                Next
+            End Using
             Me.Cursor = Cursors.Default
         Catch err As Exception
             MsgBox(err.Message)
@@ -91,31 +92,42 @@ Public Class FrmSousEpisodeReponseAttribution
         RadGridViewSousEpisode.Rows.Clear()
         RadGridViewSousEpisode.Enabled = False
 
-        Dim iGrid As Integer = 0
-        For Each sousEpisode As SousEpisode In sousEpisodes
-            Dim Text = ""
-            RadGridViewSousEpisode.Rows.Add(iGrid)
-            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Value = sousEpisode.SousTypeLibelle
-            RadGridViewSousEpisode.Rows(iGrid).Cells("id").Value = sousEpisode.Id
-            sousEpisode.lstDetail = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousType(sousEpisode.Id)
-            For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
-                If sousEpisodeSousType.Id <> sousEpisode.IdSousEpisodeSousType Then Continue For
-                For Each sousEpisodeSousSousType As SousEpisodeSousSousType In lstSousEpisodeSousSousType
-                    If sousEpisodeSousSousType.IdSousEpisodeSousType <> sousEpisodeSousType.Id Then Continue For
-                    If sousEpisode.IsThisSousSousTypePresent(sousEpisodeSousSousType.Id) = False Then Continue For
-                    Text += sousEpisodeSousSousType.Libelle & vbCrLf
-                Next
+        'Détails et intervenants de toute la liste d'avance, au lieu d'une lecture par ligne
+        Dim details As New Dictionary(Of Long, List(Of SousEpisodeDetailSousType))
+        For Each idEpisode In sousEpisodes.Select(Function(s) s.EpisodeId).Distinct()
+            For Each detail In sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousTypeByEpisode(idEpisode)
+                details(detail.Key) = detail.Value
             Next
-
-            If sousEpisode.SousTypeLibelle = "Courrier" Then
-                Dim intervenant = rorDao.GetRorById(sousEpisode.IdIntervenant)
-                Dim specialite = Table_specialite.GetSpecialiteDescription(intervenant.SpecialiteId)
-                Text = "Intervenant: " & intervenant.Nom & " - " & specialite
-            End If
-
-            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Tag = Text
-            iGrid += 1
         Next
+        Dim rors = rorDao.GetRorsByIds(sousEpisodes.Where(Function(s) s.SousTypeLibelle = "Courrier" AndAlso s.IdIntervenant <> 0).Select(Function(s) s.IdIntervenant))
+
+        Dim iGrid As Integer = 0
+        Using New RemplissageGrille(RadGridViewSousEpisode)
+            For Each sousEpisode As SousEpisode In sousEpisodes
+                Dim Text = ""
+                RadGridViewSousEpisode.Rows.Add(iGrid)
+                RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Value = sousEpisode.SousTypeLibelle
+                RadGridViewSousEpisode.Rows(iGrid).Cells("id").Value = sousEpisode.Id
+                sousEpisode.lstDetail = If(details.ContainsKey(sousEpisode.Id), details(sousEpisode.Id), New List(Of SousEpisodeDetailSousType))
+                For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
+                    If sousEpisodeSousType.Id <> sousEpisode.IdSousEpisodeSousType Then Continue For
+                    For Each sousEpisodeSousSousType As SousEpisodeSousSousType In lstSousEpisodeSousSousType
+                        If sousEpisodeSousSousType.IdSousEpisodeSousType <> sousEpisodeSousType.Id Then Continue For
+                        If sousEpisode.IsThisSousSousTypePresent(sousEpisodeSousSousType.Id) = False Then Continue For
+                        Text += sousEpisodeSousSousType.Libelle & vbCrLf
+                    Next
+                Next
+
+                If sousEpisode.SousTypeLibelle = "Courrier" Then
+                    Dim intervenant = RorLu(rors, sousEpisode.IdIntervenant)
+                    Dim specialite = Table_specialite.GetSpecialiteDescription(intervenant.SpecialiteId)
+                    Text = "Intervenant: " & intervenant.Nom & " - " & specialite
+                End If
+
+                RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Tag = Text
+                iGrid += 1
+            Next
+        End Using
 
         If RadGridViewSousEpisode.Rows.Count > 0 Then
             Me.RadGridViewSousEpisode.CurrentRow = RadGridViewSousEpisode.Rows(0)
@@ -131,17 +143,19 @@ Public Class FrmSousEpisodeReponseAttribution
         RadGridViewSousEpisode.Enabled = False
 
         Dim iGrid As Integer = 0
-        For Each episode As Episode In episodes
-            If episode.Type = "PARAMETRE" Then
-                Continue For
-            End If
-            RadGridViewEpisode.Rows.Add(iGrid)
-            RadGridViewEpisode.Rows(iGrid).Cells("id").Value = episode.Id
-            RadGridViewEpisode.Rows(iGrid).Cells("date").Value = episode.DateCreation.ToShortDateString
-            RadGridViewEpisode.Rows(iGrid).Cells("type").Value = episode.Type
-            RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = episode.ObservationMedical
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(RadGridViewEpisode)
+            For Each episode As Episode In episodes
+                If episode.Type = "PARAMETRE" Then
+                    Continue For
+                End If
+                RadGridViewEpisode.Rows.Add(iGrid)
+                RadGridViewEpisode.Rows(iGrid).Cells("id").Value = episode.Id
+                RadGridViewEpisode.Rows(iGrid).Cells("date").Value = episode.DateCreation.ToShortDateString
+                RadGridViewEpisode.Rows(iGrid).Cells("type").Value = episode.Type
+                RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Value = episode.ObservationMedical
+                iGrid += 1
+            Next
+        End Using
 
         If RadGridViewEpisode.Rows.Count > 0 Then
             Me.RadGridViewEpisode.CurrentRow = RadGridViewEpisode.Rows(0)
@@ -161,13 +175,15 @@ Public Class FrmSousEpisodeReponseAttribution
         Dim patients As List(Of Patient) = patientDao.GetFilteredPatient(RadTextBoxPrenom.Text, RadTextBoxNom.Text, If(RadDateTimeDDN.Value = RadDateTimeDDN.MinDate, Nothing, RadDateTimeDDN.Value))
 
         Dim iGrid As Integer = -1
-        For Each patient As Patient In patients
-            iGrid += 1
-            RadGridViewPatient.Rows.Add(iGrid)
-            RadGridViewPatient.Rows(iGrid).Cells("prenom").Value = patient.PatientPrenom
-            RadGridViewPatient.Rows(iGrid).Cells("nom").Value = patient.PatientNom
-            RadGridViewPatient.Rows(iGrid).Cells("id").Value = patient.PatientId
-        Next
+        Using New RemplissageGrille(RadGridViewPatient)
+            For Each patient As Patient In patients
+                iGrid += 1
+                RadGridViewPatient.Rows.Add(iGrid)
+                RadGridViewPatient.Rows(iGrid).Cells("prenom").Value = patient.PatientPrenom
+                RadGridViewPatient.Rows(iGrid).Cells("nom").Value = patient.PatientNom
+                RadGridViewPatient.Rows(iGrid).Cells("id").Value = patient.PatientId
+            Next
+        End Using
 
         If RadGridViewPatient.Rows.Count > 0 Then
             Me.RadGridViewPatient.CurrentRow = RadGridViewPatient.Rows(0)
@@ -330,19 +346,21 @@ Public Class FrmSousEpisodeReponseAttribution
                 WebBrowser.WebBrowserShortcutsEnabled = False
                 WebBrowser.DocumentText = NettoyerHtmlMail(If(message.HtmlBody, message.TextBody))
 
-                For Each attachment In lstAttachment.Skip(1)
-                    Dim newRow As GridViewRowInfo = RadAttachmentGridView.Rows.NewRow()
-                    With newRow
-                        .Cells("id").Value = attachment.Id
-                        .Cells("filename").Value = attachment.Filename
-                        .Cells("localName").Value = attachment.GetLocalName()
-                    End With
-                    RadAttachmentGridView.Rows.Add(newRow)
-                Next
+                Using New RemplissageGrille(RadAttachmentGridView)
+                    For Each attachment In lstAttachment.Skip(1)
+                        Dim newRow As GridViewRowInfo = RadAttachmentGridView.Rows.NewRow()
+                        With newRow
+                            .Cells("id").Value = attachment.Id
+                            .Cells("filename").Value = attachment.Filename
+                            .Cells("localName").Value = attachment.GetLocalName()
+                        End With
+                        RadAttachmentGridView.Rows.Add(newRow)
+                    Next
+                End Using
                 RadButtonDelete.Enabled = True
                 RadButtonOpen.Enabled = True
             Catch err As Exception
-                MsgBox(err.Message() & vbCrLf & "Votre fichier est téléchargé et disponible dans le répertoire suivant : " & vbCrLf & pathDownload)
+                MsgBox(err.Message() & vbCrLf & "Votre fichier est téléchargé et disponible dans le répertoire suivant : " & vbCrLf & path)
             End Try
         Catch Err As Exception
             MsgBox(Err.Message())

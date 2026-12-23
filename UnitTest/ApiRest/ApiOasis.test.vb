@@ -132,6 +132,39 @@ Imports Oasis_Common
         StringAssert.Contains(serveur.CorpsRequete, """UtilisateurId"":7")
     End Sub
 
+    <TestMethod()> Public Sub LEnregistrementDUnComptePasseParLeServeur()
+        serveur.CorpsReponse = FauxServeur.Json(New UtilisateurResponse With {.UtilisateurId = 31})
+        Dim fiche As New Utilisateur With {
+            .UtilisateurId = 0, .UtilisateurLogin = "nouveau", .UtilisateurAdmin = True, .Password = "empreinte-locale",
+            .UtilisateurClePrivee = "0xsecret"}
+        Dim requete = UtilisateurRequest.DepuisFiche(fiche)
+        requete.MotDePasseInitial = "Initial1@"
+
+        Assert.AreEqual(31, api.enregistrerUtilisateurRest(Identifiants, requete))
+
+        Assert.AreEqual("https://tests.invalid/api/utilisateur", serveur.Requete.RequestUri.ToString())
+        StringAssert.Contains(serveur.CorpsRequete, """Login"":""nouveau""")
+        StringAssert.Contains(serveur.CorpsRequete, """Admin"":true")
+        StringAssert.Contains(serveur.CorpsRequete, """MotDePasseInitial"":""Initial1@""")
+        Assert.IsFalse(serveur.CorpsRequete.Contains("empreinte-locale"))
+        Assert.IsFalse(serveur.CorpsRequete.Contains("0xsecret"))
+    End Sub
+
+    <TestMethod()> Public Sub UnRefusDEnregistrementRemonteSonMotif()
+        serveur.Statut = HttpStatusCode.Forbidden
+        serveur.Motif = "Droits insuffisants"
+        Dim erreur = Assert.ThrowsException(Of Exception)(Sub() api.enregistrerUtilisateurRest(Identifiants, New UtilisateurRequest))
+        Assert.AreEqual("Droits insuffisants", erreur.Message)
+    End Sub
+
+    <TestMethod()> Public Sub LaDesactivationDUnComptePasseParLeServeur()
+        api.changerEtatUtilisateurRest(Identifiants, New EtatUtilisateurRequest With {.UtilisateurId = 7, .Actif = False})
+
+        Assert.AreEqual("https://tests.invalid/api/utilisateur/etat", serveur.Requete.RequestUri.ToString())
+        StringAssert.Contains(serveur.CorpsRequete, """UtilisateurId"":7")
+        StringAssert.Contains(serveur.CorpsRequete, """Actif"":false")
+    End Sub
+
     <TestMethod()> Public Sub LeTelechargementRendLesOctetsTelsQuels()
         serveur.CorpsReponse = New ByteArrayContent(New Byte() {0, 255, 10, 13})
 

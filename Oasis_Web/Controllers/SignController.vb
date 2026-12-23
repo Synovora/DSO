@@ -10,9 +10,6 @@ Namespace Controllers
             Dim patientDao As New PatientDao
             Dim utilisateurDao As New UserDao
             Dim ordonnanceDetailDao As New OrdonnanceDetailDao
-            Dim traitementDao As New TraitementDao
-
-            ViewBag.traitementDao = traitementDao
 
             Try
                 ' Entrée anonyme : Base64Url lève FormatException, le Catch global
@@ -26,11 +23,10 @@ Namespace Controllers
                 End If
 
                 ' Vérification cryptographique : on retrouve l'adresse du signataire à
-                ' partir de la charge signée et on la compare à celle enregistrée lors
-                ' de la validation. Retrouver la ligne en base ne prouve rien par
-                ' lui-même : n'importe quelle ligne portant cette signature s'affichait
-                ' auparavant comme authentique, quel qu'en soit le contenu.
-                Dim resultat = VerificationSignature.Verifier(ordonnance)
+                ' partir de la charge signée, et ce doit être une clé que le serveur a
+                ' enregistrée pour ce prescripteur. Rien de ce que porte la ligne ne
+                ' fait foi par lui-même : un poste peut l'écrire.
+                Dim resultat = VerificationSignature.Verifier(ordonnance, AddressOf utilisateurDao.AdressesSignature)
                 If resultat = VerificationSignature.ResultatVerification.Invalide Then
                     Return View("~/Views/Sign/Invalide.vbhtml")
                 End If
@@ -48,13 +44,10 @@ Namespace Controllers
                 Else
                     ordonnanceDetails = ordonnanceDetailDao.GetOrdonnanceLigneByOrdonnanceId(ordonnance.Id)
                 End If
+                ' La vue ne montre que ces lignes. Elle prenait le nom du médicament dans
+                ' oa_traitement, modifiable après coup : la page pouvait annoncer comme
+                ' vérifié un médicament qui n'avait pas été signé.
                 ViewBag.OrdonnanceDetail = ordonnanceDetails
-
-                Dim traitements As New List(Of Traitement)
-                For Each detail In ordonnanceDetails
-                    traitements.Add(traitementDao.GetTraitementById(detail.TraitementId))
-                Next
-                ViewBag.Traitements = traitements
 
                 Dim patient = patientDao.GetPatient(ordonnanceAffichee.PatientId)
                 If patient Is Nothing Then

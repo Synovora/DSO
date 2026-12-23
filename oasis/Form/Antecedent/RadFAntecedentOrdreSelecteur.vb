@@ -171,67 +171,69 @@ Public Class RadFAntecedentOrdreSelecteur
         Dim ordreAffichage As Integer = 0
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            'Recherche si le contexte médical a été modifié
-            AfficheDateModification = ""
-            If antecedentDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
-                dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_modification")
-                AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
-            Else
-                If antecedentDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
-                    dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_creation")
+        Using New RemplissageGrille(RadAntecedentDataGridView)
+            For i = 0 To rowCount Step 1
+                'Recherche si le contexte médical a été modifié
+                AfficheDateModification = ""
+                If antecedentDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
+                    dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_modification")
                     AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
-                End If
-            End If
-
-            'Sélection des antécédents du même groupe (pour les niveau 2 et 3)
-            Select Case NiveauAntecedentAOrdonner
-                Case 2
-                    If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") IsNot DBNull.Value Then
-                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") <> AntecedentIdPere Then
-                            Continue For
-                        End If
+                Else
+                    If antecedentDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
+                        dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_creation")
+                        AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
                     End If
-                Case 3
-                    If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") IsNot DBNull.Value Then
-                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") <> AntecedentIdPere Then
-                            Continue For
-                        End If
-                    End If
-            End Select
-
-            'Ne pas afficher l'antécédent à réordonner
-            If Traitement = EnumTraitement.AOrdonner Then
-                If AntecedentIdaOrdonner = antecedentDataTable.Rows(i)("oa_antecedent_id") Then
-                    Continue For
                 End If
-            End If
 
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            ordreAffichage += 20
-            RadAntecedentDataGridView.Rows.Add(iGrid)
+                'Sélection des antécédents du même groupe (pour les niveau 2 et 3)
+                Select Case NiveauAntecedentAOrdonner
+                    Case 2
+                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") IsNot DBNull.Value Then
+                            If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") <> AntecedentIdPere Then
+                                Continue For
+                            End If
+                        End If
+                    Case 3
+                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") IsNot DBNull.Value Then
+                            If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") <> AntecedentIdPere Then
+                                Continue For
+                            End If
+                        End If
+                End Select
 
-            'Alimentation du DataGridView
-            If antecedentDataTable.Rows(i)("oa_antecedent_description") Is DBNull.Value Or antecedentDataTable.Rows(i)("oa_antecedent_description") = "" Then
-                'Récupération du libellé de la DRC/ORC
-                Dim Drc As Drc = New Drc(antecedentDataTable.Rows(i)("oa_antecedent_drc_id"))
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = Drc.DrcLibelle + AfficheDateModification + " "
+                'Ne pas afficher l'antécédent à réordonner
+                If Traitement = EnumTraitement.AOrdonner Then
+                    If AntecedentIdaOrdonner = antecedentDataTable.Rows(i)("oa_antecedent_id") Then
+                        Continue For
+                    End If
+                End If
 
-            Else
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = antecedentDataTable.Rows(i)("oa_antecedent_description") + AfficheDateModification + " "
-            End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                ordreAffichage += 20
+                RadAntecedentDataGridView.Rows.Add(iGrid)
 
-            'Alimentation ordre affichage
-            If antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
-            Else
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = 0
-            End If
-            RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = ordreAffichage.ToString("0000")
+                'Alimentation du DataGridView
+                If antecedentDataTable.Rows(i)("oa_antecedent_description") Is DBNull.Value Or antecedentDataTable.Rows(i)("oa_antecedent_description") = "" Then
+                    'Récupération du libellé de la DRC/ORC
+                    Dim Drc As Drc = New Drc(antecedentDataTable.Rows(i)("oa_antecedent_drc_id"))
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = Drc.DrcLibelle + AfficheDateModification + " "
 
-            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId").Value = antecedentDataTable.Rows(i)("oa_antecedent_id")
-        Next
+                Else
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = antecedentDataTable.Rows(i)("oa_antecedent_description") + AfficheDateModification + " "
+                End If
+
+                'Alimentation ordre affichage
+                If antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
+                Else
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = 0
+                End If
+                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = ordreAffichage.ToString("0000")
+
+                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId").Value = antecedentDataTable.Rows(i)("oa_antecedent_id")
+            Next
+        End Using
 
         'Récupération du nombre de lignes stockées dans la Grid
         iGridMax = iGrid
@@ -246,124 +248,86 @@ Public Class RadFAntecedentOrdreSelecteur
         antecedentDataAdapter.Dispose()
     End Sub
 
-    'Mise à jour de l'ordre des antécédents en réorganisant l'ordre sur un pas de 20
-    Private Function AntecedentReorganisationOrdre(niveau As Integer) As Boolean
-        'Déclaration des données de connexion
-        Dim antecedentDataAdapter As SqlDataAdapter = New SqlDataAdapter()
-        Dim antecedentDataTable As DataTable = New DataTable()
-        Dim SQLString As String
+    'Mise à jour de l'ordre des antécédents en réorganisant l'ordre sur un pas de 20 ; les
+    'antécédents fils prennent l'ordre de leur père
+    Private Sub AntecedentReorganisationOrdre(niveau As Integer)
+        Const Selection As String =
+            "SELECT * FROM oasis.oa_antecedent WHERE oa_antecedent_type = 'A' AND oa_antecedent_statut_affichage = 'P'" &
+            " AND (oa_antecedent_inactif = '0' OR oa_antecedent_inactif IS NULL) AND oa_antecedent_patient_id = @patientId"
 
+        Dim filtre As String
+        Dim filtreFils As String = ""
+        Dim colonnePere As String = ""
         Select Case niveau
             Case 1
-                SQLString = "select * from oasis.oa_antecedent where oa_antecedent_type = 'A' and oa_antecedent_statut_affichage = 'P' and (oa_antecedent_inactif = '0' or oa_antecedent_inactif is Null) and oa_antecedent_patient_id = " + SelectedPatient.patientId.ToString + " and oa_antecedent_niveau = 1 order by oa_antecedent_ordre_affichage1;"
+                filtre = " AND oa_antecedent_niveau = 1 ORDER BY oa_antecedent_ordre_affichage1"
+                filtreFils = " AND (oa_antecedent_niveau = 2 OR oa_antecedent_niveau = 3)"
+                colonnePere = "oa_antecedent_id_niveau1"
             Case 2
-                SQLString = "select * from oasis.oa_antecedent where oa_antecedent_type = 'A' and oa_antecedent_statut_affichage = 'P' and (oa_antecedent_inactif = '0' or oa_antecedent_inactif is Null) and oa_antecedent_patient_id = " + SelectedPatient.patientId.ToString + " and oa_antecedent_id_niveau1 = " + AntecedentIdPere.ToString + " and oa_antecedent_niveau = 2 order by oa_antecedent_ordre_affichage2;"
+                filtre = " AND oa_antecedent_id_niveau1 = @pereId AND oa_antecedent_niveau = 2 ORDER BY oa_antecedent_ordre_affichage2"
+                filtreFils = " AND oa_antecedent_niveau = 3"
+                colonnePere = "oa_antecedent_id_niveau2"
             Case 3
-                SQLString = "select * from oasis.oa_antecedent where oa_antecedent_type = 'A' and oa_antecedent_statut_affichage = 'P' and (oa_antecedent_inactif = '0' or oa_antecedent_inactif is Null) and oa_antecedent_patient_id = " + SelectedPatient.patientId.ToString + " and oa_antecedent_id_niveau2 = " + AntecedentIdPere.ToString + " and oa_antecedent_niveau = 3 order by oa_antecedent_ordre_affichage3;"
+                filtre = " AND oa_antecedent_id_niveau2 = @pereId AND oa_antecedent_niveau = 3 ORDER BY oa_antecedent_ordre_affichage3"
             Case Else
-                Return False
+                Return
         End Select
 
-        'Lecture des données en base
-        antecedentDataAdapter.SelectCommand = New SqlCommand(SQLString, conxn)
-        antecedentDataAdapter.Fill(antecedentDataTable)
-        conxn.Open()
+        'Les antécédents du niveau et tous leurs fils, en une seule lecture
+        Dim lus As New DataSet()
+        Using con As New SqlConnection(GetConnectionString())
+            Dim sql As String = Selection & filtre & ";"
+            If filtreFils <> "" Then sql &= Selection & filtreFils & ";"
+            Using da As New SqlDataAdapter(New SqlCommand(sql, con))
+                da.SelectCommand.Parameters.AddWithValue("@patientId", SelectedPatient.PatientId)
+                da.SelectCommand.Parameters.AddWithValue("@pereId", AntecedentIdPere)
+                da.Fill(lus)
+            End Using
+        End Using
 
-        'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
-        Dim i As Integer
-        Dim rowCount As Integer = antecedentDataTable.Rows.Count - 1
+        Dim ordres As New List(Of KeyValuePair(Of Integer, Integer))
         Dim ordreAffichage As Integer = 0
-
-        'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            'Ajout d'une ligne au DataGridView
+        For Each antecedent As DataRow In lus.Tables(0).Rows
             ordreAffichage += 20
-            Dim AntecedentId As Integer = CInt(antecedentDataTable.Rows(i)("oa_antecedent_id"))
-            UpdateAntecedent(AntecedentId, ordreAffichage)
-            AffectationOrdreAntecedenetsLies(AntecedentId, niveau, ordreAffichage)
+            Dim antecedentId As Integer = CInt(antecedent("oa_antecedent_id"))
+            ordres.Add(New KeyValuePair(Of Integer, Integer)(antecedentId, ordreAffichage))
+            If filtreFils = "" Then Continue For
+            For Each fils As DataRow In lus.Tables(1).Rows
+                If CInt(Coalesce(fils(colonnePere), 0)) = antecedentId Then
+                    ordres.Add(New KeyValuePair(Of Integer, Integer)(CInt(fils("oa_antecedent_id")), ordreAffichage))
+                End If
+            Next
         Next
+        UpdateAntecedents(ordres)
+    End Sub
 
-        conxn.Close()
-
-        Return CodeRetour
-    End Function
-
-
-    'Affectation aux antécédents fils, de l'ordre d'affichage attribué à l'antécédent père
-    Private Function AffectationOrdreAntecedenetsLies(antecedentIdRef As Integer, niveau As Integer, OrdreAffichageRef As Integer) As Boolean
-        'Déclaration des données de connexion
-        Dim conxn3 As New SqlConnection(getConnectionString())
-        Dim antecedentDataAdapter As SqlDataAdapter = New SqlDataAdapter()
-        Dim antecedentDataTable As DataTable = New DataTable()
-        Dim SQLString As String
-
-        Select Case niveau
-            Case 1
-                SQLString = "select * from oasis.oa_antecedent where oa_antecedent_type = 'A' and oa_antecedent_statut_affichage = 'P' and (oa_antecedent_inactif = '0' or oa_antecedent_inactif is Null) and oa_antecedent_patient_id = " + SelectedPatient.patientId.ToString + " and (oa_antecedent_niveau = 2 or oa_antecedent_niveau = 3) and oa_antecedent_id_niveau1 = " + antecedentIdRef.ToString + ";"
-            Case 2
-                SQLString = "select * from oasis.oa_antecedent where oa_antecedent_type = 'A' and oa_antecedent_statut_affichage = 'P' and (oa_antecedent_inactif = '0' or oa_antecedent_inactif is Null) and oa_antecedent_patient_id = " + SelectedPatient.patientId.ToString + " and oa_antecedent_niveau = 3 and oa_antecedent_id_niveau2 = " + antecedentIdRef.ToString + ";"
-            Case Else
-                Return False
-        End Select
-
-        'Lecture des données en base
-        antecedentDataAdapter.SelectCommand = New SqlCommand(SQLString, conxn)
-        antecedentDataAdapter.Fill(antecedentDataTable)
-        conxn3.Open()
-
-        'Déclaration des variables pour réaliser le parcours du DataTable pour alimenter le DataGridView
-        Dim i As Integer
-        Dim rowCount As Integer = antecedentDataTable.Rows.Count - 1
-        'Parcours du DataTable pour mettre à jour l'ordre d'affichage
-        For i = 0 To rowCount Step 1
-            Dim AntecedentIdaTraiter As Integer = CInt(antecedentDataTable.Rows(i)("oa_antecedent_id"))
-            UpdateAntecedent(AntecedentIdaTraiter, OrdreAffichageRef)
-        Next
-
-        conxn3.Close()
-
-        Return CodeRetour
-    End Function
-
-    Private Function UpdateAntecedent(antecedentId As Integer, ordreAffichage As Integer) As Boolean
-        Dim conxn2 As New SqlConnection(getConnectionString())
-        Dim da As SqlDataAdapter = New SqlDataAdapter()
+    'Enregistre ces ordres d'affichage (antécédent -> ordre) en un seul envoi : tous ou aucun
+    Private Sub UpdateAntecedents(ordres As List(Of KeyValuePair(Of Integer, Integer)))
         CodeRetour = True
+        If NiveauAntecedentAOrdonner < 1 OrElse NiveauAntecedentAOrdonner > 3 OrElse ordres.Count = 0 Then Return
 
-        Dim dateModification As Date = Date.Now.Date
-        Dim SQLstring As String
-
-        Select Case NiveauAntecedentAOrdonner
-            Case 1
-                SQLstring = "update oasis.oa_antecedent set oa_antecedent_ordre_affichage1 = @ordreAffichage where oa_antecedent_id = @antecedentId"
-            Case 2
-                SQLstring = "update oasis.oa_antecedent set oa_antecedent_ordre_affichage2 = @ordreAffichage where oa_antecedent_id = @antecedentId"
-            Case 3
-                SQLstring = "update oasis.oa_antecedent set oa_antecedent_ordre_affichage3 = @ordreAffichage where oa_antecedent_id = @antecedentId"
-            Case Else
-                Return False
-        End Select
-
-        Dim cmd As New SqlCommand(SQLstring, conxn2)
-
-        With cmd.Parameters
-            .AddWithValue("@ordreAffichage", ordreAffichage.ToString)
-            .AddWithValue("@antecedentId", antecedentId.ToString)
-        End With
+        'Valeurs entières, donc sûres dans le texte de la requête
+        Dim sql As New System.Text.StringBuilder()
+        For Each ordre In ordres
+            sql.AppendLine("UPDATE oasis.oa_antecedent SET oa_antecedent_ordre_affichage" & NiveauAntecedentAOrdonner.ToString &
+                           " = " & ordre.Value.ToString & " WHERE oa_antecedent_id = " & ordre.Key.ToString & ";")
+        Next
 
         Try
-            conxn2.Open()
-            da.UpdateCommand = cmd
-            da.UpdateCommand.ExecuteNonQuery()
+            Using con As New SqlConnection(GetConnectionString())
+                con.Open()
+                Using transaction = con.BeginTransaction()
+                    Using cmd As New SqlCommand(sql.ToString(), con, transaction)
+                        cmd.ExecuteNonQuery()
+                    End Using
+                    transaction.Commit()
+                End Using
+            End Using
         Catch ex As Exception
             MessageBox.Show(ex.Message)
             CodeRetour = False
-        Finally
-            conxn2.Close()
         End Try
-
-        Return CodeRetour
-    End Function
+    End Sub
 
     Private Sub RadAntecedentDataGridView_CellClick(sender As Object, e As Telerik.WinControls.UI.GridViewCellEventArgs) Handles RadAntecedentDataGridView.CellClick
         RadBtnConfirmerApres.Show()
@@ -376,16 +340,15 @@ Public Class RadFAntecedentOrdreSelecteur
     End Sub
 
     'Mise à jour de l'ordre des antécédents en base de données à partir de la valeur attribuée dans la DataGrid
-    Private Function AntecedentModificationOrdre() As Boolean
-
+    Private Sub AntecedentModificationOrdre()
+        Dim ordres As New List(Of KeyValuePair(Of Integer, Integer))
         For i = 0 To iGridMax Step 1
             Dim ordreAffichage As Integer = RadAntecedentDataGridView.Rows(i).Cells("ordreAffichage").Value
             Dim AntecedentId As Integer = CInt(RadAntecedentDataGridView.Rows(i).Cells("antecedentId").Value)
-            UpdateAntecedent(AntecedentId, ordreAffichage)
+            ordres.Add(New KeyValuePair(Of Integer, Integer)(AntecedentId, ordreAffichage))
         Next
-
-        Return CodeRetour
-    End Function
+        UpdateAntecedents(ordres)
+    End Sub
 
     Private Sub RadBtnConfirmerApres_Click(sender As Object, e As EventArgs) Handles RadBtnConfirmerApres.Click
         Dim antecedentId As Integer
@@ -398,7 +361,7 @@ Public Class RadFAntecedentOrdreSelecteur
             iGridMax += 1
 
             AntecedentModificationOrdre()
-            AntecedentReorganisationOrdre(NiveauAntecedentAOrdonner)
+            If CodeRetour Then AntecedentReorganisationOrdre(NiveauAntecedentAOrdonner)
             If CodeRetour = True Then
                 Close()
             End If
@@ -416,7 +379,7 @@ Public Class RadFAntecedentOrdreSelecteur
             iGridMax += 1
 
             AntecedentModificationOrdre()
-            AntecedentReorganisationOrdre(NiveauAntecedentAOrdonner)
+            If CodeRetour Then AntecedentReorganisationOrdre(NiveauAntecedentAOrdonner)
             If CodeRetour = True Then
                 Close()
             End If

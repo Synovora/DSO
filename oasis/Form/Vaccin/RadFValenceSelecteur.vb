@@ -23,27 +23,31 @@ Public Class RadFValenceSelecteur
 
         ValencesVisible = cgvValenceDao.GetListFromPatient(Patient.PatientId)
         Dim iGrid As Integer = 0
-        For Each valence As CGVValence In ValencesVisible
-            RGVValenceVisible.Rows.Add(iGrid)
-            RGVValenceVisible.Rows(iGrid).Cells(0).Value = valence.Id
-            RGVValenceVisible.Rows(iGrid).Cells(1).Value = valence.Code
-            RGVValenceVisible.Rows(iGrid).Cells(2).Value = valence.Description
-            RGVValenceVisible.Rows(iGrid).Cells("order").Value = valence.Ordre
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(RGVValenceVisible)
+            For Each valence As CGVValence In ValencesVisible
+                RGVValenceVisible.Rows.Add(iGrid)
+                RGVValenceVisible.Rows(iGrid).Cells(0).Value = valence.Id
+                RGVValenceVisible.Rows(iGrid).Cells(1).Value = valence.Code
+                RGVValenceVisible.Rows(iGrid).Cells(2).Value = valence.Description
+                RGVValenceVisible.Rows(iGrid).Cells("order").Value = valence.Ordre
+                iGrid += 1
+            Next
+        End Using
 
         ValencesNotVisible = valenceDao.GetList()
         iGrid = 0
-        For Each valence As Valence In ValencesNotVisible
-            If ValencesVisible.FindIndex(Function(myObject) myObject.Valence = valence.Id) <> -1 Then
-                Continue For
-            End If
-            RGVValenceNotVisible.Rows.Add(iGrid)
-            RGVValenceNotVisible.Rows(iGrid).Cells(0).Value = valence.Id
-            RGVValenceNotVisible.Rows(iGrid).Cells(1).Value = valence.Code
-            RGVValenceNotVisible.Rows(iGrid).Cells(2).Value = valence.Description
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(RGVValenceNotVisible)
+            For Each valence As Valence In ValencesNotVisible
+                If ValencesVisible.FindIndex(Function(myObject) myObject.Valence = valence.Id) <> -1 Then
+                    Continue For
+                End If
+                RGVValenceNotVisible.Rows.Add(iGrid)
+                RGVValenceNotVisible.Rows(iGrid).Cells(0).Value = valence.Id
+                RGVValenceNotVisible.Rows(iGrid).Cells(1).Value = valence.Code
+                RGVValenceNotVisible.Rows(iGrid).Cells(2).Value = valence.Description
+                iGrid += 1
+            Next
+        End Using
     End Sub
 
     Private Sub Grid_ToolTipTextNeeded(ByVal sender As Object, ByVal e As Telerik.WinControls.ToolTipTextNeededEventArgs) Handles RGVValenceVisible.ToolTipTextNeeded, RGVValenceNotVisible.ToolTipTextNeeded

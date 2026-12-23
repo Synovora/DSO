@@ -31,53 +31,57 @@ Public Class RadFDrcStandardTypeActiviteListe
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DrcDataTable.Rows.Count - 1
+        'Toutes les DRC en une requête, au lieu d'une par ligne
+        Dim drcs = drcdao.GetDrcsByIds(IdsColonne(DrcDataTable, "drc_id"))
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            Dim drc As Drc = New Drc
-            DrcId = Coalesce(DrcDataTable.Rows(i)("drc_id"), 0)
-            If DrcId <> 0 Then
-                drcdao.GetDrc(drc, DrcId)
-            Else
-                Continue For
-            End If
-            iGrid += 1
-            RadGridViewDrcAsso.Rows.Add(iGrid)
-            RadGridViewDrcAsso.Rows(iGrid).Cells("id").Value = DrcDataTable.Rows(i)("id")
-            RadGridViewDrcAsso.Rows(iGrid).Cells("drcId").Value = DrcDataTable.Rows(i)("drc_id")
-            RadGridViewDrcAsso.Rows(iGrid).Cells("denomination").Value = drc.DrcLibelle
-            RadGridViewDrcAsso.Rows(iGrid).Cells("categorieOasis").Value = drcdao.GetItemCategorieOasisByCode(DrcDataTable.Rows(i)("categorie_oasis"))
+        Using New RemplissageGrille(RadGridViewDrcAsso)
+            For i = 0 To rowCount Step 1
+                Dim drc As Drc = Nothing
+                DrcId = Coalesce(DrcDataTable.Rows(i)("drc_id"), 0)
+                If DrcId <> 0 Then
+                    If Not drcs.TryGetValue(DrcId, drc) Then drc = New Drc
+                Else
+                    Continue For
+                End If
+                iGrid += 1
+                RadGridViewDrcAsso.Rows.Add(iGrid)
+                RadGridViewDrcAsso.Rows(iGrid).Cells("id").Value = DrcDataTable.Rows(i)("id")
+                RadGridViewDrcAsso.Rows(iGrid).Cells("drcId").Value = DrcDataTable.Rows(i)("drc_id")
+                RadGridViewDrcAsso.Rows(iGrid).Cells("denomination").Value = drc.DrcLibelle
+                RadGridViewDrcAsso.Rows(iGrid).Cells("categorieOasis").Value = drcdao.GetItemCategorieOasisByCode(DrcDataTable.Rows(i)("categorie_oasis"))
 
-            Dim ageMin, ageMax As Integer
-            ageMin = Coalesce(DrcDataTable.Rows(i)("age_min"), 0)
-            ageMax = Coalesce(DrcDataTable.Rows(i)("age_max"), 0)
-            Select Case TypeActivite
-                Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE
-                    If ageMin = 0 Then
+                Dim ageMin, ageMax As Integer
+                ageMin = Coalesce(DrcDataTable.Rows(i)("age_min"), 0)
+                ageMax = Coalesce(DrcDataTable.Rows(i)("age_max"), 0)
+                Select Case TypeActivite
+                    Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE
+                        If ageMin = 0 Then
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ""
+                        Else
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ageMin.ToString & " mois"
+                        End If
+                        If ageMax = 0 Then
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ""
+                        Else
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ageMax.ToString & " mois"
+                        End If
+                    Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_SCOLAIRE
+                        If ageMin = 0 Then
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ""
+                        Else
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ageMin.ToString & " ans"
+                        End If
+                        If ageMax = 0 Then
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ""
+                        Else
+                            RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ageMax.ToString & " ans"
+                        End If
+                    Case Else
                         RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ""
-                    Else
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ageMin.ToString & " mois"
-                    End If
-                    If ageMax = 0 Then
                         RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ""
-                    Else
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ageMax.ToString & " mois"
-                    End If
-                Case Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_SCOLAIRE
-                    If ageMin = 0 Then
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ""
-                    Else
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ageMin.ToString & " ans"
-                    End If
-                    If ageMax = 0 Then
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ""
-                    Else
-                        RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ageMax.ToString & " ans"
-                    End If
-                Case Else
-                    RadGridViewDrcAsso.Rows(iGrid).Cells("applicationDe").Value = ""
-                    RadGridViewDrcAsso.Rows(iGrid).Cells("applicationA").Value = ""
-            End Select
-        Next
+                End Select
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewDrcAsso.Rows.Count > 0 Then

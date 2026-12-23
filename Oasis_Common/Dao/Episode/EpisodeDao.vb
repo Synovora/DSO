@@ -449,6 +449,8 @@ Public Class EpisodeDao
 
     Public Function GetAllEpisodeEnCours() As DataTable
         Dim SQLString As String
+        'Colonnes nommées dans TACHE : le compte client n'a pas le droit de lire oa_password et
+        'cle_privee, et un SELECT * sur oa_utilisateur fait donc échouer toute la requête.
         SQLString = "SELECT E.episode_id, E.patient_id, E.[type], type_activite, type_profil, commentaire, user_creation, date_creation," &
                     " U.oa_utilisateur_prenom, U.oa_utilisateur_nom, P.oa_patient_site_id, P.oa_patient_nom," &
                     " P.oa_patient_prenom, P.oa_patient_date_naissance, TACHE.nature, TACHE.destinataire_fonction_id, TACHE.etat, TACHE.oa_r_fonction_designation," &
@@ -456,7 +458,7 @@ Public Class EpisodeDao
                     " FROM oasis.oa_episode E" &
                     " LEFT JOIN oasis.oa_patient P ON P.oa_patient_id = E.patient_id" &
                     " LEFT JOIN oasis.oa_utilisateur U ON U.oa_utilisateur_id = user_creation" &
-                    " OUTER APPLY (Select TOP (1) * FROM oasis.oasis.oa_tache" &
+                    " OUTER APPLY (Select TOP (1) nature, destinataire_fonction_id, etat, oa_r_fonction_designation, oa_utilisateur_prenom, oa_utilisateur_nom, oa_r_fonction_type, emetteur_commentaire, priorite FROM oasis.oasis.oa_tache" &
                         " LEFT JOIN oasis.oasis.oa_r_fonction ON destinataire_fonction_id = oa_r_fonction_id" &
                         " LEFT JOIN oasis.oasis.oa_utilisateur ON oa_utilisateur_id = traite_user_id" &
                         " WHERE episode_Id = E.episode_id" &
@@ -498,7 +500,7 @@ Public Class EpisodeDao
                     " LEFT JOIN oasis.oa_patient P ON P.oa_patient_id = E.patient_id" &
                     " LEFT JOIN oasis.oa_utilisateur U ON U.oa_utilisateur_id = user_creation" &
                     " LEFT JOIN oasis.oa_site S ON S.oa_site_id = P.oa_patient_site_id" &
-                    " OUTER APPLY (Select TOP (1) * FROM oasis.oasis.oa_tache" &
+                    " OUTER APPLY (Select TOP (1) nature, destinataire_fonction_id, etat, oa_r_fonction_designation, oa_utilisateur_prenom, oa_utilisateur_nom, oa_r_fonction_type, emetteur_commentaire, priorite FROM oasis.oasis.oa_tache" &
                         " LEFT JOIN oasis.oasis.oa_r_fonction ON destinataire_fonction_id = oa_r_fonction_id" &
                         " LEFT JOIN oasis.oasis.oa_utilisateur ON oa_utilisateur_id = traite_user_id" &
                         " WHERE episode_Id = E.episode_id" &
@@ -534,6 +536,8 @@ Public Class EpisodeDao
 
     Public Function GetAllEpisodeEnAttenteValidation() As DataTable
         Dim SQLString As String
+        'Résultats comptés par leur sous-épisode, comme dans l'écran de l'épisode : la colonne
+        'episode_id de oa_sous_episode_reponse peut être vide, et le résultat disparaîtrait de la liste.
         SQLString = "SELECT E.episode_id, E.patient_id, E.[type], type_activite, date_creation," &
                     " P.oa_patient_site_id, S.oa_site_description, P.oa_patient_nom, P.oa_patient_prenom, P.oa_patient_date_naissance," &
                     " ORDO.oa_ordonnance_id, SSP.TotalSSP, SER.totalSER" &
@@ -548,9 +552,11 @@ Public Class EpisodeDao
                         " WHERE SP.episode_id = E.episode_id" &
                         " AND is_inactif = 'False'" &
                         " AND horodate_validate is NULL) AS SSP(TotalSSP)" &
-                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode_reponse SER" &
-                        " WHERE SER.episode_id = E.episode_id" &
-                        " AND (validate_state = '!' Or validate_state = 'm')) AS SER(totalSER)" &
+                    " OUTER APPLY (Select COUNT(*) FROM oasis.oasis.oa_sous_episode_reponse REP" &
+                        " JOIN oasis.oasis.oa_sous_episode SPR ON SPR.id = REP.id_sous_episode" &
+                        " WHERE SPR.episode_id = E.episode_id" &
+                        " AND SPR.is_inactif = 'False'" &
+                        " AND (REP.validate_state = '!' Or REP.validate_state = 'm')) AS SER(totalSER)" &
                     " WHERE SER.totalSER > 0 OR (E.etat = '" & Episode.EnumEtatEpisode.EN_COURS.ToString & "' OR E.etat = '" & Episode.EnumEtatEpisode.CLOTURE.ToString & "')" &
                     " AND (E.[type] = '" & Episode.EnumTypeEpisode.CONSULTATION.ToString & "' OR E.[type] = '" & Episode.EnumTypeEpisode.VIRTUEL.ToString & "')" &
                     " AND (inactif = 'False' OR inactif is Null)" &

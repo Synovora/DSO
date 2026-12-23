@@ -13,8 +13,6 @@ Public Class FrmSousEpisode
 
     Dim sousEpisodeDao As SousEpisodeDao = New SousEpisodeDao
     Dim sousEpisodeTypeDao As SousEpisodeTypeDao = New SousEpisodeTypeDao
-    Dim sousEpisodeSousTypeDao As SousEpisodeSousTypeDao = New SousEpisodeSousTypeDao
-    Dim sousEpisodeSousSousTypeDao As SousEpisodeSousSousTypeDao = New SousEpisodeSousSousTypeDao
     Dim sousEpisodeReponseDao As SousEpisodeReponseDao = New SousEpisodeReponseDao
     Dim parcoursDao As ParcoursDao = New ParcoursDao
 
@@ -26,8 +24,8 @@ Public Class FrmSousEpisode
     Dim isFusionTodo As Boolean
 
     Dim lstSousEpisodeType As List(Of SousEpisodeType)
-    Dim lstSousEpisodeSousType As List(Of SousEpisodeSousType)
-    Dim lstSousEpisodeSousSousType As List(Of SousEpisodeSousSousType)
+    Dim lstSousEpisodeSousType As IReadOnlyList(Of SousEpisodeSousType)
+    Dim lstSousEpisodeSousSousType As IReadOnlyList(Of SousEpisodeSousSousType)
     Dim lstIntervenant As List(Of IntervenantParcours)
 
     ''' <summary>
@@ -270,20 +268,24 @@ Public Class FrmSousEpisode
         '  -- somme nous en mode creation (sinon mode update)
         isCreation = If(sousEpisode.Id = 0, True, False)
         ' -- le patient est il en ALD
-        Dim aldDO = New AldDao()
-        isPatientALD = aldDO.IsPatientALD(patient.PatientId)
+        Dim patientId As Long = patient.PatientId
+        Dim sousEpisodeId As Long = sousEpisode.Id
+        Dim lectureALD = LectureParallele.Demarrer(Function() New AldDao().IsPatientALD(patientId))
+        Dim lectureIntervenants = LectureParallele.Demarrer(Function() New ParcoursDao().GetListOfIntervenantNonOasisByPatient(patientId))
+        Dim lectureTypes = LectureParallele.Demarrer(Function() New SousEpisodeTypeDao().getLstSousEpisodeType())
 
-        ' -- init des details du bean SousEpisode
+        ' -- init des details du bean SousEpisode, lus ici pendant que les autres lectures avancent
         If Not isCreation Then
-            Dim sousEpisodeDetailSousTypeDao As SousEpisodeDetailSousTypeDao = New SousEpisodeDetailSousTypeDao
-            sousEpisode.lstDetail = sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousType(sousEpisode.Id)
+            sousEpisode.lstDetail = New SousEpisodeDetailSousTypeDao().getLstSousEpisodeDetailSousType(sousEpisodeId)
         End If
+        LectureParallele.Attendre(lectureALD, lectureIntervenants, lectureTypes)
+        isPatientALD = LectureParallele.Prendre(lectureALD, Function() New AldDao().IsPatientALD(patientId))
 
         ' -- listes de references
-        lstIntervenant = parcoursDao.GetListOfIntervenantNonOasisByPatient(patient.PatientId)
-        lstSousEpisodeType = sousEpisodeTypeDao.getLstSousEpisodeType()
-        lstSousEpisodeSousType = sousEpisodeSousTypeDao.getLstSousEpisodeSousType()
-        lstSousEpisodeSousSousType = sousEpisodeSousSousTypeDao.getLstSousEpisodeSousSousType()
+        lstIntervenant = LectureParallele.Prendre(lectureIntervenants, Function() parcoursDao.GetListOfIntervenantNonOasisByPatient(patientId))
+        lstSousEpisodeType = LectureParallele.Prendre(lectureTypes, Function() sousEpisodeTypeDao.getLstSousEpisodeType())
+        lstSousEpisodeSousType = CacheSousEpisode.SousTypes()
+        lstSousEpisodeSousSousType = CacheSousEpisode.SousSousTypes()
 
         With sousEpisode
 
@@ -400,34 +402,36 @@ Public Class FrmSousEpisode
             End If
             RadReponseGrid.Rows.Clear()
 
-            For Each row In data.Rows
-                RadReponseGrid.Rows.Add(numRowGrid)
-                '------------------- Alimentation du DataGridView
-                With RadReponseGrid.Rows(numRowGrid)
-                    .Cells("Id").Value = row("id")
-                    If .Cells("Id").Value = exId Then index = numRowGrid   ' position exact
-                    If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
-                    .Cells("IdSousEpisode").Value = row("id_sous_episode")
-                    .Cells("HorodateCreation").Value = row("horodate_creation")
-                    .Cells("CreateUser").Value = row("user_create")
-                    .Cells("commentaire").Value = row("commentaire")
-                    .Cells("NomFichier").Value = row("nom_fichier")
-                    .Cells("NomFichier").Style.ForeColor = If(row("validate_state") = "v", Color.Green, If(row("validate_state") = "!", Color.Red, If(row("validate_state") = "m", Color.Orange, Color.Black)))
-                    '.Cells("Valider").Value = "Tests"
-                    .Cells("AskValider").ColumnInfo.IsVisible = If(userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString, True, False)
+            Using New RemplissageGrille(RadReponseGrid)
+                For Each row In data.Rows
+                    RadReponseGrid.Rows.Add(numRowGrid)
+                    '------------------- Alimentation du DataGridView
+                    With RadReponseGrid.Rows(numRowGrid)
+                        .Cells("Id").Value = row("id")
+                        If .Cells("Id").Value = exId Then index = numRowGrid   ' position exact
+                        If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
+                        .Cells("IdSousEpisode").Value = row("id_sous_episode")
+                        .Cells("HorodateCreation").Value = row("horodate_creation")
+                        .Cells("CreateUser").Value = row("user_create")
+                        .Cells("commentaire").Value = row("commentaire")
+                        .Cells("NomFichier").Value = row("nom_fichier")
+                        .Cells("NomFichier").Style.ForeColor = If(row("validate_state") = "v", Color.Green, If(row("validate_state") = "!", Color.Red, If(row("validate_state") = "m", Color.Orange, Color.Black)))
+                        '.Cells("Valider").Value = "Tests"
+                        .Cells("AskValider").ColumnInfo.IsVisible = If(userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString, True, False)
 
-                    'userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString
-                    ' -- on garnit le tag pour affichage tooltip
-                    '                    RadTacheToTreatGrid.Rows.Last.Tag = " << " & .Cells("type").Value & " >>" & vbCrLf &
-                    '                    If (Coalesce(row("is_ald"), False), " --> ALD" & vbCrLf, "") &
-                    '                                "Fichier : " & row("nom_fichier") & vbCrLf &
-                    '                    If (Coalesce(row("is_reponse"), False), " ... Réponse requise sous " & row("delai_since_validation") & " j à partir de la date de validation" & vbCrLf, "") &
-                    '                    If (Coalesce(row("is_reponse_recue"), False), " ... Dernière reçue le  " & row("horodate_last_recu"), " ... NON REÇUE ...") & vbCrLf &
-                    '                                " ------------------------------------------" & vbCrLf &
-                    '                    row("commentaire") & vbCrLfThenThenThen
-                End With
-                numRowGrid += 1
-            Next
+                        'userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString
+                        ' -- on garnit le tag pour affichage tooltip
+                        '                    RadTacheToTreatGrid.Rows.Last.Tag = " << " & .Cells("type").Value & " >>" & vbCrLf &
+                        '                    If (Coalesce(row("is_ald"), False), " --> ALD" & vbCrLf, "") &
+                        '                                "Fichier : " & row("nom_fichier") & vbCrLf &
+                        '                    If (Coalesce(row("is_reponse"), False), " ... Réponse requise sous " & row("delai_since_validation") & " j à partir de la date de validation" & vbCrLf, "") &
+                        '                    If (Coalesce(row("is_reponse_recue"), False), " ... Dernière reçue le  " & row("horodate_last_recu"), " ... NON REÇUE ...") & vbCrLf &
+                        '                                " ------------------------------------------" & vbCrLf &
+                        '                    row("commentaire") & vbCrLfThenThenThen
+                    End With
+                    numRowGrid += 1
+                Next
+            End Using
             ' -- positionnement a la ligne la plus proche de la precedente
             If data.Rows.Count > 0 Then
                 Me.RadReponseGrid.CurrentRow = RadReponseGrid.Rows(If(index >= 0, index, exPosit))
@@ -491,7 +495,7 @@ Public Class FrmSousEpisode
                     initControls()
                 End If
             End Using
-            refreshGrid()
+            'Pas de rechargement de la grille : l'écran se ferme juste après
         Catch err As Exception
             MsgBox(err.Message())
         Finally
@@ -558,11 +562,23 @@ Public Class FrmSousEpisode
         Dim traitementDao = New TraitementDao
 
         ' -- recherche de l'unite sanitaire et du site du patient
-        Dim uniteSanitaire = uniteSanitaireDao.getUniteSanitaireById(patient.PatientUniteSanitaireId)
-        Dim site = siteDao.getSiteById(patient.PatientSiteId)
-        Dim lstContexte = contexteDao.GetListOfContextebyPatient(patient.PatientId)
-        Dim lstAntecedent = antecedentDao.GetListOfAntecedentPatient(patient.PatientId)
-        Dim lstTraitement = traitementDao.GetListOfTraitementPatient(patient.PatientId)
+        ' -- (toutes les lectures du document ensemble)
+        Dim patientId As Long = patient.PatientId
+        Dim uniteSanitaireId As Long = patient.PatientUniteSanitaireId
+        Dim siteId As Long = patient.PatientSiteId
+        Dim sousEpisodeId As Long = sousEpisode.Id
+        Dim lectureUniteSanitaire = LectureParallele.Demarrer(Function() New UniteSanitaireDao().getUniteSanitaireById(uniteSanitaireId))
+        Dim lectureSite = LectureParallele.Demarrer(Function() New SiteDao().getSiteById(siteId))
+        Dim lectureContextes = LectureParallele.Demarrer(Function() New ContexteDao().GetListOfContextebyPatient(patientId))
+        Dim lectureAntecedents = LectureParallele.Demarrer(Function() New AntecedentDao().GetListOfAntecedentPatient(patientId))
+        Dim lectureTraitements = LectureParallele.Demarrer(Function() New TraitementDao().GetListOfTraitementPatient(patientId))
+        Dim lectureSousEpisode = LectureParallele.Demarrer(Function() New SousEpisodeDao().GetById(sousEpisodeId))
+        LectureParallele.Attendre(lectureUniteSanitaire, lectureSite, lectureContextes, lectureAntecedents, lectureTraitements, lectureSousEpisode)
+        Dim uniteSanitaire = LectureParallele.Prendre(lectureUniteSanitaire, Function() uniteSanitaireDao.getUniteSanitaireById(uniteSanitaireId))
+        Dim site = LectureParallele.Prendre(lectureSite, Function() siteDao.getSiteById(siteId))
+        Dim lstContexte = LectureParallele.Prendre(lectureContextes, Function() contexteDao.GetListOfContextebyPatient(patientId))
+        Dim lstAntecedent = LectureParallele.Prendre(lectureAntecedents, Function() antecedentDao.GetListOfAntecedentPatient(patientId))
+        Dim lstTraitement = LectureParallele.Prendre(lectureTraitements, Function() traitementDao.GetListOfTraitementPatient(patientId))
         Dim sousType As SousEpisodeSousType = TryCast(Me.DropDownSousType.SelectedItem.Value, SousEpisodeSousType)
         Dim intervenant As IntervenantParcours
         intervenant = If(DropDownDestinataire.SelectedIndex = -1,
@@ -570,7 +586,7 @@ Public Class FrmSousEpisode
                        TryCast(Me.DropDownDestinataire.SelectedItem.Value, IntervenantParcours))
 
         'update Sous-Episode
-        sousEpisode = sousEpisodeDao.GetById(sousEpisode.Id)
+        sousEpisode = LectureParallele.Prendre(lectureSousEpisode, Function() sousEpisodeDao.GetById(sousEpisodeId))
 
         With sousEF
             .USNom = uniteSanitaire.Oa_unite_sanitaire_description

@@ -19,6 +19,7 @@ Public Class RadFPatientRendezVousListe
     Dim tache As Tache
 
     Private Sub RadFPatientRendezVousListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Color.DarkBlue
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
@@ -44,67 +45,70 @@ Public Class RadFPatientRendezVousListe
 
         RadGridViewRDV.Rows.Clear()
 
-        RdvDataTable = tacheDao.GetRDVByPatient(SelectedPatient.patientId)
+        'Les deux lectures ensemble ; la seconde remplace une lecture par ligne
+        Dim patientId As Long = SelectedPatient.PatientId
+        Dim lectureRdv = LectureParallele.Demarrer(Function() New TacheDao().GetRDVByPatient(patientId))
+        Dim derniersRendezVous = tacheDao.GetDatesDerniersRendezVous(patientId)
+        LectureParallele.Attendre(lectureRdv)
+        RdvDataTable = LectureParallele.Prendre(lectureRdv, Function() tacheDao.GetRDVByPatient(patientId))
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = RdvDataTable.Rows.Count - 1
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewRDV.Rows.Add(iGrid)
-            RadGridViewRDV.Rows(iGrid).Cells("id").Value = RdvDataTable.Rows(i)("id")
-            RadGridViewRDV.Rows(iGrid).Cells("parcours_id").Value = RdvDataTable.Rows(i)("parcours_id")
-            parcoursId = Coalesce(RdvDataTable.Rows(i)("parcours_id"), 0)
-            specialiteId = Coalesce(RdvDataTable.Rows(i)("oa_ror_specialite_id"), 0)
-            If specialiteId <> 0 Then
-                RadGridViewRDV.Rows(iGrid).Cells("specialite").Value = Table_specialite.GetSpecialiteDescription(specialiteId)
-            Else
-                RadGridViewRDV.Rows(iGrid).Cells("specialite").Value = ""
-            End If
-            RadGridViewRDV.Rows(iGrid).Cells("ror_id").Value = RdvDataTable.Rows(i)("ror_id")
-            RadGridViewRDV.Rows(iGrid).Cells("oa_ror_nom").Value = RdvDataTable.Rows(i)("oa_ror_nom")
-            RadGridViewRDV.Rows(iGrid).Cells("oa_ror_structure_nom").Value = RdvDataTable.Rows(i)("oa_ror_structure_nom")
-            RadGridViewRDV.Rows(iGrid).Cells("nature").Value = tacheDao.GetItemNatureTacheByCode(RdvDataTable.Rows(i)("nature"))
+        Using New RemplissageGrille(RadGridViewRDV)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewRDV.Rows.Add(iGrid)
+                RadGridViewRDV.Rows(iGrid).Cells("id").Value = RdvDataTable.Rows(i)("id")
+                RadGridViewRDV.Rows(iGrid).Cells("parcours_id").Value = RdvDataTable.Rows(i)("parcours_id")
+                parcoursId = Coalesce(RdvDataTable.Rows(i)("parcours_id"), 0)
+                specialiteId = Coalesce(RdvDataTable.Rows(i)("oa_ror_specialite_id"), 0)
+                If specialiteId <> 0 Then
+                    RadGridViewRDV.Rows(iGrid).Cells("specialite").Value = Table_specialite.GetSpecialiteDescription(specialiteId)
+                Else
+                    RadGridViewRDV.Rows(iGrid).Cells("specialite").Value = ""
+                End If
+                RadGridViewRDV.Rows(iGrid).Cells("ror_id").Value = RdvDataTable.Rows(i)("ror_id")
+                RadGridViewRDV.Rows(iGrid).Cells("oa_ror_nom").Value = RdvDataTable.Rows(i)("oa_ror_nom")
+                RadGridViewRDV.Rows(iGrid).Cells("oa_ror_structure_nom").Value = RdvDataTable.Rows(i)("oa_ror_structure_nom")
+                RadGridViewRDV.Rows(iGrid).Cells("nature").Value = tacheDao.GetItemNatureTacheByCode(RdvDataTable.Rows(i)("nature"))
 
-            Select Case RdvDataTable.Rows(i)("etat")
-                Case Tache.EtatTache.EN_COURS.ToString
-                    RadGridViewRDV.Rows(iGrid).Cells("etat").Value = "En cours"
-                Case Tache.EtatTache.EN_ATTENTE.ToString
-                    RadGridViewRDV.Rows(iGrid).Cells("etat").Value = "En attente"
-            End Select
-            dateRendezVous = CDate(RdvDataTable.Rows(i)("date_rendez_vous"))
+                Select Case RdvDataTable.Rows(i)("etat")
+                    Case Tache.EtatTache.EN_COURS.ToString
+                        RadGridViewRDV.Rows(iGrid).Cells("etat").Value = "En cours"
+                    Case Tache.EtatTache.EN_ATTENTE.ToString
+                        RadGridViewRDV.Rows(iGrid).Cells("etat").Value = "En attente"
+                End Select
+                dateRendezVous = CDate(RdvDataTable.Rows(i)("date_rendez_vous"))
 
-            RadGridViewRDV.Rows(iGrid).Cells("traitePar").Value = RdvDataTable.Rows(i)("oa_utilisateur_prenom") & " " & RdvDataTable.Rows(i)("oa_utilisateur_nom")
+                RadGridViewRDV.Rows(iGrid).Cells("traitePar").Value = RdvDataTable.Rows(i)("oa_utilisateur_prenom") & " " & RdvDataTable.Rows(i)("oa_utilisateur_nom")
 
-            Select Case RdvDataTable.Rows(i)("nature")
-                Case Tache.EnumNatureTacheCode.RDV, Tache.EnumNatureTacheCode.RDV_SPECIALISTE
-                    RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("dd.MM.yyyy")
-                    RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = dateRendezVous.ToString("HH:mm")
-                Case Tache.EnumNatureTacheCode.RDV_DEMANDE
-                    TypeDemandeRdv = Coalesce(RdvDataTable.Rows(i)("type_demande_rendez_vous"), "")
-                    Select Case TypeDemandeRdv
-                        Case Tache.EnumDemandeRendezVous.ANNEE.ToString
-                            dateRendezVous = CDate(RdvDataTable.Rows(i)("date_rendez_vous"))
-                            RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("yyyy")
-                        Case Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString
-                            RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("MM.yyyy")
-                        Case Else
-                            RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = outils.FormatageDateAffichage(dateRendezVous)
-                    End Select
-                    RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = ""
-                Case Else
-                    RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = ""
-                    RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = ""
-            End Select
+                Select Case RdvDataTable.Rows(i)("nature")
+                    Case Tache.EnumNatureTacheCode.RDV, Tache.EnumNatureTacheCode.RDV_SPECIALISTE
+                        RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("dd.MM.yyyy")
+                        RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = dateRendezVous.ToString("HH:mm")
+                    Case Tache.EnumNatureTacheCode.RDV_DEMANDE
+                        TypeDemandeRdv = Coalesce(RdvDataTable.Rows(i)("type_demande_rendez_vous"), "")
+                        Select Case TypeDemandeRdv
+                            Case Tache.EnumDemandeRendezVous.ANNEE.ToString
+                                dateRendezVous = CDate(RdvDataTable.Rows(i)("date_rendez_vous"))
+                                RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("yyyy")
+                            Case Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString
+                                RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = dateRendezVous.ToString("MM.yyyy")
+                            Case Else
+                                RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = outils.FormatageDateAffichage(dateRendezVous)
+                        End Select
+                        RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = ""
+                    Case Else
+                        RadGridViewRDV.Rows(iGrid).Cells("dateRendezVous").Value = ""
+                        RadGridViewRDV.Rows(iGrid).Cells("heureRendezVous").Value = ""
+                End Select
 
-            RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = ""
-            If parcoursId <> 0 Then
-                tache = tacheDao.GetDernierRenezVousByPatientId(SelectedPatient.patientId, parcoursId)
-                lastRendezVous = tache.DateRendezVous
-                If lastRendezVous <> Nothing Then
+                RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = ""
+                If parcoursId <> 0 AndAlso derniersRendezVous.TryGetValue(parcoursId, lastRendezVous) Then
                     RadGridViewRDV.Rows(iGrid).Cells("dernierRendezVous").Value = lastRendezVous.ToString("dd.MM.yyyy")
                 End If
-            End If
-        Next
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewRDV.Rows.Count > 0 Then
@@ -206,7 +210,7 @@ Public Class RadFPatientRendezVousListe
 
                 Me.Enabled = True
             Else
-                Dim user As Utilisateur = UserDao.GetUserById(tache.TraiteUserId)
+                Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
                 MessageBox.Show("La demande de rendez-vous n'est pas modifiable, elle est attribuée à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
             End If
         End If
@@ -248,7 +252,7 @@ Public Class RadFPatientRendezVousListe
                 ChargementListeRendezvous()
                 Me.Enabled = True
             Else
-                Dim user As Utilisateur = userDao.GetUserById(tache.TraiteUserId)
+                Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
                 MessageBox.Show("Le rendez-vous n'est pas modifiable, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
             End If
         End If
@@ -311,7 +315,7 @@ Public Class RadFPatientRendezVousListe
                     End If
 
                 Else
-                    Dim user As Utilisateur = userDao.GetUserById(tache.TraiteUserId)
+                    Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
                     MessageBox.Show("Le rendez-vous n'est pas modifiable, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
                 End If
 
@@ -375,7 +379,7 @@ Public Class RadFPatientRendezVousListe
 
         Else
             Dim user As Utilisateur
-            user = UserDao.GetUserById(tache.TraiteUserId)
+            user = CacheUtilisateur.Lire(tache.TraiteUserId)
             MessageBox.Show("Le rendez-vous n'est pas disponible, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
         End If
     End Sub
@@ -409,7 +413,7 @@ Public Class RadFPatientRendezVousListe
 
         Else
             Dim user As Utilisateur
-            user = UserDao.GetUserById(tache.TraiteUserId)
+            user = CacheUtilisateur.Lire(tache.TraiteUserId)
             MessageBox.Show("La demande de rendez-vous n'est pas disponible, elle est attribuée à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
         End If
     End Sub

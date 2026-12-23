@@ -45,13 +45,15 @@ Public Class RadFPatientContreIndicationListe
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadCIATCPatientDataGridView.Rows.Add(iGrid)
-            RadCIATCPatientDataGridView.Rows(iGrid).Cells("code_atc").Value = dt.Rows(i)("code_atc")
-            RadCIATCPatientDataGridView.Rows(iGrid).Cells("denomination_atc").Value = dt.Rows(i)("denomination_atc")
-            RadCIATCPatientDataGridView.Rows(iGrid).Cells("contre_indication_id").Value = dt.Rows(i)("contre_indication_id")
-        Next
+        Using New RemplissageGrille(RadCIATCPatientDataGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadCIATCPatientDataGridView.Rows.Add(iGrid)
+                RadCIATCPatientDataGridView.Rows(iGrid).Cells("code_atc").Value = dt.Rows(i)("code_atc")
+                RadCIATCPatientDataGridView.Rows(iGrid).Cells("denomination_atc").Value = dt.Rows(i)("denomination_atc")
+                RadCIATCPatientDataGridView.Rows(iGrid).Cells("contre_indication_id").Value = dt.Rows(i)("contre_indication_id")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadCIATCPatientDataGridView.Rows.Count > 0 Then
@@ -67,21 +69,23 @@ Public Class RadFPatientContreIndicationListe
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadCISubstancePatientDataGridView.Rows.Add(iGrid)
-            RadCISubstancePatientDataGridView.Rows(iGrid).Cells("contre_indication_id").Value = dt.Rows(i)("contre_indication_id")
-            Dim substancePereId As Integer = Coalesce(dt.Rows(i)("substance_pere_id"), 0)
-            If substancePereId <> 0 Then
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_pere_id")
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Style.ForeColor = Color.DarkBlue
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance_pere")
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Style.ForeColor = Color.DarkBlue
-            Else
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_id")
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance")
-            End If
-        Next
+        Using New RemplissageGrille(RadCISubstancePatientDataGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadCISubstancePatientDataGridView.Rows.Add(iGrid)
+                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("contre_indication_id").Value = dt.Rows(i)("contre_indication_id")
+                Dim substancePereId As Integer = Coalesce(dt.Rows(i)("substance_pere_id"), 0)
+                If substancePereId <> 0 Then
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_pere_id")
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Style.ForeColor = Color.DarkBlue
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance_pere")
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Style.ForeColor = Color.DarkBlue
+                Else
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_id")
+                    RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance")
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadCISubstancePatientDataGridView.Rows.Count > 0 Then

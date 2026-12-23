@@ -115,10 +115,34 @@ Public Class OrdonnanceDetailDao
     End Function
 
     Public Function CreationOrdonnanceDetail(ordonnanceDetail As OrdonnanceDetail) As Integer
-        Dim da As SqlDataAdapter = New SqlDataAdapter()
-        Dim ordonnanceDetailId As Integer = 0
-        Dim con As SqlConnection = GetConnection()
-        Dim dateCreation As Date = Date.Now.Date
+        CreationOrdonnanceDetails({ordonnanceDetail})
+        Return 0
+    End Function
+
+    ''' <summary>
+    ''' Crée ces lignes d'ordonnance dans l'ordre reçu, en un aller-retour par
+    ''' LignesParEnvoi lignes. Chaque envoi est une transaction : en cas d'erreur, aucune
+    ''' de ses lignes n'est écrite.
+    ''' </summary>
+    Public Sub CreationOrdonnanceDetails(ordonnanceDetails As IReadOnlyList(Of OrdonnanceDetail))
+        '28 paramètres SQL par ligne, pour 2 100 admis par SQL Server
+        Const LignesParEnvoi As Integer = 70
+        For debut = 0 To ordonnanceDetails.Count - 1 Step LignesParEnvoi
+            Using con As SqlConnection = GetConnection()
+                Dim cmd As New SqlCommand() With {.Connection = con}
+                Dim sql As New System.Text.StringBuilder("SET XACT_ABORT ON; BEGIN TRANSACTION;" & vbCrLf)
+                For i = debut To Math.Min(debut + LignesParEnvoi, ordonnanceDetails.Count) - 1
+                    AjouterInsertion(sql, cmd.Parameters, ordonnanceDetails(i), i.ToString)
+                Next
+                sql.AppendLine("COMMIT TRANSACTION;")
+                cmd.CommandText = sql.ToString()
+                cmd.ExecuteNonQuery()
+            End Using
+        Next
+    End Sub
+
+    ''' <param name="n">Suffixe des paramètres SQL de cette ligne.</param>
+    Private Shared Sub AjouterInsertion(sql As System.Text.StringBuilder, parametres As SqlParameterCollection, ordonnanceDetail As OrdonnanceDetail, n As String)
         Dim SQLstring As String = "insert into oasis.oa_patient_ordonnance_detail" &
         " (oa_ordonnance_id, oa_ordonnance_traitement, oa_traitement_id, oa_traitement_ordre_affichage, oa_traitement_ald," &
         " oa_traitement_a_delivrer, oa_traitement_medicament_cis, oa_traitement_medicament_dci, oa_traitement_duree, oa_traitement_posologie," &
@@ -132,47 +156,38 @@ Public Class OrdonnanceDetailDao
         " @posologieMidi, @posologieApresMidi, @posologieSoir, @posologieCommentaire, @commentaire," &
         " @FractionMatin, @FractionMidi, @FractionApresMidi, @FractionSoir," &
         " @fenetre, @fenetreDateDebut, @fenetreDateFin, @inactif)"
-        Dim cmd As New SqlCommand(SQLstring, con)
-        With cmd.Parameters
-            .AddWithValue("@ordonnanceId", ordonnanceDetail.OrdonnanceId)
-            .AddWithValue("@traitement", ordonnanceDetail.Traitement)
-            .AddWithValue("@traitementId", ordonnanceDetail.TraitementId)
-            .AddWithValue("@ordreAffichage", ordonnanceDetail.OrdreAffichage.ToString)
-            .AddWithValue("@ald", ordonnanceDetail.Ald)
-            .AddWithValue("@aDelivrer", ordonnanceDetail.ADelivrer)
-            .AddWithValue("@medicamentCis", ordonnanceDetail.MedicamentCis.ToString)
-            .AddWithValue("@medicamentDci", ordonnanceDetail.MedicamentDci)
-            .AddWithValue("@dateDebut", ordonnanceDetail.DateDebut)
-            .AddWithValue("@dateFin", ordonnanceDetail.DateFin)
-            .AddWithValue("@duree", ordonnanceDetail.Duree)
-            .AddWithValue("@posologie", ordonnanceDetail.Posologie)
-            .AddWithValue("@posologieBase", ordonnanceDetail.PosologieBase)
-            .AddWithValue("@posologieRythme", ordonnanceDetail.PosologieRythme.ToString)
-            .AddWithValue("@posologieMatin", ordonnanceDetail.PosologieMatin.ToString)
-            .AddWithValue("@posologieMidi", ordonnanceDetail.PosologieMidi.ToString)
-            .AddWithValue("@posologieApresMidi", ordonnanceDetail.PosologieApresMidi.ToString)
-            .AddWithValue("@posologieSoir", ordonnanceDetail.PosologieSoir.ToString)
-            .AddWithValue("@fractionMatin", ordonnanceDetail.FractionMatin)
-            .AddWithValue("@fractionMidi", ordonnanceDetail.FractionMidi)
-            .AddWithValue("@fractionApresMidi", ordonnanceDetail.FractionApresMidi)
-            .AddWithValue("@fractionSoir", ordonnanceDetail.FractionSoir)
-            .AddWithValue("@posologieCommentaire", ordonnanceDetail.PosologieCommentaire)
-            .AddWithValue("@commentaire", ordonnanceDetail.Commentaire)
-            .AddWithValue("@fenetre", ordonnanceDetail.Fenetre)
-            .AddWithValue("@fenetreDateDebut", ordonnanceDetail.FenetreDateDebut)
-            .AddWithValue("@fenetreDateFin", ordonnanceDetail.FenetreDateFin)
-            .AddWithValue("@inactif", False)
+        sql.AppendLine(System.Text.RegularExpressions.Regex.Replace(SQLstring, "@\w+", "$0_" & n) & ";")
+        With parametres
+            .AddWithValue("@ordonnanceId_" & n, ordonnanceDetail.OrdonnanceId)
+            .AddWithValue("@traitement_" & n, ordonnanceDetail.Traitement)
+            .AddWithValue("@traitementId_" & n, ordonnanceDetail.TraitementId)
+            .AddWithValue("@ordreAffichage_" & n, ordonnanceDetail.OrdreAffichage.ToString)
+            .AddWithValue("@ald_" & n, ordonnanceDetail.Ald)
+            .AddWithValue("@aDelivrer_" & n, ordonnanceDetail.ADelivrer)
+            .AddWithValue("@medicamentCis_" & n, ordonnanceDetail.MedicamentCis.ToString)
+            .AddWithValue("@medicamentDci_" & n, ordonnanceDetail.MedicamentDci)
+            .AddWithValue("@dateDebut_" & n, ordonnanceDetail.DateDebut)
+            .AddWithValue("@dateFin_" & n, ordonnanceDetail.DateFin)
+            .AddWithValue("@duree_" & n, ordonnanceDetail.Duree)
+            .AddWithValue("@posologie_" & n, ordonnanceDetail.Posologie)
+            .AddWithValue("@posologieBase_" & n, ordonnanceDetail.PosologieBase)
+            .AddWithValue("@posologieRythme_" & n, ordonnanceDetail.PosologieRythme.ToString)
+            .AddWithValue("@posologieMatin_" & n, ordonnanceDetail.PosologieMatin.ToString)
+            .AddWithValue("@posologieMidi_" & n, ordonnanceDetail.PosologieMidi.ToString)
+            .AddWithValue("@posologieApresMidi_" & n, ordonnanceDetail.PosologieApresMidi.ToString)
+            .AddWithValue("@posologieSoir_" & n, ordonnanceDetail.PosologieSoir.ToString)
+            .AddWithValue("@fractionMatin_" & n, ordonnanceDetail.FractionMatin)
+            .AddWithValue("@fractionMidi_" & n, ordonnanceDetail.FractionMidi)
+            .AddWithValue("@fractionApresMidi_" & n, ordonnanceDetail.FractionApresMidi)
+            .AddWithValue("@fractionSoir_" & n, ordonnanceDetail.FractionSoir)
+            .AddWithValue("@posologieCommentaire_" & n, ordonnanceDetail.PosologieCommentaire)
+            .AddWithValue("@commentaire_" & n, ordonnanceDetail.Commentaire)
+            .AddWithValue("@fenetre_" & n, ordonnanceDetail.Fenetre)
+            .AddWithValue("@fenetreDateDebut_" & n, ordonnanceDetail.FenetreDateDebut)
+            .AddWithValue("@fenetreDateFin_" & n, ordonnanceDetail.FenetreDateFin)
+            .AddWithValue("@inactif_" & n, False)
         End With
-        Try
-            da.InsertCommand = cmd
-            ordonnanceDetailId = da.InsertCommand.ExecuteScalar()
-        Catch ex As Exception
-            Throw ex
-        Finally
-            con.Close()
-        End Try
-        Return ordonnanceDetailId
-    End Function
+    End Sub
 
     Public Sub ModificationOrdonnanceDetailALD(OrdonnanceLigneId As Integer, ald As Boolean)
         Dim da As SqlDataAdapter = New SqlDataAdapter()

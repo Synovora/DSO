@@ -50,6 +50,28 @@ Public Class DrcDao
         End If
     End Sub
 
+    ''' <summary>
+    ''' Plusieurs DRC en un seul aller-retour, inactives comprises. Un identifiant inconnu est
+    ''' absent du résultat.
+    ''' </summary>
+    Public Function GetDrcsByIds(drcIds As IEnumerable(Of Long)) As Dictionary(Of Long, Drc)
+        Dim drcs As New Dictionary(Of Long, Drc)
+        Dim ids = drcIds.Distinct().ToList()
+        If ids.Count = 0 Then Return drcs
+
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT * FROM oasis.oa_drc WHERE oa_drc_id IN (" & String.Join(",", ids) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim drc = BuildBean(reader)
+                    drcs(drc.DrcId) = drc
+                End While
+            End Using
+        End Using
+        Return drcs
+    End Function
+
     Public Function GetDrcById(DrcId As Long) As Drc
         Dim drc As Drc
         Using con As SqlConnection = GetConnection()

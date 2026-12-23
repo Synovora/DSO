@@ -139,6 +139,12 @@
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.3.6.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Configuration.ConfigurationBuilders.Base, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Configuration.ConfigurationBuilders.Base.3.0.0\lib\Net471\Microsoft.Configuration.ConfigurationBuilders.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Configuration.ConfigurationBuilders.Environment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Configuration.ConfigurationBuilders.Environment.3.0.0\lib\Net471\Microsoft.Configuration.ConfigurationBuilders.Environment.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.DotNet.PlatformAbstractions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.DotNet.PlatformAbstractions.2.1.0\lib\net45\Microsoft.DotNet.PlatformAbstractions.dll</HintPath>
     </Reference>
@@ -371,6 +377,7 @@
     <Compile Include="Controllers\LoginController.vb" />
     <Compile Include="Controllers\SignatureController.vb" />
     <Compile Include="Controllers\MotDePasseController.vb" />
+    <Compile Include="Controllers\UtilisateurController.vb" />
     <Compile Include="Controllers\SendMailController.vb" />
     <Compile Include="Controllers\SignController.vb" />
     <Compile Include="Controllers\SyntheseController.vb" />
@@ -1474,7 +1481,6 @@
     <Content Include="Assets\libs\flot.curvedlines\docu\MathStuff.tex" />
     <Content Include="Assets\libs\gmaps\jsdoc.json" />
     <Content Include="Assets\libs\gmaps\umd.hbs" />
-    <Content Include="Assets\libs\gmaps\yarn-error.log" />
     <Content Include="Assets\libs\jquery.repeater\repeater.jquery.json" />
     <Content Include="Assets\libs\summernote\font\summernote.eot" />
     <Content Include="Assets\libs\summernote\font\summernote.ttf" />

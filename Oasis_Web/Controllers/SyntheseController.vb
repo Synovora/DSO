@@ -649,10 +649,10 @@ Namespace Oasis_Web.Controllers
                 SpecialiteDescription = ""
                 'Présentation PPS : Suivi
                 If categoriePPS = EnumCategoriePPS.Suivi Then
-                    'Un parcours caché ne doit être affiché
+                    'Un parcours caché ne doit pas être affiché
                     Dim parcoursCache As Boolean = Coalesce(PPSDataTable.Rows(i)("oa_parcours_cacher"), False)
                     If parcoursCache = True Then
-                        'Continue For
+                        Continue For
                     End If
                     'Un suivi intervenant sans rythme ne doit pas être affiché dans le PPS
                     If Rythme = 0 Then
@@ -763,11 +763,8 @@ Namespace Oasis_Web.Controllers
                 Dim tmp As List(Of String) = New List(Of String)
                 Dim rorId As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_ror_id"), 0)
                 ParcoursCacher = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_cacher"), False)
-                'If RadChkParcoursNonCache.Checked = True Then
-                '    If ParcoursCacher = True Then
-                '        Continue For
-                '    End If
-                'End If
+                ' Un intervenant masqué ne se montre pas au patient.
+                If ParcoursCacher Then Continue For
 
                 iGrid += 1
                 'Ajout d'une ligne au DataGridView

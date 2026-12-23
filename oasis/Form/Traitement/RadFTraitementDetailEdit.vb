@@ -218,22 +218,23 @@ Public Class RadFTraitementDetailEdit
         'Vérification de l'existence d'ALD
         LblALD.Hide()
         Dim StringTooltip As String
-        Dim aldDao As New AldDao
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.PatientId)
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+        StringTooltip = alertes.Ald
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip.SetToolTip(LblALD, StringTooltip)
         End If
 
         'Contre-indication
-        GetContreIndication()
+        GetContreIndication(alertes.ContreIndication)
 
         'Allergie
-        GetAllergie()
+        GetAllergie(alertes.Allergie)
     End Sub
 
-    Private Sub GetContreIndication()
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId)
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId))
         If StringContreIndicationToolTip = "" Then
             lblContreIndication.Hide()
         Else
@@ -242,8 +243,8 @@ Public Class RadFTraitementDetailEdit
         End If
     End Sub
 
-    Private Sub GetAllergie()
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId)
+    Private Sub GetAllergie(Optional texte As String = Nothing)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
         Else
@@ -544,7 +545,7 @@ Public Class RadFTraitementDetailEdit
 
             If traitement.UserCreation <> 0 Then
                 Dim userDao As New UserDao
-                UtilisateurHisto = userDao.GetUserById(traitement.UserCreation)
+                UtilisateurHisto = CacheUtilisateur.Lire(traitement.UserCreation)
                 'SetUtilisateur(UtilisateurHisto, traitement.UserCreation)
                 LblUtilisateurCreation.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
             End If
@@ -568,7 +569,7 @@ Public Class RadFTraitementDetailEdit
         LblUtilisateurModification.Text = ""
         If traitement.UserModification <> 0 Then
             Dim userDao As New UserDao
-            UtilisateurHisto = userDao.GetUserById(traitement.UserModification)
+            UtilisateurHisto = CacheUtilisateur.Lire(traitement.UserModification)
             'SetUtilisateur(UtilisateurHisto, traitement.UserModification)
             LblUtilisateurModification.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
         End If

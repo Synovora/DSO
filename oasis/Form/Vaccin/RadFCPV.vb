@@ -15,14 +15,19 @@ Public Class RadFCPV
     Dim valences As List(Of CGVValence)
     Dim relations As New List(Of RelationValenceDate)
     Dim cgvDates As List(Of CGVDate)
+    'Le filtre initial ne recharge pas la grille : Load le fait juste après
+    Private enOuverture As Boolean
 
     Private Sub RadFATCListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Vaccin - Calendrier Personnalise", userLog)
+        enOuverture = True
         RBDateAll.CheckState = True
+        enOuverture = False
 
         ChargementEtatCivil()
-        ChargementValence()
-        ChargementDate()
+        enOuverture = True
+        ChargementValence() 'charge aussi les dates
+        enOuverture = False
     End Sub
 
     Private Sub ChargementEtatCivil()
@@ -59,7 +64,8 @@ Public Class RadFCPV
 
     Private Sub ChargementValence()
         Grid.Columns.Clear()
-        Me.Enabled = False
+        'À l'ouverture, griser puis rétablir chaque contrôle coûtait plus que le chargement
+        If Not enOuverture Then Me.Enabled = False
         Cursor.Current = Cursors.WaitCursor
         Dim iGrid As Integer = 2
         Grid.Columns.Add("id")
@@ -93,7 +99,7 @@ Public Class RadFCPV
     End Sub
 
     Private Sub ChargementDate()
-        Me.Enabled = False
+        If Not enOuverture Then Me.Enabled = False
         Cursor.Current = Cursors.WaitCursor
         Grid.Rows.Clear()
         TextDay.Text = ""
@@ -104,43 +110,52 @@ Public Class RadFCPV
         cgvDates = cgvDateDao.GetListFromPatient(Patient.PatientId)
         relations = cgvDateDao.GetRelationListFromPatient(Patient.PatientId)
         cgvDates.Sort(Function(x, y) x.Days - y.Days)
-        For Each cgvDate As CGVDate In cgvDates
-            Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
-            If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
-                Continue For
-            End If
-            Grid.Rows.Add(iGrid)
-            Grid.Rows(iGrid).Cells(0).Value = cgvDate.Id
-            Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(userDao.GetUserById(cgvDate.OperatedBy))), "+")
-
-            Dim VaccinProgram = vaccinDao.GetFirstVaccinProgramRelationListDatePatient(cgvDate.Id, Patient.PatientId)
-            Dim Text = ""
-            If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
-                If (VaccinProgram.RealisationOperator <> Nothing) Then
-                    Text = GetProfilUserString(userDao.GetUserById(VaccinProgram.RealisationOperator))
-                ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
-                    Text = GetProfilUserString(rorDao.GetRorById(VaccinProgram.RealisationOperatorRor))
-                ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
-                    Text = VaccinProgram.RealisationOperatorText
+        'Réalisations de tout le calendrier en une requête, au lieu d'une par date
+        Dim realisationsParDate = vaccinDao.GetVaccinProgramRelationsParDate(Patient.PatientId)
+        'Vaccinateurs de tout le calendrier, en une requête chacun
+        Dim realisationsLues = realisationsParDate.Values.SelectMany(Function(liste) liste).ToList()
+        CacheUtilisateur.Precharger(cgvDates.Select(Function(d) d.OperatedBy).Concat(realisationsLues.Select(Function(r) r.RealisationOperator)))
+        Dim rors = rorDao.GetRorsByIds(realisationsLues.Where(Function(r) r.RealisationOperatorRor <> 0).Select(Function(r) r.RealisationOperatorRor))
+        Using New RemplissageGrille(Grid)
+            For Each cgvDate As CGVDate In cgvDates
+                Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
+                If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
+                    Continue For
                 End If
-                Grid.Rows(iGrid).Cells(2).Value = String.Format("{0} - {1}", VaccinProgram.RealisationDate.ToShortDateString(), Text)
-            End If
+                Grid.Rows.Add(iGrid)
+                Grid.Rows(iGrid).Cells(0).Value = cgvDate.Id
+                Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(CacheUtilisateur.Lire(cgvDate.OperatedBy))), "+")
 
-            Grid.Rows(iGrid).Cells(3).Value = CGVDate.DaysToDate(cgvDate.Days)
-            For Each actualRelation As RelationValenceDate In actualRelations
-                Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
-                If actualRelation.Status = 0 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
-                ElseIf actualRelation.Status = 1 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✓"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Green
-                ElseIf actualRelation.Status = 2 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✗"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Red
+                Dim realisations As List(Of VaccinProgramRelation) = Nothing
+                Dim VaccinProgram = If(realisationsParDate.TryGetValue(cgvDate.Id, realisations), realisations(0), Nothing)
+                Dim Text = ""
+                If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
+                    If (VaccinProgram.RealisationOperator <> Nothing) Then
+                        Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
+                    ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
+                        Text = GetProfilUserString(RorLu(rors, VaccinProgram.RealisationOperatorRor))
+                    ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
+                        Text = VaccinProgram.RealisationOperatorText
+                    End If
+                    Grid.Rows(iGrid).Cells(2).Value = String.Format("{0} - {1}", VaccinProgram.RealisationDate.ToShortDateString(), Text)
                 End If
+
+                Grid.Rows(iGrid).Cells(3).Value = CGVDate.DaysToDate(cgvDate.Days)
+                For Each actualRelation As RelationValenceDate In actualRelations
+                    Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
+                    If actualRelation.Status = 0 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
+                    ElseIf actualRelation.Status = 1 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✓"
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Green
+                    ElseIf actualRelation.Status = 2 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✗"
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Red
+                    End If
+                Next
+                iGrid += 1
             Next
-            iGrid += 1
-        Next
+        End Using
         Grid.Enabled = True
         Cursor.Current = Cursors.Default
         Me.Enabled = True
@@ -290,6 +305,7 @@ Public Class RadFCPV
     End Sub
 
     Private Sub RadChkPatientTous_ToggleStateChanged(sender As Object, args As Telerik.WinControls.UI.StateChangedEventArgs) Handles RBDateAll.ToggleStateChanged, RBDateActif.ToggleStateChanged, RBDateInactif.ToggleStateChanged
+        If enOuverture Then Return
 
         If RBDateAll.CheckState = CheckState.Checked OrElse RBDateActif.CheckState = CheckState.Checked OrElse RBDateInactif.CheckState = CheckState.Checked Then
             Application.DoEvents()
@@ -313,7 +329,9 @@ Public Class RadFCPV
         'If (cgvDates.Count = 0) Then
         cgvDates = cgvDateDao.GetListFromPatient(0)
         relations = cgvDateDao.GetRelationListFromPatient(0)
+        Dim joursDesDates As New Dictionary(Of Long, Long)
         For Each cgvDate As CGVDate In cgvDates
+            joursDesDates(cgvDate.Id) = cgvDate.Days
             If relations.Any(Function(x) x.Date = cgvDate.Id) Then
                 Dim newDate = cgvDate
                 newDate.Patient = Patient.PatientId
@@ -322,16 +340,15 @@ Public Class RadFCPV
         Next
         cgvDates = cgvDateDao.GetListFromPatient(Patient.PatientId)
         'End If
-        relations = cgvDateDao.GetRelationListFromPatient(0)
+        'Correspondance date générale -> date du patient (même nombre de jours), établie sur
+        'les listes déjà lues au lieu de deux lectures par relation
+        Dim datesDuPatient As New Dictionary(Of Long, Long)
+        For Each cgvDate As CGVDate In cgvDates
+            If Not datesDuPatient.ContainsKey(cgvDate.Days) Then datesDuPatient(cgvDate.Days) = cgvDate.Id
+        Next
         For Each relation As RelationValenceDate In relations
-            Dim oldDate = cgvDateDao.GetById(relation.Date)
-            Dim newDate = cgvDateDao.GetByDaysPatient(New CGVDate With {
-                   .Days = oldDate.Days,
-                   .Patient = Patient.PatientId
-                   })
-
             cgvDateDao.CreateRelation(New RelationValenceDate With {
-                    .Date = newDate.Id,
+                    .Date = datesDuPatient(joursDesDates(relation.Date)),
                     .Valence = relation.Valence,
                     .Patient = Patient.PatientId
                  })
@@ -341,7 +358,6 @@ Public Class RadFCPV
         Me.Enabled = True
         Cursor.Current = Cursors.Default
         ChargementValence()
-        ChargementDate()
     End Sub
 
     Private Sub BtnCarnet_Click(sender As Object, e As EventArgs) Handles BtnCarnet.Click

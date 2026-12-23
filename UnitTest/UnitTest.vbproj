@@ -324,6 +324,7 @@
     <Compile Include="Bean\SousEpisodeFichiers.test.vb" />
     <Compile Include="Bean\Structure.test.vb" />
     <Compile Include="Bean\Tache.test.vb" />
+    <Compile Include="Bean\Internaute.test.vb" />
     <Compile Include="Dao\AnnuaireProfessionnelDao.test.vb" />
     <Compile Include="Dao\EpisodeDao.test.vb" />
     <Compile Include="Dao\LigneDeTest.vb" />
@@ -400,6 +401,7 @@
     <Compile Include="Dao\SousEpisodeSousType.test.vb" />
     <Compile Include="Dao\SousEpisodeType.test.vb" />
     <Compile Include="Dao\SpecialiteDao.test.vb" />
+    <Compile Include="Dao\StandardDao.test.vb" />
     <Compile Include="Dao\UniteSanitaireDao.test.vb" />
     <Compile Include="Module\Base64Url.test.vb" />
     <Compile Include="Module\CheminsDocuments.test.vb" />
@@ -408,10 +410,13 @@
     <Compile Include="Module\FichiersRecus.test.vb" />
     <Compile Include="Module\HabilitationsDocuments.test.vb" />
     <Compile Include="Web\AuthentificationApi.test.vb" />
+    <Compile Include="Web\AutoSuivi.test.vb" />
     <Compile Include="Module\ModuleUtils.test.vb" />
     <Compile Include="Module\ModuleUtilsBase.test.vb" />
     <Compile Include="Module\OutilsComplements.test.vb" />
     <Compile Include="Module\Outils.test.vb" />
+    <Compile Include="Module\RepartitionEspace.test.vb" />
+    <Compile Include="Module\SaisieDecimale.test.vb" />
     <Compile Include="Ordonnance.test.vb" />
     <Compile Include="Securite.test.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />

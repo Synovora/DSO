@@ -120,17 +120,20 @@ The string handed out at step 2 is not the one the server uses. `Web.config` hol
 and nothing else. Anything `oasis_client` can read, assume any user can read. That account is
 therefore denied the columns that would let one user become another:
 
-- `oa_utilisateur.cle_privee` and `.cle_publique`, the prescriber signing keys
-- `oa_utilisateur.oa_password`, the password hashes
+- any write to `oa_utilisateur`, so a workstation cannot grant itself administrator rights, and any
+  read of `.cle_privee` (prescriber signing keys) or `.oa_password` (password hashes)
+- any write to `oa_utilisateur_cle_signature`, the retired signing keys that still verify
+- any write to `oa_r_profil`, whose type decides who can open patient documents
 - `oa_internaute.password` and `.recovery`, the patient portal credentials
 - `oa_r_mail_parameter.smtp_params`, the mail account
 
-Signing, key generation and password changes go through `/api/signature`, `/api/signature/cle` and
-`/api/motdepasse` instead. `Utilisateur.Sign` picks the route itself: it signs locally when a
+Signing, key generation, password changes and staff account management go through `/api/signature`,
+`/api/signature/cle`, `/api/motdepasse` and `/api/utilisateur` instead. The last one only accepts
+administrators. `Utilisateur.Sign` picks the route itself: it signs locally when a
 private key is loaded (server) and calls the `SignataireDistant` hook otherwise (client).
 
-Run `docs/migrations/2026-08-24-comptes-sql-separes.sql` before deploying, and note that a `SELECT *`
-against any of those tables now fails for the client. List columns explicitly.
+These rights are set by [`install/03-comptes-sql.sql`](install/03-comptes-sql.sql). A `SELECT *`
+against any of those tables fails for the client, so list columns explicitly.
 
 ### Data access
 
@@ -178,8 +181,10 @@ round-trips the serialization; run it after any bean change.
 
 `Utilisateur.Sign` hashes and signs with the clinician's private key, and the result is stored in
 `oa_ordonnance_signature`. Anyone can verify a printed prescription at
-`/Sign/Check/{base64url-signature}`, which renders it from the database
-(`Oasis_Web/Controllers/SignController.vb`). That URL is encoded as a QR code on the printout,
+`/Sign/Check/{base64url-signature}` (`Oasis_Web/Controllers/SignController.vb`). The page accepts a
+signature only from a key the server registered for the prescriber named in the signed content,
+current or retired (`UserDao.AdressesSignature`), and shows the signed content, not the live rows.
+`/api/signature` signs a prescription only for a `MEDICAL` account, in its own name. That URL is encoded as a QR code on the printout,
 generated with QRCoder in `oasis/Pdf/PrtOrdonnance.vb`.
 
 ### Document storage
@@ -212,6 +217,14 @@ MSBuild from Visual Studio. It will not build on macOS or Linux, and there is no
 | .NET Framework 4.7.2 Developer Pack | | Targeting pack and runtime. The workloads above usually install it, but check. |
 | SQL Server | 2016 or newer | Express is fine for development. Must host the `oasis` schema, see the caveat under [Local setup](#local-setup). |
 | NuGet CLI | 5.0+ | Or restore from inside Visual Studio. `packages/` is not committed. |
+
+### Server installation
+
+`Oasis_Web` can also run as a Windows container, installed by
+[`install/Installer-Oasis.ps1`](install/README.md#installation-par-conteneur). That path needs
+Windows Server 2022 or 2025 with SQL Server as the default instance on the same machine and a PFX
+for the public host name. The images are `ghcr.io/synovora/oasis-web:<tag>`, based on
+`mcr.microsoft.com/dotnet/framework/aspnet:4.8.1`.
 
 ### Situational
 
@@ -307,10 +320,9 @@ designer, and nothing on a runner uses it.
 
 ## Local setup
 
-> **Read this first.** The repository contains no database schema. There is no `.sql`, no
-> `.dacpac`, no migrations. The `oasis` schema exists only on a live server, so you cannot create
-> a working database from this repository alone. You need access to an existing Oasis SQL Server,
-> or a backup restored from one. Everything below assumes you have that.
+> **Database first.** Create a local `oasis` database with the scripts in [`install/`](install/),
+> following [`install/README.md`](install/README.md). The repository describes the complete
+> current schema; there are no upgrade scripts. Everything below assumes the database exists.
 
 **1. Clone and restore packages**
 
@@ -335,10 +347,10 @@ nuget restore Oasis_WF.sln
 ```
 
 Two logins, neither of them `sa`: `oasis_web` for the server, `oasis_client` for what `/api/login`
-hands to workstations. Create both, then run
-[`docs/migrations/2026-08-24-comptes-sql-separes.sql`](docs/migrations/2026-08-24-comptes-sql-separes.sql)
-to apply the column-level denials. Do not commit the filled-in file: it is tracked, so a real
-password would be published.
+hands to workstations. Both are created by
+[`install/00-base-et-logins.sql`](install/00-base-et-logins.sql) and restricted by
+[`install/03-comptes-sql.sql`](install/03-comptes-sql.sql). Do not commit the filled-in file: it is
+tracked, so a real password would be published.
 
 `trustServerCertificate=false` means SQL Server has to present a certificate the machine trusts.
 On a development box without one, set it to `true` locally and never in production: the client
@@ -467,11 +479,17 @@ ones worth knowing:
 | `SpecialiteDelaiPriseEnCharge` | Target time to treatment for a speciality, in days. |
 | `TelerikWinFormsThemeName` | Telerik theme applied at startup. |
 | `UriProcedureTutorielle` | Base URL of the documentation wiki. No fallback: unset, the tutorial screen reports a configuration error. |
+| `CacheGlyphesPdf` | `false` turns off the in-memory glyph cache that speeds up Telerik's PDF export. Absent, the cache is on; it only applies to the exact Telerik build it was checked against. |
 | `ContactAdministrateur` | Support message shown in error dialogs. |
 | `MaintenancePasswordSha256` | SHA-256 of the password that opens the maintenance screen from the login form (empty login plus this password). Left at its `CHANGE_ME` value, the screen is unreachable. |
 | `UrlPortailPublique` | Public address used in prescription QR codes and password recovery links. Empty falls back to `ServeurOasis`. |
 | `GemBoxLicense` | GemBox.Document licence key. Empty means evaluation mode, which stamps a notice on generated documents. |
 | `CheminTelechargement` | Obsolete. Documents received from correspondents now go to `%LOCALAPPDATA%\Oasis\cache` and are purged on exit. |
+
+Each key declared in `Oasis_Web`'s `appSettings` or `connectionStrings` can be overridden by an
+environment variable of the same name (configuration builders in `Strict` mode, so a variable
+without a matching key is ignored). The container is configured this way. The connection strings
+are named `Oasis_WF.My.MySettings.oasisConnection` and `Oasis_WF.My.MySettings.oasisConnectionClient`.
 
 `Oasis_Web/Web.config` needs `ServeurOasis`, `FileUploadLocation`, `OasisCryptoKey`,
 `MailDomainesAutorises` and both connection strings. See
@@ -503,7 +521,7 @@ coordinated release, not a server-side edit. Ship the server config and a new Cl
 together, and raise `MinimumRequiredVersion` so clients cannot skip it.
 
 Until 2026-08-23 this key was a constant in `Oasis_Common/Module/ModuleUtilsBase.vb`. That value is
-public and must never be reused. See [`docs/runbooks/credential-rotation.md`](docs/runbooks/credential-rotation.md).
+public and must never be reused. See [`install/README.md`](install/README.md#changer-un-secret).
 
 `AllowInvalidServerCertificate` disables TLS certificate validation for calls to the Oasis API.
 Leave it `false`. Those calls carry database credentials, so turning it on lets anyone on the
@@ -539,6 +557,8 @@ DSO/
 ├── OasisAdmini/                  workstation unlock utility
 ├── AutomateTraitementOasis/      batch console entry point
 ├── UnitTest/                     MSTest suite
+├── IntegrationTest/              MSTest suite against a throwaway database built from install/
+├── install/                      clean-install kit: SQL scripts 00-04 and instructions
 ├── Oasis_IS/                     SSIS ETL package
 ├── OasisSetup/                   Visual Studio Installer project
 └── lib/RCWF/                     local Telerik install, if you keep one here. Not tracked
@@ -586,17 +606,13 @@ UI strings, comments and identifiers are French. Keep them that way.
 
 Documented rather than hidden. Several of these are load-bearing.
 
-**No database schema is version-controlled.** There is no DDL, seed data or migration tooling
-anywhere in the repository. The schema lives only in deployed databases, so it cannot be reviewed,
-diffed or recreated. Extracting a `.dacpac` into the repo would be the single highest-value
-improvement available.
-
 **Signing keys are stored in plaintext** in `oasis.oa_utilisateur.cle_privee`. The key no longer
 leaves the server, and the `oasis_client` login is denied both read and write on the column, so a
 workstation can neither steal a prescriber's key nor replace it. The database still holds it in the
 clear, which leaves anyone with `oasis_web` rights, or a backup, able to sign as any clinician.
-Closing that means encrypting the column, see
-[`docs/runbooks/credential-rotation.md`](docs/runbooks/credential-rotation.md) step 6.
+Closing that means encrypting the column, preferably with SQL Server Always Encrypted (randomized
+encryption, column master key in the web server's certificate store, which also puts the DBA
+outside the trust boundary).
 
 **Clients hold database credentials.** `/api/login` hands every desktop client a connection string,
 so authorisation in the client is presentation only: a determined user can open the database

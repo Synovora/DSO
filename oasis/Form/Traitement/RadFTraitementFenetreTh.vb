@@ -65,6 +65,7 @@ Public Class RadFTraitementFenetreTh
     Dim UtilisateurHisto As Utilisateur = New Utilisateur()
 
     Private Sub RadFTraitementFenetreTh_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         InitZone()
         ChargementEtatCivil()
         If Me.FenetreTherapeutiqueExiste = False Then
@@ -582,7 +583,7 @@ Public Class RadFTraitementFenetreTh
             LblUtilisateurCreation.Text = ""
             If traitementDataReader("oa_traitement_identifiant_creation") IsNot DBNull.Value Then
                 Dim userDao As New UserDao
-                UtilisateurHisto = userDao.GetUserById(traitementDataReader("oa_traitement_identifiant_creation"))
+                UtilisateurHisto = CacheUtilisateur.Lire(traitementDataReader("oa_traitement_identifiant_creation"))
                 'SetUtilisateur(UtilisateurHisto, traitementDataReader("oa_traitement_identifiant_creation"))
                 LblUtilisateurCreation.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
             End If
@@ -600,7 +601,7 @@ Public Class RadFTraitementFenetreTh
             If traitementDataReader("oa_traitement_identifiant_modification") IsNot DBNull.Value Then
                 If traitementDataReader("oa_traitement_identifiant_modification") <> 0 Then
                     Dim userDao As New UserDao
-                    UtilisateurHisto = userDao.GetUserById(traitementDataReader("oa_traitement_identifiant_modification"))
+                    UtilisateurHisto = CacheUtilisateur.Lire(traitementDataReader("oa_traitement_identifiant_modification"))
                     'SetUtilisateur(UtilisateurHisto, traitementDataReader("oa_traitement_identifiant_modification"))
                     LblUtilisateurModification.Text = Me.UtilisateurHisto.UtilisateurPrenom & " " & Me.UtilisateurHisto.UtilisateurNom
                 End If

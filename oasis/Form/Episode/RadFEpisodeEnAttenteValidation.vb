@@ -20,59 +20,63 @@ Public Class RadFEpisodeEnAttenteValidation
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = episodeDataTable.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewEpisode.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = episodeDataTable.Rows(i)("episode_id")
-            RadGridViewEpisode.Rows(iGrid).Cells("patient_id").Value = episodeDataTable.Rows(i)("patient_id")
-            RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(episodeDataTable.Rows(i)("type_activite"), "")
-            If RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "" Then
-                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(episodeDataTable.Rows(i)("type"), "")
-            End If
+        Using New RemplissageGrille(RadGridViewEpisode)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewEpisode.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = episodeDataTable.Rows(i)("episode_id")
+                RadGridViewEpisode.Rows(iGrid).Cells("patient_id").Value = episodeDataTable.Rows(i)("patient_id")
+                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(episodeDataTable.Rows(i)("type_activite"), "")
+                If RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "" Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = Coalesce(episodeDataTable.Rows(i)("type"), "")
+                End If
 
-            Dim dateCreation As Date = Coalesce(episodeDataTable.Rows(i)("date_creation"), Nothing)
-            If dateCreation <> Nothing Then
-                RadGridViewEpisode.Rows(iGrid).Cells("dateCreation").Value = dateCreation.ToString("dd/MM/yyyy")
-                RadGridViewEpisode.Rows(iGrid).Cells("heureCreation").Value = dateCreation.ToString("HH:mm")
-            Else
-                RadGridViewEpisode.Rows(iGrid).Cells("dateCreation").Value = ""
-                RadGridViewEpisode.Rows(iGrid).Cells("heureCreation").Value = ""
-            End If
+                Dim dateCreation As Date = Coalesce(episodeDataTable.Rows(i)("date_creation"), Nothing)
+                If dateCreation <> Nothing Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("dateCreation").Value = dateCreation.ToString("dd/MM/yyyy")
+                    RadGridViewEpisode.Rows(iGrid).Cells("heureCreation").Value = dateCreation.ToString("HH:mm")
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("dateCreation").Value = ""
+                    RadGridViewEpisode.Rows(iGrid).Cells("heureCreation").Value = ""
+                End If
 
-            RadGridViewEpisode.Rows(iGrid).Cells("site").Value = Coalesce(episodeDataTable.Rows(i)("oa_site_description"), "")
-            Dim patientDateNaissance As Date = Coalesce(episodeDataTable.Rows(i)("oa_patient_date_naissance"), Nothing)
-            RadGridViewEpisode.Rows(iGrid).Cells("dateNaissance").Value = Coalesce(patientDateNaissance.ToString("dd.MM.yyyy"), Nothing)
-            Dim patientNom As String = Coalesce(episodeDataTable.Rows(i)("oa_patient_nom"), "")
-            Dim patientPrenom As String = Coalesce(episodeDataTable.Rows(i)("oa_patient_prenom"), "")
-            RadGridViewEpisode.Rows(iGrid).Cells("patient").Value = patientPrenom & " " & patientNom
+                RadGridViewEpisode.Rows(iGrid).Cells("site").Value = Coalesce(episodeDataTable.Rows(i)("oa_site_description"), "")
+                Dim patientDateNaissance As Date = Coalesce(episodeDataTable.Rows(i)("oa_patient_date_naissance"), Nothing)
+                RadGridViewEpisode.Rows(iGrid).Cells("dateNaissance").Value = Coalesce(patientDateNaissance.ToString("dd.MM.yyyy"), Nothing)
+                Dim patientNom As String = Coalesce(episodeDataTable.Rows(i)("oa_patient_nom"), "")
+                Dim patientPrenom As String = Coalesce(episodeDataTable.Rows(i)("oa_patient_prenom"), "")
+                RadGridViewEpisode.Rows(iGrid).Cells("patient").Value = patientPrenom & " " & patientNom
 
-            Dim ordonnanceId As Long = Coalesce(episodeDataTable.Rows(i)("oa_ordonnance_id"), 0)
-            If ordonnanceId <> 0 Then
-                RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
-            Else
-                RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = False
-            End If
-            RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisode").Value = Coalesce(episodeDataTable.Rows(i)("TotalSSP"), 0)
-            RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisodeReponse").Value = Coalesce(episodeDataTable.Rows(i)("TotalSER"), 0)
-        Next
+                Dim ordonnanceId As Long = Coalesce(episodeDataTable.Rows(i)("oa_ordonnance_id"), 0)
+                If ordonnanceId <> 0 Then
+                    RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
+                Else
+                    RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = False
+                End If
+                RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisode").Value = Coalesce(episodeDataTable.Rows(i)("TotalSSP"), 0)
+                RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisodeReponse").Value = Coalesce(episodeDataTable.Rows(i)("TotalSER"), 0)
+            Next
+        End Using
 
         Dim cgvDates = cgvDateDao.GetListToSign()
         Dim rowCount2 As Integer = cgvDates.Rows.Count - 1
-        For i = 0 To rowCount2 Step 1
-            iGrid += 1
-            RadGridViewEpisode.Rows.Add(iGrid)
-            RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = cgvDates.Rows(i)("id")
-            RadGridViewEpisode.Rows(iGrid).Cells("patient_id").Value = cgvDates.Rows(i)("patient")
-            RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "ORDONNANCE_VACCINAL"
-            RadGridViewEpisode.Rows(iGrid).Cells("patient").Value = cgvDates.Rows(i)("oa_patient_prenom") & " " & cgvDates.Rows(i)("oa_patient_nom")
-            Dim patientDateNaissance As Date = Coalesce(cgvDates.Rows(i)("oa_patient_date_naissance"), Nothing)
-            RadGridViewEpisode.Rows(iGrid).Cells("dateNaissance").Value = Coalesce(patientDateNaissance.ToString("dd.MM.yyyy"), Nothing)
-            RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
-            RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisode").Value = "0"
-            RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisodeReponse").Value = "0"
-        Next
+        Using New RemplissageGrille(RadGridViewEpisode)
+            For i = 0 To rowCount2 Step 1
+                iGrid += 1
+                RadGridViewEpisode.Rows.Add(iGrid)
+                RadGridViewEpisode.Rows(iGrid).Cells("episode_id").Value = cgvDates.Rows(i)("id")
+                RadGridViewEpisode.Rows(iGrid).Cells("patient_id").Value = cgvDates.Rows(i)("patient")
+                RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Value = "ORDONNANCE_VACCINAL"
+                RadGridViewEpisode.Rows(iGrid).Cells("patient").Value = cgvDates.Rows(i)("oa_patient_prenom") & " " & cgvDates.Rows(i)("oa_patient_nom")
+                Dim patientDateNaissance As Date = Coalesce(cgvDates.Rows(i)("oa_patient_date_naissance"), Nothing)
+                RadGridViewEpisode.Rows(iGrid).Cells("dateNaissance").Value = Coalesce(patientDateNaissance.ToString("dd.MM.yyyy"), Nothing)
+                RadGridViewEpisode.Rows(iGrid).Cells("ordonnance").Value = True
+                RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisode").Value = "0"
+                RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisodeReponse").Value = "0"
+            Next
+        End Using
         'Positionnement du grid sur la première occurrence
         If RadGridViewEpisode.Rows.Count > 0 Then
             Me.RadGridViewEpisode.CurrentRow = RadGridViewEpisode.Rows(0)

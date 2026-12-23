@@ -69,6 +69,27 @@ Public Class TraitementDao
     End Function
 
     ''' <summary>
+    ''' Traitements demandés, par identifiant et en une seule requête. Un traitement
+    ''' absent manque dans le résultat : à l'appelant de décider.
+    ''' </summary>
+    Public Function GetTraitementsById(traitementIds As IEnumerable(Of Long)) As Dictionary(Of Long, Traitement)
+        Dim traitements As New Dictionary(Of Long, Traitement)
+        Dim ids = traitementIds.Distinct().ToList()
+        If ids.Count = 0 Then Return traitements
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "SELECT * FROM oasis.oa_traitement WHERE oa_traitement_id IN (" & String.Join(",", ids) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    Dim traitement As Traitement = BuildBean(reader)
+                    traitements(traitement.TraitementId) = traitement
+                End While
+            End Using
+        End Using
+        Return traitements
+    End Function
+
+    ''' <summary>
     ''' Lit une ligne de traitement telle quelle, sans toucher à la base.
     ''' IDataRecord plutôt que SqlDataReader pour qu'un test puisse fournir la ligne.
     ''' </summary>

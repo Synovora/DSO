@@ -5,13 +5,23 @@ Imports Telerik.WinControls.UI
 
 Module Environnement
 
+    ''' <summary>
+    ''' Version affichée à l'utilisateur : celle publiée par ClickOnce (1.0.0.N, relevée à chaque
+    ''' publication) quand l'application en vient, sinon celle de l'assemblage (lancement depuis
+    ''' Visual Studio). AssemblyInfo.vb n'est pas incrémenté à la publication.
+    ''' </summary>
     Public ReadOnly Property AssemblyVersion() As String
         Get
+            If System.Deployment.Application.ApplicationDeployment.IsNetworkDeployed Then
+                Return System.Deployment.Application.ApplicationDeployment.CurrentDeployment.CurrentVersion.ToString()
+            End If
             Return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString()
         End Get
     End Property
 
-    Public Sub AfficheTitleForm(form As RadForm, titre As String, userLog As Utilisateur)
+    ''' <param name="largeurVariable">voir AjustementEcran.Adapter</param>
+    Public Sub AfficheTitleForm(form As RadForm, titre As String, userLog As Utilisateur, Optional largeurVariable As Boolean = False)
+        AjustementEcran.Adapter(form, largeurVariable)
         ' --- centrage et chgt de style du titre du formulaire
         With form
             .Text = titre & " - " & GetProfilUserString(userLog) & " - " & String.Format("Version {0}", AssemblyVersion) & "   Date : " & Date.Now.ToString("dd.MM.yyyy")
@@ -288,6 +298,113 @@ Module Environnement
             Return Table_unite_sanitaire.instance.UniteSanitaireDico
         End Function
     End Class
+
+    '=======================================================================================================================
+    'Cache de session : sous-types et sous-sous-types de sous-épisode
+    '=======================================================================================================================
+    ''' <summary>
+    ''' Les sous-types et sous-sous-types de sous-épisode sont des tables de
+    ''' référence : on les lisait à chaque ouverture d'épisode et de sous-épisode,
+    ''' soit deux allers-retours vers une base distante. Ils sont maintenant lus une
+    ''' fois par session du client lourd. Une modification faite en base est vue au
+    ''' prochain lancement d'Oasis.
+    '''
+    ''' Le cache est ici, et non dans les DAO d'Oasis_Common, parce que ces DAO
+    ''' servent aussi à Oasis_Web, où un cache partagé durerait autant que le
+    ''' processus IIS. Les listes sont en lecture seule : elles sont partagées
+    ''' entre les écrans.
+    ''' </summary>
+    Public NotInheritable Class CacheSousEpisode
+        Private Shared _sousTypes As IReadOnlyList(Of SousEpisodeSousType)
+        Private Shared _sousSousTypes As IReadOnlyList(Of SousEpisodeSousSousType)
+
+        Private Sub New()
+        End Sub
+
+        Public Shared Function SousTypes() As IReadOnlyList(Of SousEpisodeSousType)
+            If _sousTypes Is Nothing Then
+                _sousTypes = New SousEpisodeSousTypeDao().getLstSousEpisodeSousType().AsReadOnly()
+            End If
+            Return _sousTypes
+        End Function
+
+        Public Shared Function SousSousTypes() As IReadOnlyList(Of SousEpisodeSousSousType)
+            If _sousSousTypes Is Nothing Then
+                _sousSousTypes = New SousEpisodeSousSousTypeDao().getLstSousEpisodeSousSousType().AsReadOnly()
+            End If
+            Return _sousSousTypes
+        End Function
+    End Class
+
+    '=======================================================================================================================
+    'Cache de session : auteurs affichés dans les listes et historiques
+    '=======================================================================================================================
+    ''' <summary>
+    ''' Les historiques et listes affichent l'auteur de chaque ligne : lire
+    ''' l'utilisateur ligne par ligne coûtait un aller-retour vers la base distante
+    ''' par ligne, alors que ce sont presque toujours les mêmes quelques personnes.
+    ''' Chaque utilisateur n'est lu qu'une fois par session ; un nom modifié en base
+    ''' est vu au prochain lancement d'Oasis.
+    '''
+    ''' Réservé à l'affichage : les droits et le profil de l'utilisateur connecté se
+    ''' lisent toujours en base. LstFonction n'est pas lue.
+    ''' </summary>
+    Public NotInheritable Class CacheUtilisateur
+        Private Shared ReadOnly _lus As New Dictionary(Of Long, Utilisateur)
+
+        Private Sub New()
+        End Sub
+
+        Public Shared Function Lire(utilisateurId As Long) As Utilisateur
+            SyncLock _lus
+                Dim utilisateur As Utilisateur = Nothing
+                If Not _lus.TryGetValue(utilisateurId, utilisateur) Then
+                    Dim dao As New UserDao
+                    'Un identifiant inconnu lève la même exception qu'avant, par GetUserById
+                    If Not dao.GetUsersByIds({utilisateurId}).TryGetValue(utilisateurId, utilisateur) Then utilisateur = dao.GetUserById(utilisateurId)
+                    _lus(utilisateurId) = utilisateur
+                End If
+                Return utilisateur
+            End SyncLock
+        End Function
+
+        ''' <summary>
+        ''' Lit en une seule requête les utilisateurs qui ne sont pas encore connus, avant une
+        ''' boucle qui appelle Lire ligne par ligne. Un identifiant inconnu est ignoré ici :
+        ''' c'est Lire qui le signale.
+        ''' </summary>
+        Public Shared Sub Precharger(utilisateurIds As IEnumerable(Of Long))
+            SyncLock _lus
+                Dim manquants = utilisateurIds.Where(Function(id) id <> 0 AndAlso Not _lus.ContainsKey(id)).Distinct().ToList()
+                If manquants.Count = 0 Then Return
+                For Each lu In New UserDao().GetUsersByIds(manquants)
+                    _lus(lu.Key) = lu.Value
+                Next
+            End SyncLock
+        End Sub
+
+        Public Shared Sub Precharger(table As DataTable, colonne As String)
+            Precharger(IdsColonne(table, colonne))
+        End Sub
+    End Class
+
+    ''' <summary>Identifiants distincts d'une colonne, sans les vides ni les zéros.</summary>
+    Public Function IdsColonne(table As DataTable, colonne As String) As List(Of Long)
+        Return table.Rows.Cast(Of DataRow)().
+            Where(Function(ligne) ligne(colonne) IsNot DBNull.Value).
+            Select(Function(ligne) CLng(ligne(colonne))).
+            Where(Function(id) id <> 0).Distinct().ToList()
+    End Function
+
+    ''' <summary>
+    ''' Intervenant parmi ceux lus d'avance par RorDao.GetRorsByIds. S'il n'y est pas, il est
+    ''' demandé seul à la base, qui signale l'identifiant inconnu comme avant.
+    ''' </summary>
+    Public Function RorLu(rors As Dictionary(Of Long, Ror), rorId As Long) As Ror
+        Dim ror As Ror = Nothing
+        If rors.TryGetValue(rorId, ror) Then Return ror
+        Return New RorDao().GetRorById(rorId)
+    End Function
 
 
 

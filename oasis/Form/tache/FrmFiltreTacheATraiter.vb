@@ -49,10 +49,12 @@ Public Class FrmFiltreTacheATraiter
         'Me.RadTreeView1.AutoCheckChildNodes = True
 
         lstUS = uniteSanitaireDao.getList(False)
+        'Tous les sites en une requête, au lieu d'une par unité sanitaire
+        Dim sitesParUnite = siteDao.getList(False).ToLookup(Function(s) s.Oa_site_unite_sanitaire_id)
         For Each uniteSanitaire In lstUS
             index += 1
             indexUS = index
-            uniteSanitaire.LstSite = siteDao.getList(False, uniteSanitaire.Oa_unite_sanitaire_id)
+            uniteSanitaire.LstSite = sitesParUnite(uniteSanitaire.Oa_unite_sanitaire_id).ToList()
 
             item = New ItemUniteSite(uniteSanitaire, uniteSanitaire.Oa_unite_sanitaire_description, isUniteSanitaireChecked(uniteSanitaire), 0, index)
             lstUniteSite.Add(item)

@@ -112,32 +112,34 @@ Public Class RadFRorListe
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DataTableRor.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewRor.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewRor)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewRor.Rows.Add(iGrid)
 
-            'Alimentation du Grid
-            RadGridViewRor.Rows(iGrid).Cells("rorId").Value = DataTableRor.Rows(i)("oa_ror_id")
-            RadGridViewRor.Rows(iGrid).Cells("specialiteId").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_specialite_id"), "")
-            RadGridViewRor.Rows(iGrid).Cells("specialiteDescription").Value = Coalesce(DataTableRor.Rows(i)("oa_r_specialite_description"), "")
-            RadGridViewRor.Rows(iGrid).Cells("nom").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_nom"), "")
-            ExtractionAnnuaireNational = Coalesce(DataTableRor.Rows(i)("oa_ror_extraction_annuaire"), False)
-            If ExtractionAnnuaireNational = False Then
-                RadGridViewRor.Rows(iGrid).Cells("nom").Style.ForeColor = Color.Red
-            End If
-            RadGridViewRor.Rows(iGrid).Cells("type").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_type"), "")
-            RadGridViewRor.Rows(iGrid).Cells("structure").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_structure_nom"), "")
-            adresse = Coalesce(DataTableRor.Rows(i)("oa_ror_adresse1"), "").trim()
-            If adresse <> "" Then
-                adresse += " - "
-            End If
-            adresse += Coalesce(DataTableRor.Rows(i)("oa_ror_adresse2"), "").trim()
-            RadGridViewRor.Rows(iGrid).Cells("adresse").Value = adresse
-            RadGridViewRor.Rows(iGrid).Cells("codePostal").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_code_postal"), "")
-            RadGridViewRor.Rows(iGrid).Cells("ville").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_ville"), "")
-            RadGridViewRor.Rows(iGrid).Cells("cleAnnuaire").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_cle_reference"), "")
-        Next
+                'Alimentation du Grid
+                RadGridViewRor.Rows(iGrid).Cells("rorId").Value = DataTableRor.Rows(i)("oa_ror_id")
+                RadGridViewRor.Rows(iGrid).Cells("specialiteId").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_specialite_id"), "")
+                RadGridViewRor.Rows(iGrid).Cells("specialiteDescription").Value = Coalesce(DataTableRor.Rows(i)("oa_r_specialite_description"), "")
+                RadGridViewRor.Rows(iGrid).Cells("nom").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_nom"), "")
+                ExtractionAnnuaireNational = Coalesce(DataTableRor.Rows(i)("oa_ror_extraction_annuaire"), False)
+                If ExtractionAnnuaireNational = False Then
+                    RadGridViewRor.Rows(iGrid).Cells("nom").Style.ForeColor = Color.Red
+                End If
+                RadGridViewRor.Rows(iGrid).Cells("type").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_type"), "")
+                RadGridViewRor.Rows(iGrid).Cells("structure").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_structure_nom"), "")
+                adresse = Coalesce(DataTableRor.Rows(i)("oa_ror_adresse1"), "").trim()
+                If adresse <> "" Then
+                    adresse += " - "
+                End If
+                adresse += Coalesce(DataTableRor.Rows(i)("oa_ror_adresse2"), "").trim()
+                RadGridViewRor.Rows(iGrid).Cells("adresse").Value = adresse
+                RadGridViewRor.Rows(iGrid).Cells("codePostal").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_code_postal"), "")
+                RadGridViewRor.Rows(iGrid).Cells("ville").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_ville"), "")
+                RadGridViewRor.Rows(iGrid).Cells("cleAnnuaire").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_cle_reference"), "")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewRor.Rows.Count > 0 Then

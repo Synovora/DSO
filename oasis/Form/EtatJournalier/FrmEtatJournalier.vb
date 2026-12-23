@@ -9,6 +9,8 @@ Imports System.Diagnostics
 
 Public Class FrmEtatJournalier
     ReadOnly episodeDao As New EpisodeDao
+    'Vrai une fois la date initiale posée : la poser chargeait la liste plusieurs fois
+    Private dateInitialisee As Boolean
 
     Private Sub FrmEpisode_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste Etats Journaliers", userLog)
@@ -17,6 +19,7 @@ Public Class FrmEtatJournalier
         parametreOasisDao.TraitementContexte()
 
         RadDateTimePicker.Value = Date.Now()
+        dateInitialisee = True
 
         ChargementPatient()
         Cursor.Current = Cursors.Default
@@ -31,18 +34,20 @@ Public Class FrmEtatJournalier
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = patientDataTable.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            Debug.WriteLine(patientDataTable.Rows(i).ToString())
-            RadGridView.Rows.Add(iGrid)
-            RadGridView.Rows(iGrid).Cells("nom").Value = patientDataTable.Rows(i)("oa_patient_nom")
-            RadGridView.Rows(iGrid).Cells("prenom").Value = patientDataTable.Rows(i)("oa_patient_prenom")
-            RadGridView.Rows(iGrid).Cells("dn").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_INS"), "")
-            RadGridView.Rows(iGrid).Cells("nir").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), "")
-            RadGridView.Rows(iGrid).Cells("type").Value = Coalesce(patientDataTable.Rows(i)("type_profil"), "")
-            RadGridView.Rows(iGrid).Cells("site").Value = Coalesce(patientDataTable.Rows(i)("oa_site_description"), "")
-            RadGridView.Rows(iGrid).Cells("episodeId").Value = Coalesce(patientDataTable.Rows(i)("episode_id"), "")
-        Next
+        Using New RemplissageGrille(RadGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                Debug.WriteLine(patientDataTable.Rows(i).ToString())
+                RadGridView.Rows.Add(iGrid)
+                RadGridView.Rows(iGrid).Cells("nom").Value = patientDataTable.Rows(i)("oa_patient_nom")
+                RadGridView.Rows(iGrid).Cells("prenom").Value = patientDataTable.Rows(i)("oa_patient_prenom")
+                RadGridView.Rows(iGrid).Cells("dn").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_INS"), "")
+                RadGridView.Rows(iGrid).Cells("nir").Value = Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), "")
+                RadGridView.Rows(iGrid).Cells("type").Value = Coalesce(patientDataTable.Rows(i)("type_profil"), "")
+                RadGridView.Rows(iGrid).Cells("site").Value = Coalesce(patientDataTable.Rows(i)("oa_site_description"), "")
+                RadGridView.Rows(iGrid).Cells("episodeId").Value = Coalesce(patientDataTable.Rows(i)("episode_id"), "")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridView.Rows.Count > 0 Then
@@ -51,6 +56,7 @@ Public Class FrmEtatJournalier
     End Sub
 
     Private Sub RadDateTimePicker_ValueChanged(sender As Object, e As EventArgs) Handles RadDateTimePicker.ValueChanged
+        If Not dateInitialisee Then Return
         ChargementPatient()
     End Sub
 
@@ -62,19 +68,21 @@ Public Class FrmEtatJournalier
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = patientDataTable.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            Dim tmp As List(Of String) = New List(Of String)
-            RadGridView.Rows.Add(iGrid)
-            tmp.Add(patientDataTable.Rows(i)("oa_patient_nom"))
-            tmp.Add(patientDataTable.Rows(i)("oa_patient_prenom"))
-            tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_INS"), ""))
-            tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), ""))
-            tmp.Add(Coalesce(patientDataTable.Rows(i)("type_profil"), ""))
-            tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_site_id"), ""))
-            tmp.Add(Coalesce(patientDataTable.Rows(i)("episode_id"), ""))
-            rst.Add(String.Join(",", tmp))
-        Next
+        Using New RemplissageGrille(RadGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                Dim tmp As List(Of String) = New List(Of String)
+                RadGridView.Rows.Add(iGrid)
+                tmp.Add(patientDataTable.Rows(i)("oa_patient_nom"))
+                tmp.Add(patientDataTable.Rows(i)("oa_patient_prenom"))
+                tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_INS"), ""))
+                tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_nir"), ""))
+                tmp.Add(Coalesce(patientDataTable.Rows(i)("type_profil"), ""))
+                tmp.Add(Coalesce(patientDataTable.Rows(i)("oa_patient_site_id"), ""))
+                tmp.Add(Coalesce(patientDataTable.Rows(i)("episode_id"), ""))
+                rst.Add(String.Join(",", tmp))
+            Next
+        End Using
         Debug.WriteLine(String.Join(Environment.NewLine, rst))
         RadTextCSV.Text = String.Join(Environment.NewLine, rst)
     End Sub

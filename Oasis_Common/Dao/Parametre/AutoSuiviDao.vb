@@ -36,6 +36,22 @@ Public Class AutoSuiviDao
         Return instance
     End Function
 
+    ''' <summary>Identifiants des paramètres qui ont une ligne d'auto-suivi pour ce patient.</summary>
+    Public Function GetParametreIdsByPatient(patientId As Long) As HashSet(Of Long)
+        Dim ids As New HashSet(Of Long)
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            command.CommandText = "select * from oasis.oa_r_autosuivi where patient_id = @patient_id"
+            command.Parameters.AddWithValue("@patient_id", patientId)
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    ids.Add(BuildBean(reader).ParametreId)
+                End While
+            End Using
+        End Using
+        Return ids
+    End Function
+
     Public Function CreateAutoSuivi(autoSuivi As AutoSuivi) As Integer
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim autoSuiviId As Integer = 0

@@ -178,15 +178,13 @@ Public Class RadFEpisodeDetailCreation
                     })
                     ElseIf episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
                         Dim antecedents As List(Of Antecedent) = antecedentDao.GetListByPatient(SelectedPatient.PatientId)
+                        Dim chaineIds As New List(Of Long)
                         For Each antecedent In antecedents
                             If antecedent.StatutAffichage <> Antecedent.EnumStatutAffichage.OCCULTE Then
-                                chaineEpisodeDao.AddRelation(New RelationChaineEpisode() With {
-                                .Id = 0,
-                                .EpisodeId = EpisodeId,
-                                .ChaineId = antecedent.Id
-                            })
+                                chaineIds.Add(antecedent.Id)
                             End If
                         Next
+                        chaineEpisodeDao.AddRelations(EpisodeId, chaineIds)
                     ElseIf episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE Then
                         Dim contexte As Antecedent = contexteDao.GetByDrcId(SelectedPatient.PatientId, ConfigurationManager.AppSettings("DrcIdSuiviPrescolaire"))
 

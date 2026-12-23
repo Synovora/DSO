@@ -98,24 +98,26 @@ Public Class RadFVaccinInfo
         Dim iGrid As Integer = 0
         Dim checker = False
 
-        For Each vaccin As VaccinValence In Vaccins.GroupBy(Function(x) x.Code).Select(Function(x) x.First).ToList
-            If SelectedValences IsNot Nothing AndAlso SelectedValences.Any(Function(x) x.Valence = vaccin.Valence) Then
-                GVVaccin.Rows.Add(iGrid)
-                GVVaccin.Rows(iGrid).Cells("id").Value = vaccin.Id
-                GVVaccin.Rows(iGrid).Cells("checked").Value = VaccinPrograms.Any(Function(x) x.Vaccin = vaccin.Id)
-                GVVaccin.Rows(iGrid).Cells("code").Value = vaccin.Code
-                GVVaccin.Rows(iGrid).Cells("dci").Value = vaccin.Dci
-                Dim valenceList = (From _vaccins In Vaccins.FindAll(Function(y) y.Code = vaccin.Code) Select _vaccins.Valence).ToArray()
-                Dim test = (From _valence In Valences.FindAll(Function(x) valenceList.Contains(x.Id)) Select _valence.Description).ToArray()
+        Using New RemplissageGrille(GVVaccin)
+            For Each vaccin As VaccinValence In Vaccins.GroupBy(Function(x) x.Code).Select(Function(x) x.First).ToList
+                If SelectedValences IsNot Nothing AndAlso SelectedValences.Any(Function(x) x.Valence = vaccin.Valence) Then
+                    GVVaccin.Rows.Add(iGrid)
+                    GVVaccin.Rows(iGrid).Cells("id").Value = vaccin.Id
+                    GVVaccin.Rows(iGrid).Cells("checked").Value = VaccinPrograms.Any(Function(x) x.Vaccin = vaccin.Id)
+                    GVVaccin.Rows(iGrid).Cells("code").Value = vaccin.Code
+                    GVVaccin.Rows(iGrid).Cells("dci").Value = vaccin.Dci
+                    Dim valenceList = (From _vaccins In Vaccins.FindAll(Function(y) y.Code = vaccin.Code) Select _vaccins.Valence).ToArray()
+                    Dim test = (From _valence In Valences.FindAll(Function(x) valenceList.Contains(x.Id)) Select _valence.Description).ToArray()
 
-                GVVaccin.Rows(iGrid).Cells("dci").Tag = String.Join(vbCrLf, (From _valence In Valences.FindAll(Function(x) valenceList.Contains(x.Id)) Select _valence.Description).ToArray())
-                GVVaccin.Rows(iGrid).Cells("valence").Value = vaccin.Valence
-                If VaccinPrograms.Any(Function(x) x.Vaccin = vaccin.Id) Then
-                    checker = True
+                    GVVaccin.Rows(iGrid).Cells("dci").Tag = String.Join(vbCrLf, (From _valence In Valences.FindAll(Function(x) valenceList.Contains(x.Id)) Select _valence.Description).ToArray())
+                    GVVaccin.Rows(iGrid).Cells("valence").Value = vaccin.Valence
+                    If VaccinPrograms.Any(Function(x) x.Vaccin = vaccin.Id) Then
+                        checker = True
+                    End If
+                    iGrid += 1
                 End If
-                iGrid += 1
-            End If
-        Next
+            Next
+        End Using
         If (GVVaccin.Rows.Count > 0) Then
             GVVaccin.TableElement.RowScroller.ScrollToItem(GVVaccin.Rows(0))
         End If
@@ -130,15 +132,17 @@ Public Class RadFVaccinInfo
 
         GVSelectedVaccin.Rows.Clear()
         Dim iGrid As Integer = 0
-        For Each row As GridViewRowInfo In GVVaccin.Rows
-            If row.Cells("checked").Value = True Then
-                GVSelectedVaccin.Rows.Add(iGrid)
-                GVSelectedVaccin.Rows(iGrid).Cells("id").Value = row.Cells("id").Value
-                GVSelectedVaccin.Rows(iGrid).Cells("dci").Value = row.Cells("dci").Value
-                GVSelectedVaccin.Rows(iGrid).Cells("valence").Value = row.Cells("valence").Value
-                iGrid += 1
-            End If
-        Next
+        Using New RemplissageGrille(GVSelectedVaccin)
+            For Each row As GridViewRowInfo In GVVaccin.Rows
+                If row.Cells("checked").Value = True Then
+                    GVSelectedVaccin.Rows.Add(iGrid)
+                    GVSelectedVaccin.Rows(iGrid).Cells("id").Value = row.Cells("id").Value
+                    GVSelectedVaccin.Rows(iGrid).Cells("dci").Value = row.Cells("dci").Value
+                    GVSelectedVaccin.Rows(iGrid).Cells("valence").Value = row.Cells("valence").Value
+                    iGrid += 1
+                End If
+            Next
+        End Using
         Cursor.Current = Cursors.Default
         Me.Enabled = True
         RefreshNoneRequireValence()
@@ -151,13 +155,15 @@ Public Class RadFVaccinInfo
         GVValenceNonRequis.Rows.Clear()
         Dim iGrid As Integer = 0
         For Each row As GridViewRowInfo In GVSelectedVaccin.Rows
-            For Each valenceNone In Vaccins.FindAll(Function(x) x.Id.ToString() = row.Cells("id").Value AndAlso Not SelectedValences.Any(Function(y) y.Valence = x.Valence))
-                GVValenceNonRequis.Rows.Add(iGrid)
-                GVValenceNonRequis.Rows(iGrid).Cells("id").Value = row.Cells("id").Value
-                GVValenceNonRequis.Rows(iGrid).Cells("name").Value = Valences.Find(Function(x) x.Id = valenceNone.Valence).Description
-                GVValenceNonRequis.Rows(iGrid).Cells("name").Tag = Valences.Find(Function(x) x.Id = valenceNone.Valence).Description
-                iGrid += 1
-            Next
+            Using New RemplissageGrille(GVValenceNonRequis)
+                For Each valenceNone In Vaccins.FindAll(Function(x) x.Id.ToString() = row.Cells("id").Value AndAlso Not SelectedValences.Any(Function(y) y.Valence = x.Valence))
+                    GVValenceNonRequis.Rows.Add(iGrid)
+                    GVValenceNonRequis.Rows(iGrid).Cells("id").Value = row.Cells("id").Value
+                    GVValenceNonRequis.Rows(iGrid).Cells("name").Value = Valences.Find(Function(x) x.Id = valenceNone.Valence).Description
+                    GVValenceNonRequis.Rows(iGrid).Cells("name").Tag = Valences.Find(Function(x) x.Id = valenceNone.Valence).Description
+                    iGrid += 1
+                Next
+            End Using
         Next
         Cursor.Current = Cursors.Default
         Me.Enabled = True
@@ -197,15 +203,17 @@ Public Class RadFVaccinInfo
         GVValence.Rows.Clear()
         Dim iGrid As Integer = 0
 
-        For Each valence As CGVValence In SelectedValences
-            GVValence.Rows.Add(iGrid)
-            GVValence.Rows(iGrid).Cells("id").Value = valence.Id
-            GVValence.Rows(iGrid).Cells("valence").Value = valence.Valence
-            GVValence.Rows(iGrid).Cells("checked").Value = GVVaccin.Rows.Any(Function(x) x.Cells("checked").Value = True AndAlso Vaccins.Any(Function(y) y.Id = x.Cells("id").Value AndAlso y.Valence.ToString() = valence.Valence.ToString()))
-            GVValence.Rows(iGrid).Cells("name").Value = valence.Description
-            GVValence.Rows(iGrid).Cells("name").Tag = valence.Description
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(GVValence)
+            For Each valence As CGVValence In SelectedValences
+                GVValence.Rows.Add(iGrid)
+                GVValence.Rows(iGrid).Cells("id").Value = valence.Id
+                GVValence.Rows(iGrid).Cells("valence").Value = valence.Valence
+                GVValence.Rows(iGrid).Cells("checked").Value = GVVaccin.Rows.Any(Function(x) x.Cells("checked").Value = True AndAlso Vaccins.Any(Function(y) y.Id = x.Cells("id").Value AndAlso y.Valence.ToString() = valence.Valence.ToString()))
+                GVValence.Rows(iGrid).Cells("name").Value = valence.Description
+                GVValence.Rows(iGrid).Cells("name").Tag = valence.Description
+                iGrid += 1
+            Next
+        End Using
         ColorVaccins()
         Cursor.Current = Cursors.Default
         Me.Enabled = True
@@ -230,33 +238,33 @@ Public Class RadFVaccinInfo
         End If
 
 
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+
         'Vérification de l'existence d'ALD
         LblALD.Hide()
-        ChargementToolTipAld()
+        ChargementToolTipAld(alertes.Ald)
 
         'Contre-indication
-        GetContreIndication()
+        GetContreIndication(alertes.ContreIndication)
 
         'Allergie
-        GetAllergie()
+        GetAllergie(alertes.Allergie)
         GetAllergieNonMedicamenteuse()
 
     End Sub
 
-    Private Sub ChargementToolTipAld()
-        Dim StringTooltip As String
-        Dim aldDao As New AldDao
-
-        StringTooltip = aldDao.DateFinALD(Me.SelectedPatient.PatientId)
+    Private Sub ChargementToolTipAld(Optional texte As String = Nothing)
+        Dim StringTooltip As String = If(texte, New AldDao().DateFinALD(Me.SelectedPatient.PatientId))
         If StringTooltip <> "" Then
             LblALD.Show()
             ToolTip.SetToolTip(LblALD, StringTooltip)
         End If
     End Sub
 
-    Private Sub GetAllergie()
+    Private Sub GetAllergie(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
             ListeDesMédicamentsDéclarésAllergiquesToolStripMenuItem.Enabled = False
@@ -278,9 +286,9 @@ Public Class RadFVaccinInfo
         End If
     End Sub
 
-    Private Sub GetContreIndication()
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId))
         If StringContreIndicationToolTip = "" Then
             LblContreIndication.Hide()
             ListeDesMédicamentsDéclarésContreindiquésToolStripMenuItem.Enabled = False

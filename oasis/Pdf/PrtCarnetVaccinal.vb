@@ -169,16 +169,25 @@ Public Class PrtCarnetVaccinal
 
             table.Rows.Add(rowTitle)
 
+            'Réalisations et administrations de tout le calendrier en deux requêtes, au lieu de plusieurs par date
+            Dim realisationsParDate = vaccinDao.GetVaccinProgramRelationsParDate(SelectedPatient.PatientId)
+            Dim administrationsParRelation = vaccinDao.GetVaccinProgramAdministrationsParRelation(SelectedPatient.PatientId)
+            'Vaccinateurs de tout le calendrier, en une requête chacun
+            Dim realisationsLues = realisationsParDate.Values.SelectMany(Function(liste) liste).ToList()
+            CacheUtilisateur.Precharger(realisationsLues.Select(Function(r) r.RealisationOperator))
+            Dim rors = rorDao.GetRorsByIds(realisationsLues.Where(Function(r) r.RealisationOperatorRor <> 0).Select(Function(r) r.RealisationOperatorRor))
             For Each cgvDate As CGVDate In cgvDates
-                Dim VaccinProgram = vaccinDao.GetFirstVaccinProgramRelationListDatePatient(cgvDate.Id, SelectedPatient.PatientId)
+                Dim VaccinPrograms As List(Of VaccinProgramRelation) = Nothing
+                If Not realisationsParDate.TryGetValue(cgvDate.Id, VaccinPrograms) Then Continue For
+                Dim VaccinProgram = VaccinPrograms(0)
                 If VaccinProgram Is Nothing OrElse VaccinProgram.RealisationDate = Nothing OrElse VaccinProgram.RealisationDate < startDate OrElse VaccinProgram.RealisationDate > endDate Then
                     Continue For
                 End If
-                Dim VaccinPrograms = vaccinDao.GetVaccinProgramRelationListDatePatient(cgvDate.Id, SelectedPatient.PatientId)
                 Dim isFirstLine = True
                 For Each VaccinProgram In VaccinPrograms
                     Dim row As New TableRow()
-                    Dim vaccinProgramAdmin = vaccinDao.GetVaccinProgramAdministrationByRelation(VaccinPrograms.Find(Function(x) x.Vaccin = VaccinProgram.Vaccin).Id)
+                    Dim vaccinProgramAdmin As VaccinProgramAdmin = Nothing
+                    administrationsParRelation.TryGetValue(VaccinPrograms.Find(Function(x) x.Vaccin = VaccinProgram.Vaccin).Id, vaccinProgramAdmin)
                     If (vaccinProgramAdmin Is Nothing) Then 'TODO: Error
                         Continue For
                     End If
@@ -198,9 +207,9 @@ Public Class PrtCarnetVaccinal
                         Dim Text = ""
                         If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
                             If (VaccinProgram.RealisationOperator <> Nothing) Then
-                                Text = GetProfilUserString(userDao.GetUserById(VaccinProgram.RealisationOperator))
+                                Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
                             ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
-                                Text = GetProfilUserString(rorDao.GetRorById(VaccinProgram.RealisationOperatorRor))
+                                Text = GetProfilUserString(RorLu(rors, VaccinProgram.RealisationOperatorRor))
                             ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
                                 Text = VaccinProgram.RealisationOperatorText
                             End If

@@ -43,21 +43,23 @@ Public Class RadFListeActions
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = actionDataTable.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewAction.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            DateAction = Coalesce(actionDataTable.Rows(i)("horodatage"), Nothing)
-            RadGridViewAction.Rows(iGrid).Cells("date").Value = DateAction.ToString("dd.MM.yyyy")
-            RadGridViewAction.Rows(iGrid).Cells("heure").Value = DateAction.ToString("HH:mm")
-            RadGridViewAction.Rows(iGrid).Cells("patientPrenom").Value = Coalesce(actionDataTable.Rows(i)("oa_patient_prenom"), "")
-            RadGridViewAction.Rows(iGrid).Cells("patientNom").Value = Coalesce(actionDataTable.Rows(i)("oa_patient_nom"), "")
-            RadGridViewAction.Rows(iGrid).Cells("patientId").Value = Coalesce(actionDataTable.Rows(i)("patient_id"), 0)
-            RadGridViewAction.Rows(iGrid).Cells("action").Value = Coalesce(actionDataTable.Rows(i)("action"), "")
-            RadGridViewAction.Rows(iGrid).Cells("fonction").Value = Coalesce(actionDataTable.Rows(i)("fonction"), "")
-            RadGridViewAction.Rows(iGrid).Cells("fonctionId").Value = Coalesce(actionDataTable.Rows(i)("fonction_id"), 0)
-        Next
+        Using New RemplissageGrille(RadGridViewAction)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewAction.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                DateAction = Coalesce(actionDataTable.Rows(i)("horodatage"), Nothing)
+                RadGridViewAction.Rows(iGrid).Cells("date").Value = DateAction.ToString("dd.MM.yyyy")
+                RadGridViewAction.Rows(iGrid).Cells("heure").Value = DateAction.ToString("HH:mm")
+                RadGridViewAction.Rows(iGrid).Cells("patientPrenom").Value = Coalesce(actionDataTable.Rows(i)("oa_patient_prenom"), "")
+                RadGridViewAction.Rows(iGrid).Cells("patientNom").Value = Coalesce(actionDataTable.Rows(i)("oa_patient_nom"), "")
+                RadGridViewAction.Rows(iGrid).Cells("patientId").Value = Coalesce(actionDataTable.Rows(i)("patient_id"), 0)
+                RadGridViewAction.Rows(iGrid).Cells("action").Value = Coalesce(actionDataTable.Rows(i)("action"), "")
+                RadGridViewAction.Rows(iGrid).Cells("fonction").Value = Coalesce(actionDataTable.Rows(i)("fonction"), "")
+                RadGridViewAction.Rows(iGrid).Cells("fonctionId").Value = Coalesce(actionDataTable.Rows(i)("fonction_id"), 0)
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewAction.Rows.Count > 0 Then

@@ -32,6 +32,7 @@ Public Class RadFTraitementObsoletes
 
 
     Private Sub RadFTraitementObsoletes_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
         ChargementParametreApplication()
         DteHorizonAffichage.CustomFormat = "MMMM-yyyy"
@@ -116,184 +117,186 @@ Public Class RadFTraitementObsoletes
         Dim TraitementArret, TraitementAnnule As Boolean
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            'Initialisation Booléens de travail
-            allergie = False
-            contreIndication = False
-            TraitementArret = False
-            TraitementAnnule = False
+        Using New RemplissageGrille(RadTraitementDataGridView)
+            For i = 0 To rowCount Step 1
+                'Initialisation Booléens de travail
+                allergie = False
+                contreIndication = False
+                TraitementArret = False
+                TraitementAnnule = False
 
-            'Identification si le traitement a été déclaré "Allergie"
-            If traitementDataTable.Rows(i)("oa_traitement_allergie") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_allergie") = "1" Then
-                    allergie = True
+                'Identification si le traitement a été déclaré "Allergie"
+                If traitementDataTable.Rows(i)("oa_traitement_allergie") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_allergie") = "1" Then
+                        allergie = True
+                    End If
                 End If
-            End If
 
-            'Identification si le traitement a été déclaré "Contre-indication"
-            If traitementDataTable.Rows(i)("oa_traitement_contre_indication") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_contre_indication") = "1" Then
-                    contreIndication = True
+                'Identification si le traitement a été déclaré "Contre-indication"
+                If traitementDataTable.Rows(i)("oa_traitement_contre_indication") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_contre_indication") = "1" Then
+                        contreIndication = True
+                    End If
                 End If
-            End If
 
-            'Initialisation de la date de fin de traitement
-            If traitementDataTable.Rows(i)("oa_traitement_date_fin") IsNot DBNull.Value Then
-                dateFin = traitementDataTable.Rows(i)("oa_traitement_date_fin")
-            Else
-                dateFin = "31/12/2999"
-            End If
-
-            'Initialisation de la date de début de traitement
-            If traitementDataTable.Rows(i)("oa_traitement_date_debut") IsNot DBNull.Value Then
-                DateDebut = traitementDataTable.Rows(i)("oa_traitement_date_debut")
-            Else
-                DateDebut = "01/01/0001"
-            End If
-
-            'Identification si le traitement a été arrêté
-            If traitementDataTable.Rows(i)("oa_traitement_arret") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_arret") = "A" Then
-                    TraitementArret = True
+                'Initialisation de la date de fin de traitement
+                If traitementDataTable.Rows(i)("oa_traitement_date_fin") IsNot DBNull.Value Then
+                    dateFin = traitementDataTable.Rows(i)("oa_traitement_date_fin")
+                Else
+                    dateFin = "31/12/2999"
                 End If
-            End If
 
-            'Identification si le traitement a été annulé
-            If traitementDataTable.Rows(i)("oa_traitement_annulation") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_annulation") = "A" Then
-                    TraitementAnnule = True
+                'Initialisation de la date de début de traitement
+                If traitementDataTable.Rows(i)("oa_traitement_date_debut") IsNot DBNull.Value Then
+                    DateDebut = traitementDataTable.Rows(i)("oa_traitement_date_debut")
+                Else
+                    DateDebut = "01/01/0001"
                 End If
-            End If
 
-            'Ne pas afficher les allergies ou les contre-indications sur déclaration du patient, c'est à dire n'ayant pas fait l'objet d'un traitement
-            If traitementDataTable.Rows(i)("oa_traitement_declaratif_hors_traitement") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_declaratif_hors_traitement") = "1" Then
-                    Continue For
+                'Identification si le traitement a été arrêté
+                If traitementDataTable.Rows(i)("oa_traitement_arret") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_arret") = "A" Then
+                        TraitementArret = True
+                    End If
                 End If
-            End If
 
-            'Ne pas afficher les traitements qui n'ont pas fait l'objet d'un arrêt et d'une annulation et dont la date de fin est supérieure ou égale à aujourd'hui
-            If TraitementArret = False And TraitementAnnule = False Then
-                If (dateFin.Date >= Date.Now.Date) Then
-                    Continue For
+                'Identification si le traitement a été annulé
+                If traitementDataTable.Rows(i)("oa_traitement_annulation") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_annulation") = "A" Then
+                        TraitementAnnule = True
+                    End If
                 End If
-            End If
 
-            'Formatage de la posologie
-            Posologie = ""
-
-            If Fenetre = False Then
-                If traitementDataTable.Rows(i)("oa_traitement_posologie_base") IsNot DBNull.Value Then
-                    Rythme = traitementDataTable.Rows(i)("oa_traitement_posologie_rythme")
-                    Select Case traitementDataTable.Rows(i)("oa_traitement_posologie_base")
-                        Case "J"
-                            Base = "Journalier : "
-                            If traitementDataTable.Rows(i)("oa_traitement_posologie_matin") <> 0 Then
-                                posologieMatin = Rythme
-                            Else
-                                posologieMatin = 0
-                            End If
-                            If traitementDataTable.Rows(i)("oa_traitement_posologie_midi") <> 0 Then
-                                posologieMidi = Rythme
-                            Else
-                                posologieMidi = 0
-                            End If
-                            If traitementDataTable.Rows(i)("oa_traitement_posologie_soir") <> 0 Then
-                                posologieSoir = Rythme
-                            Else
-                                posologieSoir = 0
-                            End If
-                            If traitementDataTable.Rows(i)("oa_traitement_posologie_apres_midi") <> 0 Then
-                                posologieApresMidi = Rythme
-                                Posologie = Base + posologieMatin.ToString + "." + posologieMidi.ToString + "." + posologieApresMidi.ToString + "." + posologieSoir.ToString
-                            Else
-                                Posologie = Base + " " + posologieMatin.ToString + "." + posologieMidi.ToString + "." + posologieSoir.ToString
-                            End If
-                        Case "H"
-                            Base = "Hebdo : "
-                            Posologie = Base + Rythme.ToString
-                        Case "M"
-                            Base = "Mensuel : "
-                            Posologie = Base + Rythme.ToString
-                        Case "A"
-                            Base = "Annuel : "
-                            Posologie = Base + Rythme.ToString
-                        Case Else
-                            Base = "Base inconnue ! "
-                            Posologie = Base + Rythme.ToString
-                    End Select
+                'Ne pas afficher les allergies ou les contre-indications sur déclaration du patient, c'est à dire n'ayant pas fait l'objet d'un traitement
+                If traitementDataTable.Rows(i)("oa_traitement_declaratif_hors_traitement") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_declaratif_hors_traitement") = "1" Then
+                        Continue For
+                    End If
                 End If
-            End If
 
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadTraitementDataGridView.Rows.Add(iGrid)
+                'Ne pas afficher les traitements qui n'ont pas fait l'objet d'un arrêt et d'une annulation et dont la date de fin est supérieure ou égale à aujourd'hui
+                If TraitementArret = False And TraitementAnnule = False Then
+                    If (dateFin.Date >= Date.Now.Date) Then
+                        Continue For
+                    End If
+                End If
 
-            '------------------- Alimentation du DataGridView
-            'DCI
-            RadTraitementDataGridView.Rows(iGrid).Cells("dci").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_dci")
+                'Formatage de la posologie
+                Posologie = ""
 
-            'CIS
-            RadTraitementDataGridView.Rows(iGrid).Cells("medicamentCis").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_cis")
+                If Fenetre = False Then
+                    If traitementDataTable.Rows(i)("oa_traitement_posologie_base") IsNot DBNull.Value Then
+                        Rythme = traitementDataTable.Rows(i)("oa_traitement_posologie_rythme")
+                        Select Case traitementDataTable.Rows(i)("oa_traitement_posologie_base")
+                            Case "J"
+                                Base = "Journalier : "
+                                If traitementDataTable.Rows(i)("oa_traitement_posologie_matin") <> 0 Then
+                                    posologieMatin = Rythme
+                                Else
+                                    posologieMatin = 0
+                                End If
+                                If traitementDataTable.Rows(i)("oa_traitement_posologie_midi") <> 0 Then
+                                    posologieMidi = Rythme
+                                Else
+                                    posologieMidi = 0
+                                End If
+                                If traitementDataTable.Rows(i)("oa_traitement_posologie_soir") <> 0 Then
+                                    posologieSoir = Rythme
+                                Else
+                                    posologieSoir = 0
+                                End If
+                                If traitementDataTable.Rows(i)("oa_traitement_posologie_apres_midi") <> 0 Then
+                                    posologieApresMidi = Rythme
+                                    Posologie = Base + posologieMatin.ToString + "." + posologieMidi.ToString + "." + posologieApresMidi.ToString + "." + posologieSoir.ToString
+                                Else
+                                    Posologie = Base + " " + posologieMatin.ToString + "." + posologieMidi.ToString + "." + posologieSoir.ToString
+                                End If
+                            Case "H"
+                                Base = "Hebdo : "
+                                Posologie = Base + Rythme.ToString
+                            Case "M"
+                                Base = "Mensuel : "
+                                Posologie = Base + Rythme.ToString
+                            Case "A"
+                                Base = "Annuel : "
+                                Posologie = Base + Rythme.ToString
+                            Case Else
+                                Base = "Base inconnue ! "
+                                Posologie = Base + Rythme.ToString
+                        End Select
+                    End If
+                End If
 
-            'Posologie
-            RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Value = Posologie
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadTraitementDataGridView.Rows.Add(iGrid)
 
-            'Durée posologie
-            If dateFin = "31/12/2999" Then
-                RadTraitementDataGridView.Rows(iGrid).Cells("dureePosologie").Value = ""
-            Else
-                RadTraitementDataGridView.Rows(iGrid).Cells("dureePosologie").Value = CalculDureeTraitementEnJourString(DateDebut, dateFin)
-            End If
+                '------------------- Alimentation du DataGridView
+                'DCI
+                RadTraitementDataGridView.Rows(iGrid).Cells("dci").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_dci")
 
-            'Date arrêt
-            dateArret = traitementDataTable.Rows(i)("oa_traitement_date_fin")
-            If dateArret = "31/12/2999" Then
-                RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = "Non définie"
-            Else
-                RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = dateArret.ToString("dd.MM.yyyy")
-            End If
+                'CIS
+                RadTraitementDataGridView.Rows(iGrid).Cells("medicamentCis").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_cis")
 
-            'Commentaire arrêt
-            If TraitementArret = True Then
-                RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire")
-            Else
+                'Posologie
+                RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Value = Posologie
+
+                'Durée posologie
+                If dateFin = "31/12/2999" Then
+                    RadTraitementDataGridView.Rows(iGrid).Cells("dureePosologie").Value = ""
+                Else
+                    RadTraitementDataGridView.Rows(iGrid).Cells("dureePosologie").Value = CalculDureeTraitementEnJourString(DateDebut, dateFin)
+                End If
+
+                'Date arrêt
+                dateArret = traitementDataTable.Rows(i)("oa_traitement_date_fin")
+                If dateArret = "31/12/2999" Then
+                    RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = "Non définie"
+                Else
+                    RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = dateArret.ToString("dd.MM.yyyy")
+                End If
+
+                'Commentaire arrêt
+                If TraitementArret = True Then
+                    RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire")
+                Else
+                    If TraitementAnnule = True Then
+                        RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_annulation_commentaire")
+                    End If
+                End If
+
+                'Clé unique du traitement
+                RadTraitementDataGridView.Rows(iGrid).Cells("traitementId").Value = traitementDataTable.Rows(i)("oa_traitement_id")
+
+                'Remarque
+                Remarque = ""
+
+                If TraitementArret = True Then
+                    Remarque = "Arrêt du traitement"
+                End If
+
                 If TraitementAnnule = True Then
-                    RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_annulation_commentaire")
+                    Remarque = "Traitement annulé"
                 End If
-            End If
 
-            'Clé unique du traitement
-            RadTraitementDataGridView.Rows(iGrid).Cells("traitementId").Value = traitementDataTable.Rows(i)("oa_traitement_id")
-
-            'Remarque
-            Remarque = ""
-
-            If TraitementArret = True Then
-                Remarque = "Arrêt du traitement"
-            End If
-
-            If TraitementAnnule = True Then
-                Remarque = "Traitement annulé"
-            End If
-
-            If allergie = True Then
-                If Remarque = "" Then
-                    Remarque = "(Allergie)"
-                Else
-                    Remarque = Remarque + " (Allergie)"
+                If allergie = True Then
+                    If Remarque = "" Then
+                        Remarque = "(Allergie)"
+                    Else
+                        Remarque = Remarque + " (Allergie)"
+                    End If
                 End If
-            End If
-            If contreIndication = True Then
-                If Remarque = "" Then
-                    Remarque = "(Contre-indication)"
-                Else
-                    Remarque = Remarque + " (Contre-indication)"
+                If contreIndication = True Then
+                    If Remarque = "" Then
+                        Remarque = "(Contre-indication)"
+                    Else
+                        Remarque = Remarque + " (Contre-indication)"
+                    End If
                 End If
-            End If
 
-            RadTraitementDataGridView.Rows(iGrid).Cells("remarque").Value = Remarque
-        Next
+                RadTraitementDataGridView.Rows(iGrid).Cells("remarque").Value = Remarque
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadTraitementDataGridView.Rows.Count > 0 Then

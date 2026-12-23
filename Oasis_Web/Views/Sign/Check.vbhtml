@@ -22,21 +22,23 @@ End Code
         <div class="col-md-6 order-md-2 mb-6">
             <h4 class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted">Details</span>
-                <span class="badge badge-secondary badge-pill">@ViewBag.Traitements.Count</span>
+                <span class="badge badge-secondary badge-pill">@ViewBag.OrdonnanceDetail.Count</span>
             </h4>
             <ul class="list-group mb-3">
-                @For i As Integer = 0 To ViewBag.Traitements.Count - 1
+                @For Each ligne As Oasis_Common.OrdonnanceDetail In ViewBag.OrdonnanceDetail
                     @<li class="list-group-item d-flex justify-content-between lh-condensed">
                         <div>
-                            <h6 class="my-0">@ViewBag.Traitements(i).DenominationLongue</h6>
-                            <small class="text-muted">Posologie @ViewBag.OrdonnanceDetail(i).Posologie</small>
-                            @If ViewBag.Traitements(i).PosologieBase = "C" Then
-                                @<small Class="text-muted">@ViewBag.Traitements(i).PosologieCommentaire</small>
+                            @If ligne.TraitementId = 0 Then
+                                @<h6 class="my-0">@ligne.PosologieCommentaire</h6>
+                            Else
+                                @<h6 class="my-0">@ligne.MedicamentDci</h6>
+                                @<small class="text-muted">CIS @ligne.MedicamentCis - Posologie @ligne.Posologie</small>
+                                @<small class="text-muted">@ligne.PosologieCommentaire</small>
                             End If
                         </div>
 
                         <span class="text-muted">
-                            @If (ViewBag.OrdonnanceDetail(i).ADelivrer) Then
+                            @If ligne.TraitementId = 0 OrElse ligne.ADelivrer Then
                                 @<svg width="1em" height="1em" viewBox="0 0 16 16" Class="bi bi-arrow-right-circle" fill="currentColor" xmlns="http:  //www.w3.org/2000/svg">
                                     <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
                                     <path fill-rule="evenodd" d="M7.646 11.354a.5.5 0 0 1 0-.708L10.293 8 7.646 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0z" />

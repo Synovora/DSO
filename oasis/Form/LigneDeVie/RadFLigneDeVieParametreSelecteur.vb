@@ -24,18 +24,20 @@ Public Class RadFLigneDeVieParametreSelecteur
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim ParametreEnumerator As List(Of Long).Enumerator = ListeParametreaAfficher.GetEnumerator()
 
-        While ParametreEnumerator.MoveNext()
-            Dim parametre As Parametre
-            Dim parametreId As Long = ParametreEnumerator.Current
-            parametre = parametreDao.GetParametreById(parametreId)
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadGridViewParm.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadGridViewParm.Rows(iGrid).Cells("id").Value = parametre.Id
-            RadGridViewParm.Rows(iGrid).Cells("description").Value = parametre.Description
-            RadGridViewParm.Rows(iGrid).Cells("unite").Value = parametre.Unite
-        End While
+        Using New RemplissageGrille(RadGridViewParm)
+            While ParametreEnumerator.MoveNext()
+                Dim parametre As Parametre
+                Dim parametreId As Long = ParametreEnumerator.Current
+                parametre = parametreDao.GetParametreById(parametreId)
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadGridViewParm.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadGridViewParm.Rows(iGrid).Cells("id").Value = parametre.Id
+                RadGridViewParm.Rows(iGrid).Cells("description").Value = parametre.Description
+                RadGridViewParm.Rows(iGrid).Cells("unite").Value = parametre.Unite
+            End While
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewParm.Rows.Count > 0 Then
@@ -55,19 +57,21 @@ Public Class RadFLigneDeVieParametreSelecteur
         Dim rowCount As Integer = parmDataTable.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            Dim parametreId As Long = parmDataTable.Rows(i)("id")
-            If listeParametreaAfficher.Contains(parametreId) Then
-                Continue For
-            End If
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadGridViewParmDispo.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadGridViewParmDispo.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
-            RadGridViewParmDispo.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
-            RadGridViewParmDispo.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
-        Next
+        Using New RemplissageGrille(RadGridViewParmDispo)
+            For i = 0 To rowCount Step 1
+                Dim parametreId As Long = parmDataTable.Rows(i)("id")
+                If listeParametreaAfficher.Contains(parametreId) Then
+                    Continue For
+                End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadGridViewParmDispo.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadGridViewParmDispo.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
+                RadGridViewParmDispo.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
+                RadGridViewParmDispo.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewParmDispo.Rows.Count > 0 Then

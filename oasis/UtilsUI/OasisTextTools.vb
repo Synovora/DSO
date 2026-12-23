@@ -1,5 +1,6 @@
 ﻿
 Imports System.IO
+Imports System.Threading.Tasks
 Imports Telerik.WinControls.UI
 Imports Telerik.WinForms.Documents.FormatProviders.Pdf
 Imports Telerik.WinForms.Documents.Layout
@@ -48,20 +49,28 @@ Public Class OasisTextTools
         Editor.Document.Sections.First.Footers.Default.Body = document
     End Function
 
-    Public Function AddHeader(SelectedPatient As Patient, Title As String) As RadDocument
-        Dim userDao As New UserDao
-        Dim siteDao As New SiteDao
-        Dim uniteSanitaireDao As New UniteSanitaireDao
-        Dim siegeDao As New SiegeDao
+    'Unité sanitaire et siège de l'en-tête, lus d'avance par PreparerEntete
+    Private lectureEntete As Task(Of Tuple(Of UniteSanitaire, Siege))
 
+    ''' <summary>Lance les lectures d'AddHeader pendant que le reste du document se prépare.</summary>
+    Public Sub PreparerEntete(patient As Patient)
+        Dim siteId As Long = patient.PatientSiteId
+        lectureEntete = LectureParallele.Demarrer(Function() LireEntete(siteId))
+    End Sub
+
+    Private Shared Function LireEntete(siteId As Long) As Tuple(Of UniteSanitaire, Siege)
+        Dim site As Site = New SiteDao().getSiteById(siteId)
+        Dim uniteSanitaire As UniteSanitaire = New UniteSanitaireDao().getUniteSanitaireById(site.Oa_site_unite_sanitaire_id)
+        Return Tuple.Create(uniteSanitaire, New SiegeDao().getSiegeById(uniteSanitaire.Oa_unite_sanitaire_siege_id))
+    End Function
+
+    Public Function AddHeader(SelectedPatient As Patient, Title As String) As RadDocument
         Dim document = New RadDocument()
         Dim Section = New Section()
-        Dim site As Site
-        site = siteDao.getSiteById(SelectedPatient.PatientSiteId)
-        Dim uniteSanitaire As UniteSanitaire
-        uniteSanitaire = uniteSanitaireDao.getUniteSanitaireById(site.Oa_site_unite_sanitaire_id)
-        Dim siege As Siege
-        siege = siegeDao.getSiegeById(uniteSanitaire.Oa_unite_sanitaire_siege_id)
+        If lectureEntete IsNot Nothing Then LectureParallele.Attendre(lectureEntete)
+        Dim entete = LectureParallele.Prendre(lectureEntete, Function() LireEntete(SelectedPatient.PatientSiteId))
+        Dim uniteSanitaire As UniteSanitaire = entete.Item1
+        Dim siege As Siege = entete.Item2
         With Me
             .CreateParagraphIntoSection(Section, 12, RadTextAlignment.Center)
             .AddTexte(Title & " - ", 14, FontWeights.Bold)
@@ -231,7 +240,7 @@ Public Class OasisTextTools
         Dim pdfFormatProvider As PdfFormatProvider = New PdfFormatProvider()
         pdfFormatProvider.ExportSettings = pdfExportSettings
         Editor.LoadElementTree()
-        Return pdfFormatProvider.Export(Editor.Document)
+        Return CacheGlyphesPdf.Executer(Function() pdfFormatProvider.Export(Editor.Document))
     End Function
 
     Public Sub Print()

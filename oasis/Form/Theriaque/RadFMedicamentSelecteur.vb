@@ -84,8 +84,9 @@ Public Class RadFMedicamentSelecteur
         LblPatientDateMaj.Text = SelectedPatient.PatientSyntheseDateMaj.ToString("dd/MM/yyyy")
 
         'Vérification de l'existence d'ALD
-        Dim aldDao As New AldDao
-        Dim StringALDTooltip As String = aldDao.DateFinALD(Me.SelectedPatient.patientId)
+        'Alertes de l'état civil (ALD, contre-indications, allergies) en un seul aller-retour
+        Dim alertes = New PatientDao().GetAlertesPatient(Me.SelectedPatient.PatientId)
+        Dim StringALDTooltip As String = alertes.Ald
         If StringALDTooltip = "" Then
             LblALD.Hide()
         Else
@@ -94,15 +95,15 @@ Public Class RadFMedicamentSelecteur
         End If
 
         'Contre-indication
-        GetContreIndication()
+        GetContreIndication(alertes.ContreIndication)
 
         'Allergie
-        GetAllergie()
+        GetAllergie(alertes.Allergie)
     End Sub
 
-    Private Sub GetContreIndication()
+    Private Sub GetContreIndication(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringContreIndicationToolTip As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId)
+        Dim StringContreIndicationToolTip As String = If(texte, patientDao.GetStringContreIndicationByPatient(SelectedPatient.patientId))
         If StringContreIndicationToolTip = "" Then
             lblContreIndication.Hide()
         Else
@@ -112,9 +113,9 @@ Public Class RadFMedicamentSelecteur
     End Sub
 
 
-    Private Sub GetAllergie()
+    Private Sub GetAllergie(Optional texte As String = Nothing)
         Dim patientDao As New PatientDao
-        Dim StringAllergieToolTip As String = patientDao.GetStringAllergieByPatient(SelectedPatient.patientId)
+        Dim StringAllergieToolTip As String = If(texte, patientDao.GetStringAllergieByPatient(SelectedPatient.patientId))
         If StringAllergieToolTip = "" Then
             LblAllergie.Hide()
         Else
@@ -211,19 +212,21 @@ Public Class RadFMedicamentSelecteur
         If codeATCFocus = "" Then
             RadGridViewATC1.Rows.Clear()
             Dim dt As DataTable
-            dt = theriaqueDao.GetAllATC()
+            dt = CacheAtc.PremierNiveauAtc()
 
             Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
             Dim rowCount As Integer = dt.Rows.Count - 1
             RowCountATC1 = dt.Rows.Count - 1
 
-            For i = 0 To rowCount Step 1
-                iGrid += 1
-                RadGridViewATC1.Rows.Add(iGrid)
+            Using New RemplissageGrille(RadGridViewATC1)
+                For i = 0 To rowCount Step 1
+                    iGrid += 1
+                    RadGridViewATC1.Rows.Add(iGrid)
 
-                RadGridViewATC1.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-                RadGridViewATC1.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-            Next
+                    RadGridViewATC1.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                    RadGridViewATC1.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+                Next
+            End Using
 
             If RadGridViewATC1.Rows.Count > 0 Then
                 RadGridViewATC1.CurrentRow = RadGridViewATC1.ChildRows(0)
@@ -243,18 +246,20 @@ Public Class RadFMedicamentSelecteur
     Private Sub ChargementATC2(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC2.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC2.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC2)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC2.Rows.Add(iGrid)
 
-            RadGridViewATC2.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC2.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC2.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC2.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC2.Rows.Count > 0 Then
@@ -275,18 +280,20 @@ Public Class RadFMedicamentSelecteur
     Private Sub ChargementATC3(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC3.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC3.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC3)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC3.Rows.Add(iGrid)
 
-            RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC3.Rows.Count > 0 Then
@@ -307,18 +314,20 @@ Public Class RadFMedicamentSelecteur
     Private Sub ChargementATC4(CodeATC As String, Optional codeATCFocus As String = "")
         RadGridViewATC4.Rows.Clear()
         Dim dt As DataTable
-        dt = theriaqueDao.getATCListeByATCPere(CodeATC)
+        dt = CacheAtc.ClassesFillesAtc(CodeATC)
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC4.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC4)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC4.Rows.Add(iGrid)
 
-            RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC4.Rows.Count > 0 Then
@@ -453,18 +462,20 @@ Public Class RadFMedicamentSelecteur
 
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewSpe.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewSpe)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewSpe.Rows.Add(iGrid)
 
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
-        Next
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
+            Next
+        End Using
 
         If RadGridViewSpe.Rows.Count > 0 Then
             RadGridViewSpe.CurrentRow = RadGridViewSpe.ChildRows(0)
@@ -643,11 +654,24 @@ Public Class RadFMedicamentSelecteur
                 Dim SpecialiteATCId As String = RadGridViewSpe.Rows(aRow).Cells("SP_CATC_CODE_FK").Value
                 Dim messageAlerte As String
 
+                'Tout ce que lisent les deux contrôles, en parallèle. Relu à chaque sélection : les
+                'allergies et contre-indications du patient ne sont jamais gardées d'une fois sur l'autre.
+                'Une lecture qui échoue est refaite ici (Prendre), et l'erreur remonte si elle échoue encore.
+                Dim patientId As Long = SelectedPatient.PatientId
+                Dim lectureSpecialite = LectureParallele.Demarrer(Function() New TheriaqueDao().LireSpecialite(SpecialiteId))
+                Dim lectureSubstances = LectureParallele.Demarrer(Function() New TheriaqueDao().GetSubstanceCodeListBySpecialite(SpecialiteId))
+                Dim lectureAllergies = LectureParallele.Demarrer(Function() New AllergieDao().GetAllAllergiebyPatient(patientId))
+                Dim lectureCIAtc = LectureParallele.Demarrer(Function() New ContreIndicationATCDao().getAllContreIndicationATCbyPatient(patientId))
+                Dim lectureCISubstance = LectureParallele.Demarrer(Function() New ContreIndicationSubstanceDao().GetAllContreIndicationSubstancebyPatient(patientId))
+                LectureParallele.Attendre(lectureSpecialite, lectureSubstances, lectureAllergies, lectureCIAtc, lectureCISubstance)
+                Dim ligneSpecialite = LectureParallele.Prendre(lectureSpecialite, Function() theriaqueDao.LireSpecialite(SpecialiteId))
+                Dim substances = LectureParallele.Prendre(lectureSubstances, Function() theriaqueDao.GetSubstanceCodeListBySpecialite(SpecialiteId))
+                Dim allergies = LectureParallele.Prendre(lectureAllergies, Function() New AllergieDao().GetAllAllergiebyPatient(patientId))
 
                 '===============================================================================================
                 'Contrôle allergie
                 '===============================================================================================
-                Dim specialiteAllergie As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId)
+                Dim specialiteAllergie As SpecialiteAllergique = theriaqueDao.IsSpecialiteAllergique(SelectedPatient, SpecialiteId, allergies, ligneSpecialite, substances)
                 If specialiteAllergie.Allergie = True Then
                     messageAlerte = specialiteAllergie.MessageAllergie
                     messageAlerte += vbCrLf & vbCrLf & "Ce médicament ne peut pas être prescrit pour ce patient !"
@@ -659,7 +683,9 @@ Public Class RadFMedicamentSelecteur
                 'Contrôle contre-indication (ATC et Substance)
                 '===============================================================================================
 
-                Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId)
+                Dim contreIndicationsAtc = LectureParallele.Prendre(lectureCIAtc, Function() New ContreIndicationATCDao().getAllContreIndicationATCbyPatient(patientId))
+                Dim contreIndicationsSubstance = LectureParallele.Prendre(lectureCISubstance, Function() New ContreIndicationSubstanceDao().GetAllContreIndicationSubstancebyPatient(patientId))
+                Dim specialiteContreIndique As SpecialiteContreIndique = theriaqueDao.IsSpecialiteContreIndique(SelectedPatient, SpecialiteId, contreIndicationsAtc, contreIndicationsSubstance, ligneSpecialite, substances)
                 If specialiteContreIndique.ContreIndication = True Then
                     messageAlerte = specialiteContreIndique.MessageContreIndication
                     messageAlerte += vbCrLf & vbCrLf & "Confirmez-vous la sélection du médicament ?"

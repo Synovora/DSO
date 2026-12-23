@@ -52,7 +52,7 @@ Public Class RadFDrcDetailEdit
     ReadOnly conxn As New SqlConnection(GetConnectionString())
 
     Private Sub RadFDrcDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        AfficheTitleForm(Me, "Gestion des DRC", userLog)
+        AfficheTitleForm(Me, "Gestion des DRC", userLog, largeurVariable:=True)
         CodeRetour = False
 
         Me.Width = 854
@@ -161,7 +161,7 @@ Public Class RadFDrcDetailEdit
         LblUtilisateurCreation.Text = ""
         If drc.UserCreation <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(drc.UserCreation)
+            utilisateurHisto = CacheUtilisateur.Lire(drc.UserCreation)
             'SetUtilisateur(utilisateurHisto, drc.UserCreation)
             LblUtilisateurCreation.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else
@@ -181,7 +181,7 @@ Public Class RadFDrcDetailEdit
         LblUtilisateurModification.Text = ""
         If drc.UserModification <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(drc.UserModification)
+            utilisateurHisto = CacheUtilisateur.Lire(drc.UserModification)
             'SetUtilisateur(utilisateurHisto, drc.UserModification)
             LblUtilisateurModification.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else

@@ -23,23 +23,25 @@ Public Class RadFWkfCommentaire
             Dim Continu As Boolean = True
             Dim iGrid As Integer = -1
             Dim LastWorkflowId As Long = WorkflowId
-            While Continu
-                Dim workflow As Tache
-                workflow = tacheDao.getTacheById(LastWorkflowId)
-                If workflow.EmetteurCommentaire <> "" Then
-                    iGrid += 1
-                    RadGridViewWkfCommentaire.Rows.Add(iGrid)
-                    RadGridViewWkfCommentaire.Rows(iGrid).Cells("emetteurCommentaire").Value = workflow.EmetteurCommentaire
-                    Dim emetteur As Utilisateur = userDao.GetUserById(workflow.EmetteurUserId)
-                    Dim emetteurNom As String = emetteur.UtilisateurPrenom & " " & emetteur.UtilisateurNom
-                    RadGridViewWkfCommentaire.Rows(iGrid).Cells("emetteurNom").Value = emetteurNom
-                End If
-                If workflow.ParentId = 0 Then
-                    Continu = False
-                Else
-                    LastWorkflowId = workflow.ParentId
-                End If
-            End While
+            Using New RemplissageGrille(RadGridViewWkfCommentaire)
+                While Continu
+                    Dim workflow As Tache
+                    workflow = tacheDao.getTacheById(LastWorkflowId)
+                    If workflow.EmetteurCommentaire <> "" Then
+                        iGrid += 1
+                        RadGridViewWkfCommentaire.Rows.Add(iGrid)
+                        RadGridViewWkfCommentaire.Rows(iGrid).Cells("emetteurCommentaire").Value = workflow.EmetteurCommentaire
+                        Dim emetteur As Utilisateur = CacheUtilisateur.Lire(workflow.EmetteurUserId)
+                        Dim emetteurNom As String = emetteur.UtilisateurPrenom & " " & emetteur.UtilisateurNom
+                        RadGridViewWkfCommentaire.Rows(iGrid).Cells("emetteurNom").Value = emetteurNom
+                    End If
+                    If workflow.ParentId = 0 Then
+                        Continu = False
+                    Else
+                        LastWorkflowId = workflow.ParentId
+                    End If
+                End While
+            End Using
         End If
 
         'Positionnement du grid sur la première occurrence

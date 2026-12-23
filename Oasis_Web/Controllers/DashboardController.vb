@@ -55,6 +55,8 @@ Namespace Oasis_Web.Controllers
                 Dim rorId As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_ror_id"), 0)
 
                 ParcoursCacher = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_cacher"), False)
+                ' Un intervenant masqué ne se montre pas au patient.
+                If ParcoursCacher Then Continue For
                 tmp.Add(ParcoursDataTable.Rows(i)("oa_parcours_id"))
 
                 Dim SpecialiteId = ParcoursDataTable.Rows(i)("oa_parcours_specialite")

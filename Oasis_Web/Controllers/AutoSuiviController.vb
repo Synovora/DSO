@@ -57,7 +57,7 @@ Namespace Oasis_Web.Controllers
                 Dim valeur As Decimal
                 If Not Long.TryParse(morceaux(0), key) Then Continue For
                 If String.IsNullOrWhiteSpace(morceaux(1)) Then Continue For
-                If Not Decimal.TryParse(morceaux(1), NumberStyles.Number, CultureInfo.InvariantCulture, valeur) Then
+                If Not LireMesure(morceaux(1), valeur) Then
                     Return New HttpStatusCodeResult(400, "Valeur invalide")
                 End If
                 Dim parametre As Parametre = Nothing
@@ -125,4 +125,18 @@ Namespace Oasis_Web.Controllers
         End Function
 
     End Class
+
+    ' Hors du contrôleur : testable sans MVC.
+    Friend Module MesurePatient
+        ''' <summary>
+        ''' Lit une mesure saisie par le patient, avec une virgule ou un point décimal.
+        ''' La virgule passait pour un séparateur de milliers : 37,5 était enregistré 375.
+        ''' </summary>
+        Public Function LireMesure(saisie As String, ByRef valeur As Decimal) As Boolean
+            Return Decimal.TryParse(If(saisie, "").Replace(","c, "."c),
+                                    NumberStyles.AllowDecimalPoint Or NumberStyles.AllowLeadingSign Or
+                                    NumberStyles.AllowLeadingWhite Or NumberStyles.AllowTrailingWhite,
+                                    CultureInfo.InvariantCulture, valeur)
+        End Function
+    End Module
 End Namespace

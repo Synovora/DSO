@@ -11,7 +11,16 @@
 -->
 <configuration>
 
-  <appSettings>
+  <configSections>
+    <section name="configBuilders" type="System.Configuration.ConfigurationBuildersSection, System.Configuration, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" restartOnExternalChanges="false" requirePermission="false" />
+  </configSections>
+  <configBuilders>
+    <builders>
+      <add name="Environnement" mode="Strict" type="Microsoft.Configuration.ConfigurationBuilders.EnvironmentConfigBuilder, Microsoft.Configuration.ConfigurationBuilders.Environment" />
+    </builders>
+  </configBuilders>
+
+  <appSettings configBuilders="Environnement">
     <!-- Host of the Oasis REST API that the WinForms client and the portal
          call. No scheme and no trailing slash, since ApiOasis prefixes "https://".
          Production: api.synovora.com
@@ -54,7 +63,7 @@
     <add key="MailSecuriteSmtp" value="SslOnConnect" />
   </appSettings>
 
-  <connectionStrings>
+  <connectionStrings configBuilders="Environnement">
     <!-- Two SQL logins, and the difference matters.
 
          oasis_web is the server's own. It stays on this machine. It is the only
@@ -65,7 +74,7 @@
          authenticates, AES-encrypted with OasisCryptoKey. Since that key also
          ships to every workstation, assume anything oasis_client can read is
          readable by any user. The column-level denials in
-         docs/migrations/2026-08-24-comptes-sql-separes.sql are what keep that
+         install/03-comptes-sql.sql are what keep that
          acceptable. Never put the server's account in this second entry.
 
          See "How authentication works" in the README.

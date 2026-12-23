@@ -30,6 +30,31 @@ Public Class DrcActeParamedicalAssoDao
         Return ParcoursDataTable
     End Function
 
+    ''' <summary>
+    ''' Ids des actes associés à ces protocoles, protocole par protocole dans l'ordre
+    ''' de la liste, en une requête au lieu d'une par protocole.
+    ''' </summary>
+    Public Function GetActeParamedicalIdsByProtocoles(protocoleDrcIds As List(Of Long)) As List(Of Long)
+        Dim ids As New List(Of Long)
+        If protocoleDrcIds.Count = 0 Then Return ids
+
+        Dim dt As New DataTable()
+        Using con As SqlConnection = GetConnection()
+            Using da As New SqlDataAdapter(New SqlCommand("SELECT drc_protocole_collaboratif_id, drc_acte_paramedical_id FROM oasis.oa_drc_acte_paramedical" &
+                                                          " WHERE drc_protocole_collaboratif_id IN (" & String.Join(",", protocoleDrcIds) & ")", con))
+                da.Fill(dt)
+            End Using
+        End Using
+
+        For Each protocoleDrcId In protocoleDrcIds
+            For Each ligne As DataRow In dt.Select("drc_protocole_collaboratif_id = " & protocoleDrcId.ToString)
+                Dim acteId As Long = Coalesce(ligne("drc_acte_paramedical_id"), 0)
+                If Not ids.Contains(acteId) Then ids.Add(acteId)
+            Next
+        Next
+        Return ids
+    End Function
+
     Public Function GetDrcActeParamedicalAssoById(Id As Integer) As DrcActeParamedicalAsso
         Dim drcActeParamedicalAsso As DrcActeParamedicalAsso
         Dim con As SqlConnection = GetConnection()

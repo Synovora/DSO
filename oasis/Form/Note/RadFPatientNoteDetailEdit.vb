@@ -141,7 +141,7 @@ Public Class RadFPatientNoteDetailEdit
 
         If patientNote.UserCreation <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(patientNote.UserCreation)
+            utilisateurHisto = CacheUtilisateur.Lire(patientNote.UserCreation)
             'SetUtilisateur(utilisateurHisto, patientNote.UserCreation)
             LblUtilisateurCreation.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else
@@ -159,7 +159,7 @@ Public Class RadFPatientNoteDetailEdit
 
         If patientNote.UserModification <> 0 Then
             Dim userDao As New UserDao
-            utilisateurHisto = userDao.GetUserById(patientNote.UserModification)
+            utilisateurHisto = CacheUtilisateur.Lire(patientNote.UserModification)
             'SetUtilisateur(utilisateurHisto, patientNote.UserModification)
             LblUtilisateurModification.Text = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
         Else

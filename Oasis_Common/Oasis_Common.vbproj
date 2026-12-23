@@ -392,6 +392,7 @@
     <Compile Include="Bean\WebTech\CleSignatureRequest.vb" />
     <Compile Include="Bean\WebTech\CleSignatureResponse.vb" />
     <Compile Include="Bean\WebTech\MotDePasseRequest.vb" />
+    <Compile Include="Bean\WebTech\UtilisateurRequest.vb" />
     <Compile Include="Bean\Utilisateur\Profil.vb" />
     <Compile Include="Bean\Utilisateur\UtilisateurClass.vb" />
     <Compile Include="Dao\Agenda\AppointmentDao.vb" />
@@ -492,7 +493,10 @@
     <Compile Include="Module\HabilitationsDocuments.vb" />
     <Compile Include="Module\DestinatairesMail.vb" />
     <Compile Include="Module\JournalAcces.vb" />
+    <Compile Include="Module\MesureChargement.vb" />
     <Compile Include="Module\MotDePasse.vb" />
+    <Compile Include="Module\RepartitionEspace.vb" />
+    <Compile Include="Module\SaisieDecimale.vb" />
     <Compile Include="Module\VerificationSignature.vb" />
     <Compile Include="Module\ModuleUtilsBase.vb" />
     <Compile Include="Module\outils.vb" />

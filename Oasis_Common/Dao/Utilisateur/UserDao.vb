@@ -76,7 +76,7 @@ Public Class UserDao
                 .AddWithValue("@oa_utilisateur_telephone", utilisateur.UtilisateurTelephone)
                 .AddWithValue("@oa_utilisateur_fax", utilisateur.UtilisateurFax)
                 .AddWithValue("@oa_utilisateur_mail", utilisateur.UtilisateurMail)
-                .AddWithValue("@oa_utilisateur_rpps", utilisateur.UtilisateurRPPS)
+                .AddWithValue("@oa_utilisateur_rpps", If(utilisateur.UtilisateurRPPS, ""))
                 .AddWithValue("@oa_utilisateur_password_is_unique_usage", utilisateur.IsPasswordUniqueUsage)
             End With
 
@@ -132,7 +132,7 @@ Public Class UserDao
                 .AddWithValue("@oa_utilisateur_telephone", utilisateur.UtilisateurTelephone)
                 .AddWithValue("@oa_utilisateur_fax", utilisateur.UtilisateurFax)
                 .AddWithValue("@oa_utilisateur_mail", utilisateur.UtilisateurMail)
-                .AddWithValue("@oa_utilisateur_rpps", utilisateur.UtilisateurRPPS)
+                .AddWithValue("@oa_utilisateur_rpps", If(utilisateur.UtilisateurRPPS, ""))
                 ' -- pour le where
                 .AddWithValue("@oa_utilisateur_id", utilisateur.UtilisateurId)
             End With
@@ -204,6 +204,35 @@ Public Class UserDao
     ''' </summary>
     ''' <param name="userId"></param>
     ''' <returns></returns>
+    ''' <summary>
+    ''' Plusieurs utilisateurs en un seul aller-retour, pour afficher leur nom : LstFonction
+    ''' n'est pas lue (GetUserById la lit, par une requête de plus). Un identifiant inconnu
+    ''' est absent du résultat (GetUserById, lui, lève une exception).
+    ''' </summary>
+    Public Function GetUsersByIds(userIds As IEnumerable(Of Long)) As Dictionary(Of Long, Utilisateur)
+        Dim users As New Dictionary(Of Long, Utilisateur)
+        Dim ids = userIds.Distinct().ToList()
+        If ids.Count = 0 Then Return users
+
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            For i = 0 To ids.Count - 1
+                command.Parameters.AddWithValue("@id" & i, ids(i))
+            Next
+            command.CommandText =
+               "select " & ColonnesUtilisateur & " " &
+               "from oasis.oa_utilisateur u " &
+               "left join oasis.oa_r_profil p on p.oa_r_profil_id = oa_utilisateur_profil_id " &
+               "where oa_utilisateur_id in (" & String.Join(", ", ids.Select(Function(id, i) "@id" & i)) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    users(CLng(reader("oa_utilisateur_id"))) = LireLigne(reader)
+                End While
+            End Using
+        End Using
+        Return users
+    End Function
+
     Public Function GetUserById(userId As Integer) As Utilisateur
         Dim user As Utilisateur
         Dim con As SqlConnection
@@ -545,19 +574,57 @@ Public Class UserDao
     ''' Enregistre une paire de clés de signature. Appelée par le serveur seul :
     ''' c'est lui qui génère la clé, et la base refuse au compte du client lourd
     ''' l'écriture de ces deux colonnes.
+    '''
+    ''' L'adresse remplacée est conservée dans oa_utilisateur_cle_signature : c'est
+    ''' elle qui permet encore de vérifier les ordonnances déjà signées.
     ''' </summary>
     Public Sub EnregistrerCleSignature(userId As Integer, clePrivee As String, adresse As String)
         Using con As SqlConnection = GetConnection()
-            Using cmd As New SqlCommand(
-                "UPDATE oasis.oa_utilisateur SET cle_privee = @cle, cle_publique = @adresse" &
-                " WHERE oa_utilisateur_id = @id;", con)
-                cmd.Parameters.AddWithValue("@cle", clePrivee)
-                cmd.Parameters.AddWithValue("@adresse", adresse)
-                cmd.Parameters.AddWithValue("@id", userId)
-                If cmd.ExecuteNonQuery() <> 1 Then
-                    Throw New ArgumentException("Utilisateur introuvable.")
-                End If
+            Using transaction = con.BeginTransaction()
+                Using cmd As New SqlCommand(
+                    "INSERT INTO oasis.oa_utilisateur_cle_signature (utilisateur_id, adresse, date_retrait)" &
+                    " SELECT U.oa_utilisateur_id, U.cle_publique, SYSDATETIME() FROM oasis.oa_utilisateur U" &
+                    " WHERE U.oa_utilisateur_id = @id AND U.cle_publique <> '' AND U.cle_publique <> @adresse" &
+                    " AND NOT EXISTS (SELECT 1 FROM oasis.oa_utilisateur_cle_signature C" &
+                    " WHERE C.utilisateur_id = U.oa_utilisateur_id AND C.adresse = U.cle_publique);", con, transaction)
+                    cmd.Parameters.AddWithValue("@adresse", adresse)
+                    cmd.Parameters.AddWithValue("@id", userId)
+                    cmd.ExecuteNonQuery()
+                End Using
+                Using cmd As New SqlCommand(
+                    "UPDATE oasis.oa_utilisateur SET cle_privee = @cle, cle_publique = @adresse" &
+                    " WHERE oa_utilisateur_id = @id;", con, transaction)
+                    cmd.Parameters.AddWithValue("@cle", clePrivee)
+                    cmd.Parameters.AddWithValue("@adresse", adresse)
+                    cmd.Parameters.AddWithValue("@id", userId)
+                    If cmd.ExecuteNonQuery() <> 1 Then
+                        Throw New ArgumentException("Utilisateur introuvable.")
+                    End If
+                End Using
+                transaction.Commit()
             End Using
         End Using
     End Sub
+
+    ''' <summary>
+    ''' Adresses des clés de signature que le serveur a enregistrées pour un
+    ''' utilisateur : l'actuelle et celles qu'elle a remplacées. Vide pour un
+    ''' utilisateur inconnu. Le poste ne peut écrire ni l'une ni les autres.
+    ''' </summary>
+    Public Function AdressesSignature(userId As Long) As List(Of String)
+        Dim adresses As New List(Of String)
+        Using con As SqlConnection = GetConnection()
+            Using cmd As New SqlCommand(
+                "SELECT cle_publique FROM oasis.oa_utilisateur WHERE oa_utilisateur_id = @id AND cle_publique <> ''" &
+                " UNION SELECT adresse FROM oasis.oa_utilisateur_cle_signature WHERE utilisateur_id = @id;", con)
+                cmd.Parameters.AddWithValue("@id", userId)
+                Using reader = cmd.ExecuteReader()
+                    While reader.Read()
+                        adresses.Add(reader.GetString(0))
+                    End While
+                End Using
+            End Using
+        End Using
+        Return adresses
+    End Function
 End Class

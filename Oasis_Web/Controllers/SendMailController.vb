@@ -15,6 +15,13 @@ Public Class SendMailController
     Public Async Function SendMail() As Task(Of HttpResponseMessage)
         Dim provider As MultipartFormDataStreamProvider = Nothing
         Try
+            ' Mêmes profils que pour les documents : voir la ligne « Envoi de mail »
+            ' de docs/specs/2026-08-24-modele-habilitations.md. Contrôlé avant de
+            ' lire le corps, pour ne rien écrire sur le disque en cas de refus.
+            If Not PeutAccederAuxDocuments(UtilisateurConnecte) Then
+                Return Refus(HttpStatusCode.Forbidden, "Accès refusé")
+            End If
+
             Dim fileuploadPath = ConfigurationManager.AppSettings("FileUploadLocation")
             ' Les pièces jointes transitent par un sous-dossier temporaire, jamais
             ' directement dans la zone de dépôt des documents.

@@ -143,15 +143,17 @@ Public Class RadFAnnuaireProfessionneldetail
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = DataTableMail.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewMail.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewMail)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewMail.Rows.Add(iGrid)
 
-            'Alimentation du Grid
-            RadGridViewMail.Rows(iGrid).Cells("adresse_bal").Value = DataTableMail.Rows(i)("adresse_bal")
-            RadGridViewMail.Rows(iGrid).Cells("raison_sociale_structure").Value = Coalesce(DataTableMail.Rows(i)("raison_sociale_structure"), "")
-        Next
+                'Alimentation du Grid
+                RadGridViewMail.Rows(iGrid).Cells("adresse_bal").Value = DataTableMail.Rows(i)("adresse_bal")
+                RadGridViewMail.Rows(iGrid).Cells("raison_sociale_structure").Value = Coalesce(DataTableMail.Rows(i)("raison_sociale_structure"), "")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewMail.Rows.Count > 0 Then
@@ -173,29 +175,31 @@ Public Class RadFAnnuaireProfessionneldetail
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = DataTableStructure.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewStructure.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewStructure)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewStructure.Rows.Add(iGrid)
 
-            'Alimentation du Grid
-            RadGridViewStructure.Rows(iGrid).Cells("Cle_entree").Value = Coalesce(DataTableStructure.Rows(i)("Cle_entree"), 0)
-            RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Value = Coalesce(DataTableStructure.Rows(i)("identifiant_technique_structure"), "")
-            RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Value = Coalesce(DataTableStructure.Rows(i)("raison_sociale_site"), "")
-            RadGridViewStructure.Rows(iGrid).Cells("adresse").Value = Coalesce(DataTableStructure.Rows(i)("indice_repetition_voie_coord_structure"), "") &
-                Coalesce(DataTableStructure.Rows(i)("libelle_type_voie_coord_structure"), "") & " " &
-                Coalesce(DataTableStructure.Rows(i)("libelle_voie_coord_structure"), "") & " " &
-                Coalesce(DataTableStructure.Rows(i)("bureau_cedex_coord_structure"), "")
-            RadGridViewStructure.Rows(iGrid).Cells("cnt").Value = DataTableStructure.Rows(i)("cnt")
-            If RadGridViewStructure.Rows(iGrid).Cells("cnt").Value <> "0" Then
-                RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Style.ForeColor = Color.Red
-                RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Style.ForeColor = Color.Red
-                RadGridViewStructure.Rows(iGrid).Cells("adresse").Style.ForeColor = Color.Red
-                RadGridViewStructure.Rows(iGrid).Cells("dso").Value = "DSO"
-            Else
-                RadGridViewStructure.Rows(iGrid).Cells("dso").Value = ""
-            End If
-        Next
+                'Alimentation du Grid
+                RadGridViewStructure.Rows(iGrid).Cells("Cle_entree").Value = Coalesce(DataTableStructure.Rows(i)("Cle_entree"), 0)
+                RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Value = Coalesce(DataTableStructure.Rows(i)("identifiant_technique_structure"), "")
+                RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Value = Coalesce(DataTableStructure.Rows(i)("raison_sociale_site"), "")
+                RadGridViewStructure.Rows(iGrid).Cells("adresse").Value = Coalesce(DataTableStructure.Rows(i)("indice_repetition_voie_coord_structure"), "") &
+                    Coalesce(DataTableStructure.Rows(i)("libelle_type_voie_coord_structure"), "") & " " &
+                    Coalesce(DataTableStructure.Rows(i)("libelle_voie_coord_structure"), "") & " " &
+                    Coalesce(DataTableStructure.Rows(i)("bureau_cedex_coord_structure"), "")
+                RadGridViewStructure.Rows(iGrid).Cells("cnt").Value = DataTableStructure.Rows(i)("cnt")
+                If RadGridViewStructure.Rows(iGrid).Cells("cnt").Value <> "0" Then
+                    RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Style.ForeColor = Color.Red
+                    RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Style.ForeColor = Color.Red
+                    RadGridViewStructure.Rows(iGrid).Cells("adresse").Style.ForeColor = Color.Red
+                    RadGridViewStructure.Rows(iGrid).Cells("dso").Value = "DSO"
+                Else
+                    RadGridViewStructure.Rows(iGrid).Cells("dso").Value = ""
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewStructure.Rows.Count > 0 Then
