@@ -255,11 +255,9 @@ Public Class RadFEpisodeParametreDetailEdit
             Dim id As Long
             For Each cellInfo As GridViewCellInfo In rowInfo.Cells
                 If (cellInfo.ColumnInfo.Name = "valeurInput") Then
-                    If cellInfo.Value <> Nothing Then
-                        valeurInput = cellInfo.Value
-                    Else
-                        valeurInput = 0
-                    End If
+                    Dim lu As Decimal? = Nothing
+                    TryLireDecimal(cellInfo.Value?.ToString(), lu)
+                    valeurInput = lu.GetValueOrDefault()
                 End If
                 If (cellInfo.ColumnInfo.Name = "valeur") Then
                     If cellInfo.Value <> Nothing Then
@@ -296,7 +294,7 @@ Public Class RadFEpisodeParametreDetailEdit
 
         For Each rowInfo As GridViewRowInfo In RadGridViewParm.Rows
             Dim valeurInput As Decimal? = Nothing
-            Dim valeur As Decimal? = Nothing
+            Dim saisieLisible As Boolean = True
             Dim id, parametreId As Long
 
             If (row IsNot Nothing AndAlso row.RowIndex <> rowInfo.Index) Then
@@ -305,17 +303,9 @@ Public Class RadFEpisodeParametreDetailEdit
 
             For Each cellInfo As GridViewCellInfo In rowInfo.Cells
                 If (cellInfo.ColumnInfo.Name = "valeurInput") Then
-                    If Not String.IsNullOrEmpty(cellInfo.Value) Then
-                        valeurInput = CDec(Val(cellInfo.Value))
-                    Else
-                        valeurInput = Nothing
-                    End If
-                End If
-                If (cellInfo.ColumnInfo.Name = "valeur") Then
-                    If Not String.IsNullOrEmpty(cellInfo.Value) Then
-                        valeur = CDec(Val(cellInfo.Value))
-                    Else
-                        valeur = Nothing
+                    saisieLisible = TryLireDecimal(cellInfo.Value?.ToString(), valeurInput)
+                    If Not saisieLisible Then
+                        MessageBox.Show("""" & cellInfo.Value.ToString() & """ n'est pas un nombre : cette valeur n'est pas enregistrée.")
                     End If
                 End If
                 If (cellInfo.ColumnInfo.Name = "episode_parametre_id") Then
@@ -333,6 +323,12 @@ Public Class RadFEpisodeParametreDetailEdit
                     End If
                 End If
             Next
+            If Not saisieLisible Then
+                If row Is Nothing Then Continue For
+                'Réaffiche la valeur enregistrée, sur la même ligne
+                ChargementParametres(rowInfo.Index)
+                Return
+            End If
             'If valeurInput IsNot Nothing Then
             episodeParametreDao.ModificationValeurEpisodeParametre(id, valeurInput)
             If parametreId = ParametreIdTaille Then
