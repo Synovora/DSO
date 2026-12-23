@@ -74,12 +74,12 @@ Public Class Ror
         Me.UserModification = Coalesce(reader("oa_ror_user_modification"), 0)
         Me.DateModification = Coalesce(reader("oa_ror_date_modification"), Nothing)
         Me.ExtractionAnnuaire = Coalesce(reader("oa_ror_extraction_annuaire"), False)
-        Me.IdentifiantNational = Coalesce(reader("oa_ror_identifiant_national_pp"), "")
+        Me.IdentifiantNational = TexteColonneFixe(reader("oa_ror_identifiant_national_pp"))
         Me.IdentifiantStructure = Coalesce(reader("oa_ror_identifiant_technique_structure"), "")
-        Me.CodeModeExercice_r23 = Coalesce(reader("oa_ror_code_nos_r23_mode_exercice"), "")
+        Me.CodeModeExercice_r23 = TexteColonneFixe(reader("oa_ror_code_nos_r23_mode_exercice"))
         Me.CodeProfessionSante_g15 = Coalesce(reader("oa_ror_code_nos_g15_profession_sante"), 0)
-        Me.CodeTypeSavoirFaire_r04 = Coalesce(reader("oa_ror_code_nos_r04_type_savoir_faire"), "")
-        Me.CodeSavoirFaire = Coalesce(reader("oa_ror_code_savoir_faire"), "")
+        Me.CodeTypeSavoirFaire_r04 = TexteColonneFixe(reader("oa_ror_code_nos_r04_type_savoir_faire"))
+        Me.CodeSavoirFaire = TexteColonneFixe(reader("oa_ror_code_savoir_faire"))
         Me.CleReferenceAnnuaire = Coalesce(reader("oa_ror_cle_reference"), 0)
     End Sub
 

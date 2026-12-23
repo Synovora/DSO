@@ -366,12 +366,12 @@ Imports Oasis_Common
         Dim relu = Lire(idContexte)
         Assert.AreEqual("B", relu.CategorieContexte)
         Assert.AreEqual(New Date(2030, 6, 30), relu.DateFin.Date)
-        Assert.AreEqual(dateAvant, relu.DateModification, "date de modification reprise telle quelle")
+        Assert.AreEqual(dateAvant.Date, relu.DateModification, "date de modification reprise telle quelle (colonne date, sans heure)")
         Assert.AreEqual(DBNull.Value, DateSynthese(idPatient), "synthèse non datée")
         Assert.AreEqual(2, HistoriqueAntecedent(idContexte).Rows.Count, "l'historique est écrit quand même")
     End Sub
 
-    <TestMethod()> Public Sub ModificationContexte_DatesAldVides_EchoueSurLHistorique()
+    <TestMethod()> Public Sub ModificationContexte_DatesAldVides_EcritLHistorique()
         Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
         Dim idPatient = CreerPatient()
         Dim idContexte = CreerContexteParcours(idPatient, idUtilisateur, CreerDrc(), "Avant")
@@ -385,16 +385,16 @@ Imports Oasis_Common
         Dim modifie = daoAntecedent.Clone(lu)
         modifie.Description = "Après"
 
-        ' Comportement actuel : InitAntecedentHistorisation recopie les dates ALD
-        ' vides en Date.MinValue, que le paramètre SqlDbType.DateTime refuse
-        ' (SqlDateTime overflow). La mise à jour du contexte est déjà faite ; seul
-        ' l'historique manque, et l'écran reçoit une exception.
-        Dim erreur = Assert.ThrowsException(Of Exception)(
-            Sub() dao.ModificationContexte(modifie, histo, Auteur(idUtilisateur), lu.Description, lu.DrcId))
+        ' Les dates ALD vides reviennent en Date.MinValue, que SQL Server refuse
+        ' (SqlDateTime overflow) : l'historique les écrit comme la création, en Date.MaxValue.
+        Assert.IsTrue(dao.ModificationContexte(modifie, histo, Auteur(idUtilisateur), lu.Description, lu.DrcId))
 
-        StringAssert.Contains(erreur.Message, "SqlDateTime")
         Assert.AreEqual("Après", CStr(ColonneContexte(idContexte, "oa_antecedent_description")))
-        Assert.AreEqual(1, HistoriqueAntecedent(idContexte).Rows.Count)
+        Dim historique = HistoriqueAntecedent(idContexte)
+        Assert.AreEqual(2, historique.Rows.Count)
+        For Each colonne In {"oa_antecedent_ald_date_debut", "oa_antecedent_ald_date_fin", "oa_antecedent_ald_demande_date"}
+            Assert.AreEqual(Date.MaxValue.Date, CDate(historique.Rows(1)(colonne)), colonne)
+        Next
     End Sub
 
     <TestMethod()> Public Sub AnnulationContexte_RendLeContexteInactifEtLHistorise()

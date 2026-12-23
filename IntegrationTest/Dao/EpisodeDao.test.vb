@@ -443,6 +443,20 @@ Imports Oasis_Common
         Assert.IsFalse(table.Columns.Contains("ValeurParam3"))
     End Sub
 
+    <TestMethod()> Public Sub LaLigneDeVieVirtuelleEtUneActiviteSeCumulent()
+        ExigerBaseNommeeOasis()
+        Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
+        Dim idPatient = CreerPatient()
+        Dim virtuel = CreerEpisode(idPatient, idUtilisateur, typeEpisode:="VIRTUEL", typeActivite:="")
+        CloturerEpisode(virtuel, idUtilisateur)
+        Dim consultation = CreerEpisode(idPatient, idUtilisateur)
+        CloturerEpisode(consultation, idUtilisateur)
+        Dim filtre As New LigneDeVie With {.TypeConsultation = True, .TypeVirtuel = True,
+                                           .ActivitePathologieAigue = True, .ProfilMedical = True}
+
+        CollectionAssert.AreEquivalent(New Long() {virtuel, consultation}, Ids(LigneDeVieDuPatient(idPatient, filtre)))
+    End Sub
+
     <TestMethod()> Public Sub LaLigneDeVieVirtuelleRetientLesEpisodesSansActivite()
         ExigerBaseNommeeOasis()
         Dim idUtilisateur = CreerUtilisateur(avecCle:=False)

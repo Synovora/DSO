@@ -10,7 +10,7 @@ Public Class NosSpecialiteOrdinaleDao
     Public Shared Function BuildBean(record As System.Data.IDataRecord) As R38_SpecialiteOrdinale
         Dim SpecialiteOrdinale As New R38_SpecialiteOrdinale With {
             .Oid = record("oid"),
-            .Code = Coalesce(record("code"), ""),
+            .Code = TexteColonneFixe(record("code")),
             .Libelle = Coalesce(record("libelle"), "")
         }
         Return SpecialiteOrdinale

@@ -24,4 +24,10 @@
         Assert.AreEqual(False, ModuleUtilsBase.isValidePassword("Qwertqwer1"))
         Assert.AreEqual(True, ModuleUtilsBase.isValidePassword("Qwertqwer1@"))
     End Sub
+    <TestMethod()> Public Sub TexteColonneFixe_RetireLesEspacesDeFin()
+        Assert.AreEqual("SM54", TexteColonneFixe("SM54 "))
+        Assert.AreEqual(" S", TexteColonneFixe(" S  "), "les espaces de tête sont gardés")
+        Assert.AreEqual("", TexteColonneFixe("     "))
+        Assert.AreEqual("", TexteColonneFixe(DBNull.Value))
+    End Sub
 End Class

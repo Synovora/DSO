@@ -75,7 +75,7 @@ Public Class ActionDao
             Dim command As SqlCommand = con.CreateCommand()
 
             command.CommandText =
-                "select * from oasis.oa_action where oa_action_id = @id"
+                "select * from oasis.oa_action where action_id = @id"
             command.Parameters.AddWithValue("@id", actionId)
             Using reader As SqlDataReader = command.ExecuteReader()
                 If reader.Read() Then

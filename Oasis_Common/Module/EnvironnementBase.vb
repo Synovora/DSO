@@ -198,7 +198,7 @@ Public Module EnvironnementBase
                 specialite_Code(i) = Coalesce(specialiteDataTable.Rows(i)("oa_specialite_code"), "")
                 specialite_description(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_specialite_description"), "")
                 specialite_nature(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_specialite_nature"), "")
-                specialite_genre(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_specialite_genre"), "")
+                specialite_genre(i) = TexteColonneFixe(specialiteDataTable.Rows(i)("oa_r_specialite_genre"))
                 specialite_parcours(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_parcours"), False)
                 specialite_oasis(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_oasis"), False)
                 specialite_ageMin(i) = Coalesce(specialiteDataTable.Rows(i)("oa_r_specialite_age_min"), 0)

@@ -15,13 +15,13 @@ Public Class SpecialiteDao
             .Nature = Coalesce(record("oa_r_specialite_nature"), ""),
             .Parcours = Coalesce(record("oa_r_parcours"), False),
             .Oasis = Coalesce(record("oa_r_oasis"), False),
-            .Genre = Coalesce(record("oa_r_specialite_genre"), ""),
+            .Genre = TexteColonneFixe(record("oa_r_specialite_genre")),
             .AgeMin = Coalesce(record("oa_r_specialite_age_min"), 0),
             .AgeMax = Coalesce(record("oa_r_specialite_age_max"), 0),
             .DelaiPriseEnCharge = Coalesce(record("oa_r_delaiPriseEnCharge"), 0),
             .NosG15CodeProfession = Coalesce(record("oa_r_code_nos_g15_profession"), 0),
-            .NosR40TypeSavoirFaire = Coalesce(record("oa_r_code_nos_r04_type_savoir_faire"), ""),
-            .NosCodeSavoirFaire = Coalesce(record("oa_r_code_savoir_faire"), "")
+            .NosR40TypeSavoirFaire = TexteColonneFixe(record("oa_r_code_nos_r04_type_savoir_faire")),
+            .NosCodeSavoirFaire = TexteColonneFixe(record("oa_r_code_savoir_faire"))
         }
         Return Specialite
     End Function
