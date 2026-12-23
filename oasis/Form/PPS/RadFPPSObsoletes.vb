@@ -97,181 +97,183 @@ Public Class RadFPPSObsoletes
         Dim NaturePPS, CommentairePPS, commentaireParcours, AffichePPS, AfficheDateModificationPPS, AfficheDateModificationParcours, Base, BaseItem, SpecialiteDescription As String
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            categoriePPS = 0
-            If PPSDataTable.Rows(i)("oa_r_pps_categorie_id") IsNot DBNull.Value Then
-                categoriePPS = PPSDataTable.Rows(i)("oa_r_pps_categorie_id")
-            End If
-
-            sousCategoriePPS = 0
-            If PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id") IsNot DBNull.Value Then
-                sousCategoriePPS = PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id")
-            End If
-
-            'Date de début
-            If PPSDataTable.Rows(i)("oa_pps_date_debut") IsNot DBNull.Value Then
-                dateDebut = PPSDataTable.Rows(i)("oa_pps_date_debut")
-            Else
-                dateDebut = "01/01/1900"
-            End If
-
-            'Rythme
-            Rythme = Coalesce(PPSDataTable.Rows(i)("oa_parcours_rythme"), 0)
-            Base = Coalesce(PPSDataTable.Rows(i)("oa_parcours_base"), "")
-            Select Case Base
-                Case ParcoursDao.EnumParcoursBaseCode.Quotidien
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.Quotidien
-                Case ParcoursDao.EnumParcoursBaseCode.Hebdomadaire
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.Hebdomadaire
-                Case ParcoursDao.EnumParcoursBaseCode.ParMois
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.ParMois
-                Case ParcoursDao.EnumParcoursBaseCode.ParAn
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.ParAn
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes2Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes2Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes3Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes3Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes4Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes4Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes5Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes5Ans
-                Case Else
-                    BaseItem = ""
-            End Select
-
-            CommentairePPS = Coalesce(PPSDataTable.Rows(i)("oa_pps_commentaire"), "")
-            commentaireParcours = Coalesce(PPSDataTable.Rows(i)("oa_parcours_commentaire"), "")
-
-            AfficheDateModificationPPS = ""
-            If PPSDataTable.Rows(i)("oa_pps_date_modification") IsNot DBNull.Value Then
-                dateModification = PPSDataTable.Rows(i)("oa_pps_date_modification")
-                AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
-            Else
-                If PPSDataTable.Rows(i)("oa_pps_date_creation") IsNot DBNull.Value Then
-                    dateModification = PPSDataTable.Rows(i)("oa_pps_date_creation")
-                    AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
-                End If
-            End If
-
-            'Recherche si le parcours a été modifié
-            AfficheDateModificationParcours = ""
-            If PPSDataTable.Rows(i)("oa_parcours_date_modification") IsNot DBNull.Value Then
-                dateModification = PPSDataTable.Rows(i)("oa_parcours_date_modification")
-                AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
-            Else
-                If PPSDataTable.Rows(i)("oa_parcours_date_creation") IsNot DBNull.Value Then
-                    dateModification = PPSDataTable.Rows(i)("oa_parcours_date_creation")
-                    AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
-                End If
-            End If
-
-            'PPS caché
-            ppsArret = False
-            If PPSDataTable.Rows(i)("oa_pps_arret") IsNot DBNull.Value Then
-                If PPSDataTable.Rows(i)("oa_pps_arret") = "1" Then
-                    ppsArret = True
-                End If
-            End If
-
-            'NaturePPS = ""
-            AffichePPS = ""
-            'Présentation PPS : Cible/Objectif de santé (commentaire)
-            If categoriePPS = EnumCategoriePPS.Objectif Then
-                NaturePPS = "Objectif santé : "
-                AffichePPS = NaturePPS + " " + CommentairePPS
-            End If
-
-            If categoriePPS = EnumCategoriePPS.MesurePreventive Then
-                mesureCount += 1
-                NaturePPS = "Mesures préventives : "
-                AffichePPS = NaturePPS & " " & CommentairePPS
-            End If
-
-            SpecialiteDescription = ""
-            'Présentation PPS : Suivi
-            If categoriePPS = EnumCategoriePPS.Suivi Then
-                'Un parcours caché ne doit être affiché
-                Dim parcoursCache As Boolean = Coalesce(PPSDataTable.Rows(i)("oa_parcours_cacher"), False)
-                If parcoursCache = True Then
-                    'Continue For
-                End If
-                'Un suivi intervenant sans rythme ne doit pas être affiché dans le PPS
-                If Rythme = 0 Then
-                    Continue For
+        Using New RemplissageGrille(RadPPSDataGridView)
+            For i = 0 To rowCount Step 1
+                categoriePPS = 0
+                If PPSDataTable.Rows(i)("oa_r_pps_categorie_id") IsNot DBNull.Value Then
+                    categoriePPS = PPSDataTable.Rows(i)("oa_r_pps_categorie_id")
                 End If
 
-                'Suivi IDE, Médecin référent, Sage-femme et Spécialiste (Base, Rythme, Commentaire)
-                Select Case sousCategoriePPS
-                    Case EnumSousCategoriePPS.IDE
-                        NaturePPS = "Suivi IDE : "
-                    Case EnumSousCategoriePPS.medecinReferent
-                        NaturePPS = "Suivi médecin télémédecine : "
-                    Case EnumSousCategoriePPS.sageFemme
-                        NaturePPS = "Suivi sage-femme : "
-                    Case EnumSousCategoriePPS.specialiste
-                        'Récupération spécialité
-                        If PPSDataTable.Rows(i)("oa_parcours_specialite") IsNot DBNull.Value Then
-                            SpecialiteId = PPSDataTable.Rows(i)("oa_parcours_specialite")
-                            SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
-                        End If
-                        NaturePPS = "Suivi " + SpecialiteDescription + " : "
-                    Case Else
-                        NaturePPS = "Inconnue "
-                End Select
-                If Base = ParcoursDao.EnumParcoursBaseCode.Hebdomadaire _
-                    Or Base = ParcoursDao.EnumParcoursBaseCode.ParMois _
-                    Or Base = ParcoursDao.EnumParcoursBaseCode.ParAn Then
-                    AffichePPS = NaturePPS + Rythme.ToString + " / " + BaseItem + " " + CommentairePPS
+                sousCategoriePPS = 0
+                If PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id") IsNot DBNull.Value Then
+                    sousCategoriePPS = PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id")
+                End If
+
+                'Date de début
+                If PPSDataTable.Rows(i)("oa_pps_date_debut") IsNot DBNull.Value Then
+                    dateDebut = PPSDataTable.Rows(i)("oa_pps_date_debut")
                 Else
-                    AffichePPS = NaturePPS + BaseItem + " " + CommentairePPS
+                    dateDebut = "01/01/1900"
                 End If
-            End If
 
-            'Présentation PPS : Stratégie contextuelle (Base, Rythme, Commentaire)
-            If categoriePPS = EnumCategoriePPS.Strategie Then
-                Select Case sousCategoriePPS
-                    'TODO: Synthese -> Déclarer ces sous-catégories PPS dans une Enum
-                    Case 7
-                        NaturePPS = "Démarche prophylactique "
-                    Case 8
-                        NaturePPS = "Démarche sociale "
-                    Case 9
-                        NaturePPS = "Démarche symptomatique "
-                    Case 10
-                        NaturePPS = "Démarche curative "
-                    Case 11
-                        NaturePPS = "Démarche diagnostique "
-                    Case 12
-                        NaturePPS = "Démarche palliative "
+                'Rythme
+                Rythme = Coalesce(PPSDataTable.Rows(i)("oa_parcours_rythme"), 0)
+                Base = Coalesce(PPSDataTable.Rows(i)("oa_parcours_base"), "")
+                Select Case Base
+                    Case ParcoursDao.EnumParcoursBaseCode.Quotidien
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.Quotidien
+                    Case ParcoursDao.EnumParcoursBaseCode.Hebdomadaire
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.Hebdomadaire
+                    Case ParcoursDao.EnumParcoursBaseCode.ParMois
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.ParMois
+                    Case ParcoursDao.EnumParcoursBaseCode.ParAn
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.ParAn
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes2Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes2Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes3Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes3Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes4Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes4Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes5Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes5Ans
                     Case Else
-                        NaturePPS = "Inconnue "
+                        BaseItem = ""
                 End Select
-                AffichePPS = AfficheDateModificationPPS + NaturePPS + " " + CommentairePPS
-            End If
 
-            'Transformation des "Tab" et "Return" en espace pour afficher les éléments correctement
-            AffichePPS = Replace(AffichePPS, vbTab, " ")
-            AffichePPS = Replace(AffichePPS, vbCrLf, " ")
+                CommentairePPS = Coalesce(PPSDataTable.Rows(i)("oa_pps_commentaire"), "")
+                commentaireParcours = Coalesce(PPSDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadPPSDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            If ppsArret = True Then
-                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
-            End If
+                AfficheDateModificationPPS = ""
+                If PPSDataTable.Rows(i)("oa_pps_date_modification") IsNot DBNull.Value Then
+                    dateModification = PPSDataTable.Rows(i)("oa_pps_date_modification")
+                    AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
+                Else
+                    If PPSDataTable.Rows(i)("oa_pps_date_creation") IsNot DBNull.Value Then
+                        dateModification = PPSDataTable.Rows(i)("oa_pps_date_creation")
+                        AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
+                    End If
+                End If
 
-            'Affichage du PPS
-            RadPPSDataGridView.Rows(iGrid).Cells("pps").Value = AffichePPS
+                'Recherche si le parcours a été modifié
+                AfficheDateModificationParcours = ""
+                If PPSDataTable.Rows(i)("oa_parcours_date_modification") IsNot DBNull.Value Then
+                    dateModification = PPSDataTable.Rows(i)("oa_parcours_date_modification")
+                    AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
+                Else
+                    If PPSDataTable.Rows(i)("oa_parcours_date_creation") IsNot DBNull.Value Then
+                        dateModification = PPSDataTable.Rows(i)("oa_parcours_date_creation")
+                        AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
+                    End If
+                End If
 
-            'Identifiant pps
-            RadPPSDataGridView.Rows(iGrid).Cells("ppsId").Value = PPSDataTable.Rows(i)("oa_pps_id")
-            RadPPSDataGridView.Rows(iGrid).Cells("parcoursId").Value = PPSDataTable.Rows(i)("oa_parcours_id")
+                'PPS caché
+                ppsArret = False
+                If PPSDataTable.Rows(i)("oa_pps_arret") IsNot DBNull.Value Then
+                    If PPSDataTable.Rows(i)("oa_pps_arret") = "1" Then
+                        ppsArret = True
+                    End If
+                End If
 
-            RadPPSDataGridView.Rows(iGrid).Cells("categorieId").Value = categoriePPS
-            RadPPSDataGridView.Rows(iGrid).Cells("sousCategorieId").Value = sousCategoriePPS
-            RadPPSDataGridView.Rows(iGrid).Cells("specialiteId").Value = SpecialiteId
-        Next
+                'NaturePPS = ""
+                AffichePPS = ""
+                'Présentation PPS : Cible/Objectif de santé (commentaire)
+                If categoriePPS = EnumCategoriePPS.Objectif Then
+                    NaturePPS = "Objectif santé : "
+                    AffichePPS = NaturePPS + " " + CommentairePPS
+                End If
+
+                If categoriePPS = EnumCategoriePPS.MesurePreventive Then
+                    mesureCount += 1
+                    NaturePPS = "Mesures préventives : "
+                    AffichePPS = NaturePPS & " " & CommentairePPS
+                End If
+
+                SpecialiteDescription = ""
+                'Présentation PPS : Suivi
+                If categoriePPS = EnumCategoriePPS.Suivi Then
+                    'Un parcours caché ne doit être affiché
+                    Dim parcoursCache As Boolean = Coalesce(PPSDataTable.Rows(i)("oa_parcours_cacher"), False)
+                    If parcoursCache = True Then
+                        'Continue For
+                    End If
+                    'Un suivi intervenant sans rythme ne doit pas être affiché dans le PPS
+                    If Rythme = 0 Then
+                        Continue For
+                    End If
+
+                    'Suivi IDE, Médecin référent, Sage-femme et Spécialiste (Base, Rythme, Commentaire)
+                    Select Case sousCategoriePPS
+                        Case EnumSousCategoriePPS.IDE
+                            NaturePPS = "Suivi IDE : "
+                        Case EnumSousCategoriePPS.medecinReferent
+                            NaturePPS = "Suivi médecin télémédecine : "
+                        Case EnumSousCategoriePPS.sageFemme
+                            NaturePPS = "Suivi sage-femme : "
+                        Case EnumSousCategoriePPS.specialiste
+                            'Récupération spécialité
+                            If PPSDataTable.Rows(i)("oa_parcours_specialite") IsNot DBNull.Value Then
+                                SpecialiteId = PPSDataTable.Rows(i)("oa_parcours_specialite")
+                                SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
+                            End If
+                            NaturePPS = "Suivi " + SpecialiteDescription + " : "
+                        Case Else
+                            NaturePPS = "Inconnue "
+                    End Select
+                    If Base = ParcoursDao.EnumParcoursBaseCode.Hebdomadaire _
+                        Or Base = ParcoursDao.EnumParcoursBaseCode.ParMois _
+                        Or Base = ParcoursDao.EnumParcoursBaseCode.ParAn Then
+                        AffichePPS = NaturePPS + Rythme.ToString + " / " + BaseItem + " " + CommentairePPS
+                    Else
+                        AffichePPS = NaturePPS + BaseItem + " " + CommentairePPS
+                    End If
+                End If
+
+                'Présentation PPS : Stratégie contextuelle (Base, Rythme, Commentaire)
+                If categoriePPS = EnumCategoriePPS.Strategie Then
+                    Select Case sousCategoriePPS
+                        'TODO: Synthese -> Déclarer ces sous-catégories PPS dans une Enum
+                        Case 7
+                            NaturePPS = "Démarche prophylactique "
+                        Case 8
+                            NaturePPS = "Démarche sociale "
+                        Case 9
+                            NaturePPS = "Démarche symptomatique "
+                        Case 10
+                            NaturePPS = "Démarche curative "
+                        Case 11
+                            NaturePPS = "Démarche diagnostique "
+                        Case 12
+                            NaturePPS = "Démarche palliative "
+                        Case Else
+                            NaturePPS = "Inconnue "
+                    End Select
+                    AffichePPS = AfficheDateModificationPPS + NaturePPS + " " + CommentairePPS
+                End If
+
+                'Transformation des "Tab" et "Return" en espace pour afficher les éléments correctement
+                AffichePPS = Replace(AffichePPS, vbTab, " ")
+                AffichePPS = Replace(AffichePPS, vbCrLf, " ")
+
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadPPSDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                If ppsArret = True Then
+                    RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
+                End If
+
+                'Affichage du PPS
+                RadPPSDataGridView.Rows(iGrid).Cells("pps").Value = AffichePPS
+
+                'Identifiant pps
+                RadPPSDataGridView.Rows(iGrid).Cells("ppsId").Value = PPSDataTable.Rows(i)("oa_pps_id")
+                RadPPSDataGridView.Rows(iGrid).Cells("parcoursId").Value = PPSDataTable.Rows(i)("oa_parcours_id")
+
+                RadPPSDataGridView.Rows(iGrid).Cells("categorieId").Value = categoriePPS
+                RadPPSDataGridView.Rows(iGrid).Cells("sousCategorieId").Value = sousCategoriePPS
+                RadPPSDataGridView.Rows(iGrid).Cells("specialiteId").Value = SpecialiteId
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadPPSDataGridView.Rows.Count > 0 Then

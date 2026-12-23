@@ -50,19 +50,21 @@ Public Class RadFCGV
         cgvDates = cgvDateDao.GetListFromPatient(0)
         relations = cgvDateDao.GetRelationListFromPatient(0)
         cgvDates.Sort(Function(x, y) x.Days - y.Days)
-        For Each cgvDate As CGVDate In cgvDates
-            Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
-            If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
-                Continue For
-            End If
-            Grid.Rows.Add(iGrid)
-            Grid.Rows(iGrid).Cells(0).Value = CGVDate.DaysToDate(cgvDate.Days)
-            For Each actualRelation As RelationValenceDate In actualRelations
-                Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
-                Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
+        Using New RemplissageGrille(Grid)
+            For Each cgvDate As CGVDate In cgvDates
+                Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
+                If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
+                    Continue For
+                End If
+                Grid.Rows.Add(iGrid)
+                Grid.Rows(iGrid).Cells(0).Value = CGVDate.DaysToDate(cgvDate.Days)
+                For Each actualRelation As RelationValenceDate In actualRelations
+                    Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
+                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
+                Next
+                iGrid += 1
             Next
-            iGrid += 1
-        Next
+        End Using
         Grid.Enabled = True
     End Sub
 

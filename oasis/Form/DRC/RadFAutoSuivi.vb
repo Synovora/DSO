@@ -34,10 +34,12 @@ Public Class RadFAutoSuivi
     Private Sub RadFAutoSuivi_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         RadGridViewAutoSuivi.Rows.Clear()
         BuildList()
-        For i = 0 To parametres.Count - 1
-            RadGridViewAutoSuivi.Rows.Add(i)
-            RadGridViewAutoSuivi.Rows(i).Cells("description").Value = parametres.Item(i).Description
-        Next
+        Using New RemplissageGrille(RadGridViewAutoSuivi)
+            For i = 0 To parametres.Count - 1
+                RadGridViewAutoSuivi.Rows.Add(i)
+                RadGridViewAutoSuivi.Rows(i).Cells("description").Value = parametres.Item(i).Description
+            Next
+        End Using
         RadFAutoSuivi_Refresh()
     End Sub
 

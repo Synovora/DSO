@@ -134,27 +134,29 @@ Public Class FrmMailSousEpisodeOuSynthese
             End If
             RadParcoursGrid.Rows.Clear()
 
-            For Each row In data.Rows
-                Dim newRow As GridViewRowInfo = RadParcoursGrid.Rows.NewRow()
-                '------------------- Alimentation du DataGridView
-                With newRow
-                    .Cells("IdRor").Value = row("oa_ror_id")
-                    If .Cells("idRor").Value = exId Then index = numRowGrid   ' position exact
-                    If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
-                    .Cells("specialite").Value = row("oa_r_specialite_description")
-                    .Cells("nomIntervenant").Value = row("oa_ror_nom")
-                    .Cells("email").Value = row("email")
+            Using New RemplissageGrille(RadParcoursGrid)
+                For Each row In data.Rows
+                    Dim newRow As GridViewRowInfo = RadParcoursGrid.Rows.NewRow()
+                    '------------------- Alimentation du DataGridView
+                    With newRow
+                        .Cells("IdRor").Value = row("oa_ror_id")
+                        If .Cells("idRor").Value = exId Then index = numRowGrid   ' position exact
+                        If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
+                        .Cells("specialite").Value = row("oa_r_specialite_description")
+                        .Cells("nomIntervenant").Value = row("oa_ror_nom")
+                        .Cells("email").Value = row("email")
 
-                    ' -- on garnit le tag pour affichage tooltip
-                    newRow.Tag = Coalesce(row("oa_r_specialite_description"), "") & vbCrLf &
-                                 Coalesce(row("oa_ror_nom"), "") & vbCrLf &
-                                 Coalesce(row("email"), "") & vbCrLf
+                        ' -- on garnit le tag pour affichage tooltip
+                        newRow.Tag = Coalesce(row("oa_r_specialite_description"), "") & vbCrLf &
+                                     Coalesce(row("oa_ror_nom"), "") & vbCrLf &
+                                     Coalesce(row("email"), "") & vbCrLf
 
-                End With
-                RadParcoursGrid.Rows.Add(newRow)
-                numRowGrid += 1
+                    End With
+                    RadParcoursGrid.Rows.Add(newRow)
+                    numRowGrid += 1
 
-            Next
+                Next
+            End Using
             ' -- positionnement a la ligne la plus proche de la precedente
             If data.Rows.Count > 0 Then
                 Me.RadParcoursGrid.CurrentRow = Nothing 'RadParcoursGrid.Rows(If(index >= 0, index, exPosit))

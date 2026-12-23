@@ -880,54 +880,56 @@ Public Class RadFPatientDetailEdit
         Dim rowCount As Integer = dt.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            If dt.Rows(i)("oa_patient_note") IsNot DBNull.Value Then
-                NotePatient = dt.Rows(i)("oa_patient_note")
-            Else
-                NotePatient = ""
-            End If
-
-            'Utilisateur creation
-            Auteur = ""
-            If dt.Rows(i)("oa_patient_note_utilisateur_creation") IsNot DBNull.Value Then
-                If dt.Rows(i)("oa_patient_note_utilisateur_creation") <> 0 Then
-                    'Auteur lu une fois par session, pas une fois par ligne
-                    utilisateurHisto = CacheUtilisateur.Lire(dt.Rows(i)("oa_patient_note_utilisateur_creation"))
-                    Auteur = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
+        Using New RemplissageGrille(RadNotePatientDataGridView)
+            For i = 0 To rowCount Step 1
+                If dt.Rows(i)("oa_patient_note") IsNot DBNull.Value Then
+                    NotePatient = dt.Rows(i)("oa_patient_note")
+                Else
+                    NotePatient = ""
                 End If
-            End If
 
-            'Date création
-            AfficheDateCreation = ""
-            If dt.Rows(i)("oa_patient_note_date_creation") IsNot DBNull.Value Then
-                dateCreation = dt.Rows(i)("oa_patient_note_date_creation")
-                AfficheDateCreation = outils.FormatageDateAffichage(dateCreation)
-            Else
+                'Utilisateur creation
+                Auteur = ""
+                If dt.Rows(i)("oa_patient_note_utilisateur_creation") IsNot DBNull.Value Then
+                    If dt.Rows(i)("oa_patient_note_utilisateur_creation") <> 0 Then
+                        'Auteur lu une fois par session, pas une fois par ligne
+                        utilisateurHisto = CacheUtilisateur.Lire(dt.Rows(i)("oa_patient_note_utilisateur_creation"))
+                        Auteur = Me.utilisateurHisto.UtilisateurPrenom & " " & Me.utilisateurHisto.UtilisateurNom
+                    End If
+                End If
+
+                'Date création
+                AfficheDateCreation = ""
                 If dt.Rows(i)("oa_patient_note_date_creation") IsNot DBNull.Value Then
                     dateCreation = dt.Rows(i)("oa_patient_note_date_creation")
                     AfficheDateCreation = outils.FormatageDateAffichage(dateCreation)
+                Else
+                    If dt.Rows(i)("oa_patient_note_date_creation") IsNot DBNull.Value Then
+                        dateCreation = dt.Rows(i)("oa_patient_note_date_creation")
+                        AfficheDateCreation = outils.FormatageDateAffichage(dateCreation)
+                    End If
                 End If
-            End If
 
-            AuteurId = 0
-            If dt.Rows(i)("oa_patient_note_utilisateur_creation") IsNot DBNull.Value Then
-                AuteurId = dt.Rows(i)("oa_patient_note_utilisateur_creation")
-            End If
+                AuteurId = 0
+                If dt.Rows(i)("oa_patient_note_utilisateur_creation") IsNot DBNull.Value Then
+                    AuteurId = dt.Rows(i)("oa_patient_note_utilisateur_creation")
+                End If
 
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadNotePatientDataGridView.AutoSizeRows = True
-            RadNotePatientDataGridView.Rows.Add(iGrid)
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadNotePatientDataGridView.AutoSizeRows = True
+                RadNotePatientDataGridView.Rows.Add(iGrid)
 
-            'Alimentation du DataGridView
-            RadNotePatientDataGridView.Rows(iGrid).Cells("note").Value = NotePatient
+                'Alimentation du DataGridView
+                RadNotePatientDataGridView.Rows(iGrid).Cells("note").Value = NotePatient
 
-            'Identifiant notePatient
-            RadNotePatientDataGridView.Rows(iGrid).Cells("noteId").Value = dt.Rows(i)("oa_patient_note_id")
+                'Identifiant notePatient
+                RadNotePatientDataGridView.Rows(iGrid).Cells("noteId").Value = dt.Rows(i)("oa_patient_note_id")
 
-            'Auteur de la note
-            RadNotePatientDataGridView.Rows(iGrid).Cells("auteur").Value = Auteur & vbCrLf & AfficheDateCreation
-        Next
+                'Auteur de la note
+                RadNotePatientDataGridView.Rows(iGrid).Cells("auteur").Value = Auteur & vbCrLf & AfficheDateCreation
+            Next
+        End Using
 
         'Enlève le focus sur la première ligne de la Grid
         If iGrid > -1 Then

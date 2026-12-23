@@ -266,133 +266,135 @@ Public Class RadFContextedetailEdit
         antecedentIdPrecedent2 = 0
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For Each antecedent In antecedents
-            Select Case antecedent.Niveau
-                Case 1
-                    indentation = ""
-                Case 2
-                    indentation = "           > "
-                Case 3
-                    indentation = "                        >> "
-                Case Else
-                    indentation = ""
-            End Select
+        Using New RemplissageGrille(RadGridViewChaineEpisode)
+            For Each antecedent In antecedents
+                Select Case antecedent.Niveau
+                    Case 1
+                        indentation = ""
+                    Case 2
+                        indentation = "           > "
+                    Case 3
+                        indentation = "                        >> "
+                    Case Else
+                        indentation = ""
+                End Select
 
-            AfficheDateModification = ""
-            If antecedent.DateModification <> Nothing Then
-                dateDateModification = antecedent.DateModification
-                AfficheDateModification = " (" + FormatageDateAffichage(dateDateModification) + ")"
-            Else
-                If antecedent.DateCreation <> Nothing Then
-                    dateDateModification = antecedent.DateCreation
+                AfficheDateModification = ""
+                If antecedent.DateModification <> Nothing Then
+                    dateDateModification = antecedent.DateModification
                     AfficheDateModification = " (" + FormatageDateAffichage(dateDateModification) + ")"
-                End If
-            End If
-
-            'Identification si l'antécédent est caché
-            antecedentCache = False
-            If antecedent.StatutAffichage <> Nothing Then
-                If antecedent.StatutAffichage = "C" Then
-                    antecedentCache = True
-                End If
-            End If
-
-            AldValide = Coalesce(antecedent.AldValide, False)
-            AldDateFin = Coalesce(antecedent.AldDateFin, Nothing)
-            AldValideOK = False
-            If AldValide = True Then
-                If AldDateFin > Date.Now() Then
-                    AldValideOK = True
-                End If
-            End If
-            AldDemandeEnCours = Coalesce(antecedent.AldDemandeEnCours, False)
-
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewChaineEpisode.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            diagnostic = ""
-            If antecedent.Diagnostic <> Nothing Then
-                If CInt(antecedent.Diagnostic) = 2 Then
-                    diagnostic = "Suspicion de : "
                 Else
-                    If CInt(antecedent.Diagnostic) = 3 Then
-                        diagnostic = "Notion de : "
+                    If antecedent.DateCreation <> Nothing Then
+                        dateDateModification = antecedent.DateCreation
+                        AfficheDateModification = " (" + FormatageDateAffichage(dateDateModification) + ")"
                     End If
                 End If
-            End If
 
-            Dim antecedentDescription As String
-
-            '===== Affichage antécédent
-            If antecedent.Description = Nothing Or antecedent.Description = "" Then
-                antecedentDescription = ""
-            Else
-                antecedentDescription = antecedent.Description
-                antecedentDescription = Replace(antecedentDescription, vbCrLf, " ")
-                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentDescription").Value = antecedent.Description
-            End If
-
-            Dim DescriptionDrcAld As String = ""
-            If AldValideOK Or AldDemandeEnCours Then
-                'DescriptionDrcAld = Coalesce(antecedentDataTable.Rows(i)("oa_ald_cim10_description"), "")
-            End If
-
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Value = indentation & diagnostic & DescriptionDrcAld & " " & antecedentDescription
-            '==========
-
-            If antecedentCache = True Then
-                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.CornflowerBlue
-            Else
-                If AldValideOK = True Then
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.Red
-                Else
-                    If AldDemandeEnCours = True Then
-                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.DarkOrange
+                'Identification si l'antécédent est caché
+                antecedentCache = False
+                If antecedent.StatutAffichage <> Nothing Then
+                    If antecedent.StatutAffichage = "C" Then
+                        antecedentCache = True
                     End If
                 End If
-            End If
 
-            If AldValideOK = True Or AldDemandeEnCours = True Then
-                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentAld").Value = "X"
-            Else
-                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentAld").Value = ""
-            End If
+                AldValide = Coalesce(antecedent.AldValide, False)
+                AldDateFin = Coalesce(antecedent.AldDateFin, Nothing)
+                AldValideOK = False
+                If AldValide = True Then
+                    If AldDateFin > Date.Now() Then
+                        AldValideOK = True
+                    End If
+                End If
+                AldDemandeEnCours = Coalesce(antecedent.AldDemandeEnCours, False)
 
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("id").Value = antecedent.Id
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentId").Value = antecedent.Id
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentDrcId").Value = antecedent.DrcId
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentNiveau").Value = antecedent.Niveau
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage1").Value = Coalesce(antecedent.Ordre1, 0)
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage2").Value = Coalesce(antecedent.Ordre2, 0)
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage3").Value = Coalesce(antecedent.Ordre3, 0)
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdNiveau1").Value = Coalesce(antecedent.Niveau1Id, 0)
-            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdNiveau2").Value = Coalesce(antecedent.Niveau2Id, 0)
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewChaineEpisode.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                diagnostic = ""
+                If antecedent.Diagnostic <> Nothing Then
+                    If CInt(antecedent.Diagnostic) = 2 Then
+                        diagnostic = "Suspicion de : "
+                    Else
+                        If CInt(antecedent.Diagnostic) = 3 Then
+                            diagnostic = "Notion de : "
+                        End If
+                    End If
+                End If
 
-            'Déplacement horizontal, détermination de l'antécédent précédent
-            Select Case antecedent.Niveau
-                Case 1
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdPrecedent").Value = antecedentIdPrecedent1
-                    antecedentIdPrecedent1 = antecedent.Id
-                    antecedentIdPrecedent2 = 0
-                Case 2
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdPrecedent").Value = antecedentIdPrecedent2
-                    antecedentIdPrecedent2 = antecedent.Id
-                Case 3
-                    'Non concerné
-            End Select
+                Dim antecedentDescription As String
 
-            'Déplacement vertical, détermination de l'antécédent pere si niveau 2 et 3
-            Select Case CInt(antecedent.Niveau)
-                Case 2
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = antecedent.Niveau1Id
-                Case 3
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = antecedent.Niveau2Id
-                Case Else
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = 0
-            End Select
-        Next
+                '===== Affichage antécédent
+                If antecedent.Description = Nothing Or antecedent.Description = "" Then
+                    antecedentDescription = ""
+                Else
+                    antecedentDescription = antecedent.Description
+                    antecedentDescription = Replace(antecedentDescription, vbCrLf, " ")
+                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentDescription").Value = antecedent.Description
+                End If
+
+                Dim DescriptionDrcAld As String = ""
+                If AldValideOK Or AldDemandeEnCours Then
+                    'DescriptionDrcAld = Coalesce(antecedentDataTable.Rows(i)("oa_ald_cim10_description"), "")
+                End If
+
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Value = indentation & diagnostic & DescriptionDrcAld & " " & antecedentDescription
+                '==========
+
+                If antecedentCache = True Then
+                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.CornflowerBlue
+                Else
+                    If AldValideOK = True Then
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.Red
+                    Else
+                        If AldDemandeEnCours = True Then
+                            RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.DarkOrange
+                        End If
+                    End If
+                End If
+
+                If AldValideOK = True Or AldDemandeEnCours = True Then
+                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentAld").Value = "X"
+                Else
+                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentAld").Value = ""
+                End If
+
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("id").Value = antecedent.Id
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentId").Value = antecedent.Id
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentDrcId").Value = antecedent.DrcId
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentNiveau").Value = antecedent.Niveau
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage1").Value = Coalesce(antecedent.Ordre1, 0)
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage2").Value = Coalesce(antecedent.Ordre2, 0)
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("ordreAffichage3").Value = Coalesce(antecedent.Ordre3, 0)
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdNiveau1").Value = Coalesce(antecedent.Niveau1Id, 0)
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdNiveau2").Value = Coalesce(antecedent.Niveau2Id, 0)
+
+                'Déplacement horizontal, détermination de l'antécédent précédent
+                Select Case antecedent.Niveau
+                    Case 1
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdPrecedent").Value = antecedentIdPrecedent1
+                        antecedentIdPrecedent1 = antecedent.Id
+                        antecedentIdPrecedent2 = 0
+                    Case 2
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentIdPrecedent").Value = antecedentIdPrecedent2
+                        antecedentIdPrecedent2 = antecedent.Id
+                    Case 3
+                        'Non concerné
+                End Select
+
+                'Déplacement vertical, détermination de l'antécédent pere si niveau 2 et 3
+                Select Case CInt(antecedent.Niveau)
+                    Case 2
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = antecedent.Niveau1Id
+                    Case 3
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = antecedent.Niveau2Id
+                    Case Else
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedentPereId").Value = 0
+                End Select
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewChaineEpisode.Rows.Count > 0 Then

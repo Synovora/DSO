@@ -15,23 +15,25 @@ Public Class RadFListeIntervenantSansRDV
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridView.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridView.Rows.Add(iGrid)
 
-            RadGridView.Rows(iGrid).Cells("oa_parcours_patient_id").Value = Coalesce(dt.Rows(i)("oa_parcours_patient_id"), 0)
-            RadGridView.Rows(iGrid).Cells("oa_parcours_id").Value = Coalesce(dt.Rows(i)("oa_parcours_id"), 0)
+                RadGridView.Rows(iGrid).Cells("oa_parcours_patient_id").Value = Coalesce(dt.Rows(i)("oa_parcours_patient_id"), 0)
+                RadGridView.Rows(iGrid).Cells("oa_parcours_id").Value = Coalesce(dt.Rows(i)("oa_parcours_id"), 0)
 
-            RadGridView.Rows(iGrid).Cells("patient").Value = Coalesce(dt.Rows(i)("oa_patient_prenom"), "") & " " & Coalesce(dt.Rows(i)("oa_patient_nom"), "")
+                RadGridView.Rows(iGrid).Cells("patient").Value = Coalesce(dt.Rows(i)("oa_patient_prenom"), "") & " " & Coalesce(dt.Rows(i)("oa_patient_nom"), "")
 
-            Dim NomIntervenant As String = Coalesce(dt.Rows(i)("oa_ror_nom"), "")
-            Dim NomStructure As String = Coalesce(dt.Rows(i)("oa_ror_structure_nom"), "")
-            Dim NomSpecialite As String = Coalesce(dt.Rows(i)("oa_r_specialite_description"), "")
-            RadGridView.Rows(iGrid).Cells("intervenant").Value = NomIntervenant & " - " & NomSpecialite & " - " & NomStructure
+                Dim NomIntervenant As String = Coalesce(dt.Rows(i)("oa_ror_nom"), "")
+                Dim NomStructure As String = Coalesce(dt.Rows(i)("oa_ror_structure_nom"), "")
+                Dim NomSpecialite As String = Coalesce(dt.Rows(i)("oa_r_specialite_description"), "")
+                RadGridView.Rows(iGrid).Cells("intervenant").Value = NomIntervenant & " - " & NomSpecialite & " - " & NomStructure
 
-            RadGridView.Rows(iGrid).Cells("rythme").Value = Coalesce(dt.Rows(i)("oa_parcours_rythme"), "") & " X " & Coalesce(dt.Rows(i)("oa_parcours_base"), "")
-        Next
+                RadGridView.Rows(iGrid).Cells("rythme").Value = Coalesce(dt.Rows(i)("oa_parcours_rythme"), "") & " X " & Coalesce(dt.Rows(i)("oa_parcours_base"), "")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridView.Rows.Count > 0 Then

@@ -171,67 +171,69 @@ Public Class RadFAntecedentOrdreSelecteur
         Dim ordreAffichage As Integer = 0
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            'Recherche si le contexte médical a été modifié
-            AfficheDateModification = ""
-            If antecedentDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
-                dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_modification")
-                AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
-            Else
-                If antecedentDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
-                    dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_creation")
+        Using New RemplissageGrille(RadAntecedentDataGridView)
+            For i = 0 To rowCount Step 1
+                'Recherche si le contexte médical a été modifié
+                AfficheDateModification = ""
+                If antecedentDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
+                    dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_modification")
                     AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
-                End If
-            End If
-
-            'Sélection des antécédents du même groupe (pour les niveau 2 et 3)
-            Select Case NiveauAntecedentAOrdonner
-                Case 2
-                    If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") IsNot DBNull.Value Then
-                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") <> AntecedentIdPere Then
-                            Continue For
-                        End If
+                Else
+                    If antecedentDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
+                        dateDateModification = antecedentDataTable.Rows(i)("oa_antecedent_date_creation")
+                        AfficheDateModification = " (" + dateDateModification.ToString("MM.yyyy") + ")"
                     End If
-                Case 3
-                    If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") IsNot DBNull.Value Then
-                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") <> AntecedentIdPere Then
-                            Continue For
-                        End If
-                    End If
-            End Select
-
-            'Ne pas afficher l'antécédent à réordonner
-            If Traitement = EnumTraitement.AOrdonner Then
-                If AntecedentIdaOrdonner = antecedentDataTable.Rows(i)("oa_antecedent_id") Then
-                    Continue For
                 End If
-            End If
 
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            ordreAffichage += 20
-            RadAntecedentDataGridView.Rows.Add(iGrid)
+                'Sélection des antécédents du même groupe (pour les niveau 2 et 3)
+                Select Case NiveauAntecedentAOrdonner
+                    Case 2
+                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") IsNot DBNull.Value Then
+                            If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau1") <> AntecedentIdPere Then
+                                Continue For
+                            End If
+                        End If
+                    Case 3
+                        If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") IsNot DBNull.Value Then
+                            If antecedentDataTable.Rows(i)("oa_antecedent_id_niveau2") <> AntecedentIdPere Then
+                                Continue For
+                            End If
+                        End If
+                End Select
 
-            'Alimentation du DataGridView
-            If antecedentDataTable.Rows(i)("oa_antecedent_description") Is DBNull.Value Or antecedentDataTable.Rows(i)("oa_antecedent_description") = "" Then
-                'Récupération du libellé de la DRC/ORC
-                Dim Drc As Drc = New Drc(antecedentDataTable.Rows(i)("oa_antecedent_drc_id"))
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = Drc.DrcLibelle + AfficheDateModification + " "
+                'Ne pas afficher l'antécédent à réordonner
+                If Traitement = EnumTraitement.AOrdonner Then
+                    If AntecedentIdaOrdonner = antecedentDataTable.Rows(i)("oa_antecedent_id") Then
+                        Continue For
+                    End If
+                End If
 
-            Else
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = antecedentDataTable.Rows(i)("oa_antecedent_description") + AfficheDateModification + " "
-            End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                ordreAffichage += 20
+                RadAntecedentDataGridView.Rows.Add(iGrid)
 
-            'Alimentation ordre affichage
-            If antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
-            Else
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = 0
-            End If
-            RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = ordreAffichage.ToString("0000")
+                'Alimentation du DataGridView
+                If antecedentDataTable.Rows(i)("oa_antecedent_description") Is DBNull.Value Or antecedentDataTable.Rows(i)("oa_antecedent_description") = "" Then
+                    'Récupération du libellé de la DRC/ORC
+                    Dim Drc As Drc = New Drc(antecedentDataTable.Rows(i)("oa_antecedent_drc_id"))
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = Drc.DrcLibelle + AfficheDateModification + " "
 
-            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId").Value = antecedentDataTable.Rows(i)("oa_antecedent_id")
-        Next
+                Else
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Value = antecedentDataTable.Rows(i)("oa_antecedent_description") + AfficheDateModification + " "
+                End If
+
+                'Alimentation ordre affichage
+                If antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = antecedentDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
+                Else
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = 0
+                End If
+                RadAntecedentDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = ordreAffichage.ToString("0000")
+
+                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId").Value = antecedentDataTable.Rows(i)("oa_antecedent_id")
+            Next
+        End Using
 
         'Récupération du nombre de lignes stockées dans la Grid
         iGridMax = iGrid

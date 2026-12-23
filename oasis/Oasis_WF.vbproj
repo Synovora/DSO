@@ -1266,6 +1266,7 @@
     <Compile Include="UtilsUI\EcranChargement.vb" />
     <Compile Include="UtilsUI\LectureParallele.vb" />
     <Compile Include="UtilsUI\RechercheDifferee.vb" />
+    <Compile Include="UtilsUI\RemplissageGrille.vb" />
     <Compile Include="UtilsUI\Notification.vb" />
     <Compile Include="UtilsUI\OasisTextTools.vb" />
     <Compile Include="UtilsUI\RadInputBox.vb" />

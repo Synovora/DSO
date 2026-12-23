@@ -34,21 +34,23 @@ Public Class RadFDrcParametresEdit
         Dim rowCount As Integer = parametreDt.Rows.Count - 1
         Dim iGrid As Integer = -1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
+        Using New RemplissageGrille(RadGridViewParm)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
 
-            RadGridViewParm.Rows.Add(iGrid)
-            RadGridViewParm.Rows(iGrid).Cells("id").Value = parametreDt.Rows(i)("id")
-            RadGridViewParm.Rows(iGrid).Cells("description").Value = parametreDt.Rows(i)("description")
-            RadGridViewParm.Rows(iGrid).Cells("unite").Value = parametreDt.Rows(i)("unite")
-            ParametreId = Coalesce(parametreDt.Rows(i)("id"), 0)
-            parametreDrc = parametreDrcDao.GetParametreByDrcAndId(Me.DrcId, ParametreId) 'TODO: check Me.DrcId
-            If parametreDrc.Id <> 0 Then
-                RadGridViewParm.Rows(iGrid).Cells("selection").Value = True
-            Else
-                RadGridViewParm.Rows(iGrid).Cells("selection").Value = False
-            End If
-        Next
+                RadGridViewParm.Rows.Add(iGrid)
+                RadGridViewParm.Rows(iGrid).Cells("id").Value = parametreDt.Rows(i)("id")
+                RadGridViewParm.Rows(iGrid).Cells("description").Value = parametreDt.Rows(i)("description")
+                RadGridViewParm.Rows(iGrid).Cells("unite").Value = parametreDt.Rows(i)("unite")
+                ParametreId = Coalesce(parametreDt.Rows(i)("id"), 0)
+                parametreDrc = parametreDrcDao.GetParametreByDrcAndId(Me.DrcId, ParametreId) 'TODO: check Me.DrcId
+                If parametreDrc.Id <> 0 Then
+                    RadGridViewParm.Rows(iGrid).Cells("selection").Value = True
+                Else
+                    RadGridViewParm.Rows(iGrid).Cells("selection").Value = False
+                End If
+            Next
+        End Using
     End Sub
 
     Private Sub RadBtnValidation_Click(sender As Object, e As EventArgs) Handles RadBtnValidation.Click

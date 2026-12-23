@@ -64,48 +64,50 @@ Public Class FrmSousEpisodeListe
             End If
             RadSousEpisodeGrid.Rows.Clear()
 
-            For Each row In data.Rows
-                Dim newRow As GridViewRowInfo = RadSousEpisodeGrid.Rows.NewRow()
-                '------------------- Alimentation du DataGridView
-                With newRow
-                    .Cells("IdSousEpisode").Value = row("id")
-                    If .Cells("IdSousEpisode").Value = exId Then index = numRowGrid   ' position exact
-                    If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
-                    .Cells("HorodateCreation").Value = row("horodate_creation")
-                    .Cells("CreateUser").Value = row("user_create")
-                    .Cells("SousType").Value = row("sous_type_libelle") ' & If(row("sous_type_libelle") <> row("type_libelle"), "/" + row("sous_type_libelle"), "")
-                    .Cells("HorodateLastUpdate").Value = row("horodate_last_update")
-                    .Cells("LastUpdateUser").Value = row("user_update")
-                    .Cells("HorodateValidate").Value = row("horodate_validate")
-                    .Cells("IsSigne").Value = Not IsDBNull(row("horodate_validate"))
-                    .Cells("ValidateUser").Value = row("user_validate")
-                    .Cells("commentaire").Value = row("commentaire")
-                    .Cells("IsAld").Value = row("is_ald")
-                    .Cells("IsReponse").Value = row("is_reponse")
-                    .Cells("ValidationProfilTypes").Value = row("validation_profil_types")
-                    .Cells("IsReponseRecue").Value = Coalesce(row("is_reponse_recue"), False)
-                    .Cells("HorodateLastRecu").Value = row("horodate_last_recu")
+            Using New RemplissageGrille(RadSousEpisodeGrid)
+                For Each row In data.Rows
+                    Dim newRow As GridViewRowInfo = RadSousEpisodeGrid.Rows.NewRow()
+                    '------------------- Alimentation du DataGridView
+                    With newRow
+                        .Cells("IdSousEpisode").Value = row("id")
+                        If .Cells("IdSousEpisode").Value = exId Then index = numRowGrid   ' position exact
+                        If numRowGrid <= exPosit Then exPosit = numRowGrid     ' position approchée 
+                        .Cells("HorodateCreation").Value = row("horodate_creation")
+                        .Cells("CreateUser").Value = row("user_create")
+                        .Cells("SousType").Value = row("sous_type_libelle") ' & If(row("sous_type_libelle") <> row("type_libelle"), "/" + row("sous_type_libelle"), "")
+                        .Cells("HorodateLastUpdate").Value = row("horodate_last_update")
+                        .Cells("LastUpdateUser").Value = row("user_update")
+                        .Cells("HorodateValidate").Value = row("horodate_validate")
+                        .Cells("IsSigne").Value = Not IsDBNull(row("horodate_validate"))
+                        .Cells("ValidateUser").Value = row("user_validate")
+                        .Cells("commentaire").Value = row("commentaire")
+                        .Cells("IsAld").Value = row("is_ald")
+                        .Cells("IsReponse").Value = row("is_reponse")
+                        .Cells("ValidationProfilTypes").Value = row("validation_profil_types")
+                        .Cells("IsReponseRecue").Value = Coalesce(row("is_reponse_recue"), False)
+                        .Cells("HorodateLastRecu").Value = row("horodate_last_recu")
 
-                    ' -- on garnit le tag pour affichage tooltip
-                    newRow.Tag = "Créé le " & row("horodate_creation") & " par " & row("user_create") & vbCrLf &
-                                If(IsDBNull(row("horodate_last_update")), "Non modifié.", "Modifié le " & row("horodate_last_update") & " par " & row("user_update")) & vbCrLf &
-                                If(IsDBNull(row("horodate_validate")), "Non Signé.", "Signé le " & row("horodate_validate") & " par " & row("user_validate")) & vbCrLf &
-                                If(Coalesce(row("is_ald"), False), " ... ALD" & vbCrLf, "") &
-                                If(Coalesce(row("is_reponse"), False) AndAlso Coalesce(row("is_reponse_recue"), False) = False,
-                                                 " ... Résultat requis sous " & row("delai_since_validation") & " j à partir de la date de signature" & vbCrLf, "") &
-                                If(Coalesce(row("is_reponse_recue"), False) AndAlso Coalesce(row("is_reponse"), False),
-                                                " ... Dernier résultat reçu le  " & row("horodate_last_recu"),
-                                                If(Coalesce(row("is_reponse"), False), " ... Résultat NON reçu ..." & vbCrLf, ""))
-                    ' -- gestion du detail
-                    Dim str As String = ""
-                    detailParSousEpisode.TryGetValue(CLng(row("id")), str)
-                    .Cells("Detail").Value = If(str, "")
+                        ' -- on garnit le tag pour affichage tooltip
+                        newRow.Tag = "Créé le " & row("horodate_creation") & " par " & row("user_create") & vbCrLf &
+                                    If(IsDBNull(row("horodate_last_update")), "Non modifié.", "Modifié le " & row("horodate_last_update") & " par " & row("user_update")) & vbCrLf &
+                                    If(IsDBNull(row("horodate_validate")), "Non Signé.", "Signé le " & row("horodate_validate") & " par " & row("user_validate")) & vbCrLf &
+                                    If(Coalesce(row("is_ald"), False), " ... ALD" & vbCrLf, "") &
+                                    If(Coalesce(row("is_reponse"), False) AndAlso Coalesce(row("is_reponse_recue"), False) = False,
+                                                     " ... Résultat requis sous " & row("delai_since_validation") & " j à partir de la date de signature" & vbCrLf, "") &
+                                    If(Coalesce(row("is_reponse_recue"), False) AndAlso Coalesce(row("is_reponse"), False),
+                                                    " ... Dernier résultat reçu le  " & row("horodate_last_recu"),
+                                                    If(Coalesce(row("is_reponse"), False), " ... Résultat NON reçu ..." & vbCrLf, ""))
+                        ' -- gestion du detail
+                        Dim str As String = ""
+                        detailParSousEpisode.TryGetValue(CLng(row("id")), str)
+                        .Cells("Detail").Value = If(str, "")
 
-                End With
-                RadSousEpisodeGrid.Rows.Add(newRow)
-                numRowGrid += 1
+                    End With
+                    RadSousEpisodeGrid.Rows.Add(newRow)
+                    numRowGrid += 1
 
-            Next
+                Next
+            End Using
             ' -- positionnement a la ligne la plus proche de la precedente
             If data.Rows.Count > 0 Then
                 'Me.RadSousEpisodeGrid.CurrentRow = RadSousEpisodeGrid.ChildRows(If(index >= 0, index, exPosit))

@@ -110,49 +110,51 @@ Public Class RadFCPV
         'Réalisations de tout le calendrier en une requête, au lieu d'une par date
         Dim realisationsParDate = vaccinDao.GetVaccinProgramRelationsParDate(Patient.PatientId)
         Dim intervenantsLus As New Dictionary(Of Long, Ror)
-        For Each cgvDate As CGVDate In cgvDates
-            Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
-            If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
-                Continue For
-            End If
-            Grid.Rows.Add(iGrid)
-            Grid.Rows(iGrid).Cells(0).Value = cgvDate.Id
-            Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(CacheUtilisateur.Lire(cgvDate.OperatedBy))), "+")
+        Using New RemplissageGrille(Grid)
+            For Each cgvDate As CGVDate In cgvDates
+                Dim actualRelations = relations.FindAll(Function(myObject) myObject.Date = cgvDate.Id)
+                If (RBDateActif.CheckState AndAlso actualRelations.Count = 0) OrElse (RBDateInactif.CheckState AndAlso actualRelations.Count > 0) Then
+                    Continue For
+                End If
+                Grid.Rows.Add(iGrid)
+                Grid.Rows(iGrid).Cells(0).Value = cgvDate.Id
+                Grid.Rows(iGrid).Cells(1).Value = If(cgvDate.OperatedDate <> Nothing AndAlso cgvDate.OperatedBy <> Nothing, String.Format("{0} - {1}", cgvDate.OperatedDate.ToShortDateString(), GetProfilUserString(CacheUtilisateur.Lire(cgvDate.OperatedBy))), "+")
 
-            Dim realisations As List(Of VaccinProgramRelation) = Nothing
-            Dim VaccinProgram = If(realisationsParDate.TryGetValue(cgvDate.Id, realisations), realisations(0), Nothing)
-            Dim Text = ""
-            If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
-                If (VaccinProgram.RealisationOperator <> Nothing) Then
-                    Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
-                ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
-                    Dim intervenant As Ror = Nothing
-                    If Not intervenantsLus.TryGetValue(VaccinProgram.RealisationOperatorRor, intervenant) Then
-                        intervenant = rorDao.GetRorById(VaccinProgram.RealisationOperatorRor)
-                        intervenantsLus(VaccinProgram.RealisationOperatorRor) = intervenant
+                Dim realisations As List(Of VaccinProgramRelation) = Nothing
+                Dim VaccinProgram = If(realisationsParDate.TryGetValue(cgvDate.Id, realisations), realisations(0), Nothing)
+                Dim Text = ""
+                If (VaccinProgram IsNot Nothing AndAlso VaccinProgram.RealisationDate <> Nothing) Then
+                    If (VaccinProgram.RealisationOperator <> Nothing) Then
+                        Text = GetProfilUserString(CacheUtilisateur.Lire(VaccinProgram.RealisationOperator))
+                    ElseIf (VaccinProgram.RealisationOperatorRor <> Nothing) Then
+                        Dim intervenant As Ror = Nothing
+                        If Not intervenantsLus.TryGetValue(VaccinProgram.RealisationOperatorRor, intervenant) Then
+                            intervenant = rorDao.GetRorById(VaccinProgram.RealisationOperatorRor)
+                            intervenantsLus(VaccinProgram.RealisationOperatorRor) = intervenant
+                        End If
+                        Text = GetProfilUserString(intervenant)
+                    ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
+                        Text = VaccinProgram.RealisationOperatorText
                     End If
-                    Text = GetProfilUserString(intervenant)
-                ElseIf (VaccinProgram.RealisationOperatorText <> Nothing) Then
-                    Text = VaccinProgram.RealisationOperatorText
+                    Grid.Rows(iGrid).Cells(2).Value = String.Format("{0} - {1}", VaccinProgram.RealisationDate.ToShortDateString(), Text)
                 End If
-                Grid.Rows(iGrid).Cells(2).Value = String.Format("{0} - {1}", VaccinProgram.RealisationDate.ToShortDateString(), Text)
-            End If
 
-            Grid.Rows(iGrid).Cells(3).Value = CGVDate.DaysToDate(cgvDate.Days)
-            For Each actualRelation As RelationValenceDate In actualRelations
-                Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
-                If actualRelation.Status = 0 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
-                ElseIf actualRelation.Status = 1 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✓"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Green
-                ElseIf actualRelation.Status = 2 Then
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✗"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Red
-                End If
+                Grid.Rows(iGrid).Cells(3).Value = CGVDate.DaysToDate(cgvDate.Days)
+                For Each actualRelation As RelationValenceDate In actualRelations
+                    Dim valence = valences.Find(Function(myObject) myObject.Valence = actualRelation.Valence)
+                    If actualRelation.Status = 0 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
+                    ElseIf actualRelation.Status = 1 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✓"
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Green
+                    ElseIf actualRelation.Status = 2 Then
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✗"
+                        Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Red
+                    End If
+                Next
+                iGrid += 1
             Next
-            iGrid += 1
-        Next
+        End Using
         Grid.Enabled = True
         Cursor.Current = Cursors.Default
         Me.Enabled = True

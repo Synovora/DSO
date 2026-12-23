@@ -1216,23 +1216,25 @@ Public Class RadFEpisodeDetail
         If acteParamedicalDataTable.Rows.Count > 0 Then
             ControleActeParamedicalExiste = True
         End If
-        For i = 0 To ObsRowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadObsSpeIdeDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("episodeActeParamedicalId").Value = acteParamedicalDataTable.Rows(i)("oa_episode_acte_paramedical_id")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcId").Value = acteParamedicalDataTable.Rows(i)("drc_id")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_libelle"), "")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("observation").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("observationInput").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
-            RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
-            If RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
-                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
-                ControleProtocoleAiguExiste = True
-            End If
-        Next
+        Using New RemplissageGrille(RadObsSpeIdeDataGridView)
+            For i = 0 To ObsRowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadObsSpeIdeDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("episodeActeParamedicalId").Value = acteParamedicalDataTable.Rows(i)("oa_episode_acte_paramedical_id")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcId").Value = acteParamedicalDataTable.Rows(i)("drc_id")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_libelle"), "")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("observation").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("observationInput").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
+                If RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
+                    RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                    ControleProtocoleAiguExiste = True
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If Index <> -1 Then
@@ -1499,23 +1501,25 @@ Public Class RadFEpisodeDetail
         If acteParamedicalDataTable.Rows.Count > 0 Then
             ControleActeParamedicalExiste = True
         End If
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadObsSpeMedDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("episodeActeParamedicalId").Value = acteParamedicalDataTable.Rows(i)("oa_episode_acte_paramedical_id")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcId").Value = acteParamedicalDataTable.Rows(i)("drc_id")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_libelle"), "")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("observation").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("observationInput").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
-            RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
-            If RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
-                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
-                ControleProtocoleAiguExiste = True
-            End If
-        Next
+        Using New RemplissageGrille(RadObsSpeMedDataGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadObsSpeMedDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("episodeActeParamedicalId").Value = acteParamedicalDataTable.Rows(i)("oa_episode_acte_paramedical_id")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcId").Value = acteParamedicalDataTable.Rows(i)("drc_id")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_libelle"), "")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("observation").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("observationInput").Value = Coalesce(acteParamedicalDataTable.Rows(i)("observation"), "")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
+                If RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
+                    RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                    ControleProtocoleAiguExiste = True
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadObsSpeMedDataGridView.Rows.Count > 0 Then
@@ -1679,42 +1683,44 @@ Public Class RadFEpisodeDetail
         Dim auteursLus = PrechargementEpisode.Prendre(precharge.AuteursObservations, Function() New Dictionary(Of Long, Utilisateur))
         Dim userDao As New UserDao
 
-        For i = 0 To rowCount Step 1
-            'Utilisateur creation
-            Auteur = ""
-            If Coalesce(ObservationSpe.Rows(i)("user_id"), 0) <> 0 Then
-                Dim UtilisateurCreation As Utilisateur = Nothing
-                Dim auteurId As Long = ObservationSpe.Rows(i)("user_id")
-                If Not auteursLus.TryGetValue(auteurId, UtilisateurCreation) Then
-                    UtilisateurCreation = CacheUtilisateur.Lire(auteurId)
-                    auteursLus(auteurId) = UtilisateurCreation
+        Using remplissage1 As New RemplissageGrille(RadGridViewObsMed), remplissage2 As New RemplissageGrille(RadGridViewObsIde)
+            For i = 0 To rowCount Step 1
+                'Utilisateur creation
+                Auteur = ""
+                If Coalesce(ObservationSpe.Rows(i)("user_id"), 0) <> 0 Then
+                    Dim UtilisateurCreation As Utilisateur = Nothing
+                    Dim auteurId As Long = ObservationSpe.Rows(i)("user_id")
+                    If Not auteursLus.TryGetValue(auteurId, UtilisateurCreation) Then
+                        UtilisateurCreation = CacheUtilisateur.Lire(auteurId)
+                        auteursLus(auteurId) = UtilisateurCreation
+                    End If
+                    'SetUtilisateur(UtilisateurCreation, ObservationSpe.Rows(i)("user_id"))
+                    Auteur = UtilisateurCreation.UtilisateurPrenom & " " & UtilisateurCreation.UtilisateurNom
                 End If
-                'SetUtilisateur(UtilisateurCreation, ObservationSpe.Rows(i)("user_id"))
-                Auteur = UtilisateurCreation.UtilisateurPrenom & " " & UtilisateurCreation.UtilisateurNom
-            End If
 
-            'Date création
-            AfficheDateCreation = ""
-            If Coalesce(ObservationSpe.Rows(i)("date_creation"), Nothing) <> Nothing Then
-                DateCreation = ObservationSpe.Rows(i)("date_creation")
-                AfficheDateCreation = DateCreation.ToString("dd.MM.yy HH:mm")
-            End If
+                'Date création
+                AfficheDateCreation = ""
+                If Coalesce(ObservationSpe.Rows(i)("date_creation"), Nothing) <> Nothing Then
+                    DateCreation = ObservationSpe.Rows(i)("date_creation")
+                    AfficheDateCreation = DateCreation.ToString("dd.MM.yy HH:mm")
+                End If
 
-            Select Case ObservationSpe.Rows(i)("type_observation")
-                Case EpisodeObservation.EnumTypeEpisodeObservation.MEDICAL.ToString
-                    iGridMed += 1
-                    RadGridViewObsMed.Rows.Add(iGridMed)
-                    RadGridViewObsMed.Rows(iGridMed).Cells("observation").Value = ObservationSpe.Rows(i)("observation")
-                    RadGridViewObsMed.Rows(iGridMed).Cells("Identification").Value = Auteur & vbCrLf & AfficheDateCreation
-                    RadGridViewObsMed.Rows(iGridMed).Cells("observationId").Value = ObservationSpe.Rows(i)("episode_observation_id")
-                Case EpisodeObservation.EnumTypeEpisodeObservation.PARAMEDICAL.ToString()
-                    iGridIde += 1
-                    RadGridViewObsIde.Rows.Add(iGridIde)
-                    RadGridViewObsIde.Rows(iGridIde).Cells("observation").Value = ObservationSpe.Rows(i)("observation")
-                    RadGridViewObsIde.Rows(iGridIde).Cells("Identification").Value = Auteur & vbCrLf & AfficheDateCreation
-                    RadGridViewObsIde.Rows(iGridIde).Cells("observationId").Value = ObservationSpe.Rows(i)("episode_observation_id")
-            End Select
-        Next
+                Select Case ObservationSpe.Rows(i)("type_observation")
+                    Case EpisodeObservation.EnumTypeEpisodeObservation.MEDICAL.ToString
+                        iGridMed += 1
+                        RadGridViewObsMed.Rows.Add(iGridMed)
+                        RadGridViewObsMed.Rows(iGridMed).Cells("observation").Value = ObservationSpe.Rows(i)("observation")
+                        RadGridViewObsMed.Rows(iGridMed).Cells("Identification").Value = Auteur & vbCrLf & AfficheDateCreation
+                        RadGridViewObsMed.Rows(iGridMed).Cells("observationId").Value = ObservationSpe.Rows(i)("episode_observation_id")
+                    Case EpisodeObservation.EnumTypeEpisodeObservation.PARAMEDICAL.ToString()
+                        iGridIde += 1
+                        RadGridViewObsIde.Rows.Add(iGridIde)
+                        RadGridViewObsIde.Rows(iGridIde).Cells("observation").Value = ObservationSpe.Rows(i)("observation")
+                        RadGridViewObsIde.Rows(iGridIde).Cells("Identification").Value = Auteur & vbCrLf & AfficheDateCreation
+                        RadGridViewObsIde.Rows(iGridIde).Cells("observationId").Value = ObservationSpe.Rows(i)("episode_observation_id")
+                End Select
+            Next
+        End Using
 
         If RadGridViewObsMed.Rows.Count > 0 Then
             Me.RadGridViewObsMed.CurrentRow = RadGridViewObsMed.Rows(0)
@@ -2293,57 +2299,59 @@ Public Class RadFEpisodeDetail
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = episodeContexteDt.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            categorieContexte = ""
-            If episodeContexteDt.Rows(i)("oa_antecedent_categorie_contexte") IsNot DBNull.Value Then
-                categorieContexte = episodeContexteDt.Rows(i)("oa_antecedent_categorie_contexte")
-            End If
-            'Recherche si le contexte a été modifié (médical uniquement)
-            AfficheDateModification = ""
-            If categorieContexte = "M" Then
-                If episodeContexteDt.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
-                    DateModification = episodeContexteDt.Rows(i)("oa_antecedent_date_modification")
-                    AfficheDateModification = FormatageDateAffichage(DateModification) + " : "
-                Else
-                    If episodeContexteDt.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
-                        DateModification = episodeContexteDt.Rows(i)("oa_antecedent_date_creation")
+        Using New RemplissageGrille(RadGridViewContexteEpisode)
+            For i = 0 To rowCount Step 1
+                categorieContexte = ""
+                If episodeContexteDt.Rows(i)("oa_antecedent_categorie_contexte") IsNot DBNull.Value Then
+                    categorieContexte = episodeContexteDt.Rows(i)("oa_antecedent_categorie_contexte")
+                End If
+                'Recherche si le contexte a été modifié (médical uniquement)
+                AfficheDateModification = ""
+                If categorieContexte = "M" Then
+                    If episodeContexteDt.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
+                        DateModification = episodeContexteDt.Rows(i)("oa_antecedent_date_modification")
                         AfficheDateModification = FormatageDateAffichage(DateModification) + " : "
+                    Else
+                        If episodeContexteDt.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
+                            DateModification = episodeContexteDt.Rows(i)("oa_antecedent_date_creation")
+                            AfficheDateModification = FormatageDateAffichage(DateModification) + " : "
+                        End If
                     End If
                 End If
-            End If
 
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewContexteEpisode.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            diagnostic = ""
-            If episodeContexteDt.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
-                If CInt(episodeContexteDt.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
-                    diagnostic = "Suspicion de "
-                Else
-                    If CInt(episodeContexteDt.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
-                        diagnostic = "Notion de "
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewContexteEpisode.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                diagnostic = ""
+                If episodeContexteDt.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
+                    If CInt(episodeContexteDt.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
+                        diagnostic = "Suspicion de "
+                    Else
+                        If CInt(episodeContexteDt.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
+                            diagnostic = "Notion de "
+                        End If
                     End If
                 End If
-            End If
 
-            Dim longueurString As Integer
-            Dim longueurMax As Integer = 150
-            Dim contexteDescription As String
-            contexteDescription = Coalesce(episodeContexteDt.Rows(i)("oa_antecedent_description"), "")
-            If contexteDescription <> "" Then
-                contexteDescription = Replace(contexteDescription, vbCrLf, " ")
-                longueurString = contexteDescription.Length
-                If longueurString > longueurMax Then
-                    longueurString = longueurMax
+                Dim longueurString As Integer
+                Dim longueurMax As Integer = 150
+                Dim contexteDescription As String
+                contexteDescription = Coalesce(episodeContexteDt.Rows(i)("oa_antecedent_description"), "")
+                If contexteDescription <> "" Then
+                    contexteDescription = Replace(contexteDescription, vbCrLf, " ")
+                    longueurString = contexteDescription.Length
+                    If longueurString > longueurMax Then
+                        longueurString = longueurMax
+                    End If
+                    contexteDescription.Substring(0, longueurString)
                 End If
-                contexteDescription.Substring(0, longueurString)
-            End If
 
-            RadGridViewContexteEpisode.Rows(iGrid).Cells("contexte_id").Value = Coalesce(episodeContexteDt.Rows(i)("contexte_id"), 0)
-            RadGridViewContexteEpisode.Rows(iGrid).Cells("episode_contexte_id").Value = episodeContexteDt.Rows(i)("episode_contexte_id")
-            RadGridViewContexteEpisode.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
-        Next
+                RadGridViewContexteEpisode.Rows(iGrid).Cells("contexte_id").Value = Coalesce(episodeContexteDt.Rows(i)("contexte_id"), 0)
+                RadGridViewContexteEpisode.Rows(iGrid).Cells("episode_contexte_id").Value = episodeContexteDt.Rows(i)("episode_contexte_id")
+                RadGridViewContexteEpisode.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewContexteEpisode.Rows.Count > 0 Then
@@ -4597,96 +4605,98 @@ Public Class RadFEpisodeDetail
         Dim contexteCache As Boolean
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            categorieContexte = ""
-            If contexteDataTable.Rows(i)("oa_antecedent_categorie_contexte") IsNot DBNull.Value Then
-                categorieContexte = contexteDataTable.Rows(i)("oa_antecedent_categorie_contexte")
-            End If
-            Select Case categorieContexte
-                Case ContexteCourrier.EnumParcoursBaseCode.Medical
-                    categorieContexteString = ContexteCourrier.EnumParcoursBaseItem.Medical
-                Case ContexteCourrier.EnumParcoursBaseCode.BioEnvironnemental
-                    categorieContexteString = ContexteCourrier.EnumParcoursBaseItem.BioEnvironnemental
-                Case Else
-                    categorieContexteString = ""
-            End Select
+        Using New RemplissageGrille(RadContexteDataGridView)
+            For i = 0 To rowCount Step 1
+                categorieContexte = ""
+                If contexteDataTable.Rows(i)("oa_antecedent_categorie_contexte") IsNot DBNull.Value Then
+                    categorieContexte = contexteDataTable.Rows(i)("oa_antecedent_categorie_contexte")
+                End If
+                Select Case categorieContexte
+                    Case ContexteCourrier.EnumParcoursBaseCode.Medical
+                        categorieContexteString = ContexteCourrier.EnumParcoursBaseItem.Medical
+                    Case ContexteCourrier.EnumParcoursBaseCode.BioEnvironnemental
+                        categorieContexteString = ContexteCourrier.EnumParcoursBaseItem.BioEnvironnemental
+                    Case Else
+                        categorieContexteString = ""
+                End Select
 
-            'DateFin
-            If contexteDataTable.Rows(i)("oa_antecedent_date_fin") IsNot DBNull.Value Then
-                dateFin = contexteDataTable.Rows(i)("oa_antecedent_date_fin")
-            Else
-                dateFin = "31/12/9999"
-            End If
-
-            'Recherche si le contexte a été modifié (médical uniquement)
-            AfficheDateModification = ""
-            If categorieContexte = "M" Then
-                If contexteDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
-                    dateModification = contexteDataTable.Rows(i)("oa_antecedent_date_modification")
-                    AfficheDateModification = FormatageDateAffichage(dateModification) + " : "
+                'DateFin
+                If contexteDataTable.Rows(i)("oa_antecedent_date_fin") IsNot DBNull.Value Then
+                    dateFin = contexteDataTable.Rows(i)("oa_antecedent_date_fin")
                 Else
-                    If contexteDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
-                        dateModification = contexteDataTable.Rows(i)("oa_antecedent_date_creation")
+                    dateFin = "31/12/9999"
+                End If
+
+                'Recherche si le contexte a été modifié (médical uniquement)
+                AfficheDateModification = ""
+                If categorieContexte = "M" Then
+                    If contexteDataTable.Rows(i)("oa_antecedent_date_modification") IsNot DBNull.Value Then
+                        dateModification = contexteDataTable.Rows(i)("oa_antecedent_date_modification")
                         AfficheDateModification = FormatageDateAffichage(dateModification) + " : "
+                    Else
+                        If contexteDataTable.Rows(i)("oa_antecedent_date_creation") IsNot DBNull.Value Then
+                            dateModification = contexteDataTable.Rows(i)("oa_antecedent_date_creation")
+                            AfficheDateModification = FormatageDateAffichage(dateModification) + " : "
+                        End If
                     End If
                 End If
-            End If
 
-            'Ordre d'affichage
-            If contexteDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
-                ordreAffichage = contexteDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
-            Else
-                ordreAffichage = 0
-            End If
-
-            'Contexte caché
-            contexteCache = False
-            If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") IsNot DBNull.Value Then
-                If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") = "C" Then
-                    contexteCache = True
-                End If
-            End If
-
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadContexteDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadContexteDataGridView.Rows(iGrid).Cells("categorieContexte").Value = categorieContexteString
-
-            diagnostic = ""
-            If contexteDataTable.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
-                If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
-                    diagnostic = "Suspicion de "
+                'Ordre d'affichage
+                If contexteDataTable.Rows(i)("oa_antecedent_ordre_affichage1") IsNot DBNull.Value Then
+                    ordreAffichage = contexteDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
                 Else
-                    If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
-                        diagnostic = "Notion de "
+                    ordreAffichage = 0
+                End If
+
+                'Contexte caché
+                contexteCache = False
+                If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") IsNot DBNull.Value Then
+                    If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") = "C" Then
+                        contexteCache = True
                     End If
                 End If
-            End If
 
-            'Préparation de l'affichage du contexte
-            'Dim longueurString As Integer
-            'Dim longueurMax As Integer = 150
-            Dim contexteDescription As String
-            contexteDescription = Coalesce(contexteDataTable.Rows(i)("oa_antecedent_description"), "")
-            If contexteDescription <> "" Then
-                contexteDescription = Replace(contexteDescription, vbCrLf, " ")
-                'longueurString = contexteDescription.Length
-                'If longueurString > longueurMax Then
-                'longueurString = longueurMax
-                'End If
-                'contexteDescription.Substring(0, longueurString)
-            End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadContexteDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadContexteDataGridView.Rows(iGrid).Cells("categorieContexte").Value = categorieContexteString
 
-            RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = AfficheDateModification & diagnostic & " " & contexteDescription
+                diagnostic = ""
+                If contexteDataTable.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
+                    If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
+                        diagnostic = "Suspicion de "
+                    Else
+                        If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
+                            diagnostic = "Notion de "
+                        End If
+                    End If
+                End If
 
-            If contexteCache = True Then
-                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
-            End If
+                'Préparation de l'affichage du contexte
+                'Dim longueurString As Integer
+                'Dim longueurMax As Integer = 150
+                Dim contexteDescription As String
+                contexteDescription = Coalesce(contexteDataTable.Rows(i)("oa_antecedent_description"), "")
+                If contexteDescription <> "" Then
+                    contexteDescription = Replace(contexteDescription, vbCrLf, " ")
+                    'longueurString = contexteDescription.Length
+                    'If longueurString > longueurMax Then
+                    'longueurString = longueurMax
+                    'End If
+                    'contexteDescription.Substring(0, longueurString)
+                End If
 
-            'Identifiant contexte
-            RadContexteDataGridView.Rows(iGrid).Cells("contexteId").Value = contexteDataTable.Rows(i)("oa_antecedent_id")
-        Next
+                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = AfficheDateModification & diagnostic & " " & contexteDescription
+
+                If contexteCache = True Then
+                    RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
+                End If
+
+                'Identifiant contexte
+                RadContexteDataGridView.Rows(iGrid).Cells("contexteId").Value = contexteDataTable.Rows(i)("oa_antecedent_id")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadContexteDataGridView.Rows.Count > 0 Then
@@ -4887,193 +4897,195 @@ Public Class RadFEpisodeDetail
         PPSSuiviSageFemmeExiste = False
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            categoriePPS = 0
-            If PPSDataTable.Rows(i)("oa_r_pps_categorie_id") IsNot DBNull.Value Then
-                categoriePPS = PPSDataTable.Rows(i)("oa_r_pps_categorie_id")
-            End If
-
-            sousCategoriePPS = 0
-            If PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id") IsNot DBNull.Value Then
-                sousCategoriePPS = PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id")
-            End If
-
-            'Date de début
-            If PPSDataTable.Rows(i)("oa_pps_date_debut") IsNot DBNull.Value Then
-                dateDebut = PPSDataTable.Rows(i)("oa_pps_date_debut")
-            Else
-                dateDebut = "01/01/1900"
-            End If
-
-            'Rythme
-            Rythme = Coalesce(PPSDataTable.Rows(i)("oa_parcours_rythme"), 0)
-            Base = Coalesce(PPSDataTable.Rows(i)("oa_parcours_base"), "")
-            Select Case Base
-                Case ParcoursDao.EnumParcoursBaseCode.Quotidien
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.Quotidien
-                Case ParcoursDao.EnumParcoursBaseCode.Hebdomadaire
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.Hebdomadaire
-                Case ParcoursDao.EnumParcoursBaseCode.ParMois
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.ParMois
-                Case ParcoursDao.EnumParcoursBaseCode.ParAn
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.ParAn
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes2Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes2Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes3Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes3Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes4Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes4Ans
-                Case ParcoursDao.EnumParcoursBaseCode.TousLes5Ans
-                    BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes5Ans
-                Case Else
-                    BaseItem = ""
-            End Select
-
-            CommentairePPS = Coalesce(PPSDataTable.Rows(i)("oa_pps_commentaire"), "")
-            commentaireParcours = Coalesce(PPSDataTable.Rows(i)("oa_parcours_commentaire"), "")
-
-            'Détecter si les occurrences qui doivent être uniques existent pour ce patient
-            If categoriePPS = 3 Then
-                Select Case sousCategoriePPS
-                    Case 3
-                        PPSSuiviIdeExiste = True
-                    Case 4
-                        PPSSuiviMedecinExiste = True
-                    Case 5
-                        PPSSuiviSageFemmeExiste = True
-                End Select
-            End If
-
-            'Recherche si le pps a été modifié
-            AfficheDateModificationPPS = ""
-            If PPSDataTable.Rows(i)("oa_pps_date_modification") IsNot DBNull.Value Then
-                dateModification = PPSDataTable.Rows(i)("oa_pps_date_modification")
-                AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
-            Else
-                If PPSDataTable.Rows(i)("oa_pps_date_creation") IsNot DBNull.Value Then
-                    dateModification = PPSDataTable.Rows(i)("oa_pps_date_creation")
-                    AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
-                End If
-            End If
-
-            'Recherche si le parcours a été modifié
-            AfficheDateModificationParcours = ""
-            If PPSDataTable.Rows(i)("oa_parcours_date_modification") IsNot DBNull.Value Then
-                dateModification = PPSDataTable.Rows(i)("oa_parcours_date_modification")
-                AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
-            Else
-                If PPSDataTable.Rows(i)("oa_parcours_date_creation") IsNot DBNull.Value Then
-                    dateModification = PPSDataTable.Rows(i)("oa_parcours_date_creation")
-                    AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
-                End If
-            End If
-
-            'PPS caché
-            ppsArret = False
-            If PPSDataTable.Rows(i)("oa_pps_arret") IsNot DBNull.Value Then
-                If PPSDataTable.Rows(i)("oa_pps_arret") = "1" Then
-                    ppsArret = True
-                End If
-            End If
-
-            NaturePPS = ""
-            AffichePPS = ""
-            'Présentation PPS : Cible/Objectif de santé (commentaire)
-            If categoriePPS = 1 Then
-                NaturePPS = "Objectif santé : "
-                AffichePPS = NaturePPS + " " + CommentairePPS
-            End If
-
-            If categoriePPS = 2 Then
-                'Suivi mesures préventives (Code DRC, libellé DRC, commentaire)
-                NaturePPS = "Mesures préventives : "
-                AffichePPS = NaturePPS & " " & CommentairePPS
-            End If
-
-            SpecialiteDescription = ""
-            'Présentation PPS : Suivi
-            If categoriePPS = 3 Then
-                'Un parcours caché ne doit être affiché
-                Dim parcoursCache As Boolean = Coalesce(PPSDataTable.Rows(i)("oa_parcours_cacher"), False)
-                If parcoursCache = True Then
-                    'Continue For
-                End If
-                'Un suivi intervenant sans rythme ne doit pas être affiché dans le PPS
-                If Rythme = 0 Then
-                    Continue For
+        Using New RemplissageGrille(RadPPSDataGridView)
+            For i = 0 To rowCount Step 1
+                categoriePPS = 0
+                If PPSDataTable.Rows(i)("oa_r_pps_categorie_id") IsNot DBNull.Value Then
+                    categoriePPS = PPSDataTable.Rows(i)("oa_r_pps_categorie_id")
                 End If
 
-                'Suivi IDE, Médecin référent, Sage-femme et Spécialiste (Base, Rythme, Commentaire)
-                Select Case sousCategoriePPS
-                    Case 3
-                        NaturePPS = "Suivi IDE : "
-                    Case 4
-                        NaturePPS = "Suivi médecin télémédecine : "
-                    Case 5
-                        NaturePPS = "Suivi sage-femme : "
-                    Case 6
-                        'Récupération spécialité
-                        If PPSDataTable.Rows(i)("oa_parcours_specialite") IsNot DBNull.Value Then
-                            SpecialiteId = PPSDataTable.Rows(i)("oa_parcours_specialite")
-                            SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
-                        End If
-                        NaturePPS = "Suivi " + SpecialiteDescription + " : "
-                    Case Else
-                        NaturePPS = "Inconnue "
-                End Select
-                If Base = ParcoursDao.EnumParcoursBaseCode.Hebdomadaire _
-                    Or Base = ParcoursDao.EnumParcoursBaseCode.ParMois _
-                    Or Base = ParcoursDao.EnumParcoursBaseCode.ParAn Then
-                    AffichePPS = NaturePPS + Rythme.ToString + " / " + BaseItem + " " + CommentairePPS
+                sousCategoriePPS = 0
+                If PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id") IsNot DBNull.Value Then
+                    sousCategoriePPS = PPSDataTable.Rows(i)("oa_r_pps_sous_categorie_id")
+                End If
+
+                'Date de début
+                If PPSDataTable.Rows(i)("oa_pps_date_debut") IsNot DBNull.Value Then
+                    dateDebut = PPSDataTable.Rows(i)("oa_pps_date_debut")
                 Else
-                    AffichePPS = NaturePPS + BaseItem + " " + CommentairePPS
+                    dateDebut = "01/01/1900"
                 End If
-            End If
 
-            'Présentation PPS : Stratégie contextuelle (Base, Rythme, Commentaire)
-            If categoriePPS = 4 Then
-                Select Case sousCategoriePPS
-                    Case 7
-                        NaturePPS = "Démarche prophylactique "
-                    Case 8
-                        NaturePPS = "Démarche sociale "
-                    Case 9
-                        NaturePPS = "Démarche symptomatique "
-                    Case 10
-                        NaturePPS = "Démarche curative "
-                    Case 11
-                        NaturePPS = "Démarche diagnostique "
-                    Case 12
-                        NaturePPS = "Démarche palliative "
+                'Rythme
+                Rythme = Coalesce(PPSDataTable.Rows(i)("oa_parcours_rythme"), 0)
+                Base = Coalesce(PPSDataTable.Rows(i)("oa_parcours_base"), "")
+                Select Case Base
+                    Case ParcoursDao.EnumParcoursBaseCode.Quotidien
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.Quotidien
+                    Case ParcoursDao.EnumParcoursBaseCode.Hebdomadaire
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.Hebdomadaire
+                    Case ParcoursDao.EnumParcoursBaseCode.ParMois
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.ParMois
+                    Case ParcoursDao.EnumParcoursBaseCode.ParAn
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.ParAn
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes2Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes2Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes3Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes3Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes4Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes4Ans
+                    Case ParcoursDao.EnumParcoursBaseCode.TousLes5Ans
+                        BaseItem = ParcoursDao.EnumParcoursBaseItem.TousLes5Ans
                     Case Else
-                        NaturePPS = "Inconnue "
+                        BaseItem = ""
                 End Select
-                AffichePPS = AfficheDateModificationPPS + NaturePPS + " " + CommentairePPS
-            End If
 
-            'Transformation des "Tab" et "Return" en espace pour afficher les éléments correctement
-            AffichePPS = Replace(AffichePPS, vbTab, " ")
-            AffichePPS = Replace(AffichePPS, vbCrLf, " ")
+                CommentairePPS = Coalesce(PPSDataTable.Rows(i)("oa_pps_commentaire"), "")
+                commentaireParcours = Coalesce(PPSDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadPPSDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            If ppsArret = True Then
-                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
-            End If
+                'Détecter si les occurrences qui doivent être uniques existent pour ce patient
+                If categoriePPS = 3 Then
+                    Select Case sousCategoriePPS
+                        Case 3
+                            PPSSuiviIdeExiste = True
+                        Case 4
+                            PPSSuiviMedecinExiste = True
+                        Case 5
+                            PPSSuiviSageFemmeExiste = True
+                    End Select
+                End If
 
-            'Affichage du PPS
-            RadPPSDataGridView.Rows(iGrid).Cells("pps").Value = AffichePPS
+                'Recherche si le pps a été modifié
+                AfficheDateModificationPPS = ""
+                If PPSDataTable.Rows(i)("oa_pps_date_modification") IsNot DBNull.Value Then
+                    dateModification = PPSDataTable.Rows(i)("oa_pps_date_modification")
+                    AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
+                Else
+                    If PPSDataTable.Rows(i)("oa_pps_date_creation") IsNot DBNull.Value Then
+                        dateModification = PPSDataTable.Rows(i)("oa_pps_date_creation")
+                        AfficheDateModificationPPS = FormatageDateAffichage(dateModification) + " : "
+                    End If
+                End If
 
-            'Identifiant pps
-            RadPPSDataGridView.Rows(iGrid).Cells("ppsId").Value = PPSDataTable.Rows(i)("oa_pps_id")
-            RadPPSDataGridView.Rows(iGrid).Cells("parcoursId").Value = PPSDataTable.Rows(i)("oa_parcours_id")
+                'Recherche si le parcours a été modifié
+                AfficheDateModificationParcours = ""
+                If PPSDataTable.Rows(i)("oa_parcours_date_modification") IsNot DBNull.Value Then
+                    dateModification = PPSDataTable.Rows(i)("oa_parcours_date_modification")
+                    AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
+                Else
+                    If PPSDataTable.Rows(i)("oa_parcours_date_creation") IsNot DBNull.Value Then
+                        dateModification = PPSDataTable.Rows(i)("oa_parcours_date_creation")
+                        AfficheDateModificationParcours = FormatageDateAffichage(dateModification) + " : "
+                    End If
+                End If
 
-            RadPPSDataGridView.Rows(iGrid).Cells("categorieId").Value = categoriePPS
-            RadPPSDataGridView.Rows(iGrid).Cells("sousCategorieId").Value = sousCategoriePPS
-            RadPPSDataGridView.Rows(iGrid).Cells("specialiteId").Value = SpecialiteId
-        Next
+                'PPS caché
+                ppsArret = False
+                If PPSDataTable.Rows(i)("oa_pps_arret") IsNot DBNull.Value Then
+                    If PPSDataTable.Rows(i)("oa_pps_arret") = "1" Then
+                        ppsArret = True
+                    End If
+                End If
+
+                NaturePPS = ""
+                AffichePPS = ""
+                'Présentation PPS : Cible/Objectif de santé (commentaire)
+                If categoriePPS = 1 Then
+                    NaturePPS = "Objectif santé : "
+                    AffichePPS = NaturePPS + " " + CommentairePPS
+                End If
+
+                If categoriePPS = 2 Then
+                    'Suivi mesures préventives (Code DRC, libellé DRC, commentaire)
+                    NaturePPS = "Mesures préventives : "
+                    AffichePPS = NaturePPS & " " & CommentairePPS
+                End If
+
+                SpecialiteDescription = ""
+                'Présentation PPS : Suivi
+                If categoriePPS = 3 Then
+                    'Un parcours caché ne doit être affiché
+                    Dim parcoursCache As Boolean = Coalesce(PPSDataTable.Rows(i)("oa_parcours_cacher"), False)
+                    If parcoursCache = True Then
+                        'Continue For
+                    End If
+                    'Un suivi intervenant sans rythme ne doit pas être affiché dans le PPS
+                    If Rythme = 0 Then
+                        Continue For
+                    End If
+
+                    'Suivi IDE, Médecin référent, Sage-femme et Spécialiste (Base, Rythme, Commentaire)
+                    Select Case sousCategoriePPS
+                        Case 3
+                            NaturePPS = "Suivi IDE : "
+                        Case 4
+                            NaturePPS = "Suivi médecin télémédecine : "
+                        Case 5
+                            NaturePPS = "Suivi sage-femme : "
+                        Case 6
+                            'Récupération spécialité
+                            If PPSDataTable.Rows(i)("oa_parcours_specialite") IsNot DBNull.Value Then
+                                SpecialiteId = PPSDataTable.Rows(i)("oa_parcours_specialite")
+                                SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
+                            End If
+                            NaturePPS = "Suivi " + SpecialiteDescription + " : "
+                        Case Else
+                            NaturePPS = "Inconnue "
+                    End Select
+                    If Base = ParcoursDao.EnumParcoursBaseCode.Hebdomadaire _
+                        Or Base = ParcoursDao.EnumParcoursBaseCode.ParMois _
+                        Or Base = ParcoursDao.EnumParcoursBaseCode.ParAn Then
+                        AffichePPS = NaturePPS + Rythme.ToString + " / " + BaseItem + " " + CommentairePPS
+                    Else
+                        AffichePPS = NaturePPS + BaseItem + " " + CommentairePPS
+                    End If
+                End If
+
+                'Présentation PPS : Stratégie contextuelle (Base, Rythme, Commentaire)
+                If categoriePPS = 4 Then
+                    Select Case sousCategoriePPS
+                        Case 7
+                            NaturePPS = "Démarche prophylactique "
+                        Case 8
+                            NaturePPS = "Démarche sociale "
+                        Case 9
+                            NaturePPS = "Démarche symptomatique "
+                        Case 10
+                            NaturePPS = "Démarche curative "
+                        Case 11
+                            NaturePPS = "Démarche diagnostique "
+                        Case 12
+                            NaturePPS = "Démarche palliative "
+                        Case Else
+                            NaturePPS = "Inconnue "
+                    End Select
+                    AffichePPS = AfficheDateModificationPPS + NaturePPS + " " + CommentairePPS
+                End If
+
+                'Transformation des "Tab" et "Return" en espace pour afficher les éléments correctement
+                AffichePPS = Replace(AffichePPS, vbTab, " ")
+                AffichePPS = Replace(AffichePPS, vbCrLf, " ")
+
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadPPSDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                If ppsArret = True Then
+                    RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
+                End If
+
+                'Affichage du PPS
+                RadPPSDataGridView.Rows(iGrid).Cells("pps").Value = AffichePPS
+
+                'Identifiant pps
+                RadPPSDataGridView.Rows(iGrid).Cells("ppsId").Value = PPSDataTable.Rows(i)("oa_pps_id")
+                RadPPSDataGridView.Rows(iGrid).Cells("parcoursId").Value = PPSDataTable.Rows(i)("oa_parcours_id")
+
+                RadPPSDataGridView.Rows(iGrid).Cells("categorieId").Value = categoriePPS
+                RadPPSDataGridView.Rows(iGrid).Cells("sousCategorieId").Value = sousCategoriePPS
+                RadPPSDataGridView.Rows(iGrid).Cells("specialiteId").Value = SpecialiteId
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadPPSDataGridView.Rows.Count > 0 Then

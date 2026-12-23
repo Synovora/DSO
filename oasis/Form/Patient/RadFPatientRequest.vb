@@ -67,50 +67,52 @@ Public Class RadFPatientRequest
         LblOccurrenceLue.Text = patients.Count & " occurrence(s) lue(s)"
 
         Dim iGrid As Integer = 0
-        For Each patient As Patient In patients
-            RadPatientGridView.Rows.Add(iGrid)
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_id").Value = patient.PatientId
-            Dim NIR As Long = Coalesce(patient.PatientNir, 0)
-            If NIR <> 0 Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = NIR
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = ""
-            End If
+        Using New RemplissageGrille(RadPatientGridView)
+            For Each patient As Patient In patients
+                RadPatientGridView.Rows.Add(iGrid)
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_id").Value = patient.PatientId
+                Dim NIR As Long = Coalesce(patient.PatientNir, 0)
+                If NIR <> 0 Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = NIR
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_nir").Value = ""
+                End If
 
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_prenom").Value = Coalesce(patient.PatientPrenom, "")
-            RadPatientGridView.Rows(iGrid).Cells("oa_patient_nom").Value = Coalesce(patient.PatientNom, "")
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_prenom").Value = Coalesce(patient.PatientPrenom, "")
+                RadPatientGridView.Rows(iGrid).Cells("oa_patient_nom").Value = Coalesce(patient.PatientNom, "")
 
-            Dim DateNaissance As Date = Coalesce(patient.PatientDateNaissance, Nothing)
-            If DateNaissance <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = DateNaissance.ToString("dd/MM/yyyy")
-                RadPatientGridView.Rows(iGrid).Cells("age").Value = CalculAgeEnAnneeEtMoisString(DateNaissance)
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = ""
-                RadPatientGridView.Rows(iGrid).Cells("age").Value = ""
-            End If
+                Dim DateNaissance As Date = Coalesce(patient.PatientDateNaissance, Nothing)
+                If DateNaissance <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = DateNaissance.ToString("dd/MM/yyyy")
+                    RadPatientGridView.Rows(iGrid).Cells("age").Value = CalculAgeEnAnneeEtMoisString(DateNaissance)
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_naissance").Value = ""
+                    RadPatientGridView.Rows(iGrid).Cells("age").Value = ""
+                End If
 
-            Dim DateEntreeOasis As Date = Coalesce(patient.PatientDateEntree, Nothing)
-            If DateEntreeOasis <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = DateEntreeOasis.ToString("dd/MM/yyyy")
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = ""
-            End If
+                Dim DateEntreeOasis As Date = Coalesce(patient.PatientDateEntree, Nothing)
+                If DateEntreeOasis <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = DateEntreeOasis.ToString("dd/MM/yyyy")
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_entree_oasis").Value = ""
+                End If
 
-            Dim DateSortieOasis As Date = Coalesce(patient.PatientDateSortie, Nothing)
-            If DateSortieOasis <> Nothing Then
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = DateSortieOasis.ToString("dd/MM/yyyy")
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = ""
-            End If
+                Dim DateSortieOasis As Date = Coalesce(patient.PatientDateSortie, Nothing)
+                If DateSortieOasis <> Nothing Then
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = DateSortieOasis.ToString("dd/MM/yyyy")
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("oa_patient_date_sortie_oasis").Value = ""
+                End If
 
-            Dim SiteId As Long = Coalesce(patient.PatientSiteId, 0)
-            If SiteId <> 0 Then
-                RadPatientGridView.Rows(iGrid).Cells("site").Value = Environnement.Table_site.GetSiteDescription(SiteId)
-            Else
-                RadPatientGridView.Rows(iGrid).Cells("site").Value = ""
-            End If
-            iGrid += 1
-        Next
+                Dim SiteId As Long = Coalesce(patient.PatientSiteId, 0)
+                If SiteId <> 0 Then
+                    RadPatientGridView.Rows(iGrid).Cells("site").Value = Environnement.Table_site.GetSiteDescription(SiteId)
+                Else
+                    RadPatientGridView.Rows(iGrid).Cells("site").Value = ""
+                End If
+                iGrid += 1
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadPatientGridView.Rows.Count > 0 Then

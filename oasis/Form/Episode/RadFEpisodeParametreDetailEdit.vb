@@ -109,94 +109,96 @@ Public Class RadFEpisodeParametreDetailEdit
         ParmRowCount = parmDataTable.Rows.Count - 1
         Dim RowCount As Integer = parmDataTable.Rows.Count - 1
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To RowCount Step 1
-            Dim parametreId As Long = parmDataTable.Rows(i)("parametre_id")
-            If listeParametreEpisode.Contains(parametreId) = False Then
-                listeParametreEpisode.Add(parametreId)
-            End If
-            If parametreId = 3 Or parametreId = 8 Then   'IMC ou PAM qui sont des paramètres calculés
-                ParmRowCount -= 1
-                Continue For
-            End If
+        Using New RemplissageGrille(RadGridViewParm)
+            For i = 0 To RowCount Step 1
+                Dim parametreId As Long = parmDataTable.Rows(i)("parametre_id")
+                If listeParametreEpisode.Contains(parametreId) = False Then
+                    listeParametreEpisode.Add(parametreId)
+                End If
+                If parametreId = 3 Or parametreId = 8 Then   'IMC ou PAM qui sont des paramètres calculés
+                    ParmRowCount -= 1
+                    Continue For
+                End If
 
-            iGrid += 1
-            RadGridViewParm.Rows.Add(iGrid)
+                iGrid += 1
+                RadGridViewParm.Rows.Add(iGrid)
 
-            RadGridViewParm.Rows(iGrid).Cells("episode_parametre_id").Value = parmDataTable.Rows(i)("episode_parametre_id")
-            RadGridViewParm.Rows(iGrid).Cells("parametre_id").Value = parmDataTable.Rows(i)("parametre_id")
+                RadGridViewParm.Rows(iGrid).Cells("episode_parametre_id").Value = parmDataTable.Rows(i)("episode_parametre_id")
+                RadGridViewParm.Rows(iGrid).Cells("parametre_id").Value = parmDataTable.Rows(i)("parametre_id")
 
 
-            RadGridViewParm.Rows(iGrid).Cells("valeur").Value = parmDataTable.Rows(i)("valeur")
+                RadGridViewParm.Rows(iGrid).Cells("valeur").Value = parmDataTable.Rows(i)("valeur")
 
-            RadGridViewParm.Rows(iGrid).Cells("parametre_ajoute").Value = parmDataTable.Rows(i)("parametre_ajoute")
-            ParametreAjoute = Coalesce(parmDataTable.Rows(i)("parametre_ajoute"), False)
-            RadGridViewParm.Rows(iGrid).Cells("ajoute").Value = ""
-            If ParametreAjoute = True Then
-                RadGridViewParm.Rows(iGrid).Cells("ajoute").Value = "+"
-            End If
-            Valeur = If(IsDBNull(parmDataTable.Rows(i)("valeur")), Nothing, parmDataTable.Rows(i)("valeur"))
+                RadGridViewParm.Rows(iGrid).Cells("parametre_ajoute").Value = parmDataTable.Rows(i)("parametre_ajoute")
+                ParametreAjoute = Coalesce(parmDataTable.Rows(i)("parametre_ajoute"), False)
+                RadGridViewParm.Rows(iGrid).Cells("ajoute").Value = ""
+                If ParametreAjoute = True Then
+                    RadGridViewParm.Rows(iGrid).Cells("ajoute").Value = "+"
+                End If
+                Valeur = If(IsDBNull(parmDataTable.Rows(i)("valeur")), Nothing, parmDataTable.Rows(i)("valeur"))
 
-            If parametreId = 2 Then 'Taille
-                If Valeur Is Nothing Then
-                    If SelectedPatient.Taille <> 0 Then
-                        Valeur = SelectedPatient.Taille
+                If parametreId = 2 Then 'Taille
+                    If Valeur Is Nothing Then
+                        If SelectedPatient.Taille <> 0 Then
+                            Valeur = SelectedPatient.Taille
+                        End If
                     End If
                 End If
-            End If
 
-            RadGridViewParm.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
-            RadGridViewParm.Rows(iGrid).Cells("entier").Value = parmDataTable.Rows(i)("entier")
-            entier = parmDataTable.Rows(i)("entier")
-            RadGridViewParm.Rows(iGrid).Cells("decimal").Value = parmDataTable.Rows(i)("decimal")
-            nombreDecimal = parmDataTable.Rows(i)("decimal")
-            RadGridViewParm.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
+                RadGridViewParm.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
+                RadGridViewParm.Rows(iGrid).Cells("entier").Value = parmDataTable.Rows(i)("entier")
+                entier = parmDataTable.Rows(i)("entier")
+                RadGridViewParm.Rows(iGrid).Cells("decimal").Value = parmDataTable.Rows(i)("decimal")
+                nombreDecimal = parmDataTable.Rows(i)("decimal")
+                RadGridViewParm.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
 
-            ValeurString = ""
-            If Valeur IsNot Nothing Then
-                Select Case entier
-                    Case 1
-                        Select Case nombreDecimal
-                            Case 0
-                                ValeurString = Valeur.Value.ToString("0")
-                            Case 1
-                                ValeurString = Valeur.Value.ToString("0.0")
-                            Case 2
-                                ValeurString = Valeur.Value.ToString("0.00")
-                            Case 3
-                                ValeurString = Valeur.Value.ToString("0.000")
-                        End Select
-                    Case 2
-                        Select Case nombreDecimal
-                            Case 0
-                                ValeurString = Valeur.Value.ToString("#0")
-                            Case 1
-                                ValeurString = Valeur.Value.ToString("#0.0")
-                            Case 2
-                                ValeurString = Valeur.Value.ToString("#0.00")
-                            Case 3
-                                ValeurString = Valeur.Value.ToString("#0.000")
-                        End Select
-                    Case 3
-                        Select Case nombreDecimal
-                            Case 0
-                                ValeurString = Valeur.Value.ToString("##0")
-                            Case 1
-                                ValeurString = Valeur.Value.ToString("##0.0")
-                            Case 2
-                                ValeurString = Valeur.Value.ToString("##0.00")
-                            Case 3
-                                ValeurString = Valeur.Value.ToString("##0.000")
-                        End Select
-                End Select
-            End If
+                ValeurString = ""
+                If Valeur IsNot Nothing Then
+                    Select Case entier
+                        Case 1
+                            Select Case nombreDecimal
+                                Case 0
+                                    ValeurString = Valeur.Value.ToString("0")
+                                Case 1
+                                    ValeurString = Valeur.Value.ToString("0.0")
+                                Case 2
+                                    ValeurString = Valeur.Value.ToString("0.00")
+                                Case 3
+                                    ValeurString = Valeur.Value.ToString("0.000")
+                            End Select
+                        Case 2
+                            Select Case nombreDecimal
+                                Case 0
+                                    ValeurString = Valeur.Value.ToString("#0")
+                                Case 1
+                                    ValeurString = Valeur.Value.ToString("#0.0")
+                                Case 2
+                                    ValeurString = Valeur.Value.ToString("#0.00")
+                                Case 3
+                                    ValeurString = Valeur.Value.ToString("#0.000")
+                            End Select
+                        Case 3
+                            Select Case nombreDecimal
+                                Case 0
+                                    ValeurString = Valeur.Value.ToString("##0")
+                                Case 1
+                                    ValeurString = Valeur.Value.ToString("##0.0")
+                                Case 2
+                                    ValeurString = Valeur.Value.ToString("##0.00")
+                                Case 3
+                                    ValeurString = Valeur.Value.ToString("##0.000")
+                            End Select
+                    End Select
+                End If
 
-            RadGridViewParm.Rows(iGrid).Cells("valeurInput").Value = ValeurString
-            If IsNothing(Valeur) Then
-                RadGridViewParm.Rows(iGrid).Cells("valeurInput").Style.ForeColor = Color.Red
-                RadGridViewParm.Rows(iGrid).Cells("description").Style.ForeColor = Color.Red
-                RadGridViewParm.Rows(iGrid).Cells("unite").Style.ForeColor = Color.Red
-            End If
-        Next
+                RadGridViewParm.Rows(iGrid).Cells("valeurInput").Value = ValeurString
+                If IsNothing(Valeur) Then
+                    RadGridViewParm.Rows(iGrid).Cells("valeurInput").Style.ForeColor = Color.Red
+                    RadGridViewParm.Rows(iGrid).Cells("description").Style.ForeColor = Color.Red
+                    RadGridViewParm.Rows(iGrid).Cells("unite").Style.ForeColor = Color.Red
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If Index <> -1 Then
@@ -228,19 +230,21 @@ Public Class RadFEpisodeParametreDetailEdit
         Dim rowCount As Integer = parmDataTable.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            Dim parametreId As Long = parmDataTable.Rows(i)("id")
-            If listeParametreEpisode.Contains(parametreId) Then
-                Continue For
-            End If
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadGridView1.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadGridView1.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
-            RadGridView1.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
-            RadGridView1.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
-        Next
+        Using New RemplissageGrille(RadGridView1)
+            For i = 0 To rowCount Step 1
+                Dim parametreId As Long = parmDataTable.Rows(i)("id")
+                If listeParametreEpisode.Contains(parametreId) Then
+                    Continue For
+                End If
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadGridView1.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadGridView1.Rows(iGrid).Cells("id").Value = parmDataTable.Rows(i)("id")
+                RadGridView1.Rows(iGrid).Cells("description").Value = parmDataTable.Rows(i)("description")
+                RadGridView1.Rows(iGrid).Cells("unite").Value = parmDataTable.Rows(i)("unite")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridView1.Rows.Count > 0 Then

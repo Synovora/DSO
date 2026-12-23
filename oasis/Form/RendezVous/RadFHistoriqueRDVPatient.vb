@@ -33,12 +33,14 @@ Public Class RadFHistoriqueRDVPatient
         dt = tacheDao.GetRDVHistoriqueByPatient(SelectedPatient.patientId, SelectedParcoursId)
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = dt.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridView.Rows.Add(iGrid)
-            Dim dateRendezVous As Date = dt.Rows(i)("date_rendez_vous")
-            RadGridView.Rows(iGrid).Cells("date_rendez_vous").Value = dateRendezVous.ToString("dd.MM.yyyy")
-        Next
+        Using New RemplissageGrille(RadGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridView.Rows.Add(iGrid)
+                Dim dateRendezVous As Date = dt.Rows(i)("date_rendez_vous")
+                RadGridView.Rows(iGrid).Cells("date_rendez_vous").Value = dateRendezVous.ToString("dd.MM.yyyy")
+            Next
+        End Using
 
     End Sub
 

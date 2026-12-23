@@ -24,13 +24,15 @@ Public Class RadFSubstancesListe
         SubstanceListe = theriaqueDao.GetSubstanceCodeListBySpecialite(SelectedSpecialite)
         Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
         RadGridViewSubstance.Rows.Clear()
-        While EnumeratorSubstanceListe.MoveNext()
-            Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
-            Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
-            iGrid += 1
-            RadGridViewSubstance.Rows.Add(iGrid)
-            RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination
-        End While
+        Using New RemplissageGrille(RadGridViewSubstance)
+            While EnumeratorSubstanceListe.MoveNext()
+                Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
+                Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
+                iGrid += 1
+                RadGridViewSubstance.Rows.Add(iGrid)
+                RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination
+            End While
+        End Using
     End Sub
 
     Private Sub RadBtnAbandon_Click(sender As Object, e As EventArgs) Handles RadBtnAbandon.Click

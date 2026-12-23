@@ -37,17 +37,19 @@ Public Class RadFOperatorSelect
 
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
 
-        For Each ror In rors
-            iGrid += 1
-            RadGridViewAnnuaire.Rows.Add(iGrid)
-            RadGridViewAnnuaire.Rows(iGrid).Cells("cle").Value = ror.CleReferenceAnnuaire
-            RadGridViewAnnuaire.Rows(iGrid).Cells("civilite_exercice").Value = "" 'Coalesce(ror.co, "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("prenom_exercice").Value = "" '"Coalesce(ror.pr, "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("nom_exercice").Value = Coalesce(ror.Nom, "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("libelle_commune").Value = Coalesce(ror.Ville, "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("raison_sociale_site").Value = "" '"Coalesce(DataTableAnnuaire.Rows(i)("raison_sociale_site"), "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("adresse").Value = ror.Adresse1
-        Next
+        Using New RemplissageGrille(RadGridViewAnnuaire)
+            For Each ror In rors
+                iGrid += 1
+                RadGridViewAnnuaire.Rows.Add(iGrid)
+                RadGridViewAnnuaire.Rows(iGrid).Cells("cle").Value = ror.CleReferenceAnnuaire
+                RadGridViewAnnuaire.Rows(iGrid).Cells("civilite_exercice").Value = "" 'Coalesce(ror.co, "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("prenom_exercice").Value = "" '"Coalesce(ror.pr, "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("nom_exercice").Value = Coalesce(ror.Nom, "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("libelle_commune").Value = Coalesce(ror.Ville, "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("raison_sociale_site").Value = "" '"Coalesce(DataTableAnnuaire.Rows(i)("raison_sociale_site"), "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("adresse").Value = ror.Adresse1
+            Next
+        End Using
 
         If RadGridViewAnnuaire.Rows.Count > 0 Then
             RadGridViewAnnuaire.CurrentRow = RadGridViewAnnuaire.ChildRows(0)
@@ -74,26 +76,28 @@ Public Class RadFOperatorSelect
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DataTableAnnuaire.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadGridViewAnnuaire.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewAnnuaire)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadGridViewAnnuaire.Rows.Add(iGrid)
 
-            'Alimentation du Grid
-            RadGridViewAnnuaire.Rows(iGrid).Cells("cle").Value = DataTableAnnuaire.Rows(i)("Cle_entree")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("civilite_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("code_civilite_exercice"), "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("prenom_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("prenom_exercice"), "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("nom_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("nom_exercice"), "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("libelle_commune").Value = Coalesce(DataTableAnnuaire.Rows(i)("libelle_commune_coord_structure"), "")
-            RadGridViewAnnuaire.Rows(iGrid).Cells("raison_sociale_site").Value = Coalesce(DataTableAnnuaire.Rows(i)("raison_sociale_site"), "")
-            adresse1 = Coalesce(DataTableAnnuaire.Rows(i)("complement_point_geographique_coord_structure"), "").trim() & " " &
-                Coalesce(DataTableAnnuaire.Rows(i)("numero_voie_coord_structure"), "").trim() & " " &
-                Coalesce(DataTableAnnuaire.Rows(i)("indice_repetition_voie_coord_structure"), "").trim() & " " &
-                Coalesce(DataTableAnnuaire.Rows(i)("libelle_type_voie_coord_structure"), "").trim() & " " &
-                Coalesce(DataTableAnnuaire.Rows(i)("libelle_voie_coord_structure"), "").trim() & " " &
-                Coalesce(DataTableAnnuaire.Rows(i)("bureau_cedex_coord_structure"), "").trim()
-            RadGridViewAnnuaire.Rows(iGrid).Cells("adresse").Value = adresse1.Trim()
-        Next
+                'Alimentation du Grid
+                RadGridViewAnnuaire.Rows(iGrid).Cells("cle").Value = DataTableAnnuaire.Rows(i)("Cle_entree")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("civilite_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("code_civilite_exercice"), "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("prenom_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("prenom_exercice"), "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("nom_exercice").Value = Coalesce(DataTableAnnuaire.Rows(i)("nom_exercice"), "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("libelle_commune").Value = Coalesce(DataTableAnnuaire.Rows(i)("libelle_commune_coord_structure"), "")
+                RadGridViewAnnuaire.Rows(iGrid).Cells("raison_sociale_site").Value = Coalesce(DataTableAnnuaire.Rows(i)("raison_sociale_site"), "")
+                adresse1 = Coalesce(DataTableAnnuaire.Rows(i)("complement_point_geographique_coord_structure"), "").trim() & " " &
+                    Coalesce(DataTableAnnuaire.Rows(i)("numero_voie_coord_structure"), "").trim() & " " &
+                    Coalesce(DataTableAnnuaire.Rows(i)("indice_repetition_voie_coord_structure"), "").trim() & " " &
+                    Coalesce(DataTableAnnuaire.Rows(i)("libelle_type_voie_coord_structure"), "").trim() & " " &
+                    Coalesce(DataTableAnnuaire.Rows(i)("libelle_voie_coord_structure"), "").trim() & " " &
+                    Coalesce(DataTableAnnuaire.Rows(i)("bureau_cedex_coord_structure"), "").trim()
+                RadGridViewAnnuaire.Rows(iGrid).Cells("adresse").Value = adresse1.Trim()
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewAnnuaire.Rows.Count > 0 Then

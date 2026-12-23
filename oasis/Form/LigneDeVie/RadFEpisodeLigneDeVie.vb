@@ -1165,22 +1165,26 @@ Public Class RadFEpisodeLigneDeVie
         Dim antecedents = LectureParallele.Prendre(antecedentsLus, Function() LireAntecedents(SelectedPatient.PatientId, inclureCaches))
 
         RadGridViewChaineEpisodeAntecedent.Rows.Clear()
-        For Each antecedent In antecedents
-            RadGridViewChaineEpisodeAntecedent.Rows.Add(antecedents.IndexOf(antecedent))
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = True
-        Next
+        Using New RemplissageGrille(RadGridViewChaineEpisodeAntecedent)
+            For Each antecedent In antecedents
+                RadGridViewChaineEpisodeAntecedent.Rows.Add(antecedents.IndexOf(antecedent))
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = True
+            Next
+        End Using
 
         antecedents = LectureParallele.Prendre(contextesLus, Function() LireContextes(SelectedPatient.PatientId, inclureCaches))
 
         RadGridViewChaineEpisodeContexte.Rows.Clear()
-        For Each antecedent In antecedents
-            RadGridViewChaineEpisodeContexte.Rows.Add(antecedents.IndexOf(antecedent))
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = True
-        Next
+        Using New RemplissageGrille(RadGridViewChaineEpisodeContexte)
+            For Each antecedent In antecedents
+                RadGridViewChaineEpisodeContexte.Rows.Add(antecedents.IndexOf(antecedent))
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = True
+            Next
+        End Using
     End Sub
 
     Private Sub RadGridViewChaineEpisodeAntecedent_Click(sender As Object, e As EventArgs) Handles RadGridViewChaineEpisodeAntecedent.Click

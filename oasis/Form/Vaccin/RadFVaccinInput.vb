@@ -64,29 +64,31 @@ Public Class RadFVaccinInput
         Dim iGrid As Integer = 0
         Dim checker = 0
 
-        For Each vaccin As VaccinValence In Vaccins.GroupBy(Function(x) x.Code).Select(Function(x) x.First).ToList
-            GVVaccin.Rows.Add(iGrid)
-            GVVaccin.Rows(iGrid).Cells("id").Value = vaccin.Id
-            GVVaccin.Rows(iGrid).Cells("dci").Value = vaccin.Dci
-            GVVaccin.Rows(iGrid).Cells("relation_id").Value = VaccinPrograms.Find(Function(x) x.Vaccin = vaccin.Id).Id
-            GVVaccin.Rows(iGrid).Cells("realisation").Value = DTPRealisation.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) & " - " & TextOperator.Text
-            Dim vaccinProgramAdmin = vaccinDao.GetVaccinProgramAdministrationByRelation(VaccinPrograms.Find(Function(x) x.Vaccin = vaccin.Id).Id)
-            If (vaccinProgramAdmin IsNot Nothing) Then
-                GVVaccin.Rows(iGrid).Cells("program_id").Value = vaccinProgramAdmin.Id
-                GVVaccin.Rows(iGrid).Cells("lot").Value = vaccinProgramAdmin.Lot
-                GVVaccin.Rows(iGrid).Cells("expiration").Value = vaccinProgramAdmin.Expiration.ToString("MM/yyyy", CultureInfo.InvariantCulture)
-                GVVaccin.Rows(iGrid).Cells("comment").Value = vaccinProgramAdmin.Comment
-                checker += 1
-            End If
+        Using New RemplissageGrille(GVVaccin)
+            For Each vaccin As VaccinValence In Vaccins.GroupBy(Function(x) x.Code).Select(Function(x) x.First).ToList
+                GVVaccin.Rows.Add(iGrid)
+                GVVaccin.Rows(iGrid).Cells("id").Value = vaccin.Id
+                GVVaccin.Rows(iGrid).Cells("dci").Value = vaccin.Dci
+                GVVaccin.Rows(iGrid).Cells("relation_id").Value = VaccinPrograms.Find(Function(x) x.Vaccin = vaccin.Id).Id
+                GVVaccin.Rows(iGrid).Cells("realisation").Value = DTPRealisation.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) & " - " & TextOperator.Text
+                Dim vaccinProgramAdmin = vaccinDao.GetVaccinProgramAdministrationByRelation(VaccinPrograms.Find(Function(x) x.Vaccin = vaccin.Id).Id)
+                If (vaccinProgramAdmin IsNot Nothing) Then
+                    GVVaccin.Rows(iGrid).Cells("program_id").Value = vaccinProgramAdmin.Id
+                    GVVaccin.Rows(iGrid).Cells("lot").Value = vaccinProgramAdmin.Lot
+                    GVVaccin.Rows(iGrid).Cells("expiration").Value = vaccinProgramAdmin.Expiration.ToString("MM/yyyy", CultureInfo.InvariantCulture)
+                    GVVaccin.Rows(iGrid).Cells("comment").Value = vaccinProgramAdmin.Comment
+                    checker += 1
+                End If
 
-            If (Lock) Then
-                GVVaccin.Rows(iGrid).Cells("dci").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("lot").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("expiration").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("realisation").Style.ForeColor = Color.Green
-            End If
-            iGrid += 1
-        Next
+                If (Lock) Then
+                    GVVaccin.Rows(iGrid).Cells("dci").Style.ForeColor = Color.Green
+                    GVVaccin.Rows(iGrid).Cells("lot").Style.ForeColor = Color.Green
+                    GVVaccin.Rows(iGrid).Cells("expiration").Style.ForeColor = Color.Green
+                    GVVaccin.Rows(iGrid).Cells("realisation").Style.ForeColor = Color.Green
+                End If
+                iGrid += 1
+            Next
+        End Using
 
         BtnValidation.Enabled = checker = iGrid
 

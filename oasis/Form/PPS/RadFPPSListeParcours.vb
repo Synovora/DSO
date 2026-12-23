@@ -47,131 +47,133 @@ Public Class RadFPPSListeParcours
         Dim ParcoursCacher, ParcoursConsigneEnRouge As Boolean
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            Dim rorId As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_ror_id"), 0)
-            ParcoursCacher = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_cacher"), False)
-            If RadChkParcoursNonCache.Checked = True Then
-                If ParcoursCacher = True Then
-                    Continue For
+        Using New RemplissageGrille(RadParcoursDataGridView)
+            For i = 0 To rowCount Step 1
+                Dim rorId As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_ror_id"), 0)
+                ParcoursCacher = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_cacher"), False)
+                If RadChkParcoursNonCache.Checked = True Then
+                    If ParcoursCacher = True Then
+                        Continue For
+                    End If
                 End If
-            End If
 
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadParcoursDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadParcoursDataGridView.Rows(iGrid).Cells("parcoursId").Value = ParcoursDataTable.Rows(i)("oa_parcours_id")
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadParcoursDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadParcoursDataGridView.Rows(iGrid).Cells("parcoursId").Value = ParcoursDataTable.Rows(i)("oa_parcours_id")
 
-            SpecialiteId = ParcoursDataTable.Rows(i)("oa_parcours_specialite")
-            SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
-            RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Value = SpecialiteDescription
+                SpecialiteId = ParcoursDataTable.Rows(i)("oa_parcours_specialite")
+                SpecialiteDescription = Table_specialite.GetSpecialiteDescription(SpecialiteId)
+                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Value = SpecialiteDescription
 
-            'Nom intervenant et Structure
-            IntervenantOasis = False
-            ParcoursConsigneEnRouge = False
-            SousCategorie = ParcoursDataTable.Rows(i)("oa_parcours_sous_categorie_id")
-            Select Case SousCategorie
-                Case EnumSousCategoriePPS.medecinReferent
-                    IntervenantOasis = True
-                    ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.medecinReferent)
-                Case EnumSousCategoriePPS.IDE
-                    IntervenantOasis = True
-                    ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.IDE)
-                    'Consigne lue avec le parcours (GetAllParcoursbyPatient), sans requête par ligne
-                    If CBool(ParcoursDataTable.Rows(i)("ConsigneExiste")) = False Then
-                        ParcoursConsigneEnRouge = True
-                    End If
-                Case EnumSousCategoriePPS.sageFemme
-                    If ParcoursDataTable.Rows(i)("oa_parcours_intervenant_oasis") = True Then
+                'Nom intervenant et Structure
+                IntervenantOasis = False
+                ParcoursConsigneEnRouge = False
+                SousCategorie = ParcoursDataTable.Rows(i)("oa_parcours_sous_categorie_id")
+                Select Case SousCategorie
+                    Case EnumSousCategoriePPS.medecinReferent
                         IntervenantOasis = True
-                        ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.sageFemmeOasis)
-                    End If
-                Case EnumSousCategoriePPS.specialiste
-            End Select
+                        ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.medecinReferent)
+                    Case EnumSousCategoriePPS.IDE
+                        IntervenantOasis = True
+                        ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.IDE)
+                        'Consigne lue avec le parcours (GetAllParcoursbyPatient), sans requête par ligne
+                        If CBool(ParcoursDataTable.Rows(i)("ConsigneExiste")) = False Then
+                            ParcoursConsigneEnRouge = True
+                        End If
+                    Case EnumSousCategoriePPS.sageFemme
+                        If ParcoursDataTable.Rows(i)("oa_parcours_intervenant_oasis") = True Then
+                            IntervenantOasis = True
+                            ParcoursListProfilsOasis.Add(EnumSpecialiteOasis.sageFemmeOasis)
+                        End If
+                    Case EnumSousCategoriePPS.specialiste
+                End Select
 
-            If IntervenantOasis = True Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Value = "Oasis"
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Value = "Oasis"
-            Else
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_ror_nom"), "")
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_ror_structure_nom"), "")
-            End If
-
-            'Recherche de la dernière consultation
-            Dim dateLast, dateNext As Date
-            Dim TypeDemandeRdv As String
-            'Dim tache As Tache
-
-            RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Value = "-"
-            dateLast = Coalesce(ParcoursDataTable.Rows(i)("LastRendezVous"), Nothing)
-            If dateLast <> Nothing Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Value = outils.FormatageDateAffichage(dateLast, True)
-            End If
-
-            RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = "-"
-            dateNext = Coalesce(ParcoursDataTable.Rows(i)("NextRendezVous"), Nothing)
-            If dateNext <> Nothing Then
-                'Rendez-vous planifiée
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("dd.MM.yyyy")
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNextHeure").Value = dateNext.ToString("HH:mm")
-            Else
-                'Recherche si existe demande de rendez-vous
-                dateNext = Coalesce(ParcoursDataTable.Rows(i)("DateDemandeRdv"), Nothing)
-                If dateNext <> Nothing Then
-                    'Rendez-vous prévisionnel, demande en cours
-                    TypeDemandeRdv = Coalesce(ParcoursDataTable.Rows(i)("TypeDemandeRdv"), "")
-                    Select Case TypeDemandeRdv
-                        Case Tache.EnumDemandeRendezVous.ANNEE.ToString
-                            RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("yyyy")
-                        Case Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString
-                            RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("MM.yyyy")
-                        Case Else
-                            RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = outils.FormatageDateAffichage(dateNext, True)
-                    End Select
+                If IntervenantOasis = True Then
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Value = "Oasis"
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Value = "Oasis"
                 Else
-                    Dim Rythme As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_rythme"), 0)
-                    Dim Base As String = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_base"), 0)
-                    If Rythme <> 0 And Base <> "" Then
-                        If dateLast <> Nothing Then
-                            'Rendez-vous prévisionnel, calculé selon le rythme saisi et le dernier rendez-vous passé
-                            dateNext = CalculProchainRendezVous(dateLast, Rythme, Base)
-                            RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = outils.FormatageDateAffichage(dateNext, False)
-                        Else
-                            Dim DateCreation As Date = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_date_creation"), Nothing)
-                            If DateCreation <> Nothing Then
-                                'Rendez-vous prévisionnel, calculé selon le rythme saisi et la date de création de l'intervenant dans le parcours de soin du patient
-                                dateNext = CalculProchainRendezVous(DateCreation, Rythme, Base)
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_ror_nom"), "")
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_ror_structure_nom"), "")
+                End If
+
+                'Recherche de la dernière consultation
+                Dim dateLast, dateNext As Date
+                Dim TypeDemandeRdv As String
+                'Dim tache As Tache
+
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Value = "-"
+                dateLast = Coalesce(ParcoursDataTable.Rows(i)("LastRendezVous"), Nothing)
+                If dateLast <> Nothing Then
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Value = outils.FormatageDateAffichage(dateLast, True)
+                End If
+
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = "-"
+                dateNext = Coalesce(ParcoursDataTable.Rows(i)("NextRendezVous"), Nothing)
+                If dateNext <> Nothing Then
+                    'Rendez-vous planifiée
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("dd.MM.yyyy")
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationNextHeure").Value = dateNext.ToString("HH:mm")
+                Else
+                    'Recherche si existe demande de rendez-vous
+                    dateNext = Coalesce(ParcoursDataTable.Rows(i)("DateDemandeRdv"), Nothing)
+                    If dateNext <> Nothing Then
+                        'Rendez-vous prévisionnel, demande en cours
+                        TypeDemandeRdv = Coalesce(ParcoursDataTable.Rows(i)("TypeDemandeRdv"), "")
+                        Select Case TypeDemandeRdv
+                            Case Tache.EnumDemandeRendezVous.ANNEE.ToString
+                                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("yyyy")
+                            Case Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString
+                                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = dateNext.ToString("MM.yyyy")
+                            Case Else
+                                RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = outils.FormatageDateAffichage(dateNext, True)
+                        End Select
+                    Else
+                        Dim Rythme As Integer = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_rythme"), 0)
+                        Dim Base As String = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_base"), 0)
+                        If Rythme <> 0 And Base <> "" Then
+                            If dateLast <> Nothing Then
+                                'Rendez-vous prévisionnel, calculé selon le rythme saisi et le dernier rendez-vous passé
+                                dateNext = CalculProchainRendezVous(dateLast, Rythme, Base)
                                 RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = outils.FormatageDateAffichage(dateNext, False)
                             Else
-                                'Rendez-vous à venir non calculable
+                                Dim DateCreation As Date = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_date_creation"), Nothing)
+                                If DateCreation <> Nothing Then
+                                    'Rendez-vous prévisionnel, calculé selon le rythme saisi et la date de création de l'intervenant dans le parcours de soin du patient
+                                    dateNext = CalculProchainRendezVous(DateCreation, Rythme, Base)
+                                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationNext").Value = outils.FormatageDateAffichage(dateNext, False)
+                                Else
+                                    'Rendez-vous à venir non calculable
+                                End If
                             End If
+                        Else
+                            'Pas de rendez-vous à venir pour cet intervenant
                         End If
-                    Else
-                        'Pas de rendez-vous à venir pour cet intervenant
                     End If
                 End If
-            End If
 
-            RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_commentaire"), "")
+                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
-            If ParcoursCacher = True Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.CornflowerBlue
-            End If
+                If ParcoursCacher = True Then
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.CornflowerBlue
+                End If
 
-            If ParcoursConsigneEnRouge = True Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
-            End If
-        Next
+                If ParcoursConsigneEnRouge = True Then
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadParcoursDataGridView.Rows.Count > 0 Then

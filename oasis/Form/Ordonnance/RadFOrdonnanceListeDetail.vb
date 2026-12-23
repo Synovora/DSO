@@ -162,57 +162,59 @@ Public Class RadFOrdonnanceListeDetail
             SelectedPatient.PatientMedicamentsPrescritsCis.Clear()
 
             'Parcours du DataTable pour alimenter les colonnes du DataGridView
-            For i = 0 To ordonnanceDetails.Count - 1 Step 1
-                Dim ordonnanceDetailGrid As New OrdonnanceDetailGrid
-                dateFin = ordonnanceDetails(i).DateFin
-                dateDebut = ordonnanceDetails(i).DateDebut
-                FenetreTherapeutiqueEnCours = False
-                FenetreTherapeutiqueAVenir = False
-                FenetreDateDebut = ordonnanceDetails(i).FenetreDateDebut
-                FenetreDateFin = ordonnanceDetails(i).FenetreDateFin
-                Posologie = ""
-                'If (dateFin.Date < Date.Now.Date) Then
-                '    'Continue For
-                'End If
+            Using remplissageAld As New RemplissageGrille(RadAldGridView), remplissageNonAld As New RemplissageGrille(RadNonAldGridView)
+                For i = 0 To ordonnanceDetails.Count - 1 Step 1
+                    Dim ordonnanceDetailGrid As New OrdonnanceDetailGrid
+                    dateFin = ordonnanceDetails(i).DateFin
+                    dateDebut = ordonnanceDetails(i).DateDebut
+                    FenetreTherapeutiqueEnCours = False
+                    FenetreTherapeutiqueAVenir = False
+                    FenetreDateDebut = ordonnanceDetails(i).FenetreDateDebut
+                    FenetreDateFin = ordonnanceDetails(i).FenetreDateFin
+                    Posologie = ""
+                    'If (dateFin.Date < Date.Now.Date) Then
+                    '    'Continue For
+                    'End If
 
-                'Vérification de l'existence d'une fenêtre thérapeutique active et à venir
+                    'Vérification de l'existence d'une fenêtre thérapeutique active et à venir
 
-                'Existence d'une fenêtre thérapeutique
-                Dim FenetreTherapeutiqueExiste As Boolean = False
-                If ordonnanceDetails(i).Fenetre = True Then
-                    'Fenêtre thérapeutique en cours, à venir ou obsolète
-                    FenetreTherapeutiqueExiste = True
-                    If FenetreDateDebut.Date <= Date.Now.Date And FenetreDateFin >= Date.Now.Date Then
-                        FenetreTherapeutiqueEnCours = True
-                    Else
-                        If FenetreDateDebut > Date.Now.Date Then
-                            FenetreTherapeutiqueAVenir = True
+                    'Existence d'une fenêtre thérapeutique
+                    Dim FenetreTherapeutiqueExiste As Boolean = False
+                    If ordonnanceDetails(i).Fenetre = True Then
+                        'Fenêtre thérapeutique en cours, à venir ou obsolète
+                        FenetreTherapeutiqueExiste = True
+                        If FenetreDateDebut.Date <= Date.Now.Date And FenetreDateFin >= Date.Now.Date Then
+                            FenetreTherapeutiqueEnCours = True
+                        Else
+                            If FenetreDateDebut > Date.Now.Date Then
+                                FenetreTherapeutiqueAVenir = True
+                            End If
                         End If
                     End If
-                End If
 
-                ordonnanceDetailGrid.TraitementId = ordonnanceDetails(i).TraitementId
-                ordonnanceDetailGrid.OrdonnanceLigneId = ordonnanceDetails(i).LigneId
-                ordonnanceDetailGrid.MedicamentDci = ordonnanceDetails(i).MedicamentDci
-                ordonnanceDetailGrid.MedicamentCis = ordonnanceDetails(i).MedicamentCis
-                ordonnanceDetailGrid.Posologie = ordonnanceDetails(i).Posologie
-                ordonnanceDetailGrid.CommentairePosologie = ordonnanceDetails(i).PosologieCommentaire
-                ordonnanceDetailGrid.Duree = ordonnanceDetails(i).Duree
-                ordonnanceDetailGrid.ADelivrer = ordonnanceDetails(i).ADelivrer
-                ordonnanceDetailGrid.Ald = ordonnanceDetails(i).Ald
-                ordonnanceDetailGrid.FenetreTherapeutique = FenetreTherapeutiqueEnCours
+                    ordonnanceDetailGrid.TraitementId = ordonnanceDetails(i).TraitementId
+                    ordonnanceDetailGrid.OrdonnanceLigneId = ordonnanceDetails(i).LigneId
+                    ordonnanceDetailGrid.MedicamentDci = ordonnanceDetails(i).MedicamentDci
+                    ordonnanceDetailGrid.MedicamentCis = ordonnanceDetails(i).MedicamentCis
+                    ordonnanceDetailGrid.Posologie = ordonnanceDetails(i).Posologie
+                    ordonnanceDetailGrid.CommentairePosologie = ordonnanceDetails(i).PosologieCommentaire
+                    ordonnanceDetailGrid.Duree = ordonnanceDetails(i).Duree
+                    ordonnanceDetailGrid.ADelivrer = ordonnanceDetails(i).ADelivrer
+                    ordonnanceDetailGrid.Ald = ordonnanceDetails(i).Ald
+                    ordonnanceDetailGrid.FenetreTherapeutique = FenetreTherapeutiqueEnCours
 
-                'Aiguillage ALD / Non ALD
-                If PatientALD = True Then
-                    If ordonnanceDetailGrid.Ald = True Then
-                        ChargementGridALD(ordonnanceDetailGrid)
+                    'Aiguillage ALD / Non ALD
+                    If PatientALD = True Then
+                        If ordonnanceDetailGrid.Ald = True Then
+                            ChargementGridALD(ordonnanceDetailGrid)
+                        Else
+                            ChargementGridNonALD(ordonnanceDetailGrid)
+                        End If
                     Else
                         ChargementGridNonALD(ordonnanceDetailGrid)
                     End If
-                Else
-                    ChargementGridNonALD(ordonnanceDetailGrid)
-                End If
-            Next
+                Next
+            End Using
 
             'Positionnement du grid sur la première occurrence
             If RadAldGridView.Rows.Count > 0 Then

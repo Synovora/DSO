@@ -34,23 +34,25 @@ Public Class RadFDrcActePMAssocieEdit
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = DrcDataTable.Rows.Count - 1
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            Dim drc As Drc = New Drc
-            ActeParamedicalDrcId = Coalesce(DrcDataTable.Rows(i)("drc_acte_paramedical_id"), 0)
-            If ActeParamedicalDrcId <> 0 Then
-                drcdao.GetDrc(drc, ActeParamedicalDrcId)
-                If ListDrcAssocie.Contains(ActeParamedicalDrcId) = False Then
-                    ListDrcAssocie.Add(ActeParamedicalDrcId)
+        Using New RemplissageGrille(RadGridViewDrcAsso)
+            For i = 0 To rowCount Step 1
+                Dim drc As Drc = New Drc
+                ActeParamedicalDrcId = Coalesce(DrcDataTable.Rows(i)("drc_acte_paramedical_id"), 0)
+                If ActeParamedicalDrcId <> 0 Then
+                    drcdao.GetDrc(drc, ActeParamedicalDrcId)
+                    If ListDrcAssocie.Contains(ActeParamedicalDrcId) = False Then
+                        ListDrcAssocie.Add(ActeParamedicalDrcId)
+                    End If
+                Else
+                    Continue For
                 End If
-            Else
-                Continue For
-            End If
 
-            iGrid += 1
-            RadGridViewDrcAsso.Rows.Add(iGrid)
-            RadGridViewDrcAsso.Rows(iGrid).Cells("id").Value = DrcDataTable.Rows(i)("id")
-            RadGridViewDrcAsso.Rows(iGrid).Cells("denomination").Value = drc.DrcLibelle
-        Next
+                iGrid += 1
+                RadGridViewDrcAsso.Rows.Add(iGrid)
+                RadGridViewDrcAsso.Rows(iGrid).Cells("id").Value = DrcDataTable.Rows(i)("id")
+                RadGridViewDrcAsso.Rows(iGrid).Cells("denomination").Value = drc.DrcLibelle
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadGridViewDrcAsso.Rows.Count > 0 Then
@@ -73,45 +75,47 @@ Public Class RadFDrcActePMAssocieEdit
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         'drcIdPrecedent = 0
-        For i = 0 To rowCount Step 1
-            'Ne pas traiter les doublons liées à la requête (JOIN LEFT)
-            drcIdEnCours = CInt(drcDataTable.Rows(i)("oa_drc_id"))
-            'If drcIdEnCours = drcIdPrecedent Then
-            'Continue For
-            'Else
-            'drcIdPrecedent = drcIdEnCours
-            'End If
+        Using New RemplissageGrille(DrcDataGridView)
+            For i = 0 To rowCount Step 1
+                'Ne pas traiter les doublons liées à la requête (JOIN LEFT)
+                drcIdEnCours = CInt(drcDataTable.Rows(i)("oa_drc_id"))
+                'If drcIdEnCours = drcIdPrecedent Then
+                'Continue For
+                'Else
+                'drcIdPrecedent = drcIdEnCours
+                'End If
 
-            If ListDrcAssocie.Contains(drcIdEnCours) = True Then
-                Continue For
-            End If
+                If ListDrcAssocie.Contains(drcIdEnCours) = True Then
+                    Continue For
+                End If
 
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            DrcDataGridView.Rows.Add(iGrid)
-            'Alimentation du Grid
-            DrcDataGridView.Rows(iGrid).Cells("drcId").Value = drcDataTable.Rows(i)("oa_drc_id")
-            DrcDataGridView.Rows(iGrid).Cells("drcDescription").Value = drcDataTable.Rows(i)("oa_drc_libelle")
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                DrcDataGridView.Rows.Add(iGrid)
+                'Alimentation du Grid
+                DrcDataGridView.Rows(iGrid).Cells("drcId").Value = drcDataTable.Rows(i)("oa_drc_id")
+                DrcDataGridView.Rows(iGrid).Cells("drcDescription").Value = drcDataTable.Rows(i)("oa_drc_libelle")
 
-            Sexe = Coalesce(drcDataTable.Rows(i)("oa_drc_sexe"), 0)
-            Select Case Sexe
-                Case 1
-                    DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Homme"
-                Case 2
-                    DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Femme"
-                Case 3
-                    DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Homme et Femme"
-                Case Else
-                    DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Inconnu"
-            End Select
+                Sexe = Coalesce(drcDataTable.Rows(i)("oa_drc_sexe"), 0)
+                Select Case Sexe
+                    Case 1
+                        DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Homme"
+                    Case 2
+                        DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Femme"
+                    Case 3
+                        DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Homme et Femme"
+                    Case Else
+                        DrcDataGridView.Rows(iGrid).Cells("contexte").Value = "Inconnu"
+                End Select
 
-            If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
-            Else
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
-            End If
-        Next
+                If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
+                Else
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If DrcDataGridView.Rows.Count > 0 Then

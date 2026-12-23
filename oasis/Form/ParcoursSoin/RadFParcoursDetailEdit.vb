@@ -511,37 +511,39 @@ Public Class RadFParcoursDetailEdit
         Dim rowCount As Integer = ParcoursConsigneDataTable.Rows.Count - 1
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadParcoursConsigneDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("consigneId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_id")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_drc_id")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_drc_libelle"), "")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_commentaire"), "")
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("activite_type_episode").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "")
+        Using New RemplissageGrille(RadParcoursConsigneDataGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadParcoursConsigneDataGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("consigneId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_id")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcId").Value = ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_drc_id")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_drc_libelle"), "")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_commentaire"), "")
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("activite_type_episode").Value = Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "")
 
-            DateDebut = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_debut"), Nothing)
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = ""
-            If DateDebut <> Nothing Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = DateDebut.ToString("dd.MM.yyyy")
-            End If
+                DateDebut = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_debut"), Nothing)
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = ""
+                If DateDebut <> Nothing Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Value = DateDebut.ToString("dd.MM.yyyy")
+                End If
 
-            DateFin = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_fin"), Nothing)
-            RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = ""
-            If DateFin.Date <> MaxDate.Date Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = DateFin.ToString("dd.MM.yyyy")
-            End If
+                DateFin = Coalesce(ParcoursConsigneDataTable.Rows(i)("oa_parcours_consigne_date_fin"), Nothing)
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = ""
+                If DateFin.Date <> MaxDate.Date Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Value = DateFin.ToString("dd.MM.yyyy")
+                End If
 
-            If Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "") = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
-            End If
+                If Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "") = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
+                    RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
+                End If
 
-        Next
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadParcoursConsigneDataGridView.Rows.Count > 0 Then

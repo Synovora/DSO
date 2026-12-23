@@ -94,63 +94,65 @@ Public Class RadFTraitementAllergieEtCI
 
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
-        For i = 0 To rowCount Step 1
-            'Initialisation de la date de fin de traitement
-            If traitementDataTable.Rows(i)("oa_traitement_date_fin") IsNot DBNull.Value Then
-                dateFin = traitementDataTable.Rows(i)("oa_traitement_date_fin")
-            Else
-                dateFin = "31/12/2999"
-            End If
-
-            'Initialisation de la date de début de traitement
-            If traitementDataTable.Rows(i)("oa_traitement_date_debut") IsNot DBNull.Value Then
-                DateDebut = traitementDataTable.Rows(i)("oa_traitement_date_debut")
-            Else
-                DateDebut = Nothing
-            End If
-
-            'Identification si le traitement a été arrêté
-            If traitementDataTable.Rows(i)("oa_traitement_arret") IsNot DBNull.Value Then
-                If traitementDataTable.Rows(i)("oa_traitement_arret") = "A" Then
-                    traitementArret = True
-                End If
-            End If
-
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadTraitementDataGridView.Rows.Add(iGrid)
-
-            '------------------- Alimentation du DataGridView
-            'DCI
-            RadTraitementDataGridView.Rows(iGrid).Cells("dci").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_dci")
-
-
-            'Date arrêt
-            RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = traitementDataTable.Rows(i)("oa_traitement_date_fin")
-
-            'Commentaire arrêt
-            RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire")
-
-            'Clé unique du traitement
-            RadTraitementDataGridView.Rows(iGrid).Cells("traitementId").Value = traitementDataTable.Rows(i)("oa_traitement_id")
-
-            'Remarque
-            remarque = ""
-            If allergie = True Then
-                remarque = "Allergie"
-            End If
-            If contreIndication = True Then
-                remarque = "Contre-indication"
-            End If
-            If traitementArret = True Then
-                If remarque = "" Then
-                    remarque = "Traitement arrêté"
+        Using New RemplissageGrille(RadTraitementDataGridView)
+            For i = 0 To rowCount Step 1
+                'Initialisation de la date de fin de traitement
+                If traitementDataTable.Rows(i)("oa_traitement_date_fin") IsNot DBNull.Value Then
+                    dateFin = traitementDataTable.Rows(i)("oa_traitement_date_fin")
                 Else
-                    remarque = remarque + " - Traitement arrêté"
+                    dateFin = "31/12/2999"
                 End If
-            End If
-            RadTraitementDataGridView.Rows(iGrid).Cells("remarque").Value = remarque
-        Next
+
+                'Initialisation de la date de début de traitement
+                If traitementDataTable.Rows(i)("oa_traitement_date_debut") IsNot DBNull.Value Then
+                    DateDebut = traitementDataTable.Rows(i)("oa_traitement_date_debut")
+                Else
+                    DateDebut = Nothing
+                End If
+
+                'Identification si le traitement a été arrêté
+                If traitementDataTable.Rows(i)("oa_traitement_arret") IsNot DBNull.Value Then
+                    If traitementDataTable.Rows(i)("oa_traitement_arret") = "A" Then
+                        traitementArret = True
+                    End If
+                End If
+
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadTraitementDataGridView.Rows.Add(iGrid)
+
+                '------------------- Alimentation du DataGridView
+                'DCI
+                RadTraitementDataGridView.Rows(iGrid).Cells("dci").Value = traitementDataTable.Rows(i)("oa_traitement_medicament_dci")
+
+
+                'Date arrêt
+                RadTraitementDataGridView.Rows(iGrid).Cells("dateArret").Value = traitementDataTable.Rows(i)("oa_traitement_date_fin")
+
+                'Commentaire arrêt
+                RadTraitementDataGridView.Rows(iGrid).Cells("commentaireArret").Value = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire")
+
+                'Clé unique du traitement
+                RadTraitementDataGridView.Rows(iGrid).Cells("traitementId").Value = traitementDataTable.Rows(i)("oa_traitement_id")
+
+                'Remarque
+                remarque = ""
+                If allergie = True Then
+                    remarque = "Allergie"
+                End If
+                If contreIndication = True Then
+                    remarque = "Contre-indication"
+                End If
+                If traitementArret = True Then
+                    If remarque = "" Then
+                        remarque = "Traitement arrêté"
+                    Else
+                        remarque = remarque + " - Traitement arrêté"
+                    End If
+                End If
+                RadTraitementDataGridView.Rows(iGrid).Cells("remarque").Value = remarque
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadTraitementDataGridView.Rows.Count > 0 Then

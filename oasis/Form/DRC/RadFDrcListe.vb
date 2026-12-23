@@ -69,42 +69,44 @@ Public Class RadFDrcListe
 
         'Parcours du DataTable pour alimenter les colonnes du DataGridView
         'drcIdPrecedent = 0
-        For i = 0 To rowCount Step 1
-            'Ne pas traiter les doublons liées à la requête (JOIN LEFT)
-            'drcIdEnCours = CInt(drcDataTable.Rows(i)("oa_drc_id"))
-            'If drcIdEnCours = drcIdPrecedent Then
-            'Continue For
-            'Else
-            'drcIdPrecedent = drcIdEnCours
-            'End If
+        Using New RemplissageGrille(DrcDataGridView)
+            For i = 0 To rowCount Step 1
+                'Ne pas traiter les doublons liées à la requête (JOIN LEFT)
+                'drcIdEnCours = CInt(drcDataTable.Rows(i)("oa_drc_id"))
+                'If drcIdEnCours = drcIdPrecedent Then
+                'Continue For
+                'Else
+                'drcIdPrecedent = drcIdEnCours
+                'End If
 
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            DrcDataGridView.Rows.Add(iGrid)
-            'Id DRC
-            DrcDataGridView.Rows(iGrid).Cells("drcId").Value = drcDataTable.Rows(i)("oa_drc_id")
-            DrcDataGridView.Rows(iGrid).Cells("drcDescription").Value = drcDataTable.Rows(i)("oa_drc_libelle")
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_categorie_majeure_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_categorie_majeure_id"), 0)
-            DrcDataGridView.Rows(iGrid).Cells("categorieMajeure").Value = drcDataTable.Rows(i)("oa_r_categorie_majeure_description")
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                DrcDataGridView.Rows.Add(iGrid)
+                'Id DRC
+                DrcDataGridView.Rows(iGrid).Cells("drcId").Value = drcDataTable.Rows(i)("oa_drc_id")
+                DrcDataGridView.Rows(iGrid).Cells("drcDescription").Value = drcDataTable.Rows(i)("oa_drc_libelle")
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_categorie_majeure_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_categorie_majeure_id"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("categorieMajeure").Value = drcDataTable.Rows(i)("oa_r_categorie_majeure_description")
 
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_age_min").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_age_min"), 0)
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_age_max").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_age_max"), 0)
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_id"), 0)
-            DrcDataGridView.Rows(iGrid).Cells("contexte").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_sexe"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_age_min").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_age_min"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_age_max").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_age_max"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_id"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("contexte").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_sexe"), 0)
 
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_id"), 0)
-            DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_code").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_code"), "")
-            DrcDataGridView.Rows(iGrid).Cells("oa_ald_description").Value = Coalesce(drcDataTable.Rows(i)("oa_ald_description"), "")
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_id").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_id"), 0)
+                DrcDataGridView.Rows(iGrid).Cells("oa_drc_ald_code").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_ald_code"), "")
+                DrcDataGridView.Rows(iGrid).Cells("oa_ald_description").Value = Coalesce(drcDataTable.Rows(i)("oa_ald_description"), "")
 
-            If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
-            Else
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
-            End If
+                If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
+                Else
+                    DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
+                End If
 
-            DrcDataGridView.Rows(iGrid).Cells("categorieOasis").Value = drcdao.GetItemCategorieOasisByCode(drcDataTable.Rows(i)("oa_drc_oasis_categorie"))
-        Next
+                DrcDataGridView.Rows(iGrid).Cells("categorieOasis").Value = drcdao.GetItemCategorieOasisByCode(drcDataTable.Rows(i)("oa_drc_oasis_categorie"))
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If DrcDataGridView.Rows.Count > 0 Then

@@ -110,57 +110,59 @@ Public Class RadFEpisodeConclusionContextePatient
         Dim contexteCache As Boolean
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            'Contexte caché
-            contexteCache = False
-            If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") IsNot DBNull.Value Then
-                If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") = "C" Then
-                    contexteCache = True
-                End If
-            End If
-
-            If ListConclusion.Contains(contexteDataTable.Rows(i)("oa_antecedent_id")) = True Then
-                Continue For
-            End If
-
-            'Ajout d'une ligne au DataGridView
-            iGrid += 1
-            RadContexteDataGridView.Rows.Add(iGrid)
-            diagnostic = ""
-            If contexteDataTable.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
-                If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
-                    diagnostic = "Suspicion de "
-                Else
-                    If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
-                        diagnostic = "Notion de "
+        Using New RemplissageGrille(RadContexteDataGridView)
+            For i = 0 To rowCount Step 1
+                'Contexte caché
+                contexteCache = False
+                If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") IsNot DBNull.Value Then
+                    If contexteDataTable.Rows(i)("oa_antecedent_statut_affichage") = "C" Then
+                        contexteCache = True
                     End If
                 End If
-            End If
 
-            'Affichage contexte ==========================
-            Dim longueurString As Integer
-            Dim longueurMax As Integer = 150
-            Dim contexteDescription As String
-            contexteDescription = Coalesce(contexteDataTable.Rows(i)("oa_antecedent_description"), "")
-            If contexteDescription <> "" Then
-                contexteDescription = Replace(contexteDescription, vbCrLf, " ")
-                longueurString = contexteDescription.Length
-                If longueurString > longueurMax Then
-                    longueurString = longueurMax
+                If ListConclusion.Contains(contexteDataTable.Rows(i)("oa_antecedent_id")) = True Then
+                    Continue For
                 End If
-                contexteDescription.Substring(0, longueurString)
-            End If
 
-            RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
-            '============================================
+                'Ajout d'une ligne au DataGridView
+                iGrid += 1
+                RadContexteDataGridView.Rows.Add(iGrid)
+                diagnostic = ""
+                If contexteDataTable.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
+                    If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
+                        diagnostic = "Suspicion de "
+                    Else
+                        If CInt(contexteDataTable.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
+                            diagnostic = "Notion de "
+                        End If
+                    End If
+                End If
 
-            If contexteCache = True Then
-                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
-            End If
+                'Affichage contexte ==========================
+                Dim longueurString As Integer
+                Dim longueurMax As Integer = 150
+                Dim contexteDescription As String
+                contexteDescription = Coalesce(contexteDataTable.Rows(i)("oa_antecedent_description"), "")
+                If contexteDescription <> "" Then
+                    contexteDescription = Replace(contexteDescription, vbCrLf, " ")
+                    longueurString = contexteDescription.Length
+                    If longueurString > longueurMax Then
+                        longueurString = longueurMax
+                    End If
+                    contexteDescription.Substring(0, longueurString)
+                End If
 
-            'Identifiant contexte
-            RadContexteDataGridView.Rows(iGrid).Cells("contexteId").Value = contexteDataTable.Rows(i)("oa_antecedent_id")
-        Next
+                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
+                '============================================
+
+                If contexteCache = True Then
+                    RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
+                End If
+
+                'Identifiant contexte
+                RadContexteDataGridView.Rows(iGrid).Cells("contexteId").Value = contexteDataTable.Rows(i)("oa_antecedent_id")
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadContexteDataGridView.Rows.Count > 0 Then
@@ -216,44 +218,46 @@ Public Class RadFEpisodeConclusionContextePatient
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = dt.Rows.Count - 1
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            'Ajout d'une ligne au DataGridView
-            RadConclusionGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            diagnostic = ""
-            If dt.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
-                If CInt(dt.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
-                    diagnostic = "Suspicion de "
-                Else
-                    If CInt(dt.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
-                        diagnostic = "Notion de "
+        Using New RemplissageGrille(RadConclusionGridView)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                'Ajout d'une ligne au DataGridView
+                RadConclusionGridView.Rows.Add(iGrid)
+                'Alimentation du DataGridView
+                diagnostic = ""
+                If dt.Rows(i)("oa_antecedent_diagnostic") IsNot DBNull.Value Then
+                    If CInt(dt.Rows(i)("oa_antecedent_diagnostic")) = 2 Then
+                        diagnostic = "Suspicion de "
+                    Else
+                        If CInt(dt.Rows(i)("oa_antecedent_diagnostic")) = 3 Then
+                            diagnostic = "Notion de "
+                        End If
                     End If
                 End If
-            End If
 
-            Dim longueurString As Integer
-            Dim longueurMax As Integer = 150
-            Dim contexteDescription As String
-            contexteDescription = Coalesce(dt.Rows(i)("oa_antecedent_description"), "")
-            If contexteDescription <> "" Then
-                contexteDescription = Replace(contexteDescription, vbCrLf, " ")
-                longueurString = contexteDescription.Length
-                If longueurString > longueurMax Then
-                    longueurString = longueurMax
+                Dim longueurString As Integer
+                Dim longueurMax As Integer = 150
+                Dim contexteDescription As String
+                contexteDescription = Coalesce(dt.Rows(i)("oa_antecedent_description"), "")
+                If contexteDescription <> "" Then
+                    contexteDescription = Replace(contexteDescription, vbCrLf, " ")
+                    longueurString = contexteDescription.Length
+                    If longueurString > longueurMax Then
+                        longueurString = longueurMax
+                    End If
+                    contexteDescription.Substring(0, longueurString)
                 End If
-                contexteDescription.Substring(0, longueurString)
-            End If
 
-            RadConclusionGridView.Rows(iGrid).Cells("contexte_id").Value = Coalesce(dt.Rows(i)("contexte_id"), 0)
-            RadConclusionGridView.Rows(iGrid).Cells("episode_contexte_id").Value = dt.Rows(i)("episode_contexte_id")
-            RadConclusionGridView.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
-            If Coalesce(dt.Rows(i)("contexte_id"), 0) <> 0 Then
-                If ListConclusion.Contains(Coalesce(dt.Rows(i)("contexte_id"), 0)) = False Then
-                    ListConclusion.Add(Coalesce(dt.Rows(i)("contexte_id"), 0))
+                RadConclusionGridView.Rows(iGrid).Cells("contexte_id").Value = Coalesce(dt.Rows(i)("contexte_id"), 0)
+                RadConclusionGridView.Rows(iGrid).Cells("episode_contexte_id").Value = dt.Rows(i)("episode_contexte_id")
+                RadConclusionGridView.Rows(iGrid).Cells("contexte").Value = diagnostic & " " & contexteDescription
+                If Coalesce(dt.Rows(i)("contexte_id"), 0) <> 0 Then
+                    If ListConclusion.Contains(Coalesce(dt.Rows(i)("contexte_id"), 0)) = False Then
+                        ListConclusion.Add(Coalesce(dt.Rows(i)("contexte_id"), 0))
+                    End If
                 End If
-            End If
-        Next
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadConclusionGridView.Rows.Count > 0 Then
@@ -457,22 +461,26 @@ Public Class RadFEpisodeConclusionContextePatient
         Dim antecedents = LectureParallele.Prendre(lectureAntecedents, Function() antecedentDao.GetListByPatient(SelectedPatient.PatientId, "A", inclureCaches, exclureInactifs:=True, trierParOrdreAffichage:=True))
 
         RadGridViewChaineEpisodeAntecedent.Rows.Clear()
-        For Each antecedent In antecedents
-            RadGridViewChaineEpisodeAntecedent.Rows.Add(antecedents.IndexOf(antecedent))
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
-            RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
-        Next
+        Using New RemplissageGrille(RadGridViewChaineEpisodeAntecedent)
+            For Each antecedent In antecedents
+                RadGridViewChaineEpisodeAntecedent.Rows.Add(antecedents.IndexOf(antecedent))
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
+                RadGridViewChaineEpisodeAntecedent.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
+            Next
+        End Using
 
         antecedents = LectureParallele.Prendre(lectureContextes, Function() antecedentDao.GetListByPatient(SelectedPatient.PatientId, "C", inclureCaches, exclureArretes:=True, exclureInactifs:=True, trierParOrdreAffichage:=True))
 
         RadGridViewChaineEpisodeContexte.Rows.Clear()
-        For Each antecedent In antecedents
-            RadGridViewChaineEpisodeContexte.Rows.Add(antecedents.IndexOf(antecedent))
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
-            RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
-        Next
+        Using New RemplissageGrille(RadGridViewChaineEpisodeContexte)
+            For Each antecedent In antecedents
+                RadGridViewChaineEpisodeContexte.Rows.Add(antecedents.IndexOf(antecedent))
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("id").Value = antecedent.Id
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("name").Value = antecedent.Description
+                RadGridViewChaineEpisodeContexte.Rows(antecedents.IndexOf(antecedent)).Cells("selected").Value = relationChaineEpisodes.Any(Function(myObject) myObject.ChaineId = antecedent.Id)
+            Next
+        End Using
     End Sub
 
     Private Sub RadChkPublie_ToggleStateChanged(sender As Object, args As Telerik.WinControls.UI.StateChangedEventArgs) Handles RadChkPublie.ToggleStateChanged

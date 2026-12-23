@@ -34,15 +34,17 @@ Public Class RadFVaccin
         End If
 
         valences = valenceDao.GetList()
-        For Each valence As Valence In valences
-            GridValence.Rows.Add(iGrid)
-            GridValence.Rows(iGrid).Cells("id").Value = valence.Id
-            GridValence.Rows(iGrid).Cells("code").Value = valence.Code
-            GridValence.Rows(iGrid).Cells("description").Value = valence.Description
-            GridValence.Rows(iGrid).Cells("precaution").Value = valence.Precaution
-            GridValence.Rows(iGrid).Cells("select").Value = relations.Any(Function(myObject) myObject.Valence = valence.Id)
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(GridValence)
+            For Each valence As Valence In valences
+                GridValence.Rows.Add(iGrid)
+                GridValence.Rows(iGrid).Cells("id").Value = valence.Id
+                GridValence.Rows(iGrid).Cells("code").Value = valence.Code
+                GridValence.Rows(iGrid).Cells("description").Value = valence.Description
+                GridValence.Rows(iGrid).Cells("precaution").Value = valence.Precaution
+                GridValence.Rows(iGrid).Cells("select").Value = relations.Any(Function(myObject) myObject.Valence = valence.Id)
+                iGrid += 1
+            Next
+        End Using
         GridValence.Enabled = True
         Cursor.Current = Cursors.Default
         Me.Enabled = True
@@ -141,12 +143,14 @@ Public Class RadFVaccin
         Dim iGrid As Integer = 0
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            RadGridViewATC3.Rows.Add(iGrid)
-            RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(RadGridViewATC3)
+            For i = 0 To rowCount Step 1
+                RadGridViewATC3.Rows.Add(iGrid)
+                RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+                iGrid += 1
+            Next
+        End Using
         Cursor.Current = Cursors.Default
         Me.Enabled = True
     End Sub
@@ -162,12 +166,14 @@ Public Class RadFVaccin
         Dim iGrid As Integer = 0
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            RadGridViewATC4.Rows.Add(iGrid)
-            RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-            iGrid += 1
-        Next
+        Using New RemplissageGrille(RadGridViewATC4)
+            For i = 0 To rowCount Step 1
+                RadGridViewATC4.Rows.Add(iGrid)
+                RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+                iGrid += 1
+            Next
+        End Using
         Cursor.Current = Cursors.Default
         Me.Enabled = True
     End Sub
@@ -272,19 +278,21 @@ Public Class RadFVaccin
 
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewSpe.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewSpe)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewSpe.Rows.Add(iGrid)
 
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Style.ForeColor = If(relations.Any(Function(myObject) myObject.Vaccin = dt.Rows(i)("SP_CODE_SQ_PK")), Color.Black, Color.Red)
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
-        Next
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Style.ForeColor = If(relations.Any(Function(myObject) myObject.Vaccin = dt.Rows(i)("SP_CODE_SQ_PK")), Color.Black, Color.Red)
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
+            Next
+        End Using
 
         If RadGridViewSpe.Rows.Count > 0 Then
             RadGridViewSpe.CurrentRow = RadGridViewSpe.ChildRows(0)
@@ -415,13 +423,15 @@ Public Class RadFVaccin
             Dim iGrid As Integer = -1
             SubstanceListe = theriaqueDao.GetSubstanceCodeListBySpecialite(SpecialiteId)
             Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
-            While EnumeratorSubstanceListe.MoveNext()
-                Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
-                Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
-                iGrid += 1
-                RadGridViewSubstance.Rows.Add(iGrid)
-                RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination
-            End While
+            Using New RemplissageGrille(RadGridViewSubstance)
+                While EnumeratorSubstanceListe.MoveNext()
+                    Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
+                    Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
+                    iGrid += 1
+                    RadGridViewSubstance.Rows.Add(iGrid)
+                    RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination
+                End While
+            End Using
         End If
         RadGridViewSubstance.Enabled = True
     End Sub

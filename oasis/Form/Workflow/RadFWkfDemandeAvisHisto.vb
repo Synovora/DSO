@@ -54,64 +54,66 @@ Public Class RadFWkfDemandeAvisHisto
         Dim naturePrecedente As String = ""
 
         'Parcours du DataTable pour alimenter le DataGridView
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadHistoDataGridView.Rows.Add(iGrid)
-            'Alimentation du DataGridView
-            RadHistoDataGridView.Rows(iGrid).Cells("emetteur").Value = histoWorkflow.Rows(i)("user_emetteur_prenom") & " " &
-                                histoWorkflow.Rows(i)("user_emetteur_nom") & " / " & histoWorkflow.Rows(i)("user_emetteur_profil")
-
-            If Coalesce(histoWorkflow.Rows(i)("traite_user_id"), 0) = 0 Then
-                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = "En attente de traitement"
-                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Style.ForeColor = Color.Red
-            Else
-                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = histoWorkflow.Rows(i)("user_traite_prenom") & " " &
-                                histoWorkflow.Rows(i)("user_traite_nom") & " / " & histoWorkflow.Rows(i)("user_traite_profil")
-            End If
-
-            RadHistoDataGridView.Rows(iGrid).Cells("destinataire").Value = histoWorkflow.Rows(i)("user_destinataire_fonction")
-
-            RadHistoDataGridView.Rows(iGrid).Cells("commentaire").Value = histoWorkflow.Rows(i)("emetteur_commentaire")
-            'RadHistoDataGridView.Rows(iGrid).Cells("commentaire")
-
-            RadHistoDataGridView.Rows(iGrid).Cells("dateCreation").Value = histoWorkflow.Rows(i)("horodate_creation").ToString()
-            RadHistoDataGridView.Rows(iGrid).Cells("dateTraitement").Value = histoWorkflow.Rows(i)("horodate_cloture").ToString()
-
-            Select Case histoWorkflow.Rows(i)("nature")
-                Case Tache.NatureTache.DEMANDE.ToString
-                    Select Case naturePrecedente
-                        Case Tache.NatureTache.COMPLEMENT.ToString
-                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Précision rendue"
-                        Case Tache.NatureTache.REPONSE.ToString
-                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Relande de la demande d'avis"
-                        Case Else
-                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande d'avis (début de workflow)"
-                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Blue
-                    End Select
-                Case Tache.NatureTache.COMPLEMENT.ToString
-                    RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande de précision"
-                Case Tache.NatureTache.REPONSE.ToString
-                    RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande d'avis rendue"
-            End Select
-
-            naturePrecedente = histoWorkflow.Rows(i)("nature")
-
-            clotureWorkflow = Coalesce(histoWorkflow.Rows(i)("cloture"), False)
-            If clotureWorkflow = True Then
+        Using New RemplissageGrille(RadHistoDataGridView)
+            For i = 0 To rowCount Step 1
                 iGrid += 1
                 RadHistoDataGridView.Rows.Add(iGrid)
-                RadHistoDataGridView.Rows(iGrid).Cells("emetteur").Value = histoWorkflow.Rows(i)("user_traite_prenom") & " " &
-                                histoWorkflow.Rows(i)("user_traite_nom") & " / " & histoWorkflow.Rows(i)("user_traite_profil")
-                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = ""
-                RadHistoDataGridView.Rows(iGrid).Cells("destinataire").Value = ""
-                RadHistoDataGridView.Rows(iGrid).Cells("commentaire").Value = ""
-                RadHistoDataGridView.Rows(iGrid).Cells("dateCreation").Value = ""
-                RadHistoDataGridView.Rows(iGrid).Cells("dateTraitement").Value = ""
-                RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Avis validé (workflow terminé)"
-                RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Red
-                naturePrecedente = ""
-            End If
-        Next
+                'Alimentation du DataGridView
+                RadHistoDataGridView.Rows(iGrid).Cells("emetteur").Value = histoWorkflow.Rows(i)("user_emetteur_prenom") & " " &
+                                    histoWorkflow.Rows(i)("user_emetteur_nom") & " / " & histoWorkflow.Rows(i)("user_emetteur_profil")
+
+                If Coalesce(histoWorkflow.Rows(i)("traite_user_id"), 0) = 0 Then
+                    RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = "En attente de traitement"
+                    RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Style.ForeColor = Color.Red
+                Else
+                    RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = histoWorkflow.Rows(i)("user_traite_prenom") & " " &
+                                    histoWorkflow.Rows(i)("user_traite_nom") & " / " & histoWorkflow.Rows(i)("user_traite_profil")
+                End If
+
+                RadHistoDataGridView.Rows(iGrid).Cells("destinataire").Value = histoWorkflow.Rows(i)("user_destinataire_fonction")
+
+                RadHistoDataGridView.Rows(iGrid).Cells("commentaire").Value = histoWorkflow.Rows(i)("emetteur_commentaire")
+                'RadHistoDataGridView.Rows(iGrid).Cells("commentaire")
+
+                RadHistoDataGridView.Rows(iGrid).Cells("dateCreation").Value = histoWorkflow.Rows(i)("horodate_creation").ToString()
+                RadHistoDataGridView.Rows(iGrid).Cells("dateTraitement").Value = histoWorkflow.Rows(i)("horodate_cloture").ToString()
+
+                Select Case histoWorkflow.Rows(i)("nature")
+                    Case Tache.NatureTache.DEMANDE.ToString
+                        Select Case naturePrecedente
+                            Case Tache.NatureTache.COMPLEMENT.ToString
+                                RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Précision rendue"
+                            Case Tache.NatureTache.REPONSE.ToString
+                                RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Relande de la demande d'avis"
+                            Case Else
+                                RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande d'avis (début de workflow)"
+                                RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Blue
+                        End Select
+                    Case Tache.NatureTache.COMPLEMENT.ToString
+                        RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande de précision"
+                    Case Tache.NatureTache.REPONSE.ToString
+                        RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande d'avis rendue"
+                End Select
+
+                naturePrecedente = histoWorkflow.Rows(i)("nature")
+
+                clotureWorkflow = Coalesce(histoWorkflow.Rows(i)("cloture"), False)
+                If clotureWorkflow = True Then
+                    iGrid += 1
+                    RadHistoDataGridView.Rows.Add(iGrid)
+                    RadHistoDataGridView.Rows(iGrid).Cells("emetteur").Value = histoWorkflow.Rows(i)("user_traite_prenom") & " " &
+                                    histoWorkflow.Rows(i)("user_traite_nom") & " / " & histoWorkflow.Rows(i)("user_traite_profil")
+                    RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = ""
+                    RadHistoDataGridView.Rows(iGrid).Cells("destinataire").Value = ""
+                    RadHistoDataGridView.Rows(iGrid).Cells("commentaire").Value = ""
+                    RadHistoDataGridView.Rows(iGrid).Cells("dateCreation").Value = ""
+                    RadHistoDataGridView.Rows(iGrid).Cells("dateTraitement").Value = ""
+                    RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Avis validé (workflow terminé)"
+                    RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Red
+                    naturePrecedente = ""
+                End If
+            Next
+        End Using
 
         'Positionnement du grid sur la première occurrence
         If RadHistoDataGridView.Rows.Count > 0 Then

@@ -218,13 +218,15 @@ Public Class RadFMedicamentSelecteur
             Dim rowCount As Integer = dt.Rows.Count - 1
             RowCountATC1 = dt.Rows.Count - 1
 
-            For i = 0 To rowCount Step 1
-                iGrid += 1
-                RadGridViewATC1.Rows.Add(iGrid)
+            Using New RemplissageGrille(RadGridViewATC1)
+                For i = 0 To rowCount Step 1
+                    iGrid += 1
+                    RadGridViewATC1.Rows.Add(iGrid)
 
-                RadGridViewATC1.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-                RadGridViewATC1.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-            Next
+                    RadGridViewATC1.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                    RadGridViewATC1.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+                Next
+            End Using
 
             If RadGridViewATC1.Rows.Count > 0 Then
                 RadGridViewATC1.CurrentRow = RadGridViewATC1.ChildRows(0)
@@ -249,13 +251,15 @@ Public Class RadFMedicamentSelecteur
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC2.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC2)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC2.Rows.Add(iGrid)
 
-            RadGridViewATC2.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC2.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC2.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC2.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC2.Rows.Count > 0 Then
@@ -281,13 +285,15 @@ Public Class RadFMedicamentSelecteur
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC3.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC3)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC3.Rows.Add(iGrid)
 
-            RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC3.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC3.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC3.Rows.Count > 0 Then
@@ -313,13 +319,15 @@ Public Class RadFMedicamentSelecteur
         Dim iGrid As Integer = -1 'Indice pour alimenter la Grid qui peut comporter moins d'occurrences que le DataTable
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewATC4.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewATC4)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewATC4.Rows.Add(iGrid)
 
-            RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
-            RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
-        Next
+                RadGridViewATC4.Rows(iGrid).Cells("catc_code_pk").Value = dt.Rows(i)("catc_code_pk")
+                RadGridViewATC4.Rows(iGrid).Cells("catc_nomf").Value = dt.Rows(i)("catc_nomf")
+            Next
+        End Using
 
         If codeATCFocus = "" Then
             If RadGridViewATC4.Rows.Count > 0 Then
@@ -454,18 +462,20 @@ Public Class RadFMedicamentSelecteur
 
         Dim rowCount As Integer = dt.Rows.Count - 1
 
-        For i = 0 To rowCount Step 1
-            iGrid += 1
-            RadGridViewSpe.Rows.Add(iGrid)
+        Using New RemplissageGrille(RadGridViewSpe)
+            For i = 0 To rowCount Step 1
+                iGrid += 1
+                RadGridViewSpe.Rows.Add(iGrid)
 
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
-            RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
-        Next
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Value = dt.Rows(i)("SP_NOM")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMCOMP").Value = dt.Rows(i)("SP_NOMCOMP")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_NOMLONG").Value = dt.Rows(i)("SP_NOMLONG")
+                RadGridViewSpe.Rows(iGrid).Cells("SP_CIPUCD").Value = dt.Rows(i)("SP_CIPUCD")
+            Next
+        End Using
 
         If RadGridViewSpe.Rows.Count > 0 Then
             RadGridViewSpe.CurrentRow = RadGridViewSpe.ChildRows(0)
