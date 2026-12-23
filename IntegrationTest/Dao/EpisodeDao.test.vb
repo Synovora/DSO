@@ -495,6 +495,20 @@ Imports Oasis_Common
         Assert.IsTrue(IsDBNull(ligne("nature")), "aucune tâche")
     End Sub
 
+    <TestMethod()> Public Sub UnResultatSansEpisodeIdAttendQuandMemeValidation()
+        ExigerBaseNommeeOasis()
+        Dim idUtilisateur = CreerUtilisateur()
+        Dim idEpisode = CreerEpisode(CreerPatient("RESULTAT", "Attente"), idUtilisateur)
+        Dim idSousEpisode = CreerSousEpisode(idEpisode, idUtilisateur)
+        CreerReponseSousEpisode(idSousEpisode, idUtilisateur, etat:="m")
+        Executer("UPDATE oasis.oa_sous_episode_reponse SET episode_id = NULL")
+
+        Dim table = dao.GetAllEpisodeEnAttenteValidation()
+
+        Assert.AreEqual(1, table.Rows.Count)
+        Assert.AreEqual(1, CInt(table.Rows(0)("totalSER")))
+    End Sub
+
     <TestMethod()> Public Sub LesConsultationsClotureesLeJourDemandeSontListees()
         ExigerBaseNommeeOasis()
         Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
