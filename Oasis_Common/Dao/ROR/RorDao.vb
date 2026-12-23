@@ -8,6 +8,31 @@ Public Class RorDao
         Const StructureRor = "Structure"
     End Structure
 
+    ''' <summary>
+    ''' Plusieurs intervenants en un seul aller-retour. Un identifiant inconnu est absent
+    ''' du résultat (GetRorById, lui, lève une exception).
+    ''' </summary>
+    Public Function GetRorsByIds(rorIds As IEnumerable(Of Long)) As Dictionary(Of Long, Ror)
+        Dim rors As New Dictionary(Of Long, Ror)
+        Dim ids = rorIds.Distinct().ToList()
+        If ids.Count = 0 Then Return rors
+
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            For i = 0 To ids.Count - 1
+                command.Parameters.AddWithValue("@id" & i, ids(i))
+            Next
+            command.CommandText =
+                "select * from oasis.oa_ror where oa_ror_id in (" & String.Join(", ", ids.Select(Function(id, i) "@id" & i)) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    rors(CLng(reader("oa_ror_id"))) = New Ror(reader)
+                End While
+            End Using
+        End Using
+        Return rors
+    End Function
+
     Public Function GetRorById(RorId As Integer) As Ror
         Dim ror As Ror
         Dim con As SqlConnection = GetConnection()

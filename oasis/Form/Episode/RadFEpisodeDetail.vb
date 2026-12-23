@@ -142,6 +142,14 @@ Public Class RadFEpisodeDetail
     'Contrôle accès épisode
     Dim RemoveEpisode As Boolean
 
+    Public Sub New()
+        InitializeComponent()
+
+        'Le contenu n'est construit qu'une fois rempli, derrière l'écran de chargement : la fenêtre
+        's'affiche aussitôt, au lieu de rester à moitié dessinée pendant la création des grilles
+        RadSplitContainer1.Visible = False
+    End Sub
+
     Private Sub RadFEpisodeDetail_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ' EDITABLE MODE
         If Editable = False Then
@@ -179,7 +187,43 @@ Public Class RadFEpisodeDetail
         'fois complet. Le Load d'un ShowDialog s'exécute avant l'affichage : chargé ici,
         'l'écran restait invisible 12 s puis se construisait sous les yeux de l'utilisateur.
         ecranChargement = New EcranChargement(Me, "Chargement de l'épisode", NombreEtapesChargement)
+
+        'Les lectures partent dès maintenant, une fois les filtres réglés (InitZones) : elles
+        'avancent pendant que la fenêtre se construit
+        MesureChargement.Executer("RadFEpisodeDetail.InitZones", AddressOf InitZones)
+        rendezVousLu = LectureParallele.Demarrer(LectureRendezVous())
+        LancerLectures()
+        Dim acces As New Action With {
+            .UtilisateurId = userLog.UtilisateurId,
+            .PatientId = SelectedPatient.PatientId,
+            .Fonction = ActionDao.EnumFonctionCode.EPISODE,
+            .FonctionId = Me.SelectedEpisodeId,
+            .Action = "Accès épisode patient n° " & SelectedEpisodeId
+        }
+        enregistrerAcces = Function() New ActionDao().CreationAction(acces)
+        traceAcces = LectureParallele.Demarrer(enregistrerAcces)
     End Sub
+
+    'Trace de l'accès au dossier : enregistrée en parallèle des lectures, attendue avant la fin du chargement
+    Dim enregistrerAcces As Func(Of Boolean)
+    Dim traceAcces As Task(Of Boolean)
+    'Rendez-vous à honorer à l'ouverture de l'épisode, voir ClotureAutomatiqueRendezVous
+    Dim rendezVousLu As Task(Of Tache)
+
+    'Toutes les lectures de l'épisode en parallèle, avec les filtres affichés
+    Private Sub LancerLectures()
+        precharge = PrechargementEpisode.Lancer(SelectedEpisodeId, SelectedPatient.PatientId, userLog.UtilisateurId,
+                                                RadChkPublie.Checked, RadChkParPriorite.Checked)
+    End Sub
+
+    'Les paramètres sont lus ici, sur le thread de l'interface
+    Private Function LectureRendezVous() As Func(Of Tache)
+        Dim tacheId = Me.RendezVousId
+        Dim patientId = SelectedPatient.PatientId
+        Dim fonctionId = userLog.FonctionParDefautId
+        If tacheId <> 0 Then Return Function() New TacheDao().GetTacheById(tacheId)
+        Return Function() New TacheDao().GetProchainRendezVousOasisByPatientIdEtFonctionId(patientId, fonctionId)
+    End Function
 
     Const NombreEtapesChargement As Integer = 10   'plus une par lecture parallèle (AjouterEtapes)
     Dim ecranChargement As EcranChargement
@@ -222,17 +266,6 @@ Public Class RadFEpisodeDetail
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
 
-        Dim actiondao As New ActionDao
-        Dim action As New Action
-        action.UtilisateurId = userLog.UtilisateurId
-        action.PatientId = SelectedPatient.PatientId
-        action.Fonction = ActionDao.EnumFonctionCode.EPISODE
-        action.FonctionId = Me.SelectedEpisodeId
-        action.Action = "Accès épisode patient n° " & SelectedEpisodeId
-        Using MesureChargement.Demarrer("RadFEpisodeDetail.TraceOaAction")
-            actiondao.CreationAction(action)
-        End Using
-
         RadBtnUp.Text = Char.ConvertFromUtf32(8593)
         RadBtnDown.Text = Char.ConvertFromUtf32(8595)
         RadBtnRight.Text = Char.ConvertFromUtf32(8594)
@@ -265,19 +298,23 @@ Public Class RadFEpisodeDetail
         RadBtnWorkflowMed.Hide()
 
         ecran.Etape("Rendez-vous du patient")
-        MesureChargement.Executer("RadFEpisodeDetail.ClotureAutomatiqueRendezVous", AddressOf ClotureAutomatiqueRendezVous)
+        Await Task.WhenAny(rendezVousLu).ConfigureAwait(True)
+        Dim rendezVous = LectureParallele.Prendre(rendezVousLu, LectureRendezVous())
+        Dim aHonorer = EstAHonorer(rendezVous)
+        MesureChargement.Executer("RadFEpisodeDetail.ClotureAutomatiqueRendezVous", Sub() ClotureAutomatiqueRendezVous(rendezVous))
+        If aHonorer Then
+            'L'utilisateur a pu répondre à une question et des tâches ont pu changer : on relit tout
+            LancerLectures()
+        End If
         ecran.Etape("Préparation de l'écran")
         ChargementParametreApplication()
-        MesureChargement.Executer("RadFEpisodeDetail.InitZones", AddressOf InitZones)
 
-        'Toutes les lectures de l'épisode en parallèle, après la clôture des rendez-vous
-        '(qui modifie des tâches) et InitZones (qui règle les filtres des antécédents).
-        'La fenêtre reste fluide pendant l'attente ; la barre avance à chaque lecture finie.
+        'Lectures lancées dans Load. La fenêtre reste fluide ; la barre avance à chaque lecture finie.
         Using MesureChargement.Demarrer("RadFEpisodeDetail.LecturesParalleles")
-            precharge = PrechargementEpisode.Lancer(SelectedEpisodeId, SelectedPatient.PatientId, userLog.UtilisateurId,
-                                                    RadChkPublie.Checked, RadChkParPriorite.Checked)
-            Await LectureParallele.AttendreAsync(precharge.Lectures(), ecran, "Lecture des données de l'épisode").ConfigureAwait(True)
+            Await LectureParallele.AttendreAsync(precharge.Lectures().Concat({traceAcces}), ecran, "Lecture des données de l'épisode").ConfigureAwait(True)
         End Using
+        'Refait ici si elle a échoué : pas d'épisode affiché sans trace de l'accès
+        LectureParallele.Prendre(traceAcces, enregistrerAcces)
 
         ecran.Etape("Informations patient")
         ChargementEtatCivil()
@@ -290,15 +327,8 @@ Public Class RadFEpisodeDetail
         ecran.Etape("Workflow")
         ChargementAffichageBlocWorkflow()
         ecran.Etape("Observations spécifiques et paramètres")
-        If episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.SOCIAL Or episode.Type = Episode.EnumTypeEpisode.VIRTUEL.ToString Then
-            SplitPanelObsMedProtocole.Hide()
-            Me.RadSplitContainerObsMed.MoveSplitter(Me.RadSplitContainerObsMed.Splitters(0), RadDirection.Up)
-            SplitPanelObsIdeProtocole.Hide()
-            Me.RadSplitContainerObsIde.MoveSplitter(Me.RadSplitContainerObsIde.Splitters(0), RadDirection.Up)
-            RadObsSpeIdeDataGridView.Hide()
-            RadBtnParametre.Hide()
-            RadGbxParametre.Text = ""
-        Else
+        Dim sansObservationSpecifique = episode.TypeActivite = Episode.EnumTypeActiviteEpisodeCode.SOCIAL Or episode.Type = Episode.EnumTypeEpisode.VIRTUEL.ToString
+        If Not sansObservationSpecifique Then
             ChargementObservationSpecifique()
             ChargementParametres()
         End If
@@ -319,6 +349,10 @@ Public Class RadFEpisodeDetail
 
         MesureChargement.Executer("RadFEpisodeDetail.RefreshButtonSousEpisodeProperties", AddressOf RefreshButtonSousEpisodeProperties)
 
+        MesureChargement.Executer("RadFEpisodeDetail.Affichage", Sub() RadSplitContainer1.Visible = True)
+        'Après l'affichage : MoveSplitter part de la disposition réelle des panneaux
+        If sansObservationSpecifique Then MasquerObservationSpecifique()
+
         Cursor.Current = Cursors.Default
         mesureLoad.Dispose()
     End Function
@@ -329,11 +363,15 @@ Public Class RadFEpisodeDetail
     '=== Traitement des rendez-vous
     '=========================================================
 
-    Private Sub ClotureAutomatiqueRendezVous()
+    'Vrai si ClotureAutomatiqueRendezVous va poser une question ou modifier des tâches
+    Private Function EstAHonorer(rendezVous As Tache) As Boolean
+        Return Me.RendezVousId <> 0 OrElse
+            (rendezVous.Id <> 0 AndAlso rendezVous.DateRendezVous.Date <= Date.Now.Date AndAlso rendezVous.IsAttribuable(userLog))
+    End Function
+
+    Private Sub ClotureAutomatiqueRendezVous(tacheRendezVous As Tache)
         Me.IsRendezVousCloture = False
         If Me.RendezVousId <> 0 Then
-            Dim tacheRendezVous As Tache
-            tacheRendezVous = tacheDao.GetTacheById(RendezVousId)
             If tacheRendezVous.IsUnRdv Then
                 'Controler que l'utilisateur est celui qui s'est attribué la tâche
                 If tacheRendezVous.IsMyTacheATraiter(userLog) = False Then
@@ -372,8 +410,6 @@ Public Class RadFEpisodeDetail
             End If
         Else
             'Si le rendez-vous n'a pas été communiqué à l'épisode, on recherche si un rendez-vous en attente existe pour la fonction de l'utilisateur avec une date <= date du jour
-            Dim tacheRendezVous As Tache
-            tacheRendezVous = tacheDao.GetProchainRendezVousOasisByPatientIdEtFonctionId(SelectedPatient.patientId, userLog.FonctionParDefautId)
             'Si RDV Oasis existe et que la date du DRV est <= date du jour
             If tacheRendezVous.Id <> 0 AndAlso tacheRendezVous.DateRendezVous.Date <= Date.Now.Date Then
                 If tacheRendezVous.IsAttribuable(userLog) Then
@@ -450,6 +486,17 @@ Public Class RadFEpisodeDetail
     '=========================================================
     '=== Etat civil patient
     '=========================================================
+
+    'Épisode social ou virtuel : ni observations spécifiques, ni paramètres
+    Private Sub MasquerObservationSpecifique()
+        SplitPanelObsMedProtocole.Hide()
+        Me.RadSplitContainerObsMed.MoveSplitter(Me.RadSplitContainerObsMed.Splitters(0), RadDirection.Up)
+        SplitPanelObsIdeProtocole.Hide()
+        Me.RadSplitContainerObsIde.MoveSplitter(Me.RadSplitContainerObsIde.Splitters(0), RadDirection.Up)
+        RadObsSpeIdeDataGridView.Hide()
+        RadBtnParametre.Hide()
+        RadGbxParametre.Text = ""
+    End Sub
 
     Private Sub ChargementEtatCivil()
         Using MesureChargement.Demarrer("RadFEpisodeDetail.ChargementEtatCivil")
@@ -2731,22 +2778,29 @@ Public Class RadFEpisodeDetail
 
     Private Sub Refresh()
         Cursor.Current = Cursors.WaitCursor
-        ChargementCaracteristiquesEpisode()
-        ChargementAffichageBlocWorkflow()
-        InitParametre()
-        ChargementParametres()
-        ChargementSousEpisode()
-        RefreshButtonSousEpisodeProperties()
-        ChargementObservationSpecifique()
-        ChargementObservationLibre()
-        ChargementConclusion()
-        ControleEpisodeCloture()
-        'Synthèse - 19/12/2020
-        ChargementAntecedent()
-        ChargementTraitement()
-        ChargementParcoursDeSoin()
-        ChargementContexte()
-        ChargementPPS()
+        LancerLectures()
+        Try
+            LectureParallele.Attendre(precharge.Lectures())
+            ChargementCaracteristiquesEpisode()
+            ChargementAffichageBlocWorkflow()
+            InitParametre()
+            ChargementParametres()
+            ChargementSousEpisode()
+            RefreshButtonSousEpisodeProperties()
+            ChargementObservationSpecifique()
+            ChargementObservationLibre()
+            ChargementConclusion()
+            ControleEpisodeCloture()
+            'Synthèse - 19/12/2020
+            ChargementAntecedent()
+        Finally
+            precharge = New PrechargementEpisode
+        End Try
+        'Un onglet jamais ouvert sera lu à sa première ouverture (voir RadPageView1_SelectedPageChanged)
+        If IsTraitementLoaded Then ChargementTraitement()
+        If IsParcoursLoaded Then ChargementParcoursDeSoin()
+        If IsContexteLoaded Then ChargementContexte()
+        If IsPPSLoaded Then ChargementPPS()
         Cursor.Current = Cursors.Default
     End Sub
 
@@ -5876,6 +5930,8 @@ Public Class RadFEpisodeDetail
         Public Contextes As Task(Of DataTable)
         Public Antecedents As Task(Of DataTable)
         Public NombreSousEpisodes As Task(Of Integer)
+        Public Sites As Task(Of String)
+        Public Specialites As Task(Of String)
 
         ''' <summary>Lance toutes les lectures ; les paramètres sont lus sur le thread de l'interface.</summary>
         Public Shared Function Lancer(episodeId As Long, patientId As Long, utilisateurConnecteId As Long,
@@ -5889,14 +5945,8 @@ Public Class RadFEpisodeDetail
             p.UtilisateursEpisode = Demarrer(
                 Function()
                     Dim ep = episodeLu.GetAwaiter().GetResult()
-                    Dim userDao As New UserDao
-                    Dim users As New Dictionary(Of Long, Utilisateur)
-                    For Each id As Long In {CLng(ep.UserCreation), CLng(ep.UserModification)}
-                        If id <> 0 AndAlso id <> utilisateurConnecteId AndAlso Not users.ContainsKey(id) Then
-                            users(id) = userDao.GetUserById(id)
-                        End If
-                    Next
-                    Return users
+                    Return New UserDao().GetUsersByIds({CLng(ep.UserCreation), CLng(ep.UserModification)}.
+                        Where(Function(id) id <> 0 AndAlso id <> utilisateurConnecteId))
                 End Function)
             p.DemandeAvisMedicalExiste = Demarrer(
                 Function()
@@ -5922,18 +5972,10 @@ Public Class RadFEpisodeDetail
             Dim sousEpisodes = Demarrer(Function() New SousEpisodeDao().GetLstSousEpisode(episodeId, , True))
             p.SousEpisodes = sousEpisodes
             p.DetailsSousEpisodes = Demarrer(Function() New SousEpisodeDetailSousTypeDao().getLstSousEpisodeDetailSousTypeByEpisode(episodeId))
-            'Intervenants des courriers, chacun lu une fois
+            'Intervenants des courriers, en une requête
             p.Intervenants = Demarrer(
-                Function()
-                    Dim rorDao As New RorDao
-                    Dim intervenants As New Dictionary(Of Long, Ror)
-                    For Each se In sousEpisodes.GetAwaiter().GetResult()
-                        If se.SousTypeLibelle = "Courrier" AndAlso Not intervenants.ContainsKey(se.IdIntervenant) Then
-                            intervenants(se.IdIntervenant) = rorDao.GetRorById(se.IdIntervenant)
-                        End If
-                    Next
-                    Return intervenants
-                End Function)
+                Function() New RorDao().GetRorsByIds(sousEpisodes.GetAwaiter().GetResult().
+                    Where(Function(se) se.SousTypeLibelle = "Courrier").Select(Function(se) CLng(se.IdIntervenant))))
             'Remplit le cache de session s'il est vide (une seule lecture par session)
             p.SousTypes = Demarrer(Function() CacheSousEpisode.SousTypes())
             p.SousSousTypes = Demarrer(Function() CacheSousEpisode.SousSousTypes())
@@ -5941,18 +5983,14 @@ Public Class RadFEpisodeDetail
 
             Dim observations = Demarrer(Function() New EpisodeObservationDao().GetEpisodeObservationLibreByEpisode(episodeId))
             p.ObservationsLibres = observations
-            'Auteurs des observations, chacun lu une fois
+            'Auteurs des observations, en une requête
             p.AuteursObservations = Demarrer(
-                Function()
-                    Dim userDao As New UserDao
-                    Dim auteurs As New Dictionary(Of Long, Utilisateur)
-                    For Each row As DataRow In observations.GetAwaiter().GetResult().Rows
-                        If IsDBNull(row("user_id")) Then Continue For
-                        Dim id = CLng(row("user_id"))
-                        If id <> 0 AndAlso Not auteurs.ContainsKey(id) Then auteurs(id) = userDao.GetUserById(id)
-                    Next
-                    Return auteurs
-                End Function)
+                Function() New UserDao().GetUsersByIds(observations.GetAwaiter().GetResult().Rows.Cast(Of DataRow)().
+                    Where(Function(row) Not IsDBNull(row("user_id"))).Select(Function(row) CLng(row("user_id"))).Where(Function(id) id <> 0)))
+
+            'Tables de référence, gardées pour la session : sans cela lues au premier affichage, une par une
+            p.Sites = Demarrer(Function() Environnement.Table_site.GetSiteDescription("0"))
+            p.Specialites = Demarrer(Function() Table_specialite.GetSpecialiteDescription(0))
 
             p.Contextes = Demarrer(Function() New EpisodeContexteDao().GetAllEpisodeContexteByEpisodeId(episodeId))
             p.Antecedents = Demarrer(Function() New AntecedentDao().GetAllAntecedentbyPatient(patientId, antecedentsPublies, antecedentsParPriorite))
@@ -5964,7 +6002,7 @@ Public Class RadFEpisodeDetail
             Return New Task() {Alertes, EpisodeLu, UtilisateursEpisode, Ordonnances, DemandeEnCours, FonctionDestinataire,
                                DemandeAvisMedicalExiste, ActesParamedicaux, ActesMedicaux, Parametres, SousEpisodes,
                                DetailsSousEpisodes, Intervenants, SousTypes, SousSousTypes, ObservationsLibres,
-                               AuteursObservations, Contextes, Antecedents, NombreSousEpisodes}.
+                               AuteursObservations, Contextes, Antecedents, NombreSousEpisodes, Sites, Specialites}.
                 Where(Function(t) t IsNot Nothing).ToArray()
         End Function
 

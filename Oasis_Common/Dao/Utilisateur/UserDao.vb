@@ -204,6 +204,35 @@ Public Class UserDao
     ''' </summary>
     ''' <param name="userId"></param>
     ''' <returns></returns>
+    ''' <summary>
+    ''' Plusieurs utilisateurs en un seul aller-retour, pour afficher leur nom : LstFonction
+    ''' n'est pas lue (GetUserById la lit, par une requête de plus). Un identifiant inconnu
+    ''' est absent du résultat (GetUserById, lui, lève une exception).
+    ''' </summary>
+    Public Function GetUsersByIds(userIds As IEnumerable(Of Long)) As Dictionary(Of Long, Utilisateur)
+        Dim users As New Dictionary(Of Long, Utilisateur)
+        Dim ids = userIds.Distinct().ToList()
+        If ids.Count = 0 Then Return users
+
+        Using con As SqlConnection = GetConnection()
+            Dim command As SqlCommand = con.CreateCommand()
+            For i = 0 To ids.Count - 1
+                command.Parameters.AddWithValue("@id" & i, ids(i))
+            Next
+            command.CommandText =
+               "select " & ColonnesUtilisateur & " " &
+               "from oasis.oa_utilisateur u " &
+               "left join oasis.oa_r_profil p on p.oa_r_profil_id = oa_utilisateur_profil_id " &
+               "where oa_utilisateur_id in (" & String.Join(", ", ids.Select(Function(id, i) "@id" & i)) & ")"
+            Using reader As SqlDataReader = command.ExecuteReader()
+                While reader.Read()
+                    users(CLng(reader("oa_utilisateur_id"))) = LireLigne(reader)
+                End While
+            End Using
+        End Using
+        Return users
+    End Function
+
     Public Function GetUserById(userId As Integer) As Utilisateur
         Dim user As Utilisateur
         Dim con As SqlConnection
