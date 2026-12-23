@@ -413,6 +413,7 @@
     <Compile Include="Module\ModuleUtilsBase.test.vb" />
     <Compile Include="Module\OutilsComplements.test.vb" />
     <Compile Include="Module\Outils.test.vb" />
+    <Compile Include="Module\RepartitionEspace.test.vb" />
     <Compile Include="Ordonnance.test.vb" />
     <Compile Include="Securite.test.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />

@@ -37,6 +37,7 @@ Public Class RadFPPSHistoListe
     Dim ppsHistoDao As New PPSHistoDao
 
     Private Sub RadFPPSHistoListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         ChargementEtatCivil()
         ChargementHistorique()
     End Sub

@@ -62,7 +62,7 @@ Public Class RadFEpisodeParametreDetailEdit
 
         ChargementParametreApplication()
 
-        AfficheTitleForm(Me, "Saisie paramètres", userLog)
+        AfficheTitleForm(Me, "Saisie paramètres", userLog, largeurVariable:=True)
         Me.Width = 491
         ChargementParametres()
 

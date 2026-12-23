@@ -23,6 +23,7 @@ Public Class RadFDrcListe
     ReadOnly alddao As New AldDao
 
     Private Sub RadFDrcListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         CbxCategorieOasis.Items.Clear()
         CbxCategorieOasis.Items.Add("Toutes")
         CbxCategorieOasis.Items.Add(Drc.EnumCategorieOasisItem.Contexte)

@@ -19,6 +19,7 @@ Public Class RadFPatientRendezVousListe
     Dim tache As Tache
 
     Private Sub RadFPatientRendezVousListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Color.DarkBlue
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid

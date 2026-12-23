@@ -80,6 +80,7 @@ Public Class RadFPatientDetailEdit
     ReadOnly genreListe As Dictionary(Of String, String) = Table_genre.GetGenreListe()
 
     Private Sub RadFPatientDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me, largeurVariable:=True)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
 
         InitZone()

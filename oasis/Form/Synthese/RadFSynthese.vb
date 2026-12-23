@@ -82,6 +82,12 @@ Public Class RadFSynthese
     Dim antecedentIdADeplacer, IndexAntecedentADeplacer As Integer
 
     Private Sub RadFSynthese_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        'Toute la synthèse tient dans l'écran, et les colonnes suivent la largeur des grilles
+        AjustementEcran.PleinEcran(Me)
+        For Each grille In {RadAntecedentDataGridView, RadTraitementDataGridView, RadParcoursDataGridView, RadContexteDataGridView, RadPPSDataGridView}
+            grille.MasterTemplate.AutoSizeColumnsMode = GridViewAutoSizeColumnsMode.Fill
+        Next
+
         'Contrôle d'accès aux écran Synthèse, épisode et ligne de vie
         ControleAccesForm.AddFormToControl(EnumForm.SYNTHESE.ToString)
 

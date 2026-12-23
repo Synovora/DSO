@@ -30,6 +30,7 @@ Public Class RadFEpisodeConclusionContextePatient
     Dim chaineEpisodeDao As New ChaineEpisodeDao
 
     Private Sub RadFEpisodeSelecteurContextePatient_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         RadChkPublie.Checked = True
         ChargementEtatCivil()
         RadChkContextePublie.Checked = True

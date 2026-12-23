@@ -19,7 +19,9 @@ Module Environnement
         End Get
     End Property
 
-    Public Sub AfficheTitleForm(form As RadForm, titre As String, userLog As Utilisateur)
+    ''' <param name="largeurVariable">voir AjustementEcran.Adapter</param>
+    Public Sub AfficheTitleForm(form As RadForm, titre As String, userLog As Utilisateur, Optional largeurVariable As Boolean = False)
+        AjustementEcran.Adapter(form, largeurVariable)
         ' --- centrage et chgt de style du titre du formulaire
         With form
             .Text = titre & " - " & GetProfilUserString(userLog) & " - " & String.Format("Version {0}", AssemblyVersion) & "   Date : " & Date.Now.ToString("dd.MM.yyyy")

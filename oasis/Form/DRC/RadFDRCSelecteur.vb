@@ -63,6 +63,7 @@ Public Class RadFDRCSelecteur
     ReadOnly drcdao As New DrcDao
 
     Private Sub RadFDRCSelecteur_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
 
         ChargementEtatCivil()

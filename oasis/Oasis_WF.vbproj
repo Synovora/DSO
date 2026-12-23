@@ -1248,6 +1248,7 @@
     <Compile Include="Form\General\FmUniteSanitaire.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="UtilsUI\AjustementEcran.vb" />
     <Compile Include="UtilsUI\EcranChargement.vb" />
     <Compile Include="UtilsUI\LectureParallele.vb" />
     <Compile Include="UtilsUI\Notification.vb" />

@@ -46,6 +46,7 @@ Public Class RadFTraitementHistoListe
     Dim traitementdao As New TraitementDao
     Dim UtilisateurHisto As Utilisateur = New Utilisateur()
     Private Sub RadFTraitementHistoListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         initZones()
         ChargementEtatCivil()
         LblMedicamentDenomination.Text = Me.MedicamentDenomination

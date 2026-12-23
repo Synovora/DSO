@@ -206,7 +206,7 @@ Public Class RadFParcoursDetailEdit
     End Sub
 
     Private Sub Init()
-        AfficheTitleForm(Me, "Parcours de soin", userLog)
+        AfficheTitleForm(Me, "Parcours de soin", userLog, largeurVariable:=True)
         Me.Width = 980
         Me.Height = 650
         DureeRendezVous = 15

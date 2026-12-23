@@ -32,6 +32,7 @@ Public Class RadFTraitementObsoletes
 
 
     Private Sub RadFTraitementObsoletes_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
         ChargementParametreApplication()
         DteHorizonAffichage.CustomFormat = "MMMM-yyyy"

@@ -15,6 +15,7 @@ Public Class RadFTutoriel
 
 
     Private Sub RadFDrcAideEnLigne_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         If drcId <> 0 Then
             drc = drcDao.GetDrcById(drcId)
 

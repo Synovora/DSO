@@ -65,6 +65,7 @@ Public Class RadFTraitementFenetreTh
     Dim UtilisateurHisto As Utilisateur = New Utilisateur()
 
     Private Sub RadFTraitementFenetreTh_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         InitZone()
         ChargementEtatCivil()
         If Me.FenetreTherapeutiqueExiste = False Then

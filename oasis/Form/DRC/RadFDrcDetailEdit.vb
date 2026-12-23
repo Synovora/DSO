@@ -52,7 +52,7 @@ Public Class RadFDrcDetailEdit
     ReadOnly conxn As New SqlConnection(GetConnectionString())
 
     Private Sub RadFDrcDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        AfficheTitleForm(Me, "Gestion des DRC", userLog)
+        AfficheTitleForm(Me, "Gestion des DRC", userLog, largeurVariable:=True)
         CodeRetour = False
 
         Me.Width = 854

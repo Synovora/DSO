@@ -37,6 +37,7 @@ Public Class RadFAntecedentHistoListe
     Dim ald As Ald
 
     Private Sub RadFAntecedentHistoListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        AjustementEcran.Adapter(Me)
         Me.Location = New Point(Screen.PrimaryScreen.WorkingArea.Width - Me.Width, Screen.PrimaryScreen.WorkingArea.Height - Me.Height)
         initZones()
         ChargementEtatCivil()
