@@ -240,7 +240,7 @@ Public Class OasisTextTools
         Dim pdfFormatProvider As PdfFormatProvider = New PdfFormatProvider()
         pdfFormatProvider.ExportSettings = pdfExportSettings
         Editor.LoadElementTree()
-        Return pdfFormatProvider.Export(Editor.Document)
+        Return CacheGlyphesPdf.Executer(Function() pdfFormatProvider.Export(Editor.Document))
     End Function
 
     Public Sub Print()

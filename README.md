@@ -479,6 +479,7 @@ ones worth knowing:
 | `SpecialiteDelaiPriseEnCharge` | Target time to treatment for a speciality, in days. |
 | `TelerikWinFormsThemeName` | Telerik theme applied at startup. |
 | `UriProcedureTutorielle` | Base URL of the documentation wiki. No fallback: unset, the tutorial screen reports a configuration error. |
+| `CacheGlyphesPdf` | `false` turns off the in-memory glyph cache that speeds up Telerik's PDF export. Absent, the cache is on; it only applies to the exact Telerik build it was checked against. |
 | `ContactAdministrateur` | Support message shown in error dialogs. |
 | `MaintenancePasswordSha256` | SHA-256 of the password that opens the maintenance screen from the login form (empty login plus this password). Left at its `CHANGE_ME` value, the screen is unreachable. |
 | `UrlPortailPublique` | Public address used in prescription QR codes and password recovery links. Empty falls back to `ServeurOasis`. |

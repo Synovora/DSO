@@ -1262,6 +1262,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UtilsUI\AjustementEcran.vb" />
+    <Compile Include="UtilsUI\CacheGlyphesPdf.vb" />
     <Compile Include="UtilsUI\EcranChargement.vb" />
     <Compile Include="UtilsUI\LectureParallele.vb" />
     <Compile Include="UtilsUI\RechercheDifferee.vb" />
