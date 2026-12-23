@@ -1,4 +1,5 @@
-﻿Imports Oasis_Common
+﻿Imports System.Data.SqlClient
+Imports Oasis_Common
 
 ''' <summary>
 ''' FileExtensionDao contre la base. Seul le portail (ResultatsController) lit les
@@ -28,8 +29,10 @@
         Assert.AreEqual(".itjpg", extensions.Single(Function(e) e.Id = jpg).Extension)
     End Sub
 
-    <TestMethod()> Public Sub GetAllFileExtension_ColonnesNulles_DonnentDesChainesVides()
-        Dim id = CreerExtensionFichier(Nothing, Nothing)
+    <TestMethod()> Public Sub GetAllFileExtension_TextesVides_SontRelusVides()
+        Dim erreur = Assert.ThrowsException(Of SqlException)(Sub() CreerExtensionFichier(Nothing, Nothing))
+        Assert.AreEqual(515, erreur.Number, "le schéma refuse NULL")
+        Dim id = CreerExtensionFichier("", "")
 
         Dim lue = dao.GetAllFileExtension().Single(Function(e) e.Id = id)
 

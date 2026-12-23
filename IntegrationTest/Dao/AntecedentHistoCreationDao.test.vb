@@ -112,7 +112,7 @@ Imports Oasis_Common
 
         Dim ligne = HistoriqueAntecedent(idAntecedent).Rows(1)
         Assert.AreEqual("", CStr(ligne("oa_antecedent_arret_commentaire")))
-        Assert.AreEqual("", CStr(ligne("oa_antecedent_categorie_contexte")))
+        Assert.AreEqual("", CStr(ligne("oa_antecedent_categorie_contexte")).TrimEnd())
         Assert.IsFalse(CBool(ligne("oa_antecedent_arret")))
         Assert.IsFalse(CBool(ligne("oa_antecedent_inactif")))
     End Sub

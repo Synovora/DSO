@@ -33,8 +33,9 @@
                                        certificat.LstSousEpisodeSousType.Select(Function(s) s.Id).ToArray())
     End Sub
 
-    <TestMethod()> Public Sub getLstSousEpisodeType_ColonnesFacultativesNullesDonnentLesValeursParDefaut()
-        Dim idType = CreerTypeSousEpisode("Type sans categorie")
+    <TestMethod()> Public Sub getLstSousEpisodeType_DestinataireNull_DonneFaux()
+        ' Seule is_with_destinataire accepte NULL ; la catégorie peut être vide, pas absente.
+        Dim idType = CreerTypeSousEpisode("Type sans categorie", categorie:="")
 
         Dim relu = dao.getLstSousEpisodeType().Single(Function(t) t.Id = idType)
 

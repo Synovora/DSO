@@ -26,7 +26,7 @@
 
         Assert.IsTrue(cle > 0, "la clé attribuée par la base doit revenir")
         Assert.AreEqual("ITREFDUPONT", CStr(ValeurReference("nom_exercice", cle)))
-        Assert.AreEqual("810000000055", CStr(ValeurReference("identifiant_national_pp", cle)))
+        Assert.AreEqual("810000000055", CStr(ValeurReference("identifiant_national_pp", cle)).TrimEnd())
         Assert.AreEqual("S0055", CStr(ValeurReference("identifiant_technique_structure", cle)))
         Assert.AreEqual(10, CInt(ValeurReference("code_profression", cle)))
         Assert.AreEqual("Medecine generale", CStr(ValeurReference("libellé_savoir_faire", cle)))

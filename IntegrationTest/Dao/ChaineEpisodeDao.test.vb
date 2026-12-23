@@ -258,7 +258,7 @@
         Dim unContexte = CreerContexteMedical(idPatient, idUtilisateur)
         Dim unAntecedent = CreerAntecedent(idPatient, idUtilisateur)
         Dim idChaine = Chainer(unContexte, unAntecedent)
-        Assert.IsTrue(idChaine > 1000000, "identité décalée")
+        Assert.IsTrue(idChaine >= 1000000, "identité décalée")
         dao.AddRelation(New RelationChaineEpisode With {.EpisodeId = idEpisode, .ChaineId = unContexte})
         dao.AddRelation(New RelationChaineEpisode With {.EpisodeId = idEpisode, .ChaineId = unAntecedent})
 

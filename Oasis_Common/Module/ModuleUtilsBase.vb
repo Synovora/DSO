@@ -88,6 +88,14 @@ Public Module ModuleUtilsBase
         Return Nothing
     End Function
 
+    ''' <summary>
+    ''' Texte d'une colonne char(n) ou nchar(n), sans les espaces dont SQL Server la complète.
+    ''' Une chaîne vide si elle est NULL.
+    ''' </summary>
+    Public Function TexteColonneFixe(valeur As Object) As String
+        Return Convert.ToString(Coalesce(valeur, "")).TrimEnd()
+    End Function
+
     Public Function HasColumn(Reader As DbDataReader, ColumnName As String) As Boolean
         For Each row As DataRow In Reader.GetSchemaTable().Rows
             If row("ColumnName").ToString() = ColumnName Then

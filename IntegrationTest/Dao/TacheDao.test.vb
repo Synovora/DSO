@@ -176,12 +176,13 @@
         ' CreateTache écrit NULL pour les identifiants à 0, la durée à 0, le type de
         ' demande vide et les dates non renseignées.
         For Each colonne In {"parent_id", "unite_sanitaire_id", "site_id", "parcours_id", "episode_id", "sous_episode_id",
-                             "traite_user_id", "destinataire_fonction_id", "duree_mn", "type_demande_rendez_vous",
+                             "traite_user_id", "duree_mn", "type_demande_rendez_vous",
                              "date_rendez_vous", "date_traitement_demande_rendez_vous", "horodate_attrib", "horodate_cloture"}
             Assert.AreEqual(DBNull.Value, ColonneTache(idTache, colonne), colonne)
         Next
-        ' Pas l'émetteur : sa fonction à 0 est écrite telle quelle.
+        ' Pas l'émetteur ni le destinataire : leurs colonnes refusent NULL, 0 est écrit tel quel.
         Assert.AreEqual(0L, CLng(ColonneTache(idTache, "emetteur_fonction_id")))
+        Assert.AreEqual(0L, CLng(ColonneTache(idTache, "destinataire_fonction_id")))
 
         Dim relue = Relire(idTache)
         Assert.AreEqual(0L, relue.ParentId)

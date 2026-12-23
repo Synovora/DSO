@@ -470,10 +470,9 @@
         Assert.AreEqual(0, dao.GetTraitementsEnCoursbyPatient(CInt(idPatient)).Count)
     End Sub
 
-    <TestMethod()> Public Sub AnnulationTraitement_HistoriqueNonInitialise_AnnuleSansHistoriser()
-        ' Comportement actuel : l'UPDATE est fait avant l'historique ; un historique
-        ' dont les textes sont vides (Nothing) fait ensuite échouer CreationTraitementHisto,
-        ' et le traitement reste annulé sans trace ni mise à jour de la synthèse.
+    <TestMethod()> Public Sub AnnulationTraitement_HistoriqueNonInitialise_AnnuleEtHistorise()
+        ' TraitementHisto initialise ses textes à vide : un historique que l'écran n'a pas
+        ' rempli n'empêche ni la trace de l'annulation ni la mise à jour de la synthèse.
         Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
         Dim idPatient = CreerPatient()
         Dim id = Creer(idPatient, idUtilisateur, 1)
@@ -482,12 +481,15 @@
         Dim cible = dao.GetTraitementById(CInt(id))
         cible.AnnulationCommentaire = "Sans historique"
 
-        Assert.ThrowsException(Of NullReferenceException)(
-            Sub() dao.AnnulationTraitement(cible, New TraitementHisto, Auteur(idUtilisateur)))
+        Assert.IsTrue(dao.AnnulationTraitement(cible, New TraitementHisto, Auteur(idUtilisateur)))
 
         Assert.AreEqual("A", CStr(ValeurTraitement("oa_traitement_annulation", id)))
+        ' La trace existe, mais sans l'id du traitement : c'est l'écran qui le renseigne.
         Assert.AreEqual(0, NombreHistorisations(id, TraitementHistoDao.EnumEtatTraitementHisto.AnnulationTraitement))
-        Assert.AreEqual(Date.Today.AddDays(-10), CDate(DateSynthese(idPatient)).Date)
+        Assert.AreEqual("Sans historique", CStr(Scalaire(
+            "SELECT TOP 1 oa_traitement_annulation_commentaire FROM oasis.oa_traitement_histo" &
+            " WHERE oa_traitement_histo_utilisateur_historisation = @p0 AND oa_traitement_histo_etat_historisation = 4", idUtilisateur)))
+        Assert.AreEqual(Date.Today, CDate(DateSynthese(idPatient)).Date)
     End Sub
 
     <TestMethod()> Public Sub SuppressionTraitement_SousClient_SupprimeLaLigneEtGardeLHistorique()

@@ -55,10 +55,10 @@ Public Class AntecedentHistoCreationDao
             .AddWithValue("@aldId", AntecedentHistoACreer.AldId)
             .AddWithValue("@aldCim10Id", AntecedentHistoACreer.AldCim10Id)
             .AddWithValue("@aldValide", AntecedentHistoACreer.AldValide)
-            .AddWithValue("@alddateDebut", (AntecedentHistoACreer.AldDateDebut))
-            .AddWithValue("@alddateFin", (AntecedentHistoACreer.AldDateFin))
+            .AddWithValue("@alddateDebut", DateAld(AntecedentHistoACreer.AldDateDebut))
+            .AddWithValue("@alddateFin", DateAld(AntecedentHistoACreer.AldDateFin))
             .AddWithValue("@aldDemandeEnCours", If(AntecedentHistoACreer.AldDemandeEnCours = True, "1", "0"))
-            .AddWithValue("@aldDateDemande", (AntecedentHistoACreer.AldDateDemande))
+            .AddWithValue("@aldDateDemande", DateAld(AntecedentHistoACreer.AldDateDemande))
             .AddWithValue("@chaineEpisodeDateFin", Date.Now().AddMonths(Coalesce(ConfigurationManager.AppSettings("ChaineEpisodePeriode"), 0))) 'AntecedentHistoACreer.ChaineEpisodeDateFin)
         End With
         Debug.WriteLine(GetSqlCommandTextForLogs(cmd))
@@ -74,6 +74,14 @@ Public Class AntecedentHistoCreationDao
         End Try
 
         Return codeRetour
+    End Function
+
+    ''' <summary>
+    ''' Date ALD à historiser. Absente, elle vaut Date.MaxValue comme à la création : la date
+    ''' vide de .NET, refusée par SQL Server, faisait échouer l'historique après l'écriture.
+    ''' </summary>
+    Private Shared Function DateAld(valeur As Date) As Date
+        Return If(valeur = Date.MinValue, Date.MaxValue, valeur)
     End Function
 
     Public Shared Sub InitAntecedentHistorisation(antecedent As Antecedent, UtilisateurConnecte As Utilisateur, AntecedentHistoACreer As AntecedentHisto)

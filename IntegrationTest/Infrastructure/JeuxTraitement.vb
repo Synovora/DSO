@@ -110,10 +110,11 @@ Public Module JeuxTraitement
 
     ''' <summary>
     ''' Rattache un médicament à un groupe générique (oa_medicament_gener, reprise de
-    ''' la base médicamenteuse : un groupe, plusieurs lignes, une par CIS).
+    ''' la base médicamenteuse : un groupe, plusieurs lignes, une par CIS, chacune à son rang).
     ''' </summary>
     Sub AjouterAuGroupeGenerique(groupeId As Integer, cis As Integer)
-        Dim insertion = "INSERT INTO oasis.oa_medicament_gener (oa_medicament_gener_id, oa_medicament_gener_cis) VALUES (@p0, @p1)"
+        Dim insertion = "INSERT INTO oasis.oa_medicament_gener (oa_medicament_gener_id, oa_medicament_gener_cis, oa_medicament_gener_ordre)" &
+            " SELECT @p0, @p1, COALESCE(MAX(oa_medicament_gener_ordre), 0) + 1 FROM oasis.oa_medicament_gener WHERE oa_medicament_gener_id = @p0"
         Dim identite = Scalaire("SELECT COLUMNPROPERTY(OBJECT_ID('oasis.oa_medicament_gener'), 'oa_medicament_gener_id', 'IsIdentity')")
         If identite IsNot Nothing AndAlso Not IsDBNull(identite) AndAlso CInt(identite) = 1 Then
             insertion = "SET IDENTITY_INSERT oasis.oa_medicament_gener ON; " & insertion &

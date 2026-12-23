@@ -181,8 +181,9 @@ Imports Oasis_Common
         Assert.AreEqual("Plaie propre", relu.Observation)
         Assert.AreEqual("MEDICAL", relu.TypeObservation)
         Assert.AreEqual(idUtilisateur, relu.UserId)
-        Assert.AreEqual(saisie, relu.DateObservation)
-        Assert.AreEqual(modification, relu.DateModification)
+        ' Colonnes de type date : le jour est gardé, pas l'heure.
+        Assert.AreEqual(saisie.Date, relu.DateObservation)
+        Assert.AreEqual(modification.Date, relu.DateModification)
         Assert.IsTrue(relu.Inactif)
         Assert.AreEqual(idEpisode, relu.EpisodeId, "l'épisode ne change pas")
     End Sub

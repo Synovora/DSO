@@ -10,7 +10,7 @@ Public Class NosCompetenceExclusiveDao
     Public Shared Function BuildBean(record As System.Data.IDataRecord) As R40_CompetenceExclusive
         Dim CompetenceExclusive As New R40_CompetenceExclusive With {
             .Oid = record("oid"),
-            .Code = Coalesce(record("code"), ""),
+            .Code = TexteColonneFixe(record("code")),
             .Libelle = Coalesce(record("libelle"), "")
         }
         Return CompetenceExclusive
