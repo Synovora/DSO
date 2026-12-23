@@ -334,6 +334,7 @@
     <Compile Include="Securite\RestrictionsColonnes.test.vb" />
     <Compile Include="Web\LoginController.test.vb" />
     <Compile Include="Web\MotDePasseController.test.vb" />
+    <Compile Include="Web\UtilisateurController.test.vb" />
     <Compile Include="Web\SignatureController.test.vb" />
     <Compile Include="Web\SignController.test.vb" />
     <Compile Include="Dao\AldCim10Dao.test.vb" />

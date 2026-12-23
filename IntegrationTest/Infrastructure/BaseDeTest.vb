@@ -80,6 +80,20 @@ Public Module BaseDeTest
     End Sub
 
     ''' <summary>
+    ''' Exécute l'action sous le compte donné, puis rend la configuration telle qu'elle
+    ''' était. Pour préparer des données que le compte éprouvé n'a pas le droit d'écrire.
+    ''' </summary>
+    Public Sub AvecCompte(quelCompte As Compte, action As Action)
+        Dim avant = ConfigurationManager.ConnectionStrings(CleConnexion).ConnectionString
+        UtiliserCompte(quelCompte)
+        Try
+            action()
+        Finally
+            Remplacer(CleConnexion, avant)
+        End Try
+    End Sub
+
+    ''' <summary>
     ''' SQL brut sous le compte Admin. Les valeurs deviennent les paramètres @p0, @p1...
     ''' dans l'ordre ; Nothing est envoyé comme NULL. Renvoie le nombre de lignes touchées.
     ''' </summary>

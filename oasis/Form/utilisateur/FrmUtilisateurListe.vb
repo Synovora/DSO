@@ -151,7 +151,14 @@ Public Class FrmUtilisateurListe
         Interaction.Beep()
         If MsgBox("Etes-vous sur de vouloir " & If(isInactifs, "dés", "") & "activer cet utilisateur ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, If(isInactifs, "Désa", "A") & "ctivation Utilisateur") = MsgBoxResult.Yes Then
             Try
-                userDao.ActivationOuDesactivation(Me.RadGridView1.CurrentRow.Cells("Id").Value, Me.isInactifs)
+                ' isInactifs vaut True quand la grille montre les comptes actifs : le
+                ' bouton propose alors de désactiver.
+                Using apiOasis As New ApiOasis()
+                    apiOasis.changerEtatUtilisateurRest(loginRequestLog, New EtatUtilisateurRequest With {
+                        .UtilisateurId = Me.RadGridView1.CurrentRow.Cells("Id").Value,
+                        .Actif = Not Me.isInactifs
+                    })
+                End Using
                 refreshGrid(Me.isInactifs)
             Catch Err As Exception
                 MsgBox(Err.Message)

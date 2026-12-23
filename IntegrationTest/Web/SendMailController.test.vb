@@ -118,15 +118,15 @@ Imports Oasis_Web
         Assert.AreEqual(0, FichiersTemporairesRestantsDeTest())
     End Sub
 
-    <TestMethod()> Public Sub UnProfilDeGestionPeutEnvoyer()
+    <TestMethod()> Public Sub UnProfilDeGestionNePeutPasEnvoyer()
         CreerCompteDocumentsDeTest("ml.gestion", "GESTION")
 
         Dim reponse = EnvoyerA("ml.gestion", "secretariat@exemple.fr")
 
-        ' Comportement actuel : SendMail ne consulte pas PeutAccederAuxDocuments. Un
-        ' profil de gestion, refusé en lecture sur les documents, peut les joindre à un
-        ' envoi vers un destinataire autorisé.
-        Assert.AreEqual(EchecEnvoi, CorpsDe(reponse))
+        ' Refusé en lecture sur les documents, donc aussi pour les faire sortir.
+        Assert.AreEqual(HttpStatusCode.Forbidden, reponse.StatusCode)
+        Assert.AreEqual("Accès refusé", CorpsDe(reponse))
+        Assert.AreEqual(0, FichiersTemporairesRestantsDeTest())
     End Sub
 
     ' --- Destinataires refusés -------------------------------------------------------

@@ -11,7 +11,8 @@ End Code
                     <h1 class="display-2 font-weight-medium"><i class="bx bx-error-circle text-danger display-3"></i></h1>
                     <h4 class="text-uppercase">La signature de cette ordonnance n'est pas valide</h4>
                     <p class="mt-3">
-                        Le contenu de l'ordonnance ne correspond pas à la signature du prescripteur.
+                        Le contenu de l'ordonnance ne correspond pas à la signature du prescripteur,
+                        ou la clé utilisée n'est pas enregistrée à son nom.
                         Ce document ne doit pas être honoré. Contactez le prescripteur.
                     </p>
                 </div>

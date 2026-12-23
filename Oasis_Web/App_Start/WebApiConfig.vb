@@ -15,8 +15,14 @@ Public Module WebApiConfig
         ' Ici le refus est le comportement par défaut. Une route accessible sans
         ' authentification doit porter <AllowAnonymous> explicitement, ce qui rend
         ' l'exception visible en relecture.
+        '
+        ' L'API et le portail patient partagent la même application, donc le même
+        ' cookie. SuppressHostPrincipal écarte l'identité posée par ce cookie, et
+        ' AutorisationApiAttribute n'admet qu'un compte de la structure : un
+        ' AuthorizeAttribute simple laissait passer un patient connecté.
+        config.SuppressHostPrincipal()
         config.Filters.Add(New AuthentificationApiAttribute())
-        config.Filters.Add(New AuthorizeAttribute())
+        config.Filters.Add(New AutorisationApiAttribute())
 
         ' Itinéraires de l'API Web
         config.MapHttpAttributeRoutes()

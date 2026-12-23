@@ -4,6 +4,8 @@ Imports System.Security.Principal
 Imports System.Text
 Imports System.Threading
 Imports System.Threading.Tasks
+Imports System.Web.Http
+Imports System.Web.Http.Controllers
 Imports System.Web.Http.Filters
 Imports System.Web.Http.Results
 Imports Oasis_Common
@@ -143,6 +145,23 @@ Namespace Filters
             If separateur <= 0 Then Return Nothing
 
             Return Tuple.Create(decode.Substring(0, separateur), decode.Substring(separateur + 1))
+        End Function
+
+    End Class
+
+    ''' <summary>
+    ''' Autorisation de l'API, enregistrée globalement.
+    '''
+    ''' N'admet que l'identité posée par AuthentificationApiAttribute. Être
+    ''' authentifié ne suffit pas : le cookie du portail patient authentifie aussi,
+    ''' et l'API est réservée aux comptes de la structure.
+    ''' </summary>
+    Public Class AutorisationApiAttribute
+        Inherits AuthorizeAttribute
+
+        Protected Overrides Function IsAuthorized(actionContext As HttpActionContext) As Boolean
+            Dim identite = TryCast(actionContext.RequestContext.Principal?.Identity, IdentiteUtilisateur)
+            Return identite IsNot Nothing AndAlso MyBase.IsAuthorized(actionContext)
         End Function
 
     End Class

@@ -22,10 +22,9 @@ Public Module JeuxUtilisateur
     ''' Crée un utilisateur actif, mot de passe haché comme en production, avec une
     ''' paire de clés secp256k1 si avecCle. Renvoie son id.
     '''
-    ''' L'INSERT passe par UserDao.Create sous le compte courant, que le client lourd
-    ''' a le droit d'exécuter. La clé, elle, est écrite sous le compte Admin : c'est
-    ''' ce que fait /api/signature/cle avec le compte du serveur, et le compte
-    ''' courant de l'appelant n'a pas à changer pour autant.
+    ''' L'INSERT passe par UserDao.Create sous le compte du serveur, comme par
+    ''' /api/utilisateur : le client lourd n'a pas le droit d'écrire la table. La clé
+    ''' est écrite sous le compte Admin. Le compte courant de l'appelant ne change pas.
     ''' </summary>
     Function CreerUtilisateur(Optional login As String = Nothing,
                               Optional motDePasse As String = MotDePasseParDefaut,
@@ -51,7 +50,7 @@ Public Module JeuxUtilisateur
             .IsPasswordUniqueUsage = False
         }
         Dim dao As New UserDao
-        dao.Create(nouveau)
+        AvecCompte(Compte.Web, Sub() dao.Create(nouveau))
         Dim idCree As Long = nouveau.UtilisateurId
 
         If avecCle Then

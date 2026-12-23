@@ -377,6 +377,7 @@
     <Compile Include="Controllers\LoginController.vb" />
     <Compile Include="Controllers\SignatureController.vb" />
     <Compile Include="Controllers\MotDePasseController.vb" />
+    <Compile Include="Controllers\UtilisateurController.vb" />
     <Compile Include="Controllers\SendMailController.vb" />
     <Compile Include="Controllers\SignController.vb" />
     <Compile Include="Controllers\SyntheseController.vb" />

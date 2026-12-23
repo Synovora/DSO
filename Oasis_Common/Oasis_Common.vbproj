@@ -392,6 +392,7 @@
     <Compile Include="Bean\WebTech\CleSignatureRequest.vb" />
     <Compile Include="Bean\WebTech\CleSignatureResponse.vb" />
     <Compile Include="Bean\WebTech\MotDePasseRequest.vb" />
+    <Compile Include="Bean\WebTech\UtilisateurRequest.vb" />
     <Compile Include="Bean\Utilisateur\Profil.vb" />
     <Compile Include="Bean\Utilisateur\UtilisateurClass.vb" />
     <Compile Include="Dao\Agenda\AppointmentDao.vb" />

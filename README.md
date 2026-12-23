@@ -120,13 +120,16 @@ The string handed out at step 2 is not the one the server uses. `Web.config` hol
 and nothing else. Anything `oasis_client` can read, assume any user can read. That account is
 therefore denied the columns that would let one user become another:
 
-- `oa_utilisateur.cle_privee` and `.cle_publique`, the prescriber signing keys
-- `oa_utilisateur.oa_password`, the password hashes
+- any write to `oa_utilisateur`, so a workstation cannot grant itself administrator rights, and any
+  read of `.cle_privee` (prescriber signing keys) or `.oa_password` (password hashes)
+- any write to `oa_utilisateur_cle_signature`, the retired signing keys that still verify
+- any write to `oa_r_profil`, whose type decides who can open patient documents
 - `oa_internaute.password` and `.recovery`, the patient portal credentials
 - `oa_r_mail_parameter.smtp_params`, the mail account
 
-Signing, key generation and password changes go through `/api/signature`, `/api/signature/cle` and
-`/api/motdepasse` instead. `Utilisateur.Sign` picks the route itself: it signs locally when a
+Signing, key generation, password changes and staff account management go through `/api/signature`,
+`/api/signature/cle`, `/api/motdepasse` and `/api/utilisateur` instead. The last one only accepts
+administrators. `Utilisateur.Sign` picks the route itself: it signs locally when a
 private key is loaded (server) and calls the `SignataireDistant` hook otherwise (client).
 
 These rights are set by [`install/03-comptes-sql.sql`](install/03-comptes-sql.sql). A `SELECT *`
@@ -178,8 +181,10 @@ round-trips the serialization; run it after any bean change.
 
 `Utilisateur.Sign` hashes and signs with the clinician's private key, and the result is stored in
 `oa_ordonnance_signature`. Anyone can verify a printed prescription at
-`/Sign/Check/{base64url-signature}`, which renders it from the database
-(`Oasis_Web/Controllers/SignController.vb`). That URL is encoded as a QR code on the printout,
+`/Sign/Check/{base64url-signature}` (`Oasis_Web/Controllers/SignController.vb`). The page accepts a
+signature only from a key the server registered for the prescriber named in the signed content,
+current or retired (`UserDao.AdressesSignature`), and shows the signed content, not the live rows.
+`/api/signature` signs a prescription only for a `MEDICAL` account, in its own name. That URL is encoded as a QR code on the printout,
 generated with QRCoder in `oasis/Pdf/PrtOrdonnance.vb`.
 
 ### Document storage

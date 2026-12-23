@@ -69,25 +69,117 @@ End Class
         }
     End Function
 
-    Private Shared Function ChargeDeTest() As Byte()
+    Friend Shared Function ChargeDeTest() As Byte()
         Return New OrdonnanceFull With {
             .Ordonnance = TestOrdonnance.GenerateOrdonnance(),
             .Details = New List(Of OrdonnanceDetail) From {TestOrdonnanceDetail.GenerateOrdonnanceDetail()}
         }.Serialize()
     End Function
 
+    ''' <summary>
+    ''' Registre des clés : celles données appartiennent à l'utilisateur 1, le
+    ''' prescripteur de ChargeDeTest. Personne d'autre n'a de clé.
+    ''' </summary>
+    Private Shared Function Enregistrees(ParamArray signataires() As Utilisateur) As Func(Of Long, IEnumerable(Of String))
+        Return Function(id As Long) If(id = 1, signataires.Select(Function(s) s.UtilisateurAddress), New String() {})
+    End Function
+
+    Private Shared Function Signee(u As Utilisateur, charge As Byte()) As Ordonnance
+        Return New Ordonnance With {
+            .Id = 1337, .Signature = u.Sign(charge), .SignaturePayload = charge, .SignatureAdresse = u.UtilisateurAddress}
+    End Function
+
+    Private Shared Function ChargeSigneePar(idPrescripteur As Long) As Byte()
+        Dim contenu = OrdonnanceFull.Deserialize(ChargeDeTest())
+        contenu.Ordonnance.UserValidation = idPrescripteur
+        Return contenu.Serialize()
+    End Function
+
+    <TestMethod()> Public Sub UneCleNonEnregistreeInvalideLaSignature()
+        ' Le faux de l'audit : charge au nom du prescripteur, clé fabriquée, et son
+        ' adresse inscrite sur la ligne. Tout se répond, sauf le registre.
+        Dim faussaire = UtilisateurAvecCle()
+        Dim prescripteur = UtilisateurAvecCle()
+        Dim forgee = Signee(faussaire, ChargeDeTest())
+
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
+                        VerificationSignature.Verifier(forgee, Enregistrees(prescripteur)))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
+                        VerificationSignature.Verifier(forgee, Enregistrees()))
+    End Sub
+
+    <TestMethod()> Public Sub SignerAuNomDUnAutreInvalideLaSignature()
+        ' La clé est bien enregistrée, mais pas pour le prescripteur nommé dans la charge.
+        Dim u = UtilisateurAvecCle()
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
+                        VerificationSignature.Verifier(Signee(u, ChargeSigneePar(2)), Enregistrees(u)))
+    End Sub
+
+    <TestMethod()> Public Sub UneCleRetireeResteReconnue()
+        Dim ancienne = UtilisateurAvecCle()
+        Dim actuelle = UtilisateurAvecCle()
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide,
+                        VerificationSignature.Verifier(Signee(ancienne, ChargeDeTest()), Enregistrees(actuelle, ancienne)))
+    End Sub
+
+    <TestMethod()> Public Sub UneSignatureRecopieeSurUneAutreLigneEstInvalide()
+        Dim u = UtilisateurAvecCle()
+        Dim copie = Signee(u, ChargeDeTest())
+        copie.Id = 1338
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
+                        VerificationSignature.Verifier(copie, Enregistrees(u)))
+    End Sub
+
+    <TestMethod()> Public Sub UneChargeQuiNEstPasUneOrdonnanceEstInvalide()
+        ' Vraiment signées par le prescripteur, mais ce ne sont pas des ordonnances :
+        ' la page affichait alors la ligne vivante en la disant vérifiée.
+        Dim u = UtilisateurAvecCle()
+        Dim sousEpisode = New SousEpisode With {.Commentaire = "compte rendu"}.Serialize()
+        Dim rallongee = ChargeDeTest().Concat(New Byte() {0}).ToArray()
+        For Each charge In {sousEpisode, rallongee, New Byte() {1, 2, 3}}
+            Dim ordonnance = Signee(u, charge)
+            Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
+                            VerificationSignature.Verifier(ordonnance, Enregistrees(u)))
+            Assert.IsNull(VerificationSignature.OrdonnanceSignee(ordonnance))
+        Next
+    End Sub
+
+    <TestMethod()> Public Sub UneErreurDeLectureDesClesNEstPasUneSignatureInvalide()
+        Dim u = UtilisateurAvecCle()
+        Assert.ThrowsException(Of InvalidOperationException)(
+            Sub() VerificationSignature.Verifier(Signee(u, ChargeDeTest()),
+                                                 Function(id As Long) As IEnumerable(Of String)
+                                                     Throw New InvalidOperationException("base injoignable")
+                                                 End Function))
+    End Sub
+
+    <TestMethod()> Public Sub SeulUnMedecinSigneUneOrdonnanceEnSonNom()
+        Dim medecin = New Utilisateur With {.UtilisateurId = 1, .TypeProfil = "MEDICAL"}
+        Dim autreMedecin = New Utilisateur With {.UtilisateurId = 2, .TypeProfil = "MEDICAL"}
+        Dim infirmier = New Utilisateur With {.UtilisateurId = 1, .TypeProfil = "PARAMEDICAL", .UtilisateurAdmin = True}
+
+        Assert.IsTrue(VerificationSignature.PeutSigner(medecin, ChargeDeTest()))
+        Assert.IsFalse(VerificationSignature.PeutSigner(autreMedecin, ChargeDeTest()))
+        Assert.IsFalse(VerificationSignature.PeutSigner(infirmier, ChargeDeTest()))
+        Assert.IsFalse(VerificationSignature.PeutSigner(Nothing, ChargeDeTest()))
+
+        ' Les sous-épisodes gardent leurs propres règles.
+        Assert.IsTrue(VerificationSignature.PeutSigner(infirmier, New SousEpisode With {.Commentaire = ""}.Serialize()))
+    End Sub
+
     <TestMethod()> Public Sub UneSignatureValideEstReconnue()
         Dim u = UtilisateurAvecCle()
         Dim charge = ChargeDeTest()
 
         Dim ordonnance = New Ordonnance With {
+            .Id = 1337,
             .Signature = u.Sign(charge),
             .SignaturePayload = charge,
             .SignatureAdresse = u.UtilisateurAddress
         }
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Valide,
-                        VerificationSignature.Verifier(ordonnance))
+                        VerificationSignature.Verifier(ordonnance, Enregistrees(u)))
     End Sub
 
     <TestMethod()> Public Sub UneChargeAlterreeInvalideLaSignature()
@@ -99,13 +191,14 @@ End Class
         charge(charge.Length - 1) = CByte(charge(charge.Length - 1) Xor 1)
 
         Dim ordonnance = New Ordonnance With {
+            .Id = 1337,
             .Signature = signature,
             .SignaturePayload = charge,
             .SignatureAdresse = u.UtilisateurAddress
         }
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
-                        VerificationSignature.Verifier(ordonnance))
+                        VerificationSignature.Verifier(ordonnance, Enregistrees(u)))
     End Sub
 
     <TestMethod()> Public Sub UnAutreSignataireInvalideLaSignature()
@@ -114,13 +207,14 @@ End Class
         Dim charge = ChargeDeTest()
 
         Dim ordonnance = New Ordonnance With {
+            .Id = 1337,
             .Signature = signataire.Sign(charge),
             .SignaturePayload = charge,
             .SignatureAdresse = autre.UtilisateurAddress
         }
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
-                        VerificationSignature.Verifier(ordonnance))
+                        VerificationSignature.Verifier(ordonnance, Enregistrees(signataire, autre)))
     End Sub
 
     <TestMethod()> Public Sub SansChargeConserveeLOrdonnanceEstNonVerifiable()
@@ -129,7 +223,7 @@ End Class
         Dim ordonnance = New Ordonnance With {.Signature = "0xabcdef", .SignaturePayload = Nothing}
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.NonVerifiable,
-                        VerificationSignature.Verifier(ordonnance))
+                        VerificationSignature.Verifier(ordonnance, Enregistrees()))
     End Sub
 
     <TestMethod()> <ExpectedException(GetType(InvalidOperationException))>
@@ -278,8 +372,9 @@ End Class
             .UtilisateurClePrivee = "",
             .UtilisateurAddress = adresseServeur
         }
-        Dim payload = New Byte() {1, 2, 3, 4, 5}
+        Dim payload = TestSignatureOrdonnance.ChargeDeTest()
         Dim ordonnance = New Ordonnance With {
+            .Id = 1337,
             .Signature = poste.Sign(payload),
             .SignaturePayload = payload
         }
@@ -287,7 +382,7 @@ End Class
 
         Assert.AreEqual(1, appels)
         Assert.AreEqual(VerificationSignature.ResultatVerification.Valide,
-                        VerificationSignature.Verifier(ordonnance))
+                        VerificationSignature.Verifier(ordonnance, Function(id) {adresseServeur}))
     End Sub
 
     <TestMethod()> Public Sub LAdresseRenvoyeeParLeServeurRemplaceCelleDuPoste()
@@ -309,17 +404,18 @@ End Class
             .UtilisateurClePrivee = "",
             .UtilisateurAddress = EthECKey.GenerateKey().GetPublicAddress()
         }
-        Dim payload = New Byte() {9, 9, 9}
+        Dim payload = TestSignatureOrdonnance.ChargeDeTest()
         Dim signature = poste.Sign(payload)
 
         Assert.IsTrue(AddressUtil.Current.AreAddressesTheSame(serveur.GetPublicAddress(),
                                                               poste.UtilisateurAddress))
         Assert.AreEqual(VerificationSignature.ResultatVerification.Valide,
                         VerificationSignature.Verifier(New Ordonnance With {
+                            .Id = 1337,
                             .Signature = signature,
                             .SignaturePayload = payload,
                             .SignatureAdresse = poste.UtilisateurAddress
-                        }))
+                        }, Function(id) {serveur.GetPublicAddress()}))
     End Sub
 
     <TestMethod()> <ExpectedException(GetType(InvalidOperationException))>
@@ -346,14 +442,15 @@ End Class
             .UtilisateurClePrivee = "0x" & BitConverter.ToString(k.GetPrivateKeyAsBytes()).Replace("-", ""),
             .UtilisateurAddress = k.GetPublicAddress()
         }
-        Dim payload = New Byte() {7, 7}
+        Dim payload = TestSignatureOrdonnance.ChargeDeTest()
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Valide,
                         VerificationSignature.Verifier(New Ordonnance With {
+                            .Id = 1337,
                             .Signature = serveur.Sign(payload),
                             .SignaturePayload = payload,
                             .SignatureAdresse = serveur.UtilisateurAddress
-                        }))
+                        }, Function(id) {serveur.UtilisateurAddress}))
     End Sub
 
 End Class

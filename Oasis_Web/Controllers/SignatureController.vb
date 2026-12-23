@@ -51,6 +51,10 @@ Public Class SignatureController
                 Return Refus(HttpStatusCode.BadRequest, "Charge de taille invalide")
             End If
 
+            If Not VerificationSignature.PeutSigner(utilisateur, charge) Then
+                Return Refus(HttpStatusCode.Forbidden, "Droits insuffisants")
+            End If
+
             If String.IsNullOrWhiteSpace(utilisateur.UtilisateurClePrivee) Then
                 Return Refus(HttpStatusCode.Conflict, "Aucune cle de signature pour ce compte")
             End If
@@ -86,9 +90,9 @@ Public Class SignatureController
 
             Dim userDao As New UserDao
             ' Remplacer une clé existante coupe le lien entre le prescripteur et les
-            ' ordonnances déjà signées de son adresse précédente. La vérification
-            ' rejoue l'adresse enregistrée sur l'ordonnance, donc les anciennes
-            ' restent valides, mais l'acte reste délibéré.
+            ' ordonnances déjà signées de son adresse précédente. Celle-ci est
+            ' conservée parmi ses clés retirées, donc les anciennes restent
+            ' valides, mais l'acte reste délibéré.
             If userDao.ACleSignature(requete.UtilisateurId) AndAlso Not requete.Remplacer Then
                 Return Refus(HttpStatusCode.Conflict, "Cet utilisateur a deja une cle")
             End If

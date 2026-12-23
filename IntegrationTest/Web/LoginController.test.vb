@@ -14,7 +14,7 @@ Imports Oasis_Web.Filters
 
 ''' <summary>
 ''' Appel d'une action d'API comme le fait le serveur : filtre d'authentification
-''' global, puis AuthorizeAttribute global (voir WebApiConfig), puis l'action.
+''' global, puis AutorisationApiAttribute global (voir WebApiConfig), puis l'action.
 '''
 ''' On n'héberge pas le pipeline complet en mémoire : le filtre écrit dans
 ''' HttpContext.Current, qui ne suit pas les continuations asynchrones hors
@@ -65,8 +65,8 @@ Friend Module ApiDeTest
         End If
         controleur.RequestContext.Principal = contexteAuthentification.Principal
 
-        ' Autorisation : l'AuthorizeAttribute de Web API, pas celui de MVC.
-        Dim autorisation As New System.Web.Http.AuthorizeAttribute()
+        ' Autorisation : AutorisationApiAttribute, enregistré en second.
+        Dim autorisation As New AutorisationApiAttribute()
         autorisation.OnAuthorization(contexteAction)
         If contexteAction.Response IsNot Nothing Then Return contexteAction.Response
 

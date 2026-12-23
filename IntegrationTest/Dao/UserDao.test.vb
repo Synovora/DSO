@@ -4,13 +4,13 @@ Imports Oasis_Common
 ''' <summary>
 ''' UserDao contre la base, sous le compte qui exécute chaque méthode en production.
 '''
-''' Le client lourd appelle Create, UpdateSansChangerEtatEtDates, GetUserById,
-''' GetTableUtilisateurForGrid, ActivationOuDesactivation et ACleSignature (et
-''' addFonctions par GetUserById) : tous tournent ici sous Compte.Client, filet
-''' contre le retour d'un SELECT * ou d'une écriture de colonne refusée. Le serveur
-''' seul appelle getUserByLoginPassword, UpdateMotDePasse, UpdateEmpreinteMotDePasse
-''' et EnregistrerCleSignature : ceux-là tournent sous Compte.Web, et l'on vérifie en
-''' plus que le client en est empêché par la base.
+''' Le client lourd ne fait que lire : GetUserById, GetTableUtilisateurForGrid et
+''' ACleSignature (et addFonctions par GetUserById) tournent ici sous Compte.Client,
+''' filet contre le retour d'un SELECT *. Toute écriture (Create,
+''' UpdateSansChangerEtatEtDates, ActivationOuDesactivation, UpdateMotDePasse,
+''' UpdateEmpreinteMotDePasse, EnregistrerCleSignature) et getUserByLoginPassword
+''' appartiennent au serveur : ils tournent sous Compte.Web, et l'on vérifie en plus
+''' que le client en est empêché par la base.
 ''' </summary>
 <TestClass()> Public Class TestUserDao
     Inherits TestIntegration
@@ -35,10 +35,11 @@ Imports Oasis_Common
     End Function
 
     ' ---------------------------------------------------------------------
-    ' Create (client)
+    ' Create (serveur)
     ' ---------------------------------------------------------------------
 
-    <TestMethod()> Public Sub Create_SousClient_EnregistreUneFicheActive()
+    <TestMethod()> Public Sub Create_SousWeb_EnregistreUneFicheActive()
+        UtiliserCompte(Compte.Web)
         AssurerProfil(ProfilDeTest)
         Dim empreinte = MotDePasse.Hacher(MotDePasseParDefaut)
         Dim identifiant = NouveauLogin()
@@ -64,11 +65,11 @@ Imports Oasis_Common
         Assert.AreEqual("A", CStr(ValeurUtilisateur("oa_utilisateur_etat", id)).Trim())
         Assert.AreEqual(2999, CDate(ValeurUtilisateur("oa_utilisateur_date_sortie", id)).Year)
         Assert.AreEqual(Date.Today, CDate(ValeurUtilisateur("oa_utilisateur_date_entree", id)).Date)
-        ' Limite connue de install/03-comptes-sql.sql : l'INSERT de l'empreinte reste permis au poste.
         Assert.AreEqual(empreinte, EmpreinteUtilisateur(id))
     End Sub
 
-    <TestMethod()> Public Sub Create_SousClient_IdentifiantsDeRattachementNulsDonnentNull()
+    <TestMethod()> Public Sub Create_SousWeb_IdentifiantsDeRattachementNulsDonnentNull()
+        UtiliserCompte(Compte.Web)
         AssurerProfil(ProfilDeTest)
         Dim nouveau As New Utilisateur With {
             .UtilisateurLogin = NouveauLogin(), .UtilisateurNom = "DURAND", .UtilisateurPrenom = "Anne",
@@ -81,7 +82,7 @@ Imports Oasis_Common
         Assert.AreEqual(DBNull.Value, ValeurUtilisateur("oa_utilisateur_siege_id", nouveau.UtilisateurId))
     End Sub
 
-    <TestMethod()> Public Sub Create_SousClient_NeRenseigneAucuneCleDeSignature()
+    <TestMethod()> Public Sub Create_NeRenseigneAucuneCleDeSignature()
         ' La paire est générée ensuite par /api/signature/cle, jamais sur le poste.
         Dim id = CreerUtilisateur(avecCle:=False)
         Assert.IsNull(ClePriveeUtilisateur(id))
@@ -89,10 +90,11 @@ Imports Oasis_Common
     End Sub
 
     ' ---------------------------------------------------------------------
-    ' UpdateSansChangerEtatEtDates (client)
+    ' UpdateSansChangerEtatEtDates (serveur)
     ' ---------------------------------------------------------------------
 
-    <TestMethod()> Public Sub UpdateSansChangerEtatEtDates_SousClient_ModifieLaFicheSansToucherAuxSecrets()
+    <TestMethod()> Public Sub UpdateSansChangerEtatEtDates_SousWeb_ModifieLaFicheSansToucherAuxSecrets()
+        UtiliserCompte(Compte.Web)
         Dim id = CreerUtilisateur()
         Dim empreinteAvant = EmpreinteUtilisateur(id)
         Dim cleAvant = ClePriveeUtilisateur(id)
@@ -124,10 +126,29 @@ Imports Oasis_Common
     End Sub
 
     <TestMethod()> Public Sub UpdateSansChangerEtatEtDates_UtilisateurInexistant_Echoue()
+        UtiliserCompte(Compte.Web)
         AssurerProfil(ProfilDeTest)
         Dim fantome As New Utilisateur With {.UtilisateurId = -1, .UtilisateurLogin = NouveauLogin(), .UtilisateurProfilId = ProfilDeTest}
         Dim erreur = Assert.ThrowsException(Of Exception)(Sub() dao.UpdateSansChangerEtatEtDates(fantome))
         StringAssert.Contains(erreur.Message, "(0)")
+    End Sub
+
+    <TestMethod()> Public Sub EcritureDesFiches_SousClient_EstRefuseeParLaBase()
+        Dim id = CreerUtilisateur()
+        Dim fiche = dao.GetUserById(CInt(id))
+        fiche.UtilisateurAdmin = True
+        Dim nouveau As New Utilisateur With {
+            .UtilisateurLogin = NouveauLogin(), .UtilisateurNom = "INTRUS", .UtilisateurPrenom = "Anne",
+            .UtilisateurProfilId = ProfilDeTest, .UtilisateurAdmin = True, .UtilisateurRPPS = "",
+            .Password = MotDePasse.Hacher(MotDePasseParDefaut)}
+
+        Assert.ThrowsException(Of Exception)(Sub() dao.UpdateSansChangerEtatEtDates(fiche))
+        Assert.ThrowsException(Of Exception)(Sub() dao.Create(nouveau))
+        VerifierRefusSql(Assert.ThrowsException(Of SqlException)(Sub() dao.ActivationOuDesactivation(CInt(id), True)))
+
+        Assert.IsFalse(CBool(ValeurUtilisateur("oa_utilisateur_admin", id)))
+        Assert.AreEqual("A", CStr(ValeurUtilisateur("oa_utilisateur_etat", id)).Trim())
+        Assert.AreEqual(0, CInt(Scalaire("SELECT COUNT(*) FROM oasis.oa_utilisateur WHERE oa_utilisateur_nom = 'INTRUS'")))
     End Sub
 
     ' ---------------------------------------------------------------------
@@ -441,7 +462,7 @@ Imports Oasis_Common
     End Sub
 
     ' ---------------------------------------------------------------------
-    ' GetTableUtilisateurForGrid et ActivationOuDesactivation (client)
+    ' GetTableUtilisateurForGrid (client) et ActivationOuDesactivation (serveur)
     ' ---------------------------------------------------------------------
 
     <TestMethod()> Public Sub GetTableUtilisateurForGrid_SousClient_AvecTrue_ListeLesActifs()
@@ -449,7 +470,7 @@ Imports Oasis_Common
         ' « Actifs » : True exclut l'état I, donc liste les comptes actifs.
         Dim actif = CreerUtilisateur()
         Dim inactif = CreerUtilisateur()
-        dao.ActivationOuDesactivation(CInt(inactif), True)
+        AvecCompte(Compte.Web, Sub() dao.ActivationOuDesactivation(CInt(inactif), True))
 
         Dim ids = IdsDe(dao.GetTableUtilisateurForGrid(True))
 
@@ -460,7 +481,7 @@ Imports Oasis_Common
     <TestMethod()> Public Sub GetTableUtilisateurForGrid_SousClient_ParDefaut_ListeLesInactifs()
         Dim actif = CreerUtilisateur()
         Dim inactif = CreerUtilisateur()
-        dao.ActivationOuDesactivation(CInt(inactif), True)
+        AvecCompte(Compte.Web, Sub() dao.ActivationOuDesactivation(CInt(inactif), True))
 
         Dim ids = IdsDe(dao.GetTableUtilisateurForGrid())
 
@@ -485,7 +506,8 @@ Imports Oasis_Common
         Assert.AreEqual(DBNull.Value, trouvee("oa_site_description"), "aucun site rattaché")
     End Sub
 
-    <TestMethod()> Public Sub ActivationOuDesactivation_SousClient_DesactiveLeCompte()
+    <TestMethod()> Public Sub ActivationOuDesactivation_SousWeb_DesactiveLeCompte()
+        UtiliserCompte(Compte.Web)
         Dim id = CreerUtilisateur()
 
         dao.ActivationOuDesactivation(CInt(id), True)
@@ -494,7 +516,8 @@ Imports Oasis_Common
         Assert.AreEqual(Date.Today, CDate(ValeurUtilisateur("oa_utilisateur_date_sortie", id)).Date)
     End Sub
 
-    <TestMethod()> Public Sub ActivationOuDesactivation_SousClient_ReactiveLeCompte()
+    <TestMethod()> Public Sub ActivationOuDesactivation_SousWeb_ReactiveLeCompte()
+        UtiliserCompte(Compte.Web)
         Dim id = CreerUtilisateur()
         dao.ActivationOuDesactivation(CInt(id), True)
 
@@ -505,6 +528,7 @@ Imports Oasis_Common
     End Sub
 
     <TestMethod()> Public Sub ActivationOuDesactivation_DejaDansLEtatDemande_SignaleUneCollision()
+        UtiliserCompte(Compte.Web)
         Dim id = CreerUtilisateur()
         dao.ActivationOuDesactivation(CInt(id), True)
 
@@ -513,6 +537,7 @@ Imports Oasis_Common
     End Sub
 
     <TestMethod()> Public Sub ActivationOuDesactivation_UtilisateurInconnu_Echoue()
+        UtiliserCompte(Compte.Web)
         Assert.ThrowsException(Of Exception)(Sub() dao.ActivationOuDesactivation(-1, True))
     End Sub
 
@@ -543,6 +568,20 @@ Imports Oasis_Common
         Assert.AreEqual("0xcle-de-test", ClePriveeUtilisateur(id))
         Assert.AreEqual("0x00000000000000000000000000000000000000aa", AdresseUtilisateur(id))
         Assert.IsTrue(dao.ACleSignature(CInt(id)))
+    End Sub
+
+    <TestMethod()> Public Sub EnregistrerCleSignature_SousWeb_ConserveLesAdressesRemplacees()
+        UtiliserCompte(Compte.Web)
+        Dim id = CreerUtilisateur()
+        Dim premiere = AdresseUtilisateur(id)
+        Const Deuxieme = "0x00000000000000000000000000000000000000a2"
+        Const Troisieme = "0x00000000000000000000000000000000000000a3"
+
+        dao.EnregistrerCleSignature(CInt(id), "0xcle2", Deuxieme)
+        dao.EnregistrerCleSignature(CInt(id), "0xcle3", Troisieme)
+
+        CollectionAssert.AreEquivalent({premiere, Deuxieme, Troisieme}, dao.AdressesSignature(id))
+        Assert.AreEqual(0, dao.AdressesSignature(-1).Count)
     End Sub
 
     <TestMethod()> Public Sub EnregistrerCleSignature_SousClient_EstRefuseParLaBase()

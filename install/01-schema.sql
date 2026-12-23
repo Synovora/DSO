@@ -226,6 +226,16 @@ CREATE TABLE [oasis].[oa_utilisateur](
  CONSTRAINT [oa_utilisateur$oa_utilisateur_id_UNIQUE] UNIQUE NONCLUSTERED ([oa_utilisateur_id] ASC)
 )
 GO
+/****** Object:  Table [oasis].[oa_utilisateur_cle_signature] ******/
+-- Adresses des clés de signature remplacées. Sans elles, une ordonnance signée avant
+-- un changement de clé ne serait plus reconnue. Écrite par le serveur seul.
+CREATE TABLE [oasis].[oa_utilisateur_cle_signature](
+	[utilisateur_id] [bigint] NOT NULL,
+	[adresse] [varchar](100) NOT NULL,
+	[date_retrait] [datetime2](0) NOT NULL,
+ CONSTRAINT [PK_oa_utilisateur_cle_signature] PRIMARY KEY CLUSTERED ([utilisateur_id] ASC, [adresse] ASC)
+)
+GO
 /****** Object:  Table [oasis].[oa_unite_sanitaire] ******/
 CREATE TABLE [oasis].[oa_unite_sanitaire](
 	[oa_unite_sanitaire_id] [bigint] IDENTITY(6,1) NOT NULL,

@@ -11,7 +11,7 @@ toujours l'état courant complet, et une base se crée en rejouant ces scripts d
 | `02-referentiels.sql` | Paramétrage sans lequel l'application ne démarre pas, un exemple d'organisation et le compte technique `systeme`. |
 | `02b-drc.sql` | Dictionnaire des résultats de consultation (DRC). |
 | `02c-medicaments.sql` | Référentiel médicaments, quand il est présent (voir « Référentiels publics »). |
-| `03-comptes-sql.sql` | Utilisateurs de base, droits et refus (colonnes secrètes, suppressions). |
+| `03-comptes-sql.sql` | Utilisateurs de base, droits et refus (colonnes secrètes, comptes utilisateurs, suppressions). |
 | `04-premier-utilisateur.sql` | Premier compte pour se connecter au client. |
 | `05-index.sql` | Index des colonnes de recherche (patient, épisode…). Rejouable : à passer aussi sur une base existante, en heure creuse. |
 | `Empreinte-MotDePasse.ps1` | Calcule l'empreinte d'un mot de passe Oasis pour `04`. |
@@ -180,7 +180,7 @@ commitez jamais le script rempli.
 **`01-schema.sql`**, puis **`02-referentiels.sql`**, **`02b-drc.sql`** et, s'il existe,
 **`02c-medicaments.sql`**, puis **`03-comptes-sql.sql`**, sur `oasis`. Chaque `02` se passe une
 seule fois et refuse une base déjà remplie. Les deux tableaux affichés à la fin de `03` doivent
-compter neuf refus et dix-neuf tables supprimables.
+compter douze refus et dix-neuf tables supprimables.
 
 `02` crée un siège, un territoire, une unité sanitaire et un site nommés génériquement : renommez-les
 et complétez-les dans le client. Il crée aussi le compte `systeme`, inactif et sans mot de passe,
@@ -262,6 +262,44 @@ Ne commitez pas `App.config` ni `Web.config` remplis : la clé et les mots de pa
 - Sauvegardez la base et le dossier `FileUploadLocation` ensemble : les documents sont sur disque,
   leurs métadonnées en base.
 
+## Protéger les comptes et les signatures sur une base existante
+
+L'installeur ne rejoue pas les scripts SQL sur une base existante. Tant que la nouvelle version de
+`03-comptes-sql.sql` n'y est pas passée, n'importe quel poste peut encore se donner les droits
+d'administrateur ou enregistrer une clé de signature. Dans cet ordre :
+
+1. Créez la table `oa_utilisateur_cle_signature` avec son `CREATE TABLE` de `01-schema.sql`. Sans
+   elle, le nouveau serveur affiche toute ordonnance signée comme introuvable.
+2. Cherchez les ordonnances dont la clé n'est pas enregistrée pour leur signataire. Elles seront
+   déclarées invalides après l'étape 3 :
+
+   ```sql
+   SELECT O.oa_ordonnance_id, O.oa_ordonnance_date_validation, O.oa_ordonnance_user_validation,
+          O.oa_ordonnance_signature_adresse
+     FROM oasis.oa_patient_ordonnance O
+    WHERE O.oa_ordonnance_signature_adresse <> ''
+      AND NOT EXISTS (SELECT 1 FROM oasis.oa_utilisateur U
+                       WHERE U.oa_utilisateur_id = O.oa_ordonnance_user_validation
+                         AND U.cle_publique = O.oa_ordonnance_signature_adresse)
+      AND NOT EXISTS (SELECT 1 FROM oasis.oa_utilisateur_cle_signature C
+                       WHERE C.utilisateur_id = O.oa_ordonnance_user_validation
+                         AND C.adresse = O.oa_ordonnance_signature_adresse);
+   ```
+
+   Chaque ligne est soit une ordonnance signée avant un changement de clé, soit un faux. Le
+   prescripteur doit reconnaître les siennes ; ensuite seulement, enregistrez l'ancienne adresse :
+   `INSERT INTO oasis.oa_utilisateur_cle_signature VALUES (<id du prescripteur>, '<adresse>', SYSDATETIME());`
+3. Mettez à jour le serveur, qui apporte `/api/utilisateur` et la vérification des signatures.
+4. Publiez le client et relevez `MinimumRequiredVersion` : une version antérieure écrit les comptes
+   directement en base, son écran Utilisateurs échouera après l'étape 5.
+5. Rejouez `03-comptes-sql.sql` sur `oasis`. Son contrôle doit compter douze refus.
+6. Vérifiez la liste des administrateurs, un poste ayant pu en ajouter :
+
+   ```sql
+   SELECT oa_utilisateur_id, oa_utilisateur_login, oa_utilisateur_nom, oa_utilisateur_etat
+     FROM oasis.oa_utilisateur WHERE oa_utilisateur_admin = 1;
+   ```
+
 ## Changer un secret
 
 **Mot de passe `oasis_web` ou `oasis_client`.** `ALTER LOGIN … WITH PASSWORD = …` dans SSMS, mise à
@@ -276,7 +314,8 @@ connexion jusqu'à sa mise à jour.
 
 **Clé de signature d'un prescripteur.** `POST /api/signature/cle` avec `Remplacer = true` et un
 compte administrateur. Les ordonnances déjà signées restent vérifiables :
-`oa_ordonnance_signature_adresse` garde l'adresse utilisée au moment de la signature.
+l'ancienne adresse est conservée dans `oa_utilisateur_cle_signature`. Si l'ancienne clé a fuité,
+supprimez sa ligne de cette table : toutes les ordonnances signées avec elle deviennent invalides.
 
 ## Faire évoluer le schéma
 

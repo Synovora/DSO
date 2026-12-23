@@ -6,8 +6,8 @@ Imports Oasis_Common
 '''
 ''' Une ligne de test par refus de install/03-comptes-sql.sql
 ''' et par ligne du tableau de CLAUDE.md : sous Client l'opération échoue avec
-''' l'erreur 229 (objet) ou 230 (colonne), les colonnes voisines restent lisibles et
-''' modifiables, et sous Web la même opération passe. S'y ajoutent les suppressions
+''' l'erreur 229 (objet) ou 230 (colonne), les colonnes voisines restent lisibles, et
+''' sous Web la même opération passe. S'y ajoutent les suppressions
 ''' que 2026-08-24-retrait-suppression-client.sql rend table par table.
 ''' </summary>
 <TestClass()> Public Class TestRestrictionsColonnes
@@ -147,14 +147,44 @@ Imports Oasis_Common
         Assert.AreEqual(identifiant, ChaineLue(lu))
     End Sub
 
-    <TestMethod()> Public Sub ColonnesVoisines_SousClient_RestentModifiables()
+    <DataTestMethod()>
+    <DataRow("oa_utilisateur_admin = 1")>
+    <DataRow("oa_utilisateur_profil_id = 'IT_MEDECIN'")>
+    <DataRow("oa_utilisateur_login = 'usurpe'")>
+    <DataRow("oa_utilisateur_etat = 'A'")>
+    <DataRow("oa_utilisateur_tentatives = 0")>
+    <DataRow("oa_utilisateur_verrou_jusqua = NULL")>
+    <DataRow("oa_utilisateur_password_is_unique_usage = 0")>
+    <DataRow("oa_utilisateur_nom = 'MODIFIE'")>
+    Public Sub EcritureDUnCompte_SousClient_EstRefusee(affectation As String)
         Dim id = CreerUtilisateur()
-        Assert.AreEqual(1, ExecuterSous(Compte.Client,
-            "UPDATE oasis.oa_utilisateur SET oa_utilisateur_nom = @p0, oa_utilisateur_telephone = @p1," &
-            " oa_utilisateur_tentatives = @p2 WHERE oa_utilisateur_id = @p3", "MODIFIE", "0607080910", 2, id))
-        Assert.AreEqual("MODIFIE", ChaineLue(Scalaire("SELECT oa_utilisateur_nom FROM oasis.oa_utilisateur WHERE oa_utilisateur_id = @p0", id)))
-        Assert.AreEqual("0607080910", ChaineLue(Scalaire("SELECT oa_utilisateur_telephone FROM oasis.oa_utilisateur WHERE oa_utilisateur_id = @p0", id)))
-        Assert.AreEqual(2, CInt(Scalaire("SELECT oa_utilisateur_tentatives FROM oasis.oa_utilisateur WHERE oa_utilisateur_id = @p0", id)))
+        VerifierRefus(Compte.Client, "UPDATE oasis.oa_utilisateur SET " & affectation & " WHERE oa_utilisateur_id = @p0", id)
+    End Sub
+
+    <TestMethod()> Public Sub SePromouvoirAdministrateur_SousClient_EstRefuse()
+        Dim id = CreerUtilisateur()
+        VerifierRefus(Compte.Client, "UPDATE oasis.oa_utilisateur SET oa_utilisateur_admin = 1 WHERE oa_utilisateur_id = @p0", id)
+        Assert.IsFalse(CBool(Scalaire("SELECT oa_utilisateur_admin FROM oasis.oa_utilisateur WHERE oa_utilisateur_id = @p0", id)))
+    End Sub
+
+    <TestMethod()> Public Sub InsererUnAdministrateur_SousClient_EstRefuse()
+        VerifierRefus(Compte.Client,
+            "INSERT INTO oasis.oa_utilisateur (oa_utilisateur_login, oa_utilisateur_admin, oa_utilisateur_etat," &
+            " oa_utilisateur_password_is_unique_usage, oa_utilisateur_tentatives) VALUES (@p0, 1, 'A', 0, 0)", NouveauLogin())
+    End Sub
+
+    <TestMethod()> Public Sub AjouterUneCleRetiree_SousClient_EstRefuse()
+        Dim id = CreerUtilisateur()
+        VerifierRefus(Compte.Client,
+            "INSERT INTO oasis.oa_utilisateur_cle_signature (utilisateur_id, adresse, date_retrait)" &
+            " VALUES (@p0, '0x00000000000000000000000000000000000000cc', SYSDATETIME())", id)
+        VerifierRefus(Compte.Client, "UPDATE oasis.oa_utilisateur_cle_signature SET adresse = adresse WHERE utilisateur_id = @p0", id)
+    End Sub
+
+    <TestMethod()> Public Sub EcritureDesProfils_SousClient_EstRefusee()
+        AssurerProfil(ProfilDeTest)
+        VerifierRefus(Compte.Client, "UPDATE oasis.oa_r_profil SET oa_r_profil_type = 'MEDICAL' WHERE oa_r_profil_id = @p0", ProfilDeTest)
+        VerifierRefus(Compte.Client, "INSERT INTO oasis.oa_r_profil (oa_r_profil_id, oa_r_profil_type) VALUES ('IT_PIRATE', 'MEDICAL')")
     End Sub
 
     <TestMethod()> Public Sub SelectEtoileUtilisateur_SousClient_EstRefuse()
@@ -322,13 +352,16 @@ Imports Oasis_Common
         " LEFT JOIN sys.columns c ON c.object_id = p.major_id AND c.column_id = p.minor_id" &
         " WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID('oasis_client')"
 
-    <TestMethod()> Public Sub Catalogue_LesNeufRefusDuClientSontPoses()
+    <TestMethod()> Public Sub Catalogue_LesDouzeRefusDuClientSontPoses()
         Dim attendus = {
             {"SELECT", "oa_utilisateur", "cle_privee"},
             {"SELECT", "oa_utilisateur", "oa_password"},
-            {"UPDATE", "oa_utilisateur", "cle_privee"},
-            {"UPDATE", "oa_utilisateur", "cle_publique"},
-            {"UPDATE", "oa_utilisateur", "oa_password"},
+            {"INSERT", "oa_utilisateur", ""},
+            {"UPDATE", "oa_utilisateur", ""},
+            {"INSERT", "oa_utilisateur_cle_signature", ""},
+            {"UPDATE", "oa_utilisateur_cle_signature", ""},
+            {"INSERT", "oa_r_profil", ""},
+            {"UPDATE", "oa_r_profil", ""},
             {"SELECT", "oa_internaute", "password"},
             {"SELECT", "oa_internaute", "recovery"},
             {"SELECT", "oa_r_mail_parameter", "smtp_params"},

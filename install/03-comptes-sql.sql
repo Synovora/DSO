@@ -14,7 +14,7 @@
 --                 ordonnances, envoie les mails.
 --   oasis_client  mêmes droits métier, sauf :
 --                   * lecture refusée sur les colonnes secrètes ;
---                   * écriture refusée sur les colonnes de clé et de mot de passe ;
+--                   * écriture refusée sur les comptes utilisateurs et les profils ;
 --                   * suppression limitée aux tables que le code supprime.
 --
 -- Ni l'un ni l'autre n'est db_owner ni ne peut modifier le schéma.
@@ -65,14 +65,25 @@ GO
 DENY SELECT ON oasis.oa_utilisateur (cle_privee) TO oasis_client;
 DENY SELECT ON oasis.oa_utilisateur (oa_password) TO oasis_client;
 
--- Écriture des colonnes sensibles. Sans ces refus, un poste remplacerait la clé
--- d'un prescripteur par une clé qu'il maîtrise et signerait en son nom, ou
--- écraserait l'empreinte d'un confrère pour se connecter à sa place. Le
--- changement de mot de passe passe par /api/motdepasse, la génération de clé
--- par /api/signature/cle.
-DENY UPDATE ON oasis.oa_utilisateur (cle_privee) TO oasis_client;
-DENY UPDATE ON oasis.oa_utilisateur (cle_publique) TO oasis_client;
-DENY UPDATE ON oasis.oa_utilisateur (oa_password) TO oasis_client;
+-- Écriture des comptes : refusée sur toute la table. Le refus ne portait que sur
+-- la clé et le mot de passe ; un poste pouvait donc mettre oa_utilisateur_admin à
+-- 1 sur sa propre fiche, ou insérer un compte administrateur, puis changer le mot
+-- de passe de n'importe quel confrère par /api/motdepasse. Tout passe par
+-- /api/utilisateur, /api/motdepasse et /api/signature/cle.
+--
+-- Sur une base antérieure, les trois refus par colonne d'UPDATE peuvent subsister.
+-- Ils sont redondants : ne pas les retirer par REVOKE, qui sur une colonne ouvre
+-- une exception au refus posé sur la table.
+DENY INSERT, UPDATE ON oasis.oa_utilisateur TO oasis_client;
+
+-- Clés de signature retirées : /Sign/Check accepte une ordonnance signée par l'une
+-- d'elles. Un poste qui en ajouterait une signerait au nom du prescripteur.
+DENY INSERT, UPDATE ON oasis.oa_utilisateur_cle_signature TO oasis_client;
+
+-- Le type du profil décide de l'accès aux documents (HabilitationsDocuments) :
+-- modifier le profil reviendrait à modifier ses propres droits. Aucun écran
+-- n'écrit cette table.
+DENY INSERT, UPDATE ON oasis.oa_r_profil TO oasis_client;
 
 -- Comptes du portail patient : le poste les crée et les réinitialise depuis la
 -- fiche patient, mais n'a pas à lire l'empreinte ni la clé de récupération.
@@ -89,13 +100,10 @@ DENY DELETE ON oasis.oa_utilisateur TO oasis_client;
 GO
 
 -- Limites connues :
---   * SQL Server ne refuse pas l'INSERT colonne par colonne : la création d'un
---     compte depuis le poste écrit encore oa_password. Elle produit une fiche
---     neuve et ne permet pas de prendre la place d'un compte existant.
 --   * Le poste peut écrire une clé de récupération du portail patient.
 --   * Un utilisateur peut lire, par connexion directe, des données cliniques que
 --     son profil ne lui montre pas à l'écran.
--- Les trois se ferment en passant les écritures et lectures derrière l'API.
+-- Les deux se ferment en passant les écritures et lectures derrière l'API.
 
 -- ---------------------------------------------------------------------------
 -- 4. Tables que le code supprime réellement
@@ -178,13 +186,16 @@ GO
 
 -- ---------------------------------------------------------------------------
 -- 6. Contrôle
---    Première requête : neuf refus. Seconde : dix-neuf tables.
+--    Première requête : douze refus (les refus d'UPDATE par colonne sur
+--    oa_utilisateur, hérités d'une version antérieure, sont écartés). Seconde : dix-neuf tables.
 
 SELECT p.permission_name, OBJECT_NAME(p.major_id) AS objet, c.name AS colonne
   FROM sys.database_permissions p
   LEFT JOIN sys.columns c ON c.object_id = p.major_id AND c.column_id = p.minor_id
  WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID('oasis_client')
    AND p.state_desc = 'DENY'
+   AND NOT (p.permission_name = 'UPDATE' AND p.minor_id > 0
+            AND p.major_id = OBJECT_ID(N'oasis.oa_utilisateur'))
  ORDER BY objet, colonne;
 
 SELECT OBJECT_NAME(p.major_id) AS table_supprimable

@@ -210,26 +210,18 @@ Public Class FrmUtilisateur
             .UtilisateurUniteSanitaireId = DirectCast(Me.DropDownUS.SelectedItem.Value, UniteSanitaire).Oa_unite_sanitaire_id
             .UtilisateurSiegeId = DirectCast(Me.DropDownSiege.SelectedItem.Value, Siege).SiegeId
             .FonctionParDefautId = DirectCast(Me.DropDownProfil.SelectedItem.Value, Profil).FonctionParDefautId
-            ' À la création, l'empreinte part avec l'INSERT. Sur une fiche existante,
-            ' elle ne passe plus par cette requête : le poste n'a plus le droit
-            ' d'écrire oa_password, sans quoi il pourrait s'attribuer le compte d'un
-            ' confrère. Voir AppliquerMotDePasse.
-            If isCreation AndAlso isNoChangePassword = False Then
-                .Password = MotDePasse.Hacher(TxtPassword1.Text.Trim)
-                .IsPasswordUniqueUsage = True
-            End If
             .UtilisateurRPPS = If(isProfilMedicalOrParamedical(), TxtRPPS.Text, "")
         End With
         ' --- enregistrement
         If isCreation Then
-            If userDao.Create(utilisateur) Then
+            If EnregistrerFiche() Then
                 If Not AssurerCleSignature() Then Return
                 Notification.show("Création Utilisateur", "Utilisateur créé avec succès !", 1)
                 Me.Tag = utilisateur.UtilisateurId
                 Close()
             End If
         Else
-            If userDao.UpdateSansChangerEtatEtDates(utilisateur) Then
+            If EnregistrerFiche() Then
                 If Not AppliquerMotDePasse() Then Return
                 If Not AssurerCleSignature() Then Return
                 Notification.show("Modification Utilisateur", "Utilisateur modifié avec succès !", 1)
@@ -238,6 +230,31 @@ Public Class FrmUtilisateur
             End If
         End If
     End Sub
+
+    ''' <summary>
+    ''' Enregistre la fiche par le serveur, qui la réserve aux administrateurs. Le
+    ''' poste n'a plus le droit d'écrire oa_utilisateur : n'importe quel utilisateur
+    ''' aurait pu s'y déclarer administrateur.
+    '''
+    ''' À la création, le mot de passe initial part avec la fiche. Sur une fiche
+    ''' existante il suit un autre chemin : voir AppliquerMotDePasse.
+    ''' </summary>
+    Private Function EnregistrerFiche() As Boolean
+        Try
+            Dim requete = UtilisateurRequest.DepuisFiche(utilisateur)
+            If isCreation Then requete.MotDePasseInitial = TxtPassword1.Text.Trim
+
+            Using apiOasis As New ApiOasis()
+                utilisateur.UtilisateurId = apiOasis.enregistrerUtilisateurRest(loginRequestLog, requete)
+            End Using
+            Return True
+
+        Catch ex As Exception
+            MsgBox("La fiche n'a pas pu être enregistrée :" & vbCrLf & ex.Message,
+                   MsgBoxStyle.Exclamation, "Utilisateur")
+            Return False
+        End Try
+    End Function
 
     ''' <summary>
     ''' Applique le mot de passe saisi sur une fiche existante, par le serveur.

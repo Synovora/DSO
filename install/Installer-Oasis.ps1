@@ -424,13 +424,14 @@ END
     }
 
     # Les deux contrôles de 03 : refus posés sur oasis_client et tables qu'il peut vider.
-    $refus = Get-ValeurSql oasis "SELECT COUNT(*) FROM sys.database_permissions WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID('oasis_client') AND state_desc = 'DENY'"
+    $refus = Get-ValeurSql oasis "SELECT COUNT(*) FROM sys.database_permissions WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID('oasis_client') AND state_desc = 'DENY' AND NOT (permission_name = 'UPDATE' AND minor_id > 0 AND major_id = OBJECT_ID('oasis.oa_utilisateur'))"
     $supprimables = Get-ValeurSql oasis "SELECT COUNT(*) FROM sys.database_permissions WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID('oasis_client') AND permission_name = 'DELETE' AND state_desc = 'GRANT' AND class = 1"
-    # Neuf refus : huit colonnes de 03, section 3, plus DELETE sur oa_utilisateur.
-    if ($refus -ne '9' -or $supprimables -ne '19') {
-        throw "Contrôle de 03-comptes-sql.sql : $refus refus (9 attendus) et $supprimables tables supprimables (19 attendues) pour oasis_client. Rejouez 03-comptes-sql.sql sur la base oasis."
+    # Douze refus : cinq colonnes illisibles, INSERT, UPDATE et DELETE sur oa_utilisateur, INSERT et
+    # UPDATE sur oa_utilisateur_cle_signature et oa_r_profil. Les refus d'UPDATE par colonne d'une base antérieure ne comptent pas.
+    if ($refus -ne '12' -or $supprimables -ne '19') {
+        throw "Contrôle de 03-comptes-sql.sql : $refus refus (12 attendus) et $supprimables tables supprimables (19 attendues) pour oasis_client. Rejouez 03-comptes-sql.sql sur la base oasis."
     }
-    Write-Info 'Droits de oasis_client conformes : 9 refus, 19 tables supprimables.'
+    Write-Info 'Droits de oasis_client conformes : 12 refus, 19 tables supprimables.'
     $comptes = Get-ValeurSql oasis "SELECT COUNT(*) FROM oasis.oa_utilisateur WHERE oa_utilisateur_etat = 'A' AND oa_utilisateur_login <> N'systeme'"
     if ($comptes -eq '0') {
         throw "Aucun compte utilisateur actif dans la base oasis : 04-premier-utilisateur.sql n'est pas allé au bout. Si la base n'a jamais servi, supprimez-la (DROP DATABASE oasis) puis relancez le même script ; sinon, rejouez 04-premier-utilisateur.sql rempli (voir install/README.md)."

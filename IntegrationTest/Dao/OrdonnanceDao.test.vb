@@ -135,7 +135,7 @@ Imports Oasis_Common
 
         Dim relue = dao.GetOrdonnaceById(idOrdonnance)
         Assert.AreEqual("Avant signature", relue.Commentaire)
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
     End Sub
 
     <TestMethod()> Public Sub LeRenouvellementDUneOrdonnanceSigneeNEstPlusModifiable()
@@ -173,7 +173,7 @@ Imports Oasis_Common
 
         Dim relue = dao.GetOrdonnaceById(idOrdonnance)
         Assert.IsTrue(relue.Inactif)
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
     End Sub
 
     ' --- Signature -----------------------------------------------------------------
@@ -214,7 +214,7 @@ Imports Oasis_Common
         Assert.AreEqual(1, appels)
         Dim relue = dao.GetOrdonnaceById(idOrdonnance)
         Assert.AreEqual(serveur.UtilisateurAddress, relue.SignatureAdresse)
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
     End Sub
 
     <TestMethod()> Public Sub SansCleNiServeurLaSignatureEchoueSansRienEcrire()
@@ -271,13 +271,19 @@ Imports Oasis_Common
         CollectionAssert.AreEqual(relue.SignaturePayload, contenu.Serialize())
     End Sub
 
+    ''' <summary>Vérifie comme /Sign/Check, avec les clés enregistrées en base.</summary>
+    Private Shared Function Verifier(ordonnance As Ordonnance) As VerificationSignature.ResultatVerification
+        Dim daoUtilisateur As New UserDao
+        Return VerificationSignature.Verifier(ordonnance, AddressOf daoUtilisateur.AdressesSignature)
+    End Function
+
     <TestMethod()> Public Sub LaSignatureConserveeEstVerifiee()
         Dim idUtilisateur = CreerUtilisateur()
         Dim idOrdonnance = CreerOrdonnanceSignee(CreerPatient(), idUtilisateur)
 
         Dim relue = dao.GetOrdonnaceById(idOrdonnance)
 
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
         Assert.IsNotNull(VerificationSignature.OrdonnanceSignee(relue))
     End Sub
 
@@ -287,7 +293,7 @@ Imports Oasis_Common
 
         Dim relue = dao.GetOrdonnaceById(idOrdonnance)
 
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
         Assert.AreEqual(0, VerificationSignature.OrdonnanceSignee(relue).Details.Count)
     End Sub
 
@@ -304,14 +310,14 @@ Imports Oasis_Common
         Dim chargeVivante = contenu.Serialize()
         CollectionAssert.AreNotEqual(relue.SignaturePayload, chargeVivante)
         Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
-                        VerificationSignature.Verifier(New Ordonnance With {
+                        Verifier(New Ordonnance With {
                             .Signature = relue.Signature,
                             .SignaturePayload = chargeVivante,
                             .SignatureAdresse = relue.SignatureAdresse
                         }))
 
         ' La charge conservée reste valide et montre la ligne telle qu'elle a été signée.
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(relue))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(relue))
         Dim signee = VerificationSignature.OrdonnanceSignee(relue)
         Assert.AreEqual(" 1. 0. 1", signee.Details(0).Posologie)
         Assert.AreEqual(30, signee.Details(0).Duree)
@@ -327,7 +333,7 @@ Imports Oasis_Common
                  alteree, idOrdonnance)
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
-                        VerificationSignature.Verifier(dao.GetOrdonnaceById(idOrdonnance)))
+                        Verifier(dao.GetOrdonnaceById(idOrdonnance)))
     End Sub
 
     <TestMethod()> Public Sub UneAdresseRemplaceeEnBaseInvalideLaSignature()
@@ -338,7 +344,7 @@ Imports Oasis_Common
                  EthECKey.GenerateKey().GetPublicAddress(), idOrdonnance)
 
         Assert.AreEqual(VerificationSignature.ResultatVerification.Invalide,
-                        VerificationSignature.Verifier(dao.GetOrdonnaceById(idOrdonnance)))
+                        Verifier(dao.GetOrdonnaceById(idOrdonnance)))
     End Sub
 
     ' --- Recherche par signature (serveur, /Sign/Check) ----------------------------
@@ -360,7 +366,7 @@ Imports Oasis_Common
         Assert.AreEqual(seconde, autreTrouvee.Id)
         Assert.AreEqual(idPatient, trouvee.PatientId)
         Assert.AreEqual(Adresse(idUtilisateur), trouvee.SignatureAdresse)
-        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, VerificationSignature.Verifier(trouvee))
+        Assert.AreEqual(VerificationSignature.ResultatVerification.Valide, Verifier(trouvee))
     End Sub
 
     <TestMethod()> <ExpectedException(GetType(ArgumentException))>

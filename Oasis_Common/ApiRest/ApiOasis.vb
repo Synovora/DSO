@@ -85,6 +85,21 @@ Public Class ApiOasis
         changerMotDePasse(requete).GetAwaiter.GetResult()
     End Sub
 
+    ''' <summary>
+    ''' Crée ou modifie un compte de la structure et renvoie son id. Réservé aux
+    ''' administrateurs : le poste n'a plus le droit d'écrire oa_utilisateur.
+    ''' </summary>
+    Public Function enregistrerUtilisateurRest(loginRequest As LoginRequest, requete As UtilisateurRequest) As Integer
+        identifiants = loginRequest
+        Return enregistrerUtilisateur(requete).GetAwaiter.GetResult().UtilisateurId
+    End Function
+
+    ''' <summary>Active ou désactive un compte de la structure.</summary>
+    Public Sub changerEtatUtilisateurRest(loginRequest As LoginRequest, requete As EtatUtilisateurRequest)
+        identifiants = loginRequest
+        changerEtatUtilisateur(requete).GetAwaiter.GetResult()
+    End Sub
+
     ''' <summary>Dépôt d'un document sur le serveur.</summary>
     Public Sub uploadFileRest(loginRequest As LoginRequest, srcFileName As String, contenu As Byte())
         identifiants = loginRequest
@@ -191,6 +206,32 @@ Public Class ApiOasis
         initHttp(serveurDomain)
 
         Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/motdepasse", requete).Result
+        If response.StatusCode <> HttpStatusCode.Accepted Then
+            If response.StatusCode = HttpStatusCode.Unauthorized Then
+                Throw New Exception("Identifiant et/ou mot de passe erroné !")
+            End If
+            Throw New Exception(response.ReasonPhrase)
+        End If
+        Return response.Content.ReadAsStringAsync()
+    End Function
+
+    Private Function enregistrerUtilisateur(requete As UtilisateurRequest) As Task(Of UtilisateurResponse)
+        initHttp(serveurDomain)
+
+        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/utilisateur", requete).Result
+        If response.StatusCode <> HttpStatusCode.Accepted Then
+            If response.StatusCode = HttpStatusCode.Unauthorized Then
+                Throw New Exception("Identifiant et/ou mot de passe erroné !")
+            End If
+            Throw New Exception(response.ReasonPhrase)
+        End If
+        Return response.Content.ReadAsAsync(Of UtilisateurResponse)()
+    End Function
+
+    Private Function changerEtatUtilisateur(requete As EtatUtilisateurRequest) As Task(Of String)
+        initHttp(serveurDomain)
+
+        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/utilisateur/etat", requete).Result
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")

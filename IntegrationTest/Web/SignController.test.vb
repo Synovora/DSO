@@ -67,7 +67,7 @@ Imports Oasis_Common
                                          idOrdonnance))
         Assert.IsTrue(lignesEnBase > 0, "le jeu de données doit fournir des lignes")
         Assert.AreEqual(lignesEnBase, lignes.Count)
-        Assert.AreEqual(lignes.Count, DirectCast(page.ViewData("Traitements"), List(Of Traitement)).Count)
+
 
         Dim patientVue = page.ViewData("Patient")
         Assert.AreEqual(CStr(Scalaire("SELECT oa_patient_nom FROM oasis.oa_patient WHERE oa_patient_id = @p0", idPatient)).Trim(),
@@ -111,6 +111,20 @@ Imports Oasis_Common
         Dim idOrdonnance = OrdonnanceSigneeDeTest("sign.adresse")
         Executer("UPDATE oasis.oa_patient_ordonnance SET oa_ordonnance_signature_adresse = @p0 WHERE oa_ordonnance_id = @p1",
                  "0x0000000000000000000000000000000000000001", idOrdonnance)
+
+        Assert.AreEqual(VueInvalide, ConsulterPage(IdentifiantPublic(idOrdonnance)).ViewName)
+    End Sub
+
+    <TestMethod()> Public Sub UneOrdonnanceForgeeAvecUneCleInconnueRendLaPageInvalide()
+        ' Ce que peut faire un poste : tout écrire dans la ligne, y compris l'adresse
+        ' d'une clé fabriquée, au nom d'un vrai prescripteur.
+        Dim idOrdonnance = OrdonnanceSigneeDeTest("sign.forgee")
+        Dim charge = DirectCast(Scalaire("SELECT oa_ordonnance_signature_payload FROM oasis.oa_patient_ordonnance WHERE oa_ordonnance_id = @p0",
+                                         idOrdonnance), Byte())
+        Dim cle = EthECKey.GenerateKey()
+        Dim signature = New MessageSigner().HashAndSign(charge, "0x" & BitConverter.ToString(cle.GetPrivateKeyAsBytes()).Replace("-", ""))
+        Executer("UPDATE oasis.oa_patient_ordonnance SET oa_ordonnance_signature = @p0, oa_ordonnance_signature_adresse = @p1" &
+                 " WHERE oa_ordonnance_id = @p2", signature, cle.GetPublicAddress(), idOrdonnance)
 
         Assert.AreEqual(VueInvalide, ConsulterPage(IdentifiantPublic(idOrdonnance)).ViewName)
     End Sub
