@@ -66,4 +66,22 @@ Public Class LogDao
         End Try
     End Sub
 
+    ''' <summary>Enregistre plusieurs lignes sur une seule connexion.</summary>
+    Public Sub CreateLogs(logs As IEnumerable(Of Log))
+        Using con As SqlConnection = GetConnection()
+            For Each log In logs
+                Using cmd As New SqlCommand("INSERT INTO oasis.oa_log" &
+                                            " (description, type_log, origine, date_creation, user_creation)" &
+                                            " VALUES (@description, @typeLog, @origine, @dateCreation, @userCreation)", con)
+                    cmd.Parameters.AddWithValue("@description", log.Description)
+                    cmd.Parameters.AddWithValue("@typeLog", log.TypeLog)
+                    cmd.Parameters.AddWithValue("@origine", log.Origine)
+                    cmd.Parameters.AddWithValue("@dateCreation", Date.Now)
+                    cmd.Parameters.AddWithValue("@userCreation", log.UserLog.UtilisateurId)
+                    cmd.ExecuteNonQuery()
+                End Using
+            Next
+        End Using
+    End Sub
+
 End Class

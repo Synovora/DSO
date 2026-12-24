@@ -5,6 +5,8 @@ Imports System.Configuration
 Imports System.Threading.Tasks
 
 Public Class RadFPatientListe
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Liste des patients")
     Private privateUtilisateurConnecte As Utilisateur
     Private filterTache As New FiltreTache()
 
@@ -70,6 +72,7 @@ Public Class RadFPatientListe
     ''' retardait son apparition d'au moins un aller-retour vers la base.
     ''' </summary>
     Private Async Sub RadFPatientListe_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        attente.Terminer()
         Try
             traitementContextes = LectureParallele.Demarrer(Function()
                                                                 Dim dao As New ParametreOasisDao
@@ -123,6 +126,7 @@ Public Class RadFPatientListe
             Return
         End If
 
+        Dim attenteRecherche As New ChronoAttente("Recherche patient")
         Dim patientDataTable As DataTable
 
         Dim Tous As Boolean
@@ -209,6 +213,7 @@ Public Class RadFPatientListe
         If RadPatientGridView.Rows.Count > 0 Then
             Me.RadPatientGridView.CurrentRow = RadPatientGridView.Rows(0)
         End If
+        attenteRecherche.Terminer()
     End Sub
 
     Private Sub DTPDDN_DropDown(sender As Object, e As EventArgs) Handles DTPDDN.DropDown

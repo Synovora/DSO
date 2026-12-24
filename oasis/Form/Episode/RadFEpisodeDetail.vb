@@ -6,6 +6,8 @@ Imports Oasis_Common
 Imports Telerik.WinControls.UI.Docking
 
 Public Class RadFEpisodeDetail
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Épisode")
     Private _SelectedEpisodeId As Long
     Private _SelectedPatient As Patient
     Private _rendezVousId As Long
@@ -303,6 +305,7 @@ Public Class RadFEpisodeDetail
         Dim aHonorer = EstAHonorer(rendezVous)
         MesureChargement.Executer("RadFEpisodeDetail.ClotureAutomatiqueRendezVous", Sub() ClotureAutomatiqueRendezVous(rendezVous))
         If aHonorer Then
+            attente.Abandonner()   'compterait le temps de réponse de l'utilisateur
             'L'utilisateur a pu répondre à une question et des tâches ont pu changer : on relit tout
             LancerLectures()
         End If
@@ -355,6 +358,7 @@ Public Class RadFEpisodeDetail
 
         Cursor.Current = Cursors.Default
         mesureLoad.Dispose()
+        attente.Terminer()
     End Function
 
 

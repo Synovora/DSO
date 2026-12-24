@@ -4,6 +4,8 @@ Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
 
 Public Class RadFEpisodeEnCoursListe
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Épisodes en cours")
 
     Dim patient As New Patient
 
@@ -44,7 +46,9 @@ Public Class RadFEpisodeEnCoursListe
             If IsDisposed OrElse demande <> derniereDemande Then Return
             episodesLus = LectureParallele.Prendre(lecture, lire)
             AfficherEpisodes()
+            attente.Terminer()
         Catch ex As Exception
+            attente.Abandonner()
             If Not IsDisposed Then MessageBox.Show(ex.Message)
         Finally
             If Not IsDisposed AndAlso demande = derniereDemande Then Me.Cursor = Cursors.Default

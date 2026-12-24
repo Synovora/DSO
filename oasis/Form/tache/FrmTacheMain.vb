@@ -6,6 +6,8 @@ Imports Telerik.WinControls.UI
 Imports Telerik.WinControls.UI.Localization
 Imports Oasis_Common
 Public Class FrmTacheMain
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Tâches")
 
     ' -- liste des RDV bindée
     Private lstAppointments As New BindingList(Of AppointmentOasis)()
@@ -130,7 +132,9 @@ Public Class FrmTacheMain
                     If demandes(Volet.Agenda) = noAgenda Then AfficherAgenda(LectureParallele.Prendre(agenda, lireAgenda))
                 End If
             End While
+            attente.Terminer()
         Catch err As Exception
+            attente.Abandonner()
             If Not IsDisposed Then MsgBox(err.Message)
         Finally
             rafraichissementsEnCours -= 1
@@ -179,6 +183,7 @@ Public Class FrmTacheMain
             If IsDisposed Then Return
             filterTache = LectureParallele.Prendre(lecture, Function() LireFiltreInitial(utilisateur))
         Catch err As Exception
+            attente.Abandonner()
             MsgBox(err.Message)
         Finally
             If Not IsDisposed Then Me.Cursor = Cursors.Default

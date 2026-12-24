@@ -23,6 +23,7 @@ Namespace My
             ' thread IIS indéfiniment.
             Oasis_Common.StandardDao.DemanderNouvelEssaiConnexion =
                 Function(messageErreur As String) As Boolean
+                    TempsReleves.Interrompre()
                     Return MsgBox("Problème de connexion à la base de données (" & messageErreur & ")" & vbCrLf &
                                   "Voulez-vous réessayer ?",
                                   MsgBoxStyle.RetryCancel Or MsgBoxStyle.Exclamation,
@@ -46,7 +47,15 @@ Namespace My
             ' Documents éventuellement laissés par une session précédente qui
             ' s'est terminée anormalement.
             FichiersRecus.PurgerCache()
+
+            ' Temps d'attente réels, envoyés en arrière-plan toutes les dix minutes
+            TempsReleves.Version = AssemblyVersion
+            TempsReleves.Actif = True
+            envoiTemps = New Threading.Timer(Sub(etat) TempsReleves.Envoyer(), Nothing,
+                                             TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10))
         End Sub
+
+        Private envoiTemps As Threading.Timer
 
         ''' <summary>
         ''' Erreur qu'aucun écran n'a traitée : elle est journalisée, expliquée, et
@@ -61,6 +70,11 @@ Namespace My
             ' Les documents médicaux ouverts pendant la session ne restent pas
             ' sur le poste après la fermeture.
             FichiersRecus.PurgerCache()
+
+            ' Derniers temps relevés. Les fenêtres sont déjà fermées ; l'attente est bornée
+            ' au cas où la base ne répond pas.
+            If envoiTemps IsNot Nothing Then envoiTemps.Dispose()
+            Threading.Tasks.Task.Run(Sub() TempsReleves.Envoyer()).Wait(TimeSpan.FromSeconds(3))
         End Sub
 
     End Class

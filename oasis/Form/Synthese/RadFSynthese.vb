@@ -6,6 +6,8 @@ Imports Oasis_Common
 Imports System.Diagnostics
 
 Public Class RadFSynthese
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Synthèse")
     Private privateSelectedPatient As Patient
     Private privateUtilisateurConnecte As Utilisateur
     Private _rendezVousId As Long
@@ -216,6 +218,7 @@ Public Class RadFSynthese
         ecran.Etape("Épisode en cours")
         MesureChargement.Executer("RadFSynthese.ControleExistenceEpisode", AddressOf ControleExistenceEpisode)
         mesureLoad.Dispose()
+        attente.Terminer()
     End Function
 
     Private Sub ChargementParametreApplication()

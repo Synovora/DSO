@@ -57,6 +57,20 @@
         Assert.IsTrue(horodatage <= Date.Now.AddSeconds(5))
     End Sub
 
+    <TestMethod()> Public Sub CreateLogs_SousClient_EnregistreChaqueLigne()
+        Dim marque = Guid.NewGuid().ToString("N")
+        dao.CreateLogs({"un", "deux"}.Select(Function(n) New Oasis_Common.Log With {
+            .Description = marque & n, .TypeLog = "INFO", .Origine = "Temps - Test",
+            .UserLog = New Utilisateur With {.UtilisateurId = 0}}))
+
+        For Each nom In {"un", "deux"}
+            Dim id = DernierLog(marque & nom)
+            Assert.AreEqual("INFO", CStr(ValeurLog("type_log", id)))
+            Assert.AreEqual("Temps - Test", CStr(ValeurLog("origine", id)))
+            Assert.AreEqual(0L, CLng(ValeurLog("user_creation", id)))
+        Next
+    End Sub
+
     <TestMethod()> Public Sub CreateLog_SansUtilisateur_LeveNullReferenceException()
         ' Comportement actuel : UserLog.UtilisateurId est lu sans contrôle, hors du Try.
         Dim description = "Trace sans utilisateur " & Guid.NewGuid().ToString("N")

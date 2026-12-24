@@ -3,6 +3,8 @@ Imports Oasis_Common
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
 Public Class RadFEpisodeEnAttenteValidation
+    'Attente ressentie : part avec la construction de la fenêtre
+    Private ReadOnly attente As New ChronoAttente("Validation médicale")
     Dim cgvDateDao As New CGVDateDao
     Dim cgvValenceDao As New CGVValenceDao
 
@@ -31,7 +33,9 @@ Public Class RadFEpisodeEnAttenteValidation
             Await Task.WhenAny(Task.WhenAll(episodes, vaccins))
             If IsDisposed OrElse demande <> derniereDemande Then Return
             AfficherEpisodes(LectureParallele.Prendre(episodes, lireEpisodes), LectureParallele.Prendre(vaccins, lireVaccins))
+            attente.Terminer()
         Catch ex As Exception
+            attente.Abandonner()
             If Not IsDisposed Then MessageBox.Show(ex.Message)
         Finally
             If Not IsDisposed AndAlso demande = derniereDemande Then Me.Cursor = Cursors.Default

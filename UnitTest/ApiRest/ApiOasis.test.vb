@@ -253,4 +253,71 @@ Imports Oasis_Common
         Assert.IsTrue(StandardDao.NombreAcces > avant)
     End Sub
 
+    ' Un ApiOasis ne sert qu'à un appel, comme dans le client
+    Private Sub Deposer()
+        Using client As New ApiOasis(Domaine, serveur)
+            client.uploadFileRest(Identifiants, "Episode_1.DOCX", Text.Encoding.ASCII.GetBytes("contenu"))
+        End Using
+    End Sub
+
+    <TestMethod()> Public Sub LesAppelsLentsSontReleves_SansNomDeDocument()
+        TempsReleves.Vider()
+        TempsReleves.Actif = True
+        TempsReleves.Version = "1.0.0.7"
+        Try
+            Deposer()
+            Deposer()
+            serveur.Statut = HttpStatusCode.InternalServerError
+            Try
+                Deposer()
+                Assert.Fail("aurait dû lever")
+            Catch ex As AssertFailedException
+                Throw
+            Catch
+            End Try
+
+            Dim lignes = TempsReleves.Vider()
+
+            Assert.AreEqual(2, lignes.Count)
+            Assert.AreEqual("Temps - Envoi document", lignes(0).Origine)
+            StringAssert.Matches(lignes(0).Description,
+                                 New Text.RegularExpressions.Regex("^version=1\.0\.0\.7; nombre=2; lectures=0; ms=\d+,\d+$"))
+            Assert.AreEqual("Temps - Envoi document (échec)", lignes(1).Origine)
+            Assert.AreEqual(0, lignes(0).UserLog.UtilisateurId)
+            Assert.AreEqual(0, TempsReleves.Vider().Count)
+        Finally
+            TempsReleves.Actif = False
+        End Try
+    End Sub
+
+    <TestMethod()> Public Sub UneAttenteNEstReleveeQuUneFois_EtJamaisApresUneQuestion()
+        TempsReleves.Vider()
+        TempsReleves.Actif = True
+        Try
+            Dim ouverture As New ChronoAttente("Ouverture")
+            ouverture.Terminer()
+            ouverture.Terminer()
+            Dim echouee As New ChronoAttente("Echouee")
+            echouee.Abandonner()
+            echouee.Terminer()
+            Dim interrompue As New ChronoAttente("Interrompue")
+            TempsReleves.Interrompre()
+            interrompue.Terminer()
+
+            Dim lignes = TempsReleves.Vider()
+
+            Assert.AreEqual(1, lignes.Count)
+            StringAssert.Contains(lignes(0).Description, "nombre=1;")
+            Assert.AreEqual("Temps - Ouverture", lignes(0).Origine)
+        Finally
+            TempsReleves.Actif = False
+        End Try
+    End Sub
+
+    <TestMethod()> Public Sub HorsDuClientLourdRienNEstAccumule()
+        TempsReleves.Vider()
+        Deposer()
+        Assert.AreEqual(0, TempsReleves.Vider().Count)
+    End Sub
+
 End Class

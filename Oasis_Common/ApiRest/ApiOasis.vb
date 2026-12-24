@@ -64,7 +64,7 @@ Public Class ApiOasis
     ''' </summary>
     Public Function signerRest(loginRequest As LoginRequest, charge As Byte()) As SignatureResponse
         identifiants = loginRequest
-        Return signer(charge).GetAwaiter.GetResult()
+        Return TempsReleves.Executer("Signature", Function() signer(charge).GetAwaiter.GetResult())
     End Function
 
     ''' <summary>
@@ -103,13 +103,13 @@ Public Class ApiOasis
     ''' <summary>Dépôt d'un document sur le serveur.</summary>
     Public Sub uploadFileRest(loginRequest As LoginRequest, srcFileName As String, contenu As Byte())
         identifiants = loginRequest
-        Dim str = uploadFile(srcFileName, contenu).GetAwaiter.GetResult()
+        TempsReleves.Executer("Envoi document", Function() uploadFile(srcFileName, contenu).GetAwaiter.GetResult())
     End Sub
 
     ''' <summary>Récupération d'un document depuis le serveur.</summary>
     Public Function downloadFileRest(loginRequest As LoginRequest, downloadRequest As DownloadRequest) As Byte()
         identifiants = loginRequest
-        Return downloadFile(downloadRequest).GetAwaiter.GetResult()
+        Return TempsReleves.Executer("Lecture document", Function() downloadFile(downloadRequest).GetAwaiter.GetResult())
     End Function
 
     ''' <param name="patientId">
@@ -119,7 +119,7 @@ Public Class ApiOasis
     Public Function sendMailRest(loginRequest As LoginRequest, mailOasis As MailOasis,
                                  Optional patientId As Long = 0) As String
         identifiants = loginRequest
-        Return sendMail(mailOasis, patientId).GetAwaiter.GetResult()
+        Return TempsReleves.Executer("Envoi e-mail", Function() sendMail(mailOasis, patientId).GetAwaiter.GetResult())
     End Function
 
     ''' <summary>Renommage d'un document sur le serveur.</summary>
