@@ -1130,12 +1130,6 @@
     <Compile Include="Form\Ordonnance\RadFOrdonnanceListeDetail.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form\Ordonnance\RadFOrdonnanceListe.Designer.vb">
-      <DependentUpon>RadFOrdonnanceListe.vb</DependentUpon>
-    </Compile>
-    <Compile Include="Form\Ordonnance\RadFOrdonnanceListe.vb">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Form\Traitement\RadFTraitementAllergieEtCI.Designer.vb">
       <DependentUpon>RadFTraitementAllergieEtCI.vb</DependentUpon>
     </Compile>
@@ -1624,9 +1618,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\Ordonnance\RadFOrdonnanceListeDetail.resx">
       <DependentUpon>RadFOrdonnanceListeDetail.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form\Ordonnance\RadFOrdonnanceListe.resx">
-      <DependentUpon>RadFOrdonnanceListe.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\Traitement\RadFTraitementAllergieEtCI.resx">
       <DependentUpon>RadFTraitementAllergieEtCI.vb</DependentUpon>
