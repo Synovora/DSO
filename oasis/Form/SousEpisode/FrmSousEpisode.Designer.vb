@@ -173,7 +173,7 @@ Partial Class FrmSousEpisode
         Me.BtnEditerDocument.Size = New System.Drawing.Size(108, 24)
         Me.BtnEditerDocument.TabIndex = 61
         Me.BtnEditerDocument.TabStop = False
-        Me.BtnEditerDocument.Text = "Editer document"
+        Me.BtnEditerDocument.Text = "Éditer document"
         Me.BtnEditerDocument.Visible = False
         '
         'BtnValidate
@@ -585,7 +585,7 @@ Partial Class FrmSousEpisode
         GridViewCommandColumn6.UseDefaultText = True
         GridViewCommandColumn6.Width = 75
         GridViewCommandColumn7.EnableExpressionEditor = False
-        GridViewCommandColumn7.HeaderText = "Validation Medicale"
+        GridViewCommandColumn7.HeaderText = "Validation médicale"
         GridViewCommandColumn7.IsVisible = False
         GridViewCommandColumn7.MaxWidth = 75
         GridViewCommandColumn7.MinWidth = 75
@@ -822,7 +822,7 @@ Partial Class FrmSousEpisode
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "Sous-Episode"
+        Me.Text = "Sous-Épisode"
         CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadPanel1.ResumeLayout(False)
         CType(Me.BtnMail, System.ComponentModel.ISupportInitialize).EndInit()

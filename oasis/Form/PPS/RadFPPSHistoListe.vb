@@ -109,43 +109,43 @@ Public Class RadFPPSHistoListe
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_priorite").Value = ppsHistoDataTable.Rows(i)("oa_pps_priorite")
             If ppsHistoDataTable.Rows(i)("oa_pps_priorite") <> PrioriteComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_priorite").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_priorite").Style.ForeColor = Palette.Alerte
             End If
             PrioriteComp = ppsHistoDataTable.Rows(i)("oa_pps_priorite")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Value = ppsHistoDataTable.Rows(i)("oa_drc_libelle")
             If ppsHistoDataTable.Rows(i)("oa_drc_libelle").ToString <> DrcComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Style.ForeColor = Palette.Alerte
             End If
             DrcComp = ppsHistoDataTable.Rows(i)("oa_drc_libelle")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_affichage_synthese").Value = ppsHistoDataTable.Rows(i)("oa_pps_affichage_synthese")
             If ppsHistoDataTable.Rows(i)("oa_pps_affichage_synthese") <> AffichageSyntheseComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_affichage_synthese").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_affichage_synthese").Style.ForeColor = Palette.Alerte
             End If
             AffichageSyntheseComp = ppsHistoDataTable.Rows(i)("oa_pps_affichage_synthese")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire").Value = ppsHistoDataTable.Rows(i)("oa_pps_commentaire")
             If ppsHistoDataTable.Rows(i)("oa_pps_commentaire").ToString <> CommentaireComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire").Style.ForeColor = Palette.Alerte
             End If
             CommentaireComp = ppsHistoDataTable.Rows(i)("oa_pps_commentaire")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_date_debut").Value = ppsHistoDataTable.Rows(i)("oa_pps_date_debut")
             If ppsHistoDataTable.Rows(i)("oa_pps_date_debut") <> DateDebutComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_date_debut").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_date_debut").Style.ForeColor = Palette.Alerte
             End If
             DateDebutComp = ppsHistoDataTable.Rows(i)("oa_pps_date_debut")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_arret").Value = ppsHistoDataTable.Rows(i)("oa_pps_arret")
             If ppsHistoDataTable.Rows(i)("oa_pps_arret").ToString <> ArretComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_arret").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_arret").Style.ForeColor = Palette.Alerte
             End If
             ArretComp = ppsHistoDataTable.Rows(i)("oa_pps_arret")
 
             RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire_arret").Value = ppsHistoDataTable.Rows(i)("oa_pps_commentaire_arret")
             If ppsHistoDataTable.Rows(i)("oa_pps_commentaire_arret").ToString <> CommentaireArretComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire_arret").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_commentaire_arret").Style.ForeColor = Palette.Alerte
             End If
             CommentaireArretComp = ppsHistoDataTable.Rows(i)("oa_pps_commentaire_arret")
 
@@ -156,7 +156,7 @@ Public Class RadFPPSHistoListe
                 RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_inactif").Value = "Actif"
             End If
             If Inactif <> InactifComp And premierPassage = False Then
-                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_inactif").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("oa_pps_inactif").Style.ForeColor = Palette.Alerte
             End If
             InactifComp = Inactif
 

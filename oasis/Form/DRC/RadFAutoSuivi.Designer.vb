@@ -51,12 +51,12 @@ Partial Class RadFAutoSuivi
         Me.RadGridViewAutoSuivi.MasterTemplate.AllowDeleteRow = False
         Me.RadGridViewAutoSuivi.MasterTemplate.AllowEditRow = False
         GridViewCheckBoxColumn1.EnableExpressionEditor = False
-        GridViewCheckBoxColumn1.HeaderText = "actif"
+        GridViewCheckBoxColumn1.HeaderText = "Actif"
         GridViewCheckBoxColumn1.MinWidth = 20
         GridViewCheckBoxColumn1.Name = "actif"
         GridViewCheckBoxColumn1.Width = 30
         GridViewTextBoxColumn1.EnableExpressionEditor = False
-        GridViewTextBoxColumn1.HeaderText = "description"
+        GridViewTextBoxColumn1.HeaderText = "Description"
         GridViewTextBoxColumn1.MinWidth = 300
         GridViewTextBoxColumn1.Name = "description"
         GridViewTextBoxColumn1.ReadOnly = True
@@ -87,7 +87,7 @@ Partial Class RadFAutoSuivi
         Me.RootElement.ApplyShapeToControl = True
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "Parametre d'Auto-Suivi"
+        Me.Text = "Paramètre d'Auto-Suivi"
         CType(Me.RadGridViewAutoSuivi.MasterTemplate, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadGridViewAutoSuivi, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me, System.ComponentModel.ISupportInitialize).EndInit()

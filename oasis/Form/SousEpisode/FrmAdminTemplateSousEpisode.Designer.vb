@@ -66,7 +66,7 @@ Partial Class FrmAdminTemplateSousEpisode
         Me.RadButton1.Name = "RadButtonDelete"
         Me.RadButton1.Size = New System.Drawing.Size(83, 37)
         Me.RadButton1.TabIndex = 51
-        Me.RadButton1.Text = "Editer"
+        Me.RadButton1.Text = "Éditer"
         '
         'DropDownSousType
         '
@@ -120,7 +120,7 @@ Partial Class FrmAdminTemplateSousEpisode
         Me.RootElement.ApplyShapeToControl = True
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "Editeur template Sous-Episode"
+        Me.Text = "Éditeur template Sous-Épisode"
         CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadPanel1.ResumeLayout(False)
         Me.RadPanel1.PerformLayout()

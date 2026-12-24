@@ -356,7 +356,7 @@ Public Class RadFAntecedentOrdreSelecteur
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'ordre des antécédents n'a pas été enregistré.")
             CodeRetour = False
         Finally
             conxn2.Close()

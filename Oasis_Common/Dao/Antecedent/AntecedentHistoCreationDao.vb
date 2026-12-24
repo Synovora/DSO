@@ -67,7 +67,7 @@ Public Class AntecedentHistoCreationDao
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             conxn.Close()

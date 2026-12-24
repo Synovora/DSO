@@ -168,16 +168,16 @@ Public Class RadFVaccinInfo
         Cursor.Current = Cursors.WaitCursor
         For Each row As GridViewRowInfo In GVVaccin.Rows
             Dim tmp = 2
-            row.Cells("dci").Style.ForeColor = Color.Black
+            row.Cells("dci").Style.ForeColor = Palette.Texte
             If row.Cells("checked").Value = False Then
                 If GVValence.Rows.Any(Function(x) x.Cells("checked").Value = True AndAlso Vaccins.Any(Function(y) y.Id = row.Cells("id").Value AndAlso y.Valence = x.Cells("valence").Value)) Then
-                    row.Cells("dci").Style.ForeColor = Color.Red
+                    row.Cells("dci").Style.ForeColor = Palette.Alerte
                     tmp = 4
                 ElseIf Vaccins.Any(Function(x) x.Id.ToString() = row.Cells("id").Value AndAlso Not SelectedValences.Any(Function(y) y.Valence = x.Valence)) Then
-                    row.Cells("dci").Style.ForeColor = Color.Orange
+                    row.Cells("dci").Style.ForeColor = Palette.Attention
                     tmp = 3
                 ElseIf Vaccins.FindAll(Function(x) x.Id.ToString() = row.Cells("id").Value AndAlso GVValence.Rows.Any(Function(y) y.Cells("valence").Value = x.Valence AndAlso y.Cells("checked").Value = False)).Count = SelectedValences.Count Then
-                    row.Cells("dci").Style.ForeColor = Color.Green
+                    row.Cells("dci").Style.ForeColor = Palette.Succes
                     tmp = 1
                 End If
             End If
@@ -271,9 +271,9 @@ Public Class RadFVaccinInfo
         Dim patientDao As New PatientDao
         Dim antecedentAllergies As List(Of Antecedent) = antecedentDao.GetListByDrc(SelectedPatient.PatientId, 121009)
         If antecedentAllergies.Count = 0 Then
-            LblAllergie.Hide()
+            LblAllergieNonMedicamenteuse.Hide()
         Else
-            LblAllergie.Show()
+            LblAllergieNonMedicamenteuse.Show()
             ToolTip.SetToolTip(LblAllergieNonMedicamenteuse, String.Join(vbCrLf, (From antecedentAllergie In antecedentAllergies Select antecedentAllergie.Description).ToArray()))
         End If
     End Sub
@@ -300,7 +300,7 @@ Public Class RadFVaccinInfo
                 Me.Enabled = False
                 Cursor.Current = Cursors.WaitCursor
                 If (vaccinDao.GetVaccinProgramAdministrationByRelation(VaccinPrograms.Find(Function(x) x.Vaccin = GVVaccin.Rows(row).Cells("id").Value).Id) IsNot Nothing) Then
-                    MessageBox.Show("Ce vaccin a deja ete administre, il ne peut pas etre revoque")
+                    Dialogue.Avertir("Ce vaccin a déjà été administré.", "Il ne peut plus être retiré.")
                 Else
                     vaccinDao.DeleteVaccinProgramRelation(New VaccinProgramRelation() With {.Date = SelectedCGVDate.Id, .Vaccin = GVVaccin.Rows(row).Cells("id").Value, .RelationVaccinValence = GVVaccin.Rows(row).Cells("code").Value, .Patient = SelectedPatient.PatientId})
                 End If
@@ -415,7 +415,7 @@ Public Class RadFVaccinInfo
                 printPdf.SelectedUserValidation = userDao.GetUserById(SelectedCGVDate.OperatedBy)
                 printPdf.PrintDocument()
             Catch ex As Exception
-                MessageBox.Show(ex.Message())
+                Dialogue.Erreur(ex, "L'ordonnance de vaccination n'a pas pu être imprimée.")
             End Try
         Else
             SelectedCGVDate.SignedBy = userLog.UtilisateurId

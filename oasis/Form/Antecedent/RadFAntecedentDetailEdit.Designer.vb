@@ -144,12 +144,12 @@ Partial Class RadFAntecedentDetailEdit
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 12)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(952, 87)
         Me.RadGroupBoxEtatCivil.TabIndex = 1
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None

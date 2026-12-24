@@ -34,6 +34,7 @@ Public NotInheritable Class EcranChargement
     Private ReadOnly _policeLibelle As Font
     Private _etapesFaites As Integer
     Private _termine As Boolean
+    Private ReadOnly _sansIndicateur As IDisposable = Attente.Suspendre()   ' cet écran montre déjà la progression
 
     Public Sub New(form As Form, titre As String, nombreEtapes As Integer)
         If form Is Nothing Then Throw New ArgumentNullException(NameOf(form))
@@ -144,6 +145,7 @@ Public NotInheritable Class EcranChargement
         _policeTitre.Dispose()
         _policeLibelle.Dispose()
         _form.UseWaitCursor = False
+        _sansIndicateur.Dispose()
     End Sub
 
     ''' <summary>Ignore clavier et clics de souris adressés au formulaire en cours de chargement.</summary>

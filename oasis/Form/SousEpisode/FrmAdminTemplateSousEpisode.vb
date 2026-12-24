@@ -53,7 +53,7 @@ Public Class FrmAdminTemplateSousEpisode
             End Using
 
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmAdminTemplateDocx))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default

@@ -16,7 +16,7 @@ Public Class DrcDao
             drcDataReader = cmd.ExecuteReader()
             BuildInstance(instanceDrc, drcDataReader)
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             Return CodeRetour = False
         Finally
             con.Close()

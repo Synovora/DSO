@@ -322,7 +322,7 @@ Public Class RadFWkfDemandeAvis
             Next
 
             If tacheDao.CreationDemandeAvis(NewTache, userLog) = True Then
-                MessageBox.Show("Demande d'avis créée")
+                Dialogue.Succes("Demande d'avis envoyée")
                 CodeRetour = True
                 Close()
             End If
@@ -339,7 +339,7 @@ Public Class RadFWkfDemandeAvis
                         'Création tâche de réponse sur demande d'avis (REPONSE_AVIS) et cloture de la tâche en cours pris en charge par le CreateTache (transaction)
                         NewTache.Nature = Tache.NatureTache.REPONSE.ToString
                         If tacheDao.CreateTache(NewTache, userLog) = True Then
-                            MessageBox.Show("Réponse à la demande d'avis envoyée")
+                            Dialogue.Succes("Réponse à la demande d'avis envoyée")
                             CodeRetour = True
                             Close()
                         End If
@@ -348,19 +348,19 @@ Public Class RadFWkfDemandeAvis
                             'Création tâche de demande de complément d'information (COMPLEMENT) et cloture de la tâche en cours
                             NewTache.Nature = Tache.NatureTache.COMPLEMENT.ToString
                             If tacheDao.CreateTache(NewTache, userLog) = True Then
-                                MessageBox.Show("Demande de précision envoyée")
+                                Dialogue.Succes("Demande de précision envoyée")
                                 CodeRetour = True
                                 Close()
                             End If
                         Else
-                            MessageBox.Show("Vous devez choisir une option pour valider le Workflow")
+                            Dialogue.Avertir("Choisissez une option avant de valider.")
                         End If
                     End If
                 Case Tache.NatureTache.REPONSE.ToString
                     If CheckBox1.Checked = True Then
                         'Validation et fin du Workflow, cloture de la tâche en cours
                         If tacheDao.ClotureTache(SelectedTacheId, True, userLog) = True Then
-                            MessageBox.Show("Validation de la réponse rendue, demande d'avis terminée")
+                            Dialogue.Succes("Réponse validée, demande d'avis terminée")
                             CodeRetour = True
                             Close()
                         End If
@@ -369,24 +369,24 @@ Public Class RadFWkfDemandeAvis
                             'Création tâche de demande d'avis (DEMANDE) et cloture de la tâche en cours
                             NewTache.Nature = Tache.NatureTache.DEMANDE.ToString
                             If tacheDao.CreateTache(NewTache, userLog) = True Then
-                                MessageBox.Show("Relance de la demande d'avis envoyée")
+                                Dialogue.Succes("Relance de la demande d'avis envoyée")
                                 CodeRetour = True
                                 Close()
                             End If
                         Else
-                            MessageBox.Show("Vous devez choisir une option pour valider le Workflow")
+                            Dialogue.Avertir("Choisissez une option avant de valider.")
                         End If
                     End If
                 Case Tache.NatureTache.COMPLEMENT.ToString
                     'Création tâche de demande d'avis (DEMANDE) et cloture de la tâche en cours
                     NewTache.Nature = Tache.NatureTache.DEMANDE.ToString
                     If tacheDao.CreateTache(NewTache, userLog) = True Then
-                        MessageBox.Show("Réponse à la demande de précision envoyée")
+                        Dialogue.Succes("Réponse à la demande de précision envoyée")
                         CodeRetour = True
                         Close()
                     End If
                 Case Else
-                    MessageBox.Show("Erreur de traitement, nature de tâche inconnue : " & tache.Nature)
+                    Dialogue.Avertir("Cette étape de la demande d'avis n'est pas reconnue.", "Étape reçue : " & tache.Nature)
             End Select
         End If
     End Sub
@@ -452,7 +452,7 @@ Public Class RadFWkfDemandeAvis
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmSousEpisodeListe))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -496,9 +496,9 @@ Public Class RadFWkfDemandeAvis
         If CheckBox1.Checked = True Then
             CheckBox2.Checked = False
             CheckBox1.Font = New Font(CheckBox1.Font, FontStyle.Bold)
-            CheckBox1.ForeColor = Color.Red
+            CheckBox1.ForeColor = Palette.Alerte
             CheckBox2.Font = New Font(CheckBox2.Font, FontStyle.Regular)
-            CheckBox2.ForeColor = Color.Black
+            CheckBox2.ForeColor = Palette.Texte
         End If
     End Sub
 
@@ -506,9 +506,9 @@ Public Class RadFWkfDemandeAvis
         If CheckBox2.Checked = True Then
             CheckBox1.Checked = False
             CheckBox2.Font = New Font(CheckBox2.Font, FontStyle.Bold)
-            CheckBox2.ForeColor = Color.Red
+            CheckBox2.ForeColor = Palette.Alerte
             CheckBox1.Font = New Font(CheckBox1.Font, FontStyle.Regular)
-            CheckBox1.ForeColor = Color.Black
+            CheckBox1.ForeColor = Palette.Texte
         End If
     End Sub
 End Class

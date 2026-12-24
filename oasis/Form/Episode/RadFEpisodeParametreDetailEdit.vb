@@ -51,14 +51,14 @@ Public Class RadFEpisodeParametreDetailEdit
     Dim ParmRowCount As Integer
 
     Private Sub RadFParametreDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Palette.Alerte
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
-        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Color.MistyRose
+        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Palette.FondAlerte
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
-        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Palette.AccentTexte
 
         ChargementParametreApplication()
 
@@ -191,9 +191,9 @@ Public Class RadFEpisodeParametreDetailEdit
 
             RadGridViewParm.Rows(iGrid).Cells("valeurInput").Value = ValeurString
             If IsNothing(Valeur) Then
-                RadGridViewParm.Rows(iGrid).Cells("valeurInput").Style.ForeColor = Color.Red
-                RadGridViewParm.Rows(iGrid).Cells("description").Style.ForeColor = Color.Red
-                RadGridViewParm.Rows(iGrid).Cells("unite").Style.ForeColor = Color.Red
+                RadGridViewParm.Rows(iGrid).Cells("valeurInput").Style.ForeColor = Palette.Alerte
+                RadGridViewParm.Rows(iGrid).Cells("description").Style.ForeColor = Palette.Alerte
+                RadGridViewParm.Rows(iGrid).Cells("unite").Style.ForeColor = Palette.Alerte
             End If
         Next
 
@@ -282,7 +282,7 @@ Public Class RadFEpisodeParametreDetailEdit
             End If
         Next
         If MiseAJour = True Then
-            If MsgBox("Attention, la saisie de paramètre(s) n'a pas été validée, confirmez-vous la sortie sans validation", MsgBoxStyle.YesNo, "") = MsgBoxResult.No Then
+            If Not Dialogue.Confirmer("Quitter sans valider ?", "Quitter sans valider", "Les paramètres saisis seront perdus.", danger:=True) Then
                 Validation()
             End If
         End If
@@ -452,7 +452,7 @@ Public Class RadFEpisodeParametreDetailEdit
             Catch ex As Exception
                 CreateLog(ex.ToString, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
                 If ex.Message.StartsWith("Collisio") = True Then
-                    MessageBox.Show("paramètre déjà existant pour cet épisode !")
+                    Dialogue.Avertir("Ce paramètre existe déjà pour cet épisode.")
                 End If
             End Try
             ChargementParametres()
@@ -489,7 +489,7 @@ Public Class RadFEpisodeParametreDetailEdit
                     CodeRetour = True
                 End If
             Else
-                MessageBox.Show("Seuls les paramètres ajoutés peuvent être supprimés")
+                Dialogue.Avertir("Ce paramètre ne peut pas être supprimé.", "Seuls les paramètres que vous avez ajoutés peuvent l'être.")
             End If
         End If
     End Sub
@@ -529,7 +529,7 @@ Public Class RadFEpisodeParametreDetailEdit
                         form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTutoriel))
                 End Try
                 Me.Enabled = True
             End If

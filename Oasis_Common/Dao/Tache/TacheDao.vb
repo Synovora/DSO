@@ -541,7 +541,7 @@ Public Class TacheDao
                     Try
                         tacheDataAdapter.Fill(tacheDataTable)
                     Catch ex As Exception
-                        Throw New Exception(ex.Message)
+                        Throw New Exception(ex.Message, ex)
                     End Try
                     Return tacheDataTable
                 End Using
@@ -604,7 +604,7 @@ Public Class TacheDao
                     Try
                         tacheDataAdapter.Fill(tacheDataTable)
                     Catch ex As Exception
-                        Throw New Exception(ex.Message)
+                        Throw New Exception(ex.Message, ex)
                     End Try
                     Return tacheDataTable
                 End Using
@@ -646,7 +646,7 @@ Public Class TacheDao
                     Try
                         tacheDataAdapter.Fill(tacheDataTable)
                     Catch ex As Exception
-                        Throw New Exception(ex.Message)
+                        Throw New Exception(ex.Message, ex)
                     End Try
                     Return tacheDataTable
                 End Using
@@ -694,7 +694,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -790,7 +790,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -839,7 +839,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -886,7 +886,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -925,7 +925,7 @@ Public Class TacheDao
                 Throw New Exception("Collision , Tâche déjà traitée par un autre utilisateur !")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             isOK = False
         Finally
             If IsNothing(con) = False Then
@@ -1101,7 +1101,7 @@ Public Class TacheDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -1368,7 +1368,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -1432,7 +1432,7 @@ Public Class TacheDao
                 Throw New Exception("Collision: Une demande d'avis en cours ou en attente de traitement existe déjà pour ce patient et cet épisode")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             CreateLog(ex.ToString, "TacheDao", Log.EnumTypeLog.ERREUR.ToString, userLog)
             codeRetour = False
         Finally
@@ -1455,7 +1455,7 @@ Public Class TacheDao
             ClosTache(con, idTache, Tache.EtatTache.ANNULEE, True, userLog)
 
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -1495,7 +1495,7 @@ Public Class TacheDao
                 Throw New Exception("Collision , Tâche déjà traitée par un autre utilisateur !")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         End Try
 
     End Sub
@@ -1510,7 +1510,7 @@ Public Class TacheDao
             ClosTache(con, idTache, Tache.EtatTache.TERMINEE, cloture, userLog)
             codeRetour = True
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -1594,7 +1594,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -1638,7 +1638,7 @@ Public Class TacheDao
                 End If
             End Using
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -1725,7 +1725,7 @@ Public Class TacheDao
                 Throw New Exception("Collision , Annulation de la modification, la tâche n'est plus disponible !")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             isOK = False
         Finally
             If IsNothing(con) = False Then
@@ -1766,7 +1766,7 @@ Public Class TacheDao
                 Throw New Exception("Collision , Annulation de la modification, la tâche n'est plus disponible !")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             isOK = False
         Finally
             If IsNothing(con) = False Then

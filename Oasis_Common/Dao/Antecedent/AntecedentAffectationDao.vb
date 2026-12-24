@@ -264,7 +264,7 @@ Public Class AntecedentAffectationDao
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
             'PgbMiseAJour.Hide()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             CodeRetour = False
         Finally
             con.Close()

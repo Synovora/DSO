@@ -61,7 +61,7 @@ Public Class RadFOrdonnanceListe
                 Me.RadOrdonnanceDataGridView.CurrentRow = RadOrdonnanceDataGridView.ChildRows(0)
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Les ordonnances n'ont pas pu être chargées.")
         End Try
     End Sub
 
@@ -116,7 +116,7 @@ Public Class RadFOrdonnanceListe
             RadOrdonnanceDataGridView.Rows.Clear()
             ChargementOrdonnanceListe()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFOrdonnanceListeDetail))
         End Try
 
     End Sub
@@ -152,12 +152,12 @@ Public Class RadFOrdonnanceListe
                     RadOrdonnanceDataGridView.Rows.Clear()
                     ChargementOrdonnanceListe()
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFOrdonnanceListeDetail))
                 End Try
 
             End If
         Else
-            MessageBox.Show("Veuillez sélectionner une ordonnance")
+            Dialogue.Avertir("Sélectionnez d'abord une ordonnance.")
         End If
     End Sub
 
@@ -182,11 +182,11 @@ Public Class RadFOrdonnanceListe
                     RadOrdonnanceDataGridView.Rows.Clear()
                     ChargementOrdonnanceListe()
                 Else
-                    MessageBox.Show("Il n'est pas possible de supprimer une ordonnance validée")
+                    Dialogue.Avertir("Cette ordonnance est validée.", "Elle ne peut plus être supprimée.")
                 End If
             End If
         Else
-            MessageBox.Show("Veuillez sélectionner une ordonnance")
+            Dialogue.Avertir("Sélectionnez d'abord une ordonnance.")
         End If
     End Sub
 
@@ -210,7 +210,7 @@ Public Class RadFOrdonnanceListe
 
             End If
         Else
-            MessageBox.Show("Veuillez sélectionner une ordonnance à renouveler")
+            Dialogue.Avertir("Sélectionnez d'abord l'ordonnance à renouveler.")
         End If
     End Sub
 
@@ -232,7 +232,7 @@ Public Class RadFOrdonnanceListe
 
             End If
         Else
-            MessageBox.Show("Veuillez sélectionner une ordonnance")
+            Dialogue.Avertir("Sélectionnez d'abord une ordonnance.")
         End If
     End Sub
 

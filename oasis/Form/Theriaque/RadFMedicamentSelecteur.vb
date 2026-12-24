@@ -203,7 +203,7 @@ Public Class RadFMedicamentSelecteur
             End If
             Cursor.Current = Cursors.Default
         Else
-            MessageBox.Show("Vous devez saisir au moins 4 caractères pour lancer cette option de recherche des médicaments !")
+            Dialogue.Avertir("La recherche est trop courte.", "Saisissez au moins 4 caractères du nom du médicament.")
         End If
     End Sub
 
@@ -652,7 +652,7 @@ Public Class RadFMedicamentSelecteur
                 If specialiteAllergie.Allergie = True Then
                     messageAlerte = specialiteAllergie.MessageAllergie
                     messageAlerte += vbCrLf & vbCrLf & "Ce médicament ne peut pas être prescrit pour ce patient !"
-                    MessageBox.Show(messageAlerte, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    Dialogue.Avertir("Ce médicament ne peut pas être prescrit à ce patient.", specialiteAllergie.MessageAllergie)
                     Exit Sub
                 End If
 
@@ -664,7 +664,7 @@ Public Class RadFMedicamentSelecteur
                 If specialiteContreIndique.ContreIndication = True Then
                     messageAlerte = specialiteContreIndique.MessageContreIndication
                     messageAlerte += vbCrLf & vbCrLf & "Confirmez-vous la sélection du médicament ?"
-                    If MsgBox(messageAlerte, MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Avertissement") <> MsgBoxResult.Yes Then
+                    If Not Dialogue.Confirmer("Ce médicament est contre-indiqué pour ce patient. Le choisir quand même ?", "Choisir quand même", specialiteContreIndique.MessageContreIndication, danger:=True) Then
                         Exit Sub
                     End If
                 End If

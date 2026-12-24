@@ -50,7 +50,7 @@ Public Class RadFEpisodeProtocoleAiguDetail
             CodeRetour = True
             Close()
         Else
-            MessageBox.Show("Anomalie, la mise à jour n'a pas aboutie !")
+            Dialogue.Avertir("Le protocole n'a pas été enregistré.", "Réessayez. Si le problème persiste, contactez votre administrateur.")
         End If
 
     End Sub

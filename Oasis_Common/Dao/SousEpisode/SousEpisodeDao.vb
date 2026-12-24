@@ -432,7 +432,7 @@ Public Class SousEpisodeDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -534,7 +534,7 @@ Public Class SousEpisodeDao
             Else
                 Throw ex    ' on remonte l'excaption a l'appelant
             End If
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             If isMyTransaction Then transaction.Dispose()
@@ -580,7 +580,7 @@ Public Class SousEpisodeDao
             Else
                 Throw ex    ' on remonte l'excaption a l'appelant
             End If
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             If isMyTransaction Then transaction.Dispose()

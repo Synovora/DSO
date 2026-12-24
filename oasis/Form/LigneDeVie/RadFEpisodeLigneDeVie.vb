@@ -536,16 +536,16 @@ Public Class RadFEpisodeLigneDeVie
             Select Case etatCode
                 Case Episode.EnumEtatEpisode.EN_COURS.ToString
                     RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "En cours"
-                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Style.ForeColor = Color.Red
-                    RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Style.ForeColor = Color.Red
+                    RadGridViewEpisode.Rows(iGrid).Cells("etat").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("date_creation").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_activite").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("type_profil").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("conclusion").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre1").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre2").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre3").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre4").Style.ForeColor = Palette.Alerte
+                    RadGridViewEpisode.Rows(iGrid).Cells("parametre5").Style.ForeColor = Palette.Alerte
                 Case Episode.EnumEtatEpisode.CLOTURE.ToString
                     RadGridViewEpisode.Rows(iGrid).Cells("etat").Value = "Clôturé"
                 Case Else
@@ -593,7 +593,7 @@ Public Class RadFEpisodeLigneDeVie
         If Not (userLog.TypeProfil = ProfilDao.EnumProfilType.MEDICAL.ToString Or userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString) Then
             Dim Message1 As String = "Votre profil de type (" & userLog.TypeProfil & ") ne vous permet pas de gérer un épisode patient, processus annulé"
             Dim Message2 As String = "Les types de profil autorisés sont : " & ProfilDao.EnumProfilType.MEDICAL.ToString() & " et " & ProfilDao.EnumProfilType.PARAMEDICAL.ToString()
-            MessageBox.Show(Message1 & vbCrLf & Message2)
+            Dialogue.Avertir("Votre profil ne permet pas de gérer un épisode.", "Votre profil : " & userLog.TypeProfil & vbCrLf & Message2)
             Exit Sub
         End If
 
@@ -602,7 +602,7 @@ Public Class RadFEpisodeLigneDeVie
             If aRow >= 0 Then
                 Dim EpisodeId As Integer = RadGridViewEpisode.Rows(aRow).Cells("episode_Id").Value
                 If EpisodeId = EpisodeIdDejaOuvert Then
-                    MessageBox.Show("Cet épisode est déjà ouvert dans l'écran qui a conduit à la consultation de la ligne de vie du patient")
+                    Dialogue.Avertir("Cet épisode est déjà ouvert.", "Reprenez-le dans l'écran d'où vous avez ouvert la ligne de vie.")
                     Exit Sub
                 End If
                 If RadGridViewEpisode.Rows(aRow).Cells("type").Value = Episode.EnumTypeEpisode.PARAMETRE.ToString Then
@@ -619,7 +619,7 @@ Public Class RadFEpisodeLigneDeVie
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFEpisodeParametresSaisie))
                     End Try
 
                     Me.Enabled = True
@@ -636,7 +636,7 @@ Public Class RadFEpisodeLigneDeVie
                             ChargementEpisode(ligneDeVie)
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFEpisodeDetail))
                     End Try
 
                     Me.Enabled = True
@@ -664,7 +664,7 @@ Public Class RadFEpisodeLigneDeVie
                     Else
                         If episode.Etat = Episode.EnumEtatEpisode.CLOTURE.ToString OrElse episode.Etat = Episode.EnumEtatEpisode.ANNULE.ToString Then
                             If episode.DateModification.Date < Date.Now.Date Then
-                                MessageBox.Show("Il n'y a pas d'ordonnance de créée pour cet épisode clôturé !")
+                                Dialogue.Informer("Cet épisode clôturé n'a pas d'ordonnance.")
                                 Cursor.Current = Cursors.Default
                                 Me.Enabled = True
                                 Exit Sub
@@ -681,7 +681,7 @@ Public Class RadFEpisodeLigneDeVie
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être ouverte.")
         End Try
     End Sub
 
@@ -697,7 +697,7 @@ Public Class RadFEpisodeLigneDeVie
                 vFOrdonnanceListeDetail.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFOrdonnanceListeDetail))
         End Try
 
     End Sub
@@ -712,7 +712,7 @@ Public Class RadFEpisodeLigneDeVie
                 AfficheParametres()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFLigneDeVieParametreSelecteur))
         End Try
 
     End Sub
@@ -753,7 +753,7 @@ Public Class RadFEpisodeLigneDeVie
                     frm.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(FrmSousEpisodeListe))
             End Try
 
 
@@ -797,8 +797,7 @@ Public Class RadFEpisodeLigneDeVie
         Dim dateDebut As Date = DteDepuis.Value
         Dim DateFin As Date = DteJusqua.Value
         If dateDebut.Date < DateFin.Date Then
-            MessageBox.Show("Sélection incorrecte : La date 'depuis' " & dateDebut.ToString("dd.MM.yyyy") &
-                            " ne doit pas être inférieure à la date 'jusqu'à' " & DateFin.ToString("dd.MM.yyyy") & " !")
+            Dialogue.Avertir("La période est à corriger.", "La date « depuis » (" & dateDebut.ToString("dd/MM/yyyy") & ") doit être plus récente que la date « jusqu'à » (" & DateFin.ToString("dd/MM/yyyy") & ").")
             Exit Sub
         End If
 

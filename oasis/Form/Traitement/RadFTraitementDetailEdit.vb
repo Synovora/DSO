@@ -113,6 +113,18 @@ Public Class RadFTraitementDetailEdit
 
     Dim classeAtc As String
 
+    Protected Overrides Sub MettreEnPage()
+        ' Rangée pleine : « Substance » cède la place de « Fermer ».
+        RadBtnSubstance.Width = 80
+        RadBtnRetour.Left = RadBtnSubstance.Right + 6
+        Alignement.EcrireFermer(RadBtnRetour)
+        Dim depassement = RadBtnRetour.Right - GbxAnnulationTraitement.Right
+        If depassement <= 0 Then Return
+        For Each bouton In {RadBtnPharmacocinetique, RadBtnParmacodynamique, RadBtnEffetIndesirable, RadBtnSubstance, RadBtnRetour}
+            bouton.Left -= depassement
+        Next
+    End Sub
+
     Private Sub RadFTraitementDetailEdit_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         RadGridLocalizationProvider.CurrentProvider = New FrenchRadGridViewLocalizationProvider()
@@ -260,7 +272,7 @@ Public Class RadFTraitementDetailEdit
         Try
             traitement = traitementDao.GetTraitementById(SelectedTraitementId)
         Catch ex As Exception
-            MessageBox.Show("Traitement : " + ex.Message, "Problème", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.Erreur(ex, "Le traitement n'a pas pu être chargé.")
             Return
         End Try
 
@@ -615,17 +627,17 @@ Public Class RadFTraitementDetailEdit
         ChkAllergie.Checked = False
         If traitement.Allergie = True Then
             ChkAllergie.Checked = True
-            ChkAllergie.ForeColor = Color.Red
+            ChkAllergie.ForeColor = Palette.Alerte
         Else
-            ChkAllergie.ForeColor = Color.Black
+            ChkAllergie.ForeColor = Palette.Texte
         End If
 
         ChkContreIndication.Checked = False
         If traitement.ContreIndication = True Then
             ChkContreIndication.Checked = True
-            ChkContreIndication.ForeColor = Color.Red
+            ChkContreIndication.ForeColor = Palette.Alerte
         Else
-            ChkContreIndication.ForeColor = Color.Black
+            ChkContreIndication.ForeColor = Palette.Texte
         End If
     End Sub
 
@@ -649,7 +661,7 @@ Public Class RadFTraitementDetailEdit
                         Me.CodeRetour = True
                         Close()
                     Else
-                        MessageBox.Show("Erreur de mise à jour")
+                        Dialogue.Avertir("Le traitement n'a pas été enregistré.", "Réessayez. Si le problème persiste, contactez votre administrateur.")
                     End If
                 End If
             Case "M"
@@ -673,7 +685,7 @@ Public Class RadFTraitementDetailEdit
                                 Close()
                             End If
                         Else
-                            MessageBox.Show("La saisie du commentaire d'annulation est obligatoire" + vbCrLf + vbCrLf + "=> Solution : Saisissez un commentaire ou appuyer sur ""Retour""")
+                            Dialogue.Avertir("Le commentaire d'annulation est obligatoire.", "Saisissez-le, ou quittez avec « Retour ».")
                         End If
                 End Select
         End Select
@@ -697,7 +709,7 @@ Public Class RadFTraitementDetailEdit
 
     'Annulation du traitement
     Private Sub BtnAnnulerTraitement_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulerTraitement.Click
-        If MsgBox("Attention, l'annulation d'un traitement est à réaliser dans le cas où le patient n'a pas pris le traitement, confirmez-vous l'annulation", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Annuler ce traitement ?", "Annuler le traitement", "L'annulation est réservée au cas où le patient n'a pas pris le traitement. S'il l'a pris, arrêtez-le plutôt.", danger:=True) Then
             InhiberZonesDeSaisie()
             AfficherZonesAnnulation()
             ActionEnCours = EnumAction.AnnulerTraitement
@@ -711,7 +723,7 @@ Public Class RadFTraitementDetailEdit
     Private Sub BtnSupprimer_Click(sender As Object, e As EventArgs) Handles RadBtnSupprimerTraitement.Click
         'Contrôle si on doit traiter la suppression ou l'annulation
         'Traitement de la Suppression si la date de création = date de suppression et même auteur, sinon annulation
-        If MsgBox("Attention, vous allez supprimer un traitement, confirmez la suppression", MsgBoxStyle.YesNo Or MsgBoxStyle.Critical Or MsgBoxStyle.DefaultButton2, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer ce traitement ?", "Supprimer", danger:=True) Then
             Dim dateCreationaComparer As New Date(dateCreationTraitement.Year, dateCreationTraitement.Month, dateCreationTraitement.Day, 0, 0, 0)
             Dim dateJouraComparer As New Date(Date.Now.Year, Date.Now.Month, Date.Now.Day, 0, 0, 0)
             If dateCreationaComparer = dateJouraComparer Then
@@ -720,7 +732,7 @@ Public Class RadFTraitementDetailEdit
                     Close()
                 End If
             Else
-                MessageBox.Show("Suppression impossible, un traitement ne peut être supprimé que si sa création à été réalisé dans la journée" + vbCrLf + vbCrLf + "=> Solution : arrêter le traitement ou demander l'aide d'un Admin")
+                Dialogue.Avertir("Ce traitement ne peut plus être supprimé.", "La suppression n'est possible que le jour de la création. Arrêtez le traitement, ou contactez votre administrateur.")
             End If
         End If
     End Sub
@@ -749,14 +761,14 @@ Public Class RadFTraitementDetailEdit
         'Base obligatoire
         If CbxTraitement.Text = "" Then
             Valide = False
-            LblTraitement.ForeColor = Color.Red
+            LblTraitement.ForeColor = Palette.Alerte
             messageErreur1 = "- La saisie de la Base de la posologie est obligatoire"
         Else
             Select Case CbxTraitement.Text
                 Case Traitement.EnumBaseItem.JOURNALIER, Traitement.EnumBaseItem.HEBDOMADAIRE, Traitement.EnumBaseItem.MENSUEL, Traitement.EnumBaseItem.ANNUEL, Traitement.EnumBaseItem.CONDITIONNEL
-                    LblTraitement.ForeColor = Color.Black
+                    LblTraitement.ForeColor = Palette.Texte
                 Case Else
-                    LblTraitement.ForeColor = Color.Red
+                    LblTraitement.ForeColor = Palette.Alerte
                     Valide = False
                     messageErreur1 = "- La saisie de la Base de la posologie est obligatoire"
             End Select
@@ -772,21 +784,21 @@ Public Class RadFTraitementDetailEdit
                 CbxFractionMidi.Text = Traitement.EnumFraction.Non AndAlso
                 CbxFractionApresMidi.Text = Traitement.EnumFraction.Non AndAlso
                 CbxFractionSoir.Text = Traitement.EnumFraction.Non Then
-                LblTraitementRythme.ForeColor = Color.Red
+                LblTraitementRythme.ForeColor = Palette.Alerte
                 Valide = False
                 messageErreur2 = "- La saisie des périodes d'application (matin, midi, après-mid ou soir) de la posologie journalière est obligatoire"
             Else
-                LblTraitementRythme.ForeColor = Color.Black
+                LblTraitementRythme.ForeColor = Palette.Texte
             End If
         Else
             'Rythme obligatoire
             If NumRythmeMatin.Value = 0 AndAlso
                 CbxFractionMatin.Text = Traitement.EnumFraction.Non Then
-                LblTraitementRythme.ForeColor = Color.Red
+                LblTraitementRythme.ForeColor = Palette.Alerte
                 Valide = False
                 messageErreur3 = "- La saisie du rythme de la posologie est obligatoire"
             Else
-                LblTraitementRythme.ForeColor = Color.Black
+                LblTraitementRythme.ForeColor = Palette.Texte
             End If
         End If
 
@@ -836,7 +848,7 @@ Public Class RadFTraitementDetailEdit
 
             messageErreur = messageErreur + vbCrLf + vbCrLf + "/!\ Validation impossible, des données sont incorrectes"
 
-            MessageBox.Show(messageErreur, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.SaisieIncorrecte(messageErreur)
         End If
 
         'Contrôler qu'une données a au moins été modifiée
@@ -873,7 +885,7 @@ Public Class RadFTraitementDetailEdit
 
         'Lancement du traitement de l'arrêt si les données ont correctes
         If Valide = False Then
-            MessageBox.Show(messageErreur)
+            Dialogue.SaisieIncorrecte(messageErreur)
         Else
             If ArretTraitement() = True Then
                 Me.CodeRetour = True
@@ -997,8 +1009,8 @@ Public Class RadFTraitementDetailEdit
         End If
 
         If ChkAllergie.Checked = True Then
-            ChkAllergie.ForeColor = Color.Red
-            ChkContreIndication.ForeColor = Color.Black
+            ChkAllergie.ForeColor = Palette.Alerte
+            ChkContreIndication.ForeColor = Palette.Texte
             allergie = 1
             contreIndication = 0
         End If
@@ -1103,14 +1115,14 @@ Public Class RadFTraitementDetailEdit
         DateDebut = CDate(DteTraitementDateDebut.Value)
         DateFin = CDate(DteTraitementDateFin.Value)
 
-        LblTraitementDateFin.ForeColor = Color.Black
+        LblTraitementDateFin.ForeColor = Palette.Texte
 
         If Not (DateFin.Year = 2999 And DateFin.Month = 12 And DateFin.Day = 31) Then
             Dim dateDebutaComparer As New Date(DateDebut.Year, DateDebut.Month, DateDebut.Day, 0, 0, 0)
             Dim dateFinaComparer As New Date(DateFin.Year, DateFin.Month, DateFin.Day, 0, 0, 0)
             'Calcul du nombre de jours de différence au cas ou seules les heures sont différentes
             If (dateFinaComparer < dateDebutaComparer) Then
-                LblTraitementDateFin.ForeColor = Color.Red
+                LblTraitementDateFin.ForeColor = Palette.Alerte
                 LblLabelTraitementDuree.Hide()
                 LblTraitementDuree.Hide()
             Else
@@ -1384,8 +1396,8 @@ Public Class RadFTraitementDetailEdit
     Private Sub ChkAllergie_Click(sender As Object, e As EventArgs) Handles ChkAllergie.Click
         If ChkAllergie.Checked = True Then
             ChkContreIndication.Checked = False
-            ChkContreIndication.ForeColor = Color.Black
-            ChkAllergie.ForeColor = Color.Red
+            ChkContreIndication.ForeColor = Palette.Texte
+            ChkAllergie.ForeColor = Palette.Alerte
         End If
     End Sub
 
@@ -1393,23 +1405,21 @@ Public Class RadFTraitementDetailEdit
     Private Sub ChkContreIndication_Click(sender As Object, e As EventArgs) Handles ChkContreIndication.Click
         If ChkContreIndication.Checked = True Then
             ChkAllergie.Checked = False
-            ChkContreIndication.ForeColor = Color.Red
-            ChkAllergie.ForeColor = Color.Black
+            ChkContreIndication.ForeColor = Palette.Alerte
+            ChkAllergie.ForeColor = Palette.Texte
         End If
     End Sub
 
     Private Sub LblAllergie_Click(sender As Object, e As EventArgs) Handles LblAllergie.Click
         'Traitement : afficher les allergies dans un popup
         Cursor.Current = Cursors.WaitCursor
-        If Allergie = True Then
-            Me.Enabled = False
-            Using vFPatientAllergieListe As New RadFPatientAllergieListe
-                vFPatientAllergieListe.SelectedPatient = Me.SelectedPatient
-                vFPatientAllergieListe.ShowDialog()
-            End Using
-            GetAllergie()
-            Me.Enabled = True
-        End If
+        Me.Enabled = False
+        Using vFPatientAllergieListe As New RadFPatientAllergieListe
+            vFPatientAllergieListe.SelectedPatient = Me.SelectedPatient
+            vFPatientAllergieListe.ShowDialog()
+        End Using
+        GetAllergie()
+        Me.Enabled = True
     End Sub
 
     Private Sub LblContreIndication_Click(sender As Object, e As EventArgs) Handles lblContreIndication.Click
@@ -1599,7 +1609,7 @@ Public Class RadFTraitementDetailEdit
                 vFTraitementHistoListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFTraitementHistoListe))
         End Try
         Me.Enabled = True
     End Sub

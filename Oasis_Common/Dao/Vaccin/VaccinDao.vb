@@ -92,7 +92,7 @@ Public Class VaccinDao
             da.InsertCommand = cmd
             vaccinId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinId = 0
         Finally
             con.Close()
@@ -203,7 +203,7 @@ Public Class VaccinDao
             da.InsertCommand.ExecuteScalar()
             vaccinId = vaccinProgramRelation.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinId = 0
         Finally
             con.Close()
@@ -235,7 +235,7 @@ Public Class VaccinDao
             da.InsertCommand = cmd
             vaccinProgramId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinProgramId = 0
         Finally
             con.Close()
@@ -263,7 +263,7 @@ Public Class VaccinDao
             da.InsertCommand.ExecuteScalar()
             vaccinProgramId = vaccinProgram.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinProgramId = 0
         Finally
             con.Close()
@@ -381,7 +381,7 @@ Public Class VaccinDao
             da.InsertCommand = cmd
             vaccinId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinId = 0
         Finally
             con.Close()
@@ -415,7 +415,7 @@ Public Class VaccinDao
             'vaccinId = 
             da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             vaccinId = 0
         Finally
             con.Close()

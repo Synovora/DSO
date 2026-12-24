@@ -219,7 +219,7 @@ Public Class RadFPatientNoteListe
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteDetailEdit))
                 End Try
 
             End If
@@ -249,7 +249,7 @@ Public Class RadFPatientNoteListe
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteDetailEdit))
         End Try
 
     End Sub

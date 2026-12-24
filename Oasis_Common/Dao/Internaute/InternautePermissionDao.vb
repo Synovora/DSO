@@ -30,7 +30,7 @@ Public Class InternautePermissionDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             transaction.Dispose()
             con.Close()

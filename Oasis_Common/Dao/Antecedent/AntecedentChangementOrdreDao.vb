@@ -224,7 +224,7 @@ Public Class AntecedentChangementOrdreDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             CodeRetour = False
         Finally
             con2.Close()

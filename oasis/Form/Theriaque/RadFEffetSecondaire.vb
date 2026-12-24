@@ -14,6 +14,11 @@ Public Class RadFEffetSecondaire
 
     Dim theriaqueDao As New TheriaqueDao
 
+    Protected Overrides Sub MettreEnPage()
+        RadBtnAbandon.Left = RadPanel2.ClientSize.Width - RadBtnAbandon.Width - 12
+        RadBtnAbandon.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+    End Sub
+
     Private Sub RadFEffetSecondaire_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Thériaque - Effets indésirables", userLog)
         ChargementText()

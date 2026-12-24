@@ -123,7 +123,7 @@ Public Class RadF_CI_ATC_Selecteur
         If RadTxtSpecialite.Text <> "" And NbCar > 3 Then
             GetFiltre()
         Else
-            MessageBox.Show("Vous devez saisir au moins 4 caractères pour lancer cette option de recherche des médicaments !")
+            Dialogue.Avertir("La recherche est trop courte.", "Saisissez au moins 4 caractères du nom du médicament.")
         End If
     End Sub
 
@@ -808,7 +808,7 @@ Public Class RadF_CI_ATC_Selecteur
         Dim form As New RadFNotification()
         Select Case NombreCICreation
             Case 0
-                form.Message = "Attention, aucune contre-indication a été créée pour le patient"
+                form.Message = "Attention, aucune contre-indication n'a été créée pour le patient"
                 form.Show()
             Case 1
                 form.Message = "1 contre-indication a été créée pour le patient"

@@ -104,12 +104,12 @@ Partial Class RadFTraitementAllergieEtCI
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(1167, 86)
         Me.RadGroupBox1.TabIndex = 3
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         '
         'Label13
         '

@@ -112,7 +112,7 @@ Partial Class RadFPatientRequest
         GridViewTextBoxColumn16.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn16.Width = 80
         GridViewTextBoxColumn17.EnableExpressionEditor = False
-        GridViewTextBoxColumn17.HeaderText = "Age"
+        GridViewTextBoxColumn17.HeaderText = "Âge"
         GridViewTextBoxColumn17.Name = "age"
         GridViewTextBoxColumn17.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn17.Width = 85
@@ -245,7 +245,7 @@ Partial Class RadFPatientRequest
         Me.BtnDRC.Name = "BtnDRC"
         Me.BtnDRC.Size = New System.Drawing.Size(110, 24)
         Me.BtnDRC.TabIndex = 69
-        Me.BtnDRC.Text = "Selectionner DRC"
+        Me.BtnDRC.Text = "Sélectionner DRC"
         '
         'RadFPatientRequest
         '

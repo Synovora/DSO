@@ -170,7 +170,7 @@ Public Class FPatientListeDoublons
 
             vFFPatientDetailEdit.Dispose()
         Else
-            MessageBox.Show("Vous devez sélectionner un patient pour lancer cette option")
+            Dialogue.Avertir("Sélectionnez d'abord un patient.")
         End If
     End Sub
 
@@ -193,7 +193,7 @@ Public Class FPatientListeDoublons
 
             vFSynthese.Dispose()
         Else
-            MessageBox.Show("Vous devez sélectionner un patient pour lancer cette option")
+            Dialogue.Avertir("Sélectionnez d'abord un patient.")
         End If
     End Sub
 

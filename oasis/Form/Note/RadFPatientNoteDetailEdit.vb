@@ -125,7 +125,7 @@ Public Class RadFPatientNoteDetailEdit
                     patientNote = patientNotedirectiveDao.getNoteById(SelectedNoteId)
             End Select
         Catch ex As Exception
-            MessageBox.Show("Note patient : " + ex.Message, "Problème", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.Erreur(ex, "La note n'a pas pu être chargée.")
             Return
         End Try
 
@@ -458,7 +458,7 @@ Public Class RadFPatientNoteDetailEdit
     End Sub
 
     Private Sub RadBtnAnnuler_Click(sender As Object, e As EventArgs) Handles RadBtnAnnuler.Click
-        If MsgBox("confirmation de la suppression de la note", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Confirmation") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cette note ?", "Supprimer", danger:=True) Then
             'Annulation note patient
             If AnnulationNote() = True Then
                 Me.CodeRetour = True

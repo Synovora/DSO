@@ -112,7 +112,7 @@ Public Class ContreIndicationATCDao
             da.InsertCommand = cmd
             n = da.InsertCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -148,7 +148,7 @@ Public Class ContreIndicationATCDao
             da.InsertCommand = cmd
             n = da.InsertCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()

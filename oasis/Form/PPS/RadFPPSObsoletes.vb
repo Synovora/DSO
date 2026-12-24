@@ -258,7 +258,7 @@ Public Class RadFPPSObsoletes
             RadPPSDataGridView.Rows.Add(iGrid)
             'Alimentation du DataGridView
             If ppsArret = True Then
-                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Palette.Alerte
             End If
 
             'Affichage du PPS

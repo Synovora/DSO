@@ -860,9 +860,6 @@
     <Compile Include="Form\Workflow\RadFWkfDemandeAvisHisto.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Form\General\RadFNotification.Designer.vb">
-      <DependentUpon>RadFNotification.vb</DependentUpon>
-    </Compile>
     <Compile Include="Form\General\RadFNotification.vb">
       <SubType>Form</SubType>
     </Compile>
@@ -1027,6 +1024,10 @@
     </Compile>
     <Compile Include="Form\Episode\RadFEpisodeDetail.Designer.vb">
       <DependentUpon>RadFEpisodeDetail.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Form\Episode\RadFEpisodeDetail.MiseEnPage.vb">
+      <DependentUpon>RadFEpisodeDetail.vb</DependentUpon>
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form\Episode\RadFEpisodeDetail.vb">
       <SubType>Form</SubType>
@@ -1207,6 +1208,10 @@
     <Compile Include="Form\Synthese\RadFSynthese.Designer.vb">
       <DependentUpon>RadFSynthese.vb</DependentUpon>
     </Compile>
+    <Compile Include="Form\Synthese\RadFSynthese.MiseEnPage.vb">
+      <DependentUpon>RadFSynthese.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Form\Synthese\RadFSynthese.vb">
       <SubType>Form</SubType>
     </Compile>
@@ -1252,11 +1257,16 @@
     <Compile Include="Form\General\FmUniteSanitaire.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="UtilsUI\AideEcran.vb" />
+    <Compile Include="UtilsUI\Alignement.vb" />
+    <Compile Include="UtilsUI\Attente.vb" />
+    <Compile Include="UtilsUI\Dialogue.vb" />
     <Compile Include="UtilsUI\EcranChargement.vb" />
     <Compile Include="UtilsUI\FormulaireOasis.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UtilsUI\LectureParallele.vb" />
+    <Compile Include="UtilsUI\MiseEnPage.vb" />
     <Compile Include="UtilsUI\Notification.vb" />
     <Compile Include="UtilsUI\OasisTextTools.vb" />
     <Compile Include="UtilsUI\RadInputBox.vb" />
@@ -1292,6 +1302,7 @@
     <Compile Include="Settings.vb" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Aide\Aide.xml" />
     <EmbeddedResource Include="Form\AnnuaireProfessionnel\RadFAnnuaireProfessionneldetail.resx">
       <DependentUpon>RadFAnnuaireProfessionneldetail.vb</DependentUpon>
     </EmbeddedResource>
@@ -1495,9 +1506,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form\Workflow\RadFWkfDemandeAvisHisto.resx">
       <DependentUpon>RadFWkfDemandeAvisHisto.vb</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Form\General\RadFNotification.resx">
-      <DependentUpon>RadFNotification.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form\Ordonnance\RadFOrdonnanceDetail.resx">
       <DependentUpon>RadFOrdonnanceDetail.vb</DependentUpon>

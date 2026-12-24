@@ -91,12 +91,12 @@ Partial Class RadFPatientNoteListe
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 12)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(989, 87)
         Me.RadGroupBoxEtatCivil.TabIndex = 2
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         '
         'LblALD
         '

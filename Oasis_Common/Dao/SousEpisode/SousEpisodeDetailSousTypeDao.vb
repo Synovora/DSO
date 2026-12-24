@@ -101,7 +101,7 @@ Public Class SousEpisodeDetailSousTypeDao
 
         Catch ex As Exception
             If Not isMyTransaction Then Throw ex   ' on remonte l'excaption a l'appelant
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             If isMyTransaction Then con.Close()

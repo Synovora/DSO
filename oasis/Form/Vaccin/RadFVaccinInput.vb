@@ -80,10 +80,10 @@ Public Class RadFVaccinInput
             End If
 
             If (Lock) Then
-                GVVaccin.Rows(iGrid).Cells("dci").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("lot").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("expiration").Style.ForeColor = Color.Green
-                GVVaccin.Rows(iGrid).Cells("realisation").Style.ForeColor = Color.Green
+                GVVaccin.Rows(iGrid).Cells("dci").Style.ForeColor = Palette.Succes
+                GVVaccin.Rows(iGrid).Cells("lot").Style.ForeColor = Palette.Succes
+                GVVaccin.Rows(iGrid).Cells("expiration").Style.ForeColor = Palette.Succes
+                GVVaccin.Rows(iGrid).Cells("realisation").Style.ForeColor = Palette.Succes
             End If
             iGrid += 1
         Next
@@ -153,11 +153,7 @@ Public Class RadFVaccinInput
         If Not Lock Then
             Enabled = False
             Cursor.Current = Cursors.WaitCursor
-            Dim result3 As DialogResult = MessageBox.Show("Avez vous deja reelement administre le vaccin? Cette action est definitive.",
-            "The Question",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question,
-            MessageBoxDefaultButton.Button2)
+            Dim result3 As DialogResult = If(Dialogue.Confirmer("Le vaccin a-t-il bien été administré ?", "Oui, administré", "L'enregistrement est définitif.", danger:=True), DialogResult.Yes, DialogResult.No)
 
             If result3 = DialogResult.Yes Then
                 For Each vaccinProgram As VaccinProgramRelation In VaccinPrograms
@@ -235,7 +231,7 @@ Public Class RadFVaccinInput
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFVaccinOperator))
         End Try
     End Sub
 End Class

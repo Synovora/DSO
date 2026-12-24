@@ -190,7 +190,7 @@ Public Class RadFContextedetailEdit
             TxtDrcId.Text = SelectedDrcId
             If drcdao.GetDrc(Drc, SelectedDrcId) = True Then
                 LblDrcDenomination.Text = Drc.DrcLibelle
-                LblDrcDenomination.ForeColor = Color.DarkBlue
+                LblDrcDenomination.ForeColor = Palette.AccentTexte
                 'TxtContexteDescription.Text = Drc.DrcLibelle
             Else
                 LblDrcDenomination.Text = ""
@@ -207,24 +207,24 @@ Public Class RadFContextedetailEdit
             contexteUpdate.DateFin = DteDateFin.Value
             'Publication
             ChkPublie.Checked = True
-            ChkPublie.ForeColor = Color.Red
+            ChkPublie.ForeColor = Palette.Alerte
             ChkPublieTransformation.Checked = True
-            ChkPublieTransformation.ForeColor = Color.Red
+            ChkPublieTransformation.ForeColor = Palette.Alerte
             LblPublication.Hide()
             contexteUpdate.StatutAffichage = "P"
             If ConclusionEpisode = True Then
                 If Episode.TypeActivite <> Episode.EnumTypeActiviteEpisodeCode.PATHOLOGIE_AIGUE Then
                     ChkCache.Checked = True
-                    ChkCache.ForeColor = Color.Red
+                    ChkCache.ForeColor = Palette.Alerte
                     LblPublication.Text = "Contexte masqué"
                     ChkCacheTransformation.Checked = True
-                    ChkCacheTransformation.ForeColor = Color.Red
+                    ChkCacheTransformation.ForeColor = Palette.Alerte
                 End If
             End If
 
             'Diagnostic
             ChkDiagnosticConfirme.Checked = True
-            ChkDiagnosticConfirme.ForeColor = Color.Red
+            ChkDiagnosticConfirme.ForeColor = Palette.Alerte
             contexteUpdate.Diagnostic = EnumDiagnostic.Confirmé
 
             'Inhiber les zones d'arrêt
@@ -342,13 +342,13 @@ Public Class RadFContextedetailEdit
             '==========
 
             If antecedentCache = True Then
-                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.CornflowerBlue
+                RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Masque
             Else
                 If AldValideOK = True Then
-                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.Red
+                    RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Alerte
                 Else
                     If AldDemandeEnCours = True Then
-                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.DarkOrange
+                        RadGridViewChaineEpisode.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Attention
                     End If
                 End If
             End If
@@ -410,6 +410,18 @@ Public Class RadFContextedetailEdit
         LblPatientGenre.Text = SelectedPatient.PatientGenre
         LblPatientSite.Text = Environnement.Table_site.GetSiteDescription(SelectedPatient.PatientSiteId)
         LblPatientUniteSanitaire.Text = Environnement.Table_unite_sanitaire.GetUniteSanitaireDescription(SelectedPatient.PatientUniteSanitaireId)
+        LblPatientAdresse1.Text = SelectedPatient.PatientAdresse1
+        LblPatientAdresse2.Text = SelectedPatient.PatientAdresse2
+        LblPatientCodePostal.Text = SelectedPatient.PatientCodePostal
+        LblPatientVille.Text = SelectedPatient.PatientVille
+        LblPatientTel1.Text = SelectedPatient.PatientTel1
+        LblPatientTel2.Text = SelectedPatient.PatientTel2
+        LblPatientDateMaj.Text = SelectedPatient.PatientSyntheseDateMaj.ToString("dd/MM/yyyy")
+
+        'Vérification de l'existence d'ALD
+        Dim finAld As String = New AldDao().DateFinALD(SelectedPatient.PatientId)
+        LblALD.Visible = finAld <> ""
+        If finAld <> "" Then ToolTip1.SetToolTip(LblALD, finAld)
     End Sub
 
     Private Sub ChargementContexteExistant()
@@ -444,7 +456,7 @@ Public Class RadFContextedetailEdit
             TxtDrcId.Text = contexteRead.DrcId
             If drcdao.GetDrc(Drc, contexteRead.DrcId) = True Then
                 LblDrcDenomination.Text = Drc.DrcLibelle
-                LblDrcDenomination.ForeColor = Color.DarkBlue
+                LblDrcDenomination.ForeColor = Palette.AccentTexte
             End If
         End If
 
@@ -493,11 +505,11 @@ Public Class RadFContextedetailEdit
             Select Case StatutAffichage
                 Case "P"
                     ChkPublie.Checked = True
-                    ChkPublie.ForeColor = Color.Red
+                    ChkPublie.ForeColor = Palette.Alerte
                     LblPublication.Text = "Contexte affiché"
                 Case "C"
                     ChkCache.Checked = True
-                    ChkCache.ForeColor = Color.Red
+                    ChkCache.ForeColor = Palette.Alerte
                     LblPublication.Text = "Contexte masqué"
             End Select
         End If
@@ -511,13 +523,13 @@ Public Class RadFContextedetailEdit
             Select Case StatutAffichageTransformation
                 Case "P"
                     ChkPublieTransformation.Checked = True
-                    ChkPublieTransformation.ForeColor = Color.Red
+                    ChkPublieTransformation.ForeColor = Palette.Alerte
                 Case "C"
                     ChkCacheTransformation.Checked = True
-                    ChkCacheTransformation.ForeColor = Color.Red
+                    ChkCacheTransformation.ForeColor = Palette.Alerte
                 Case "O"
                     ChkOcculteTransformation.Checked = True
-                    ChkOcculteTransformation.ForeColor = Color.Red
+                    ChkOcculteTransformation.ForeColor = Palette.Alerte
             End Select
         End If
 
@@ -527,13 +539,13 @@ Public Class RadFContextedetailEdit
             Select Case Diagnostic
                 Case 1
                     ChkDiagnosticConfirme.Checked = True
-                    ChkDiagnosticConfirme.ForeColor = Color.Red
+                    ChkDiagnosticConfirme.ForeColor = Palette.Alerte
                 Case 2
                     ChkDiagnosticSuspecte.Checked = True
-                    ChkDiagnosticSuspecte.ForeColor = Color.Red
+                    ChkDiagnosticSuspecte.ForeColor = Palette.Alerte
                 Case 3
                     ChkDiagnosticNotion.Checked = True
-                    ChkDiagnosticNotion.ForeColor = Color.Red
+                    ChkDiagnosticNotion.ForeColor = Palette.Alerte
             End Select
         End If
 
@@ -583,7 +595,7 @@ Public Class RadFContextedetailEdit
 
     'Suppression (annulation) du contexte
     Private Sub RadBtnSupprimer_Click(sender As Object, e As EventArgs) Handles RadBtnSupprimer.Click
-        If MsgBox("Attention, confirmez-vous l'annulation du contexte", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer ce contexte ?", "Supprimer", danger:=True) Then
             'Annulation contexte
             If contexteDao.AnnulationContexte(contexteUpdate, ContexteHistoACreer, userLog) = True Then
                 CodeResultat = EnumResultat.AnnulationOK
@@ -595,7 +607,7 @@ Public Class RadFContextedetailEdit
                     Me.CodeRetour = True
                     Close()
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.Erreur(ex, "La suppression du contexte n'a pas abouti.")
                 End Try
             Else
                 Me.CodeRetour = False
@@ -605,7 +617,7 @@ Public Class RadFContextedetailEdit
 
     'Transformation du contexte en antécédent
     Private Sub RadBtnTransformer_Click(sender As Object, e As EventArgs) Handles RadBtnTransformer.Click
-        If MsgBox("confirmation de la transformation en antécédent", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Transformer ce contexte en antécédent ?", "Transformer") Then
             Dim Description As String = contexteUpdate.Description & " (" & contexteUpdate.DateDebut.ToString("MM.yyyy") & ")"
             If contexteDao.TransformationEnAntecedent(SelectedContexteId, ContexteHistoACreer, Description, contexteRead.StatutAffichageTransformation, userLog) = True Then
                 Try
@@ -617,7 +629,7 @@ Public Class RadFContextedetailEdit
                     Me.CodeRetour = True
                     Close()
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.Erreur(ex, "La transformation du contexte n'a pas abouti.")
                 End Try
             Else
                 Me.CodeRetour = False
@@ -658,7 +670,7 @@ Public Class RadFContextedetailEdit
                             Me.NewContext = contexteUpdate
                             Close()
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.Erreur(ex, "L'enregistrement du contexte n'a pas abouti.")
                         End Try
 
                     Else
@@ -697,7 +709,7 @@ Public Class RadFContextedetailEdit
                             Me.CodeRetour = True
                             Close()
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.Erreur(ex, "L'enregistrement du contexte n'a pas abouti.")
                         End Try
                     Else
                         Me.CodeRetour = False
@@ -762,7 +774,7 @@ Public Class RadFContextedetailEdit
                     Case EnumTraitement.Modification
                         MessageErreur = MessageErreur & vbCrLf & "/!\ Modification du contexte impossible, des données sont incorrectes"
                 End Select
-                MessageBox.Show(MessageErreur, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Dialogue.SaisieIncorrecte(MessageErreur)
             End If
         End If
 
@@ -790,14 +802,14 @@ Public Class RadFContextedetailEdit
                     TxtDrcId.Text = SelectedDrcId
                     If drcdao.GetDrc(Drc, SelectedDrcId) = True Then
                         LblDrcDenomination.Text = Drc.DrcLibelle
-                        LblDrcDenomination.ForeColor = Color.DarkBlue
+                        LblDrcDenomination.ForeColor = Palette.AccentTexte
                     Else
                         LblDrcDenomination.Text = ""
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFDRCSelecteur))
         End Try
     End Sub
 
@@ -905,9 +917,9 @@ Public Class RadFContextedetailEdit
         If ChkDiagnosticConfirme.Checked = True Then
             ChkDiagnosticNotion.Checked = False
             ChkDiagnosticSuspecte.Checked = False
-            ChkDiagnosticConfirme.ForeColor = Color.Red
-            ChkDiagnosticNotion.ForeColor = Color.Black
-            ChkDiagnosticSuspecte.ForeColor = Color.Black
+            ChkDiagnosticConfirme.ForeColor = Palette.Alerte
+            ChkDiagnosticNotion.ForeColor = Palette.Texte
+            ChkDiagnosticSuspecte.ForeColor = Palette.Texte
             contexteUpdate.Diagnostic = EnumDiagnostic.Confirmé
             GestionAffichageBoutonValidation()
         End If
@@ -917,9 +929,9 @@ Public Class RadFContextedetailEdit
         If ChkDiagnosticSuspecte.Checked = True Then
             ChkDiagnosticNotion.Checked = False
             ChkDiagnosticConfirme.Checked = False
-            ChkDiagnosticSuspecte.ForeColor = Color.Red
-            ChkDiagnosticNotion.ForeColor = Color.Black
-            ChkDiagnosticConfirme.ForeColor = Color.Black
+            ChkDiagnosticSuspecte.ForeColor = Palette.Alerte
+            ChkDiagnosticNotion.ForeColor = Palette.Texte
+            ChkDiagnosticConfirme.ForeColor = Palette.Texte
             contexteUpdate.Diagnostic = EnumDiagnostic.Suspecté
             GestionAffichageBoutonValidation()
         End If
@@ -929,9 +941,9 @@ Public Class RadFContextedetailEdit
         If ChkDiagnosticNotion.Checked = True Then
             ChkDiagnosticConfirme.Checked = False
             ChkDiagnosticSuspecte.Checked = False
-            ChkDiagnosticNotion.ForeColor = Color.Red
-            ChkDiagnosticConfirme.ForeColor = Color.Black
-            ChkDiagnosticSuspecte.ForeColor = Color.Black
+            ChkDiagnosticNotion.ForeColor = Palette.Alerte
+            ChkDiagnosticConfirme.ForeColor = Palette.Texte
+            ChkDiagnosticSuspecte.ForeColor = Palette.Texte
             contexteUpdate.Diagnostic = EnumDiagnostic.Notion
             GestionAffichageBoutonValidation()
         End If
@@ -940,8 +952,8 @@ Public Class RadFContextedetailEdit
     Private Sub ChkPublie_CheckedChanged(sender As Object, e As EventArgs) Handles ChkPublie.CheckedChanged
         If ChkPublie.Checked = True Then
             ChkCache.Checked = False
-            ChkPublie.ForeColor = Color.Red
-            ChkCache.ForeColor = Color.Black
+            ChkPublie.ForeColor = Palette.Alerte
+            ChkCache.ForeColor = Palette.Texte
             contexteUpdate.StatutAffichage = "P"
             GestionAffichageBoutonValidation()
         End If
@@ -950,8 +962,8 @@ Public Class RadFContextedetailEdit
     Private Sub ChkCache_CheckedChanged(sender As Object, e As EventArgs) Handles ChkCache.CheckedChanged
         If ChkCache.Checked = True Then
             ChkPublie.Checked = False
-            ChkCache.ForeColor = Color.Red
-            ChkPublie.ForeColor = Color.Black
+            ChkCache.ForeColor = Palette.Alerte
+            ChkPublie.ForeColor = Palette.Texte
             contexteUpdate.StatutAffichage = "C"
             GestionAffichageBoutonValidation()
         End If
@@ -963,9 +975,9 @@ Public Class RadFContextedetailEdit
         If ChkPublieTransformation.Checked = True Then
             ChkCacheTransformation.Checked = False
             ChkOcculteTransformation.Checked = False
-            ChkPublieTransformation.ForeColor = Color.Red
-            ChkCacheTransformation.ForeColor = Color.Black
-            ChkOcculteTransformation.ForeColor = Color.Black
+            ChkPublieTransformation.ForeColor = Palette.Alerte
+            ChkCacheTransformation.ForeColor = Palette.Texte
+            ChkOcculteTransformation.ForeColor = Palette.Texte
             contexteUpdate.StatutAffichageTransformation = "P"
             GestionAffichageBoutonValidation()
         End If
@@ -975,9 +987,9 @@ Public Class RadFContextedetailEdit
         If ChkCacheTransformation.Checked = True Then
             ChkOcculteTransformation.Checked = False
             ChkPublieTransformation.Checked = False
-            ChkCacheTransformation.ForeColor = Color.Red
-            ChkOcculteTransformation.ForeColor = Color.Black
-            ChkPublieTransformation.ForeColor = Color.Black
+            ChkCacheTransformation.ForeColor = Palette.Alerte
+            ChkOcculteTransformation.ForeColor = Palette.Texte
+            ChkPublieTransformation.ForeColor = Palette.Texte
             contexteUpdate.StatutAffichageTransformation = "C"
             GestionAffichageBoutonValidation()
         End If
@@ -987,9 +999,9 @@ Public Class RadFContextedetailEdit
         If ChkOcculteTransformation.Checked = True Then
             ChkCacheTransformation.Checked = False
             ChkPublieTransformation.Checked = False
-            ChkOcculteTransformation.ForeColor = Color.Red
-            ChkCacheTransformation.ForeColor = Color.Black
-            ChkPublieTransformation.ForeColor = Color.Black
+            ChkOcculteTransformation.ForeColor = Palette.Alerte
+            ChkCacheTransformation.ForeColor = Palette.Texte
+            ChkPublieTransformation.ForeColor = Palette.Texte
             contexteUpdate.StatutAffichageTransformation = "O"
             GestionAffichageBoutonValidation()
         End If
@@ -1048,7 +1060,7 @@ Public Class RadFContextedetailEdit
                 Form.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
         End Try
         Me.Enabled = True
     End Sub

@@ -54,6 +54,7 @@ Public Class RadFEpisodeConclusionContextePatient
         LblPatientGenre.Text = SelectedPatient.PatientGenre
         LblPatientSite.Text = Environnement.Table_site.GetSiteDescription(SelectedPatient.PatientSiteId)
         LblDateNaissance.Text = SelectedPatient.PatientDateNaissance.ToString("dd.MM.yyyy")
+        LblPatientDateMaj.Text = SelectedPatient.PatientSyntheseDateMaj.ToString("dd/MM/yyyy")
     End Sub
 
     Private Sub ChargementContexte()
@@ -120,7 +121,7 @@ Public Class RadFEpisodeConclusionContextePatient
             '============================================
 
             If contexteCache = True Then
-                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
+                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Palette.Masque
             End If
 
             'Identifiant contexte
@@ -274,7 +275,7 @@ Public Class RadFEpisodeConclusionContextePatient
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -326,12 +327,12 @@ Public Class RadFEpisodeConclusionContextePatient
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                     End Try
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La création du contexte n'a pas abouti.")
         End Try
 
         Me.Enabled = True

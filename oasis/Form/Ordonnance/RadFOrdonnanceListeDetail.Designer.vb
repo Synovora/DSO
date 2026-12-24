@@ -45,8 +45,6 @@ Partial Class RadFOrdonnanceListeDetail
         Dim GridViewTextBoxColumn36 As Telerik.WinControls.UI.GridViewTextBoxColumn = New Telerik.WinControls.UI.GridViewTextBoxColumn()
         Dim TableViewDefinition4 As Telerik.WinControls.UI.TableViewDefinition = New Telerik.WinControls.UI.TableViewDefinition()
         Me.RadGroupBoxEtatCivil = New Telerik.WinControls.UI.RadGroupBox()
-        Me.Label9 = New System.Windows.Forms.Label()
-        Me.Label10 = New System.Windows.Forms.Label()
         Me.LblPharmacienNom = New System.Windows.Forms.Label()
         Me.LblLabelPharmacien = New System.Windows.Forms.Label()
         Me.lblContreIndication = New System.Windows.Forms.Label()
@@ -156,8 +154,6 @@ Partial Class RadFOrdonnanceListeDetail
         '
         Me.RadGroupBoxEtatCivil.AccessibleRole = System.Windows.Forms.AccessibleRole.Grouping
         Me.RadGroupBoxEtatCivil.BackColor = System.Drawing.SystemColors.GradientInactiveCaption
-        Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label9)
-        Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label10)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPharmacienNom)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblLabelPharmacien)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.lblContreIndication)
@@ -183,39 +179,19 @@ Partial Class RadFOrdonnanceListeDetail
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1401, 55)
         Me.RadGroupBoxEtatCivil.TabIndex = 1
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(0), Telerik.WinControls.UI.GroupBoxContent).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
         '
-        'Label9
         '
-        Me.Label9.AutoSize = True
-        Me.Label9.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Label9.ForeColor = System.Drawing.Color.OrangeRed
-        Me.Label9.Location = New System.Drawing.Point(1030, 36)
-        Me.Label9.Name = "Label9"
-        Me.Label9.Size = New System.Drawing.Size(67, 13)
-        Me.Label9.TabIndex = 72
-        Me.Label9.Text = "Allergie(s) "
-        Me.ToolTip.SetToolTip(Me.Label9, resources.GetString("Label9.ToolTip"))
         '
-        'Label10
         '
-        Me.Label10.AutoSize = True
-        Me.Label10.Font = New System.Drawing.Font("Microsoft Sans Serif", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Label10.ForeColor = System.Drawing.Color.OrangeRed
-        Me.Label10.Location = New System.Drawing.Point(895, 36)
-        Me.Label10.Name = "Label10"
-        Me.Label10.Size = New System.Drawing.Size(117, 13)
-        Me.Label10.TabIndex = 71
-        Me.Label10.Text = "Contre-indication(s)"
-        Me.ToolTip.SetToolTip(Me.Label10, resources.GetString("Label10.ToolTip"))
         '
         'LblPharmacienNom
         '
@@ -1126,8 +1102,6 @@ Partial Class RadFOrdonnanceListeDetail
     Friend WithEvents LblOrdonnanceId As Label
     Friend WithEvents LblHeureCreation As Label
     Friend WithEvents Label7 As Label
-    Friend WithEvents Label9 As Label
-    Friend WithEvents Label10 As Label
     Friend WithEvents BtnMail As Telerik.WinControls.UI.RadButton
 End Class
 

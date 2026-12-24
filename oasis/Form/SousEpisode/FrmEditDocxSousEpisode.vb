@@ -54,7 +54,7 @@ Public Class FrmEditDocxSousEpisode
                 Case ActionDOC.ENREGISTRER
                     enregister_and_sign(False)
                 Case ActionDOC.ENREGISTRER_ET_SIGNER
-                    If MsgBox("Etes-vous sur de vouloir signer ce sous-épisode ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Question, "Signature Sous-Episode") = MsgBoxResult.Yes Then
+                    If Dialogue.Confirmer("Signer ce sous-épisode ?", "Signer", entreeValide:=False) Then
                         enregister_and_sign(True)
                         isNotSigned = False
                         initCtrl()
@@ -62,7 +62,7 @@ Public Class FrmEditDocxSousEpisode
                     e.Cancel = True
                 Case ActionDOC.QUITTER
                     If isDocumentChange Then
-                        If Not MsgBox("Des modifications vont être abandonnées !" & vbCrLf & "Etes vous sùr ? ", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Suppression") = MsgBoxResult.Yes Then
+                        If Not Dialogue.Confirmer("Quitter sans enregistrer ?", "Quitter sans enregistrer", "Vos modifications du document seront perdues.", danger:=True) Then
                             e.Cancel = True
                         End If
                     End If
@@ -102,14 +102,16 @@ Public Class FrmEditDocxSousEpisode
             End If
             tbl = provider.Export(Me.RadRichTextEditor1.Document)
             Dim sousEpisodeDao = New SousEpisodeDao
-            sousEpisodeDao.WriteDocAndEventualySign(sousEpisode, tbl, signature, dateSign, userLog, loginRequestLog)
+            Using Attente.Operation("Enregistrement du document")
+                sousEpisodeDao.WriteDocAndEventualySign(sousEpisode, tbl, signature, dateSign, userLog, loginRequestLog)
+            End Using
             ResetFlagChange()
-            Notification.show("Sauvegarde", "Action effectuée avec succès !", 1)
+            Notification.show("Sauvegarde", "Document enregistré", 1)
         Catch err As Exception
             If sauvegarde IsNot Nothing Then
                 Me.RadRichTextEditor1.Document = sauvegarde
             End If
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "L'enregistrement du document n'a pas abouti.")
         Finally
             Me.Cursor = Cursors.Default
         End Try

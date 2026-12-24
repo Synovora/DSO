@@ -189,7 +189,7 @@ Public Class CGVValenceDao
             da.InsertCommand = cmd
             valenceId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -219,7 +219,7 @@ Public Class CGVValenceDao
             da.InsertCommand.ExecuteScalar()
             valenceId = valence.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             valenceId = 0
         Finally
             con.Close()
@@ -279,7 +279,7 @@ Public Class CGVValenceDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -304,7 +304,7 @@ Public Class CGVValenceDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try

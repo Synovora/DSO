@@ -283,7 +283,7 @@ Partial Class FrmMain
         '
         Me.RadTileElementTemplateSE.Name = "RadTileElementTemplateSE"
         Me.RadTileElementTemplateSE.Row = 1
-        Me.RadTileElementTemplateSE.Text = "Modèles Sous-Episode"
+        Me.RadTileElementTemplateSE.Text = "Modèles Sous-Épisode"
         Me.RadTileElementTemplateSE.TextWrap = True
         '
         'TileGroupOutils
@@ -305,7 +305,7 @@ Partial Class FrmMain
         Me.RadTileElementAPropos.ColSpan = 2
         Me.RadTileElementAPropos.Name = "RadTileElementAPropos"
         Me.RadTileElementAPropos.Row = 4
-        Me.RadTileElementAPropos.Text = "A Propos"
+        Me.RadTileElementAPropos.Text = "À propos"
         '
         'TileGroupElement3
         '
@@ -325,7 +325,7 @@ Partial Class FrmMain
         Me.CGV.ColSpan = 2
         Me.CGV.Name = "CGV"
         Me.CGV.Row = 1
-        Me.CGV.Text = "Calendrier General Vaccinal"
+        Me.CGV.Text = "Calendrier général Vaccinal"
         '
         'FrmMain
         '

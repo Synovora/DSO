@@ -72,7 +72,7 @@ Partial Class RadFVaccinOperator
         Me.BtnUser.Name = "BtnUser"
         Me.BtnUser.Size = New System.Drawing.Size(226, 24)
         Me.BtnUser.TabIndex = 4
-        Me.BtnUser.Text = "Selectionner un operateur"
+        Me.BtnUser.Text = "Sélectionner un opérateur"
         '
         'RadFVaccinOperator
         '

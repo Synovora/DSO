@@ -243,7 +243,7 @@ Partial Class RadFWkfDemandeAvis
         Me.RadBtnEpisode.Name = "RadBtnEpisode"
         Me.RadBtnEpisode.Size = New System.Drawing.Size(97, 24)
         Me.RadBtnEpisode.TabIndex = 22
-        Me.RadBtnEpisode.Text = "Episode"
+        Me.RadBtnEpisode.Text = "Épisode"
         '
         'RadBtnSousEpisode
         '

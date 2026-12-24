@@ -95,7 +95,7 @@ Public Class RadFDrcListe
 
             If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
+                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Palette.Alerte
             Else
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
             End If
@@ -151,7 +151,7 @@ Public Class RadFDrcListe
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFDrcDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -173,7 +173,7 @@ Public Class RadFDrcListe
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFDrcDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -200,7 +200,7 @@ Public Class RadFDrcListe
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFDrcSynonymeDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -231,12 +231,12 @@ Public Class RadFDrcListe
                     End If
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFDrcSynonymeDetailEdit))
             End Try
 
             Me.Enabled = True
         Else
-            MessageBox.Show("Vous devez sélectionner une DRC pour créer un synonyme")
+            Dialogue.Avertir("Sélectionnez d'abord une DRC.", "Le synonyme sera créé pour la DRC sélectionnée.")
         End If
     End Sub
 
@@ -265,7 +265,7 @@ Public Class RadFDrcListe
                 vRadFDrcStandardTypeActiviteActivite.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFDrcStandardTypeActiviteListe))
         End Try
 
         Me.Enabled = True

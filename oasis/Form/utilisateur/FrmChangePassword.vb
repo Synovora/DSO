@@ -32,7 +32,7 @@ Public Class FrmChangePassword
     Private Sub BtnValider_Click(sender As Object, e As EventArgs) Handles BtnValider.Click
         Dim message = ctrlFields()
         If message <> "" Then
-            MsgBox(message, MsgBoxStyle.OkOnly Or MsgBoxStyle.Exclamation, "Formulaire incorrectement renseigné")
+            Dialogue.SaisieIncorrecte(message)
             Exit Sub
         End If
         ' --- sauve nouveau mot de passe
@@ -49,8 +49,7 @@ Public Class FrmChangePassword
                 })
             End Using
         Catch ex As Exception
-            MsgBox("Le mot de passe n'a pas pu être changé :" & vbCrLf & ex.Message,
-                   MsgBoxStyle.Exclamation, "Modification Mot de Passe")
+            Dialogue.Erreur(ex, "Le mot de passe n'a pas pu être changé.")
             Exit Sub
         End Try
 

@@ -149,7 +149,7 @@ Public Class ValenceDao
             da.InsertCommand = cmd
             valenceId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -182,7 +182,7 @@ Public Class ValenceDao
             da.InsertCommand.ExecuteScalar()
             valenceId = valence.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             valenceId = 0
         Finally
             con.Close()
@@ -216,7 +216,7 @@ Public Class ValenceDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -243,7 +243,7 @@ Public Class ValenceDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -268,7 +268,7 @@ Public Class ValenceDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -297,7 +297,7 @@ Public Class ValenceDao
             da.InsertCommand = cmd
             relationId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             relationId = 0
         Finally
             con.Close()
@@ -324,7 +324,7 @@ Public Class ValenceDao
             da.InsertCommand.ExecuteScalar()
             relationId = relationVaccinValence.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             relationId = 0
         Finally
             con.Close()

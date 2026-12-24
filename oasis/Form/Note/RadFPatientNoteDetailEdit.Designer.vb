@@ -113,7 +113,7 @@ Partial Class RadFPatientNoteDetailEdit
         Me.RadBtnAnnuler.Size = New System.Drawing.Size(110, 24)
         Me.RadBtnAnnuler.TabIndex = 65
         Me.RadBtnAnnuler.Text = "Annuler"
-        Me.ToolTip.SetToolTip(Me.RadBtnAnnuler, "Annuler la nore")
+        Me.ToolTip.SetToolTip(Me.RadBtnAnnuler, "Annuler la note")
         '
         'RadGroupBox1
         '

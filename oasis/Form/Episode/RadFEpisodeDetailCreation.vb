@@ -141,7 +141,7 @@ Public Class RadFEpisodeDetailCreation
                     IsCreationOk = True
                 Else
                     IsCreationOk = False
-                    MessageBox.Show("Pour créer un épisode de type 'Suivi grossesse', un contexte de type 'Grossesse' (code : " & DrcIdGrossesse.ToString & ") doit exister au préalable pour la patiente ")
+                    Dialogue.Avertir("Cette patiente n'a pas de contexte « Grossesse ».", "Créez d'abord ce contexte (code " & DrcIdGrossesse.ToString & "), puis l'épisode de suivi de grossesse.")
                 End If
             Else
                 IsCreationOk = True
@@ -234,13 +234,13 @@ Public Class RadFEpisodeDetailCreation
                     CodeRetour = True
                     Close()
                 Else
-                    MessageBox.Show("Erreur : la création de l'épisode n'a pas aboutie!")
+                    Dialogue.Avertir("L'épisode n'a pas été créé.", "Réessayez. Si le problème persiste, contactez votre administrateur.")
                     CodeRetour = False
                     Close()
                 End If
             End If
         Else
-            MessageBox.Show("la saisie du type d'activité de l'épisode est obligatoire")
+            Dialogue.Avertir("Choisissez le type d'activité de l'épisode.")
         End If
 
     End Sub
@@ -283,12 +283,12 @@ Public Class RadFEpisodeDetailCreation
             Try
                 Dim form As New RadFNotification()
                 form.Titre = If(Type = "C", "Notification contexte patient", "Notification antecedent patient")
-                form.Message = If(Type = "C", "Contexte patient créé", "Antecdent patient créé")
+                form.Message = If(Type = "C", "Contexte patient créé", "Antécédent patient créé")
                 form.Show()
                 Close()
                 Return contexteUpdate
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "La création de l'antécédent ou du contexte n'a pas abouti.")
             End Try
         End If
         Return Nothing

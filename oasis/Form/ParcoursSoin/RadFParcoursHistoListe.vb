@@ -155,28 +155,28 @@ Public Class RadFParcoursHistoListe
 
             RadParcoursDataGridView.Rows(iGrid).Cells("intervenant").Value = intervenantString
             If intervenantString <> IntervenantComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("intervenant").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("intervenant").Style.ForeColor = Palette.Alerte
             End If
             IntervenantComp = intervenantString
 
             'Commentaire
             RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = parcoursHistoDataTable.Rows(i)("oa_parcours_commentaire")
             If parcoursHistoDataTable.Rows(i)("oa_parcours_commentaire").ToString <> CommentaireComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
             End If
             CommentaireComp = parcoursHistoDataTable.Rows(i)("oa_parcours_commentaire")
 
             'Base
             RadParcoursDataGridView.Rows(iGrid).Cells("base").Value = parcoursHistoDataTable.Rows(i)("oa_parcours_base")
             If parcoursHistoDataTable.Rows(i)("oa_parcours_base") <> baseComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("base").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("base").Style.ForeColor = Palette.Alerte
             End If
             baseComp = parcoursHistoDataTable.Rows(i)("oa_parcours_base")
 
             'Rythme
             RadParcoursDataGridView.Rows(iGrid).Cells("rythme").Value = parcoursHistoDataTable.Rows(i)("oa_parcours_rythme")
             If parcoursHistoDataTable.Rows(i)("oa_parcours_rythme") <> RythmeComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("rythme").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("rythme").Style.ForeColor = Palette.Alerte
             End If
             RythmeComp = parcoursHistoDataTable.Rows(i)("oa_parcours_rythme")
 
@@ -188,7 +188,7 @@ Public Class RadFParcoursHistoListe
                 RadParcoursDataGridView.Rows(iGrid).Cells("masque").Value = "Non"
             End If
             If Cacher <> CacherComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("masque").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("masque").Style.ForeColor = Palette.Alerte
             End If
             CacherComp = Cacher
 
@@ -200,7 +200,7 @@ Public Class RadFParcoursHistoListe
                 RadParcoursDataGridView.Rows(iGrid).Cells("inactif").Value = "Actif"
             End If
             If Inactif <> InactifComp And premierPassage = False Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("inactif").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("inactif").Style.ForeColor = Palette.Alerte
             End If
             InactifComp = Inactif
 

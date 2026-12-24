@@ -246,7 +246,7 @@ Partial Class RadFEpisodeParametresCreation
         Me.RadioBtn0.Size = New System.Drawing.Size(73, 17)
         Me.RadioBtn0.TabIndex = 25
         Me.RadioBtn0.TabStop = True
-        Me.RadioBtn0.Text = "O minute"
+        Me.RadioBtn0.Text = "0 minute"
         Me.RadioBtn0.UseVisualStyleBackColor = True
         '
         'LblLabelHeureRV

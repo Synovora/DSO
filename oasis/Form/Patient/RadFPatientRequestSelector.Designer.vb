@@ -57,7 +57,7 @@ Partial Class RadFPatientRequestSelector
         Me.BtnEtatJournalier.Name = "BtnEtatJournalier"
         Me.BtnEtatJournalier.Size = New System.Drawing.Size(189, 23)
         Me.BtnEtatJournalier.TabIndex = 1
-        Me.BtnEtatJournalier.Text = "Etat Journalier"
+        Me.BtnEtatJournalier.Text = "État Journalier"
         Me.BtnEtatJournalier.UseVisualStyleBackColor = True
         '
         'RadFPatientRequestSelector

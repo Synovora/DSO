@@ -51,7 +51,7 @@ Module MedocDao
                     End If
                 Next
             Catch ex As Exception
-                Throw New Exception(ex.Message)
+                Throw New Exception(ex.Message, ex)
             Finally
                 conxn.Close()
                 MedocDataAdapter.Dispose()
@@ -114,7 +114,7 @@ Module MedocDao
                     End If
                 Next
             Catch ex As Exception
-                Throw New Exception(ex.Message)
+                Throw New Exception(ex.Message, ex)
             Finally
                 conxn.Close()
                 MedocDataAdapter.Dispose()

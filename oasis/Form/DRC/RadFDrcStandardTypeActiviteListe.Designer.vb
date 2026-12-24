@@ -157,7 +157,7 @@ Partial Class RadFDrcStandardTypeActiviteListe
         GridViewTextBoxColumn3.AllowGroup = False
         GridViewTextBoxColumn3.EnableExpressionEditor = False
         GridViewTextBoxColumn3.FieldName = "denomination"
-        GridViewTextBoxColumn3.HeaderText = "Denomination DRC Acte Paramédical"
+        GridViewTextBoxColumn3.HeaderText = "Dénomination DRC Acte Paramédical"
         GridViewTextBoxColumn3.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn3.Name = "denomination"
         GridViewTextBoxColumn3.Width = 450
@@ -204,7 +204,7 @@ Partial Class RadFDrcStandardTypeActiviteListe
         Me.RadBtnSupprimer.Name = "RadBtnSupprimer"
         Me.RadBtnSupprimer.Size = New System.Drawing.Size(110, 24)
         Me.RadBtnSupprimer.TabIndex = 4
-        Me.RadBtnSupprimer.Text = "Valider"
+        Me.RadBtnSupprimer.Text = "Supprimer"
         Me.ToolTip.SetToolTip(Me.RadBtnSupprimer, "Supprimer")
         '
         'RadBtnDRCDetail

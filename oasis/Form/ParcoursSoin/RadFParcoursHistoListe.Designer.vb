@@ -111,12 +111,12 @@ Partial Class RadFParcoursHistoListe
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1215, 77)
         Me.RadGroupBoxEtatCivil.TabIndex = 2
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(0), Telerik.WinControls.UI.GroupBoxContent).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
@@ -371,7 +371,7 @@ Partial Class RadFParcoursHistoListe
         GridViewTextBoxColumn3.Width = 120
         GridViewTextBoxColumn4.EnableExpressionEditor = False
         GridViewTextBoxColumn4.FieldName = "specialite"
-        GridViewTextBoxColumn4.HeaderText = "specialite"
+        GridViewTextBoxColumn4.HeaderText = "Spécialité"
         GridViewTextBoxColumn4.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn4.Name = "specialite"
         GridViewTextBoxColumn4.Width = 120

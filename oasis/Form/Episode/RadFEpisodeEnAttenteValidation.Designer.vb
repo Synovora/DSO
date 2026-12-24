@@ -98,7 +98,7 @@ Partial Class RadFEpisodeEnAttenteValidation
         GridViewTextBoxColumn4.Name = "type_activite"
         GridViewTextBoxColumn4.Width = 180
         GridViewTextBoxColumn5.EnableExpressionEditor = False
-        GridViewTextBoxColumn5.HeaderText = "Episode du"
+        GridViewTextBoxColumn5.HeaderText = "Épisode du"
         GridViewTextBoxColumn5.Name = "dateCreation"
         GridViewTextBoxColumn5.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn5.Width = 80
@@ -129,7 +129,7 @@ Partial Class RadFEpisodeEnAttenteValidation
         GridViewTextBoxColumn9.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn9.Width = 80
         GridViewTextBoxColumn10.EnableExpressionEditor = False
-        GridViewTextBoxColumn10.HeaderText = "Resultat"
+        GridViewTextBoxColumn10.HeaderText = "Résultat"
         GridViewTextBoxColumn10.MinWidth = 20
         GridViewTextBoxColumn10.Name = "nombreSousEpisodeReponse"
         GridViewTextBoxColumn10.ReadOnly = True

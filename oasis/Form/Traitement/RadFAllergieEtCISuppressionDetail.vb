@@ -73,17 +73,17 @@ Public Class RadFAllergieEtCISuppressionDetail
         ChkAllergie.Checked = False
         If SelectedTraitement.Allergie = True Then
             ChkAllergie.Checked = True
-            ChkAllergie.ForeColor = Color.Red
+            ChkAllergie.ForeColor = Palette.Alerte
         Else
-            ChkAllergie.ForeColor = Color.Black
+            ChkAllergie.ForeColor = Palette.Texte
         End If
 
         ChkContreIndication.Checked = False
         If SelectedTraitement.ContreIndication = True Then
             ChkContreIndication.Checked = True
-            ChkContreIndication.ForeColor = Color.Red
+            ChkContreIndication.ForeColor = Palette.Alerte
         Else
-            ChkContreIndication.ForeColor = Color.Black
+            ChkContreIndication.ForeColor = Palette.Texte
         End If
     End Sub
 

@@ -16,8 +16,10 @@ Namespace My
             ' thread IIS indéfiniment.
             Oasis_Common.StandardDao.DemanderNouvelEssaiConnexion =
                 Function(messageErreur As String) As Boolean
-                    Return MsgBox("Problème de connexion à la base de données (" & messageErreur & ")" & vbCrLf &
-                                  "Voulez-vous réessayer ?",
+                    ' MsgBox et non Dialogue : l'appel peut venir d'un autre thread que l'interface.
+                    Return MsgBox("Oasis n'arrive pas à joindre la base de données." & vbCrLf & vbCrLf &
+                                  "Vérifiez votre connexion réseau, puis réessayez." & vbCrLf & vbCrLf &
+                                  "Détail : " & messageErreur,
                                   MsgBoxStyle.RetryCancel Or MsgBoxStyle.Exclamation,
                                   "Oasis") = MsgBoxResult.Retry
                 End Function
@@ -39,6 +41,13 @@ Namespace My
             ' Documents éventuellement laissés par une session précédente qui
             ' s'est terminée anormalement.
             FichiersRecus.PurgerCache()
+        End Sub
+
+        ''' <summary>
+        ''' Sans ce gestionnaire, une erreur non prévue fermait Oasis et la saisie en cours était perdue.
+        ''' </summary>
+        Private Sub MyApplication_UnhandledException(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.UnhandledExceptionEventArgs) Handles Me.UnhandledException
+            e.ExitApplication = Not Dialogue.ErreurInattendue(e.Exception)
         End Sub
 
         Private Sub MyApplication_Shutdown(sender As Object, e As EventArgs) Handles Me.Shutdown

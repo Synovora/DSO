@@ -33,7 +33,7 @@
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFOperatorSelect))
         End Try
     End Sub
 

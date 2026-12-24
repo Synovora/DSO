@@ -225,7 +225,7 @@ Partial Class FrmTacheMain
         Me.BtnCancel.Name = "BtnCancel"
         Me.BtnCancel.Size = New System.Drawing.Size(89, 13)
         Me.BtnCancel.TabIndex = 6
-        Me.BtnCancel.Text = "Cancel ESC"
+        Me.BtnCancel.Text = "Annuler (Échap)"
         Me.BtnCancel.Visible = False
         '
         'RadPanelGridATraiter
@@ -607,7 +607,7 @@ Partial Class FrmTacheMain
         GridViewTextBoxColumn41.IsVisible = False
         GridViewTextBoxColumn41.Name = "TypeTache"
         GridViewTextBoxColumn41.Width = 46
-        GridViewTextBoxColumn42.HeaderText = "Etat"
+        GridViewTextBoxColumn42.HeaderText = "État"
         GridViewTextBoxColumn42.Name = "Etat"
         GridViewTextBoxColumn42.Width = 53
         GridViewTextBoxColumn43.FieldName = "patient_nom"

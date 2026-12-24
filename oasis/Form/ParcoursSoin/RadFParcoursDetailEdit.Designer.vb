@@ -193,12 +193,12 @@ Partial Class RadFParcoursDetailEdit
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 1)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(952, 71)
         Me.RadGroupBoxEtatCivil.TabIndex = 2
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         '
         'LblALD
         '
@@ -709,7 +709,7 @@ Partial Class RadFParcoursDetailEdit
         Me.RadioBtn0.Size = New System.Drawing.Size(73, 17)
         Me.RadioBtn0.TabIndex = 18
         Me.RadioBtn0.TabStop = True
-        Me.RadioBtn0.Text = "O minute"
+        Me.RadioBtn0.Text = "0 minute"
         Me.RadioBtn0.UseVisualStyleBackColor = True
         '
         'RadChkDRVAnneeSeulement
@@ -1114,7 +1114,7 @@ Partial Class RadFParcoursDetailEdit
         Me.RadBtnParametreConsigne.Name = "RadBtnParametreConsigne"
         Me.RadBtnParametreConsigne.Size = New System.Drawing.Size(142, 24)
         Me.RadBtnParametreConsigne.TabIndex = 106
-        Me.RadBtnParametreConsigne.Text = "+ Groupe Parametres"
+        Me.RadBtnParametreConsigne.Text = "+ Groupe Paramètres"
         '
         'RadBtnprotocoleConsigne
         '

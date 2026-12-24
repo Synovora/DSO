@@ -42,7 +42,7 @@ Public Class FrmChoixDateHeureDuree
         Dim minutesRV As Integer = CalculMinutes()
         Dim dateRendezVous As Date = New Date(NumDateRV.Value.Year, NumDateRV.Value.Month, NumDateRV.Value.Day, NumheureRV.Value, minutesRV, 0)
         If dateRendezVous < Date.Now() Then
-            MsgBox("Erreur : La date de rendez-vous à programmer (" & dateRendezVous.ToString("dd.MM.yyyy") & "), ne doit pas être antérieure à la date du jour (" & Date.Now().ToString("dd.MM.yyyy") & ")", MsgBoxStyle.OkOnly Or MsgBoxStyle.Critical, "Choix de la date de rendez-vous")
+            Dialogue.Avertir("La date du rendez-vous est à corriger.", "Le " & dateRendezVous.ToString("dd/MM/yyyy") & " est déjà passé.")
             Return
         End If
         dateChoisie = dateRendezVous

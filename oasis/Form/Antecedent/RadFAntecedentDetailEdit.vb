@@ -137,7 +137,7 @@ Public Class RadFAntecedentDetailEdit
                 TxtDrcId.Text = Me.SelectedDrcId
                 Drc = Me.SelectedDrc
                 LblDrcDenomination.Text = Drc.DrcLibelle
-                LblDrcDenomination.ForeColor = Color.DarkBlue
+                LblDrcDenomination.ForeColor = Palette.AccentTexte
                 'TxtAntecedentDescription.Text = Drc.DrcLibelle
                 If Drc.AldId <> 0 Then
                     RadGbxAld.Show()
@@ -173,13 +173,13 @@ Public Class RadFAntecedentDetailEdit
 
             'Publication
             ChkPublie.Checked = True
-            ChkPublie.ForeColor = Color.Red
+            ChkPublie.ForeColor = Palette.Alerte
             LblPublication.Hide()
             antecedentUpdate.StatutAffichage = "P"  'Publié
 
             'Diagnostic
             ChkDiagnosticConfirme.Checked = True
-            ChkDiagnosticConfirme.ForeColor = Color.Red
+            ChkDiagnosticConfirme.ForeColor = Palette.Alerte
             antecedentUpdate.Diagnostic = 1 'Confirmé
 
             'ALD
@@ -252,7 +252,7 @@ Public Class RadFAntecedentDetailEdit
         'Dénomination DRC
         If drcdao.GetDrc(Drc, TxtDrcId.Text) = True Then
             LblDrcDenomination.Text = Drc.DrcLibelle
-            LblDrcDenomination.ForeColor = Color.DarkBlue
+            LblDrcDenomination.ForeColor = Palette.AccentTexte
         Else
             LblDrcDenomination.Text = ""
         End If
@@ -286,15 +286,15 @@ Public Class RadFAntecedentDetailEdit
         Select Case antecedentRead.StatutAffichage
             Case "P"
                 ChkPublie.Checked = True
-                ChkPublie.ForeColor = Color.Red
+                ChkPublie.ForeColor = Palette.Alerte
                 LblPublication.Text = "Antécédent affiché"
             Case "C"
                 ChkCache.Checked = True
-                ChkCache.ForeColor = Color.Red
+                ChkCache.ForeColor = Palette.Alerte
                 LblPublication.Text = "Antécédent masqué"
             Case "O"
                 ChkOcculte.Checked = True
-                ChkOcculte.ForeColor = Color.Red
+                ChkOcculte.ForeColor = Palette.Alerte
                 LblPublication.Text = "Antécédent occulté"
         End Select
 
@@ -302,13 +302,13 @@ Public Class RadFAntecedentDetailEdit
         Select Case antecedentRead.Diagnostic
             Case 1
                 ChkDiagnosticConfirme.Checked = True
-                ChkDiagnosticConfirme.ForeColor = Color.Red
+                ChkDiagnosticConfirme.ForeColor = Palette.Alerte
             Case 2
                 ChkDiagnosticSuspecte.Checked = True
-                ChkDiagnosticSuspecte.ForeColor = Color.Red
+                ChkDiagnosticSuspecte.ForeColor = Palette.Alerte
             Case 3
                 ChkDiagnosticNotion.Checked = True
-                ChkDiagnosticNotion.ForeColor = Color.Red
+                ChkDiagnosticNotion.ForeColor = Palette.Alerte
         End Select
 
         If antecedentRead.DateCreation <> Nothing Then
@@ -413,7 +413,7 @@ Public Class RadFAntecedentDetailEdit
 
     'Suppression (annulation) de l'antécédent
     Private Sub BtnSupprimer_Click(sender As Object, e As EventArgs) Handles RadBtnSupprimer.Click
-        If MsgBox("Attention, la suppression d'un antécédent est irréversible, confirmez-vous l'annulation", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cet antécédent ?", "Supprimer", "Cette action est irréversible.", danger:=True) Then
             'Annulation antécédent
             If AnnulationAntecedent() = True Then
                 'Dim form As New RadFNotification()
@@ -450,7 +450,7 @@ Public Class RadFAntecedentDetailEdit
                 If ControleSaisie() = True Then
                     Dim Valide As Boolean = True
                     If Publication() = "O" Then
-                        If MsgBox("Attention, un antécédent occulté ne sera plus accessible, confirmez-vous l'action d'occulter cet antécédent", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Avertissement") = MsgBoxResult.No Then
+                        If Not Dialogue.Confirmer("Occulter cet antécédent ?", "Occulter", "Il ne sera plus accessible depuis le dossier du patient.", danger:=True) Then
                             Valide = False
                         End If
                     End If
@@ -542,7 +542,7 @@ Public Class RadFAntecedentDetailEdit
             Else
                 MessageErreur = MessageErreur & vbCrLf & "/!\ Mise à jour de l'antécédent impossible, des données sont incorrectes"
             End If
-            MessageBox.Show(MessageErreur, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.SaisieIncorrecte(MessageErreur)
         End If
 
         Return CodeRetour
@@ -571,7 +571,7 @@ Public Class RadFAntecedentDetailEdit
                 'Alimentation bean update
                 antecedentUpdate.DrcId = Drc.DrcId
                 LblDrcDenomination.Text = Drc.DrcLibelle
-                LblDrcDenomination.ForeColor = Color.DarkBlue
+                LblDrcDenomination.ForeColor = Palette.AccentTexte
                 If Drc.AldId <> 0 Then
                     RadGbxAld.Show()
                     antecedentUpdate.AldId = Drc.AldId
@@ -630,7 +630,7 @@ Public Class RadFAntecedentDetailEdit
             GestionAffichageZoneDeclarationAld()
             GestionAffichageBoutonValidation()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFAldCim10Selecteur))
         End Try
     End Sub
 
@@ -677,9 +677,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkDiagnosticConfirme.Checked = True Then
             ChkDiagnosticNotion.Checked = False
             ChkDiagnosticSuspecte.Checked = False
-            ChkDiagnosticConfirme.ForeColor = Color.Red
-            ChkDiagnosticNotion.ForeColor = Color.Black
-            ChkDiagnosticSuspecte.ForeColor = Color.Black
+            ChkDiagnosticConfirme.ForeColor = Palette.Alerte
+            ChkDiagnosticNotion.ForeColor = Palette.Texte
+            ChkDiagnosticSuspecte.ForeColor = Palette.Texte
         End If
         antecedentUpdate.Diagnostic = Diagnostic()
         GestionAffichageBoutonValidation()
@@ -689,9 +689,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkDiagnosticSuspecte.Checked = True Then
             ChkDiagnosticNotion.Checked = False
             ChkDiagnosticConfirme.Checked = False
-            ChkDiagnosticSuspecte.ForeColor = Color.Red
-            ChkDiagnosticNotion.ForeColor = Color.Black
-            ChkDiagnosticConfirme.ForeColor = Color.Black
+            ChkDiagnosticSuspecte.ForeColor = Palette.Alerte
+            ChkDiagnosticNotion.ForeColor = Palette.Texte
+            ChkDiagnosticConfirme.ForeColor = Palette.Texte
         End If
         antecedentUpdate.Diagnostic = Diagnostic()
         GestionAffichageBoutonValidation()
@@ -701,9 +701,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkDiagnosticNotion.Checked = True Then
             ChkDiagnosticConfirme.Checked = False
             ChkDiagnosticSuspecte.Checked = False
-            ChkDiagnosticNotion.ForeColor = Color.Red
-            ChkDiagnosticConfirme.ForeColor = Color.Black
-            ChkDiagnosticSuspecte.ForeColor = Color.Black
+            ChkDiagnosticNotion.ForeColor = Palette.Alerte
+            ChkDiagnosticConfirme.ForeColor = Palette.Texte
+            ChkDiagnosticSuspecte.ForeColor = Palette.Texte
         End If
         antecedentUpdate.Diagnostic = Diagnostic()
         GestionAffichageBoutonValidation()
@@ -713,9 +713,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkPublie.Checked = True Then
             ChkCache.Checked = False
             ChkOcculte.Checked = False
-            ChkPublie.ForeColor = Color.Red
-            ChkCache.ForeColor = Color.Black
-            ChkOcculte.ForeColor = Color.Black
+            ChkPublie.ForeColor = Palette.Alerte
+            ChkCache.ForeColor = Palette.Texte
+            ChkOcculte.ForeColor = Palette.Texte
         End If
         antecedentUpdate.StatutAffichage = Publication()
         GestionAffichageBoutonValidation()
@@ -725,9 +725,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkCache.Checked = True Then
             ChkPublie.Checked = False
             ChkOcculte.Checked = False
-            ChkCache.ForeColor = Color.Red
-            ChkPublie.ForeColor = Color.Black
-            ChkOcculte.ForeColor = Color.Black
+            ChkCache.ForeColor = Palette.Alerte
+            ChkPublie.ForeColor = Palette.Texte
+            ChkOcculte.ForeColor = Palette.Texte
         End If
         antecedentUpdate.StatutAffichage = Publication()
         GestionAffichageBoutonValidation()
@@ -737,9 +737,9 @@ Public Class RadFAntecedentDetailEdit
         If ChkOcculte.Checked = True Then
             ChkPublie.Checked = False
             ChkCache.Checked = False
-            ChkOcculte.ForeColor = Color.Red
-            ChkPublie.ForeColor = Color.Black
-            ChkCache.ForeColor = Color.Black
+            ChkOcculte.ForeColor = Palette.Alerte
+            ChkPublie.ForeColor = Palette.Texte
+            ChkCache.ForeColor = Palette.Texte
         End If
         antecedentUpdate.StatutAffichage = Publication()
         GestionAffichageBoutonValidation()
@@ -1070,7 +1070,7 @@ Public Class RadFAntecedentDetailEdit
                 vFAntecedenttHistoListe.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
         End Try
 
         Me.Enabled = True

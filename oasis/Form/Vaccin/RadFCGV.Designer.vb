@@ -176,7 +176,7 @@ Partial Class RadFCGV
         Me.RadLabel3.Name = "RadLabel3"
         Me.RadLabel3.Size = New System.Drawing.Size(49, 18)
         Me.RadLabel3.TabIndex = 20
-        Me.RadLabel3.Text = "Annees :"
+        Me.RadLabel3.Text = "Années :"
         '
         'RBDateActif
         '

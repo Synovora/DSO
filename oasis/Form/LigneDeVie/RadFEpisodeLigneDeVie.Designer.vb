@@ -361,32 +361,32 @@ Partial Class RadFEpisodeLigneDeVie
         GridViewTextBoxColumn7.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn7.Width = 76
         GridViewTextBoxColumn8.EnableExpressionEditor = False
-        GridViewTextBoxColumn8.HeaderText = "parametre 1"
+        GridViewTextBoxColumn8.HeaderText = "paramètre 1"
         GridViewTextBoxColumn8.Name = "parametre1"
         GridViewTextBoxColumn8.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn8.Width = 110
         GridViewTextBoxColumn9.EnableExpressionEditor = False
-        GridViewTextBoxColumn9.HeaderText = "parametre 2"
+        GridViewTextBoxColumn9.HeaderText = "paramètre 2"
         GridViewTextBoxColumn9.Name = "parametre2"
         GridViewTextBoxColumn9.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn9.Width = 110
         GridViewTextBoxColumn10.EnableExpressionEditor = False
-        GridViewTextBoxColumn10.HeaderText = "parametre 3"
+        GridViewTextBoxColumn10.HeaderText = "paramètre 3"
         GridViewTextBoxColumn10.Name = "parametre3"
         GridViewTextBoxColumn10.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn10.Width = 110
         GridViewTextBoxColumn11.EnableExpressionEditor = False
-        GridViewTextBoxColumn11.HeaderText = "parametre 4"
+        GridViewTextBoxColumn11.HeaderText = "paramètre 4"
         GridViewTextBoxColumn11.Name = "parametre4"
         GridViewTextBoxColumn11.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn11.Width = 110
         GridViewTextBoxColumn12.EnableExpressionEditor = False
-        GridViewTextBoxColumn12.HeaderText = "parametre 5"
+        GridViewTextBoxColumn12.HeaderText = "paramètre 5"
         GridViewTextBoxColumn12.Name = "parametre5"
         GridViewTextBoxColumn12.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn12.Width = 110
         GridViewTextBoxColumn13.EnableExpressionEditor = False
-        GridViewTextBoxColumn13.HeaderText = "Etat"
+        GridViewTextBoxColumn13.HeaderText = "État"
         GridViewTextBoxColumn13.IsVisible = False
         GridViewTextBoxColumn13.Name = "etat"
         GridViewTextBoxColumn13.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
@@ -633,7 +633,7 @@ Partial Class RadFEpisodeLigneDeVie
         Me.ChkTypeParametre.Name = "ChkTypeParametre"
         Me.ChkTypeParametre.Size = New System.Drawing.Size(77, 17)
         Me.ChkTypeParametre.TabIndex = 16
-        Me.ChkTypeParametre.Text = "Parametre"
+        Me.ChkTypeParametre.Text = "Paramètre"
         Me.ChkTypeParametre.UseVisualStyleBackColor = True
         '
         'RadGbxParametre
@@ -733,7 +733,7 @@ Partial Class RadFEpisodeLigneDeVie
         Me.RadBtnCreationEpisodeParametre.Name = "RadBtnCreationEpisodeParametre"
         Me.RadBtnCreationEpisodeParametre.Size = New System.Drawing.Size(144, 24)
         Me.RadBtnCreationEpisodeParametre.TabIndex = 27
-        Me.RadBtnCreationEpisodeParametre.Text = "+ Episode de paramètres"
+        Me.RadBtnCreationEpisodeParametre.Text = "+ Épisode de paramètres"
         '
         'ChkProfilPatient
         '
@@ -764,12 +764,12 @@ Partial Class RadFEpisodeLigneDeVie
         Me.RadGroupBox3.Controls.Add(Me.RadLabelContextes)
         Me.RadGroupBox3.Controls.Add(Me.RadChkCEPublie)
         Me.RadGroupBox3.Controls.Add(Me.RadLabelAntecedents)
-        Me.RadGroupBox3.HeaderText = "Chaine d'episode"
+        Me.RadGroupBox3.HeaderText = "Chaîne d'épisode"
         Me.RadGroupBox3.Location = New System.Drawing.Point(1156, 56)
         Me.RadGroupBox3.Name = "RadGroupBox3"
         Me.RadGroupBox3.Size = New System.Drawing.Size(424, 229)
         Me.RadGroupBox3.TabIndex = 78
-        Me.RadGroupBox3.Text = "Chaine d'episode"
+        Me.RadGroupBox3.Text = "Chaîne d'épisode"
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Standard
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -886,7 +886,7 @@ Partial Class RadFEpisodeLigneDeVie
         Me.RadButtonDeselectAll.Name = "RadButtonDeselectAll"
         Me.RadButtonDeselectAll.Size = New System.Drawing.Size(107, 19)
         Me.RadButtonDeselectAll.TabIndex = 28
-        Me.RadButtonDeselectAll.Text = "Rien selectionner"
+        Me.RadButtonDeselectAll.Text = "Rien sélectionner"
         '
         'RadButtonSelectAll
         '
@@ -894,7 +894,7 @@ Partial Class RadFEpisodeLigneDeVie
         Me.RadButtonSelectAll.Name = "RadButtonSelectAll"
         Me.RadButtonSelectAll.Size = New System.Drawing.Size(107, 19)
         Me.RadButtonSelectAll.TabIndex = 27
-        Me.RadButtonSelectAll.Text = "Tout selectionner"
+        Me.RadButtonSelectAll.Text = "Tout sélectionner"
         '
         'RadChkCETous
         '
@@ -918,7 +918,7 @@ Partial Class RadFEpisodeLigneDeVie
         Me.RadLabelAntecedents.Name = "RadLabelAntecedents"
         Me.RadLabelAntecedents.Size = New System.Drawing.Size(74, 18)
         Me.RadLabelAntecedents.TabIndex = 3
-        Me.RadLabelAntecedents.Text = "Antecedents :"
+        Me.RadLabelAntecedents.Text = "Antécédents :"
         '
         'RadFEpisodeLigneDeVie
         '

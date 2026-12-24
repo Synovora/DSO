@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FmUniteSanitaire
-    Inherits System.Windows.Forms.Form
+    Inherits FormulaireOasis
 
     'Form remplace la méthode Dispose pour nettoyer la liste des composants.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -346,7 +346,7 @@ Partial Class FmUniteSanitaire
         Me.ClientSize = New System.Drawing.Size(1140, 450)
         Me.Controls.Add(Me.RadGridView1)
         Me.Name = "FmUniteSanitaire"
-        Me.Text = "FmUniteSanitaire"
+        Me.Text = "Unités sanitaires"
         CType(Me.GridViewTemplate1, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.OasiteBindingSource, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.UniteSanitaireDataSet, System.ComponentModel.ISupportInitialize).EndInit()

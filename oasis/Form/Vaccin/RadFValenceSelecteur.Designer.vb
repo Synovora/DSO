@@ -192,7 +192,7 @@ Partial Class RadFValenceSelecteur
         Me.Label1.Name = "Label1"
         Me.Label1.Size = New System.Drawing.Size(245, 23)
         Me.Label1.TabIndex = 6
-        Me.Label1.Text = "Valence du calendrier general :"
+        Me.Label1.Text = "Valence du calendrier général :"
         '
         'Label2
         '
@@ -201,7 +201,7 @@ Partial Class RadFValenceSelecteur
         Me.Label2.Name = "Label2"
         Me.Label2.Size = New System.Drawing.Size(347, 23)
         Me.Label2.TabIndex = 7
-        Me.Label2.Text = "Valence non associee au calendrier general :"
+        Me.Label2.Text = "Valence non associée au calendrier général :"
         '
         'RadFValenceSelecteur
         '

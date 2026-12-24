@@ -89,7 +89,7 @@ Partial Class RadFDrcStandardTypeActiviteDetail
         Me.LblAgeUnite.Name = "LblAgeUnite"
         Me.LblAgeUnite.Size = New System.Drawing.Size(125, 13)
         Me.LblAgeUnite.TabIndex = 23
-        Me.LblAgeUnite.Text = "(Age exprimé en mois)"
+        Me.LblAgeUnite.Text = "(Âge exprimé en mois)"
         '
         'LblAgeMax
         '
@@ -98,7 +98,7 @@ Partial Class RadFDrcStandardTypeActiviteDetail
         Me.LblAgeMax.Name = "LblAgeMax"
         Me.LblAgeMax.Size = New System.Drawing.Size(85, 13)
         Me.LblAgeMax.TabIndex = 22
-        Me.LblAgeMax.Text = "Age max (exclu)"
+        Me.LblAgeMax.Text = "Âge max (exclu)"
         '
         'NumAgeMax
         '
@@ -123,7 +123,7 @@ Partial Class RadFDrcStandardTypeActiviteDetail
         Me.LblAgeMin.Name = "LblAgeMin"
         Me.LblAgeMin.Size = New System.Drawing.Size(83, 13)
         Me.LblAgeMin.TabIndex = 19
-        Me.LblAgeMin.Text = "Age min (inclu)"
+        Me.LblAgeMin.Text = "Âge min (inclus)"
         '
         'Label12
         '

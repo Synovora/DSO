@@ -191,7 +191,7 @@ Public Class RadFRorDetailEdit
             Case EnumEditMode.Creation
                 If ValidationDonneeSaisie() = True Then
                     If rorDao.CreationRor(ror, userLog) <> 0 Then
-                        MessageBox.Show("Elément créé dans le référentiel des professionnels de santé de type : " & CbxType.Text)
+                        Dialogue.Succes("Professionnel de santé créé : " & CbxType.Text)
                         CodeRetour = True
                         Close()
                     End If
@@ -199,7 +199,7 @@ Public Class RadFRorDetailEdit
             Case EnumEditMode.Modification
                 If ValidationDonneeSaisie() = True Then
                     If rorDao.ModificationRor(ror, userLog) = True Then
-                        MessageBox.Show("Elément modifié dans le référentiel des professionnels de santé de type : " & CbxType.Text)
+                        Dialogue.Succes("Professionnel de santé modifié : " & CbxType.Text)
                         CodeRetour = True
                         Close()
                     End If
@@ -295,7 +295,7 @@ Public Class RadFRorDetailEdit
             End If
 
             MessageErreur = MessageErreur & vbCrLf & "/!\ données incorrectes"
-            MessageBox.Show(MessageErreur)
+            Dialogue.SaisieIncorrecte(MessageErreur)
         End If
 
         Return Valide
@@ -405,7 +405,7 @@ Public Class RadFRorDetailEdit
             form.sendMailsender = userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom
             form.Show()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFMailEdit))
         End Try
     End Sub
 End Class

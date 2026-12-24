@@ -68,19 +68,19 @@ Public Class RadFDrcStandardTypeActiviteDetail
 
     Private Sub RadBtnValidation_Click(sender As Object, e As EventArgs) Handles RadBtnValidation.Click
         If drcStandard.AgeMin > drcStandard.AgeMax Then
-            MessageBox.Show("L'âge min doit être inférieur à la l'âge max")
+            Dialogue.Avertir("Les âges sont à corriger.", "L'âge minimal doit être inférieur à l'âge maximal.")
         Else
             If drcStandardDao.ModificationDrcStandard(drcStandard, userLog) = True Then
-                MessageBox.Show("La DRC standard a été modifiée")
+                Dialogue.Succes("DRC standard modifiée")
                 Close()
             End If
         End If
     End Sub
 
     Private Sub RadBtnAnnulation_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulation.Click
-        If MsgBox("Confirmation de l'annulation ", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cette DRC standard ?", "Supprimer", danger:=True) Then
             If drcStandardDao.AnnulationDrcStandard(SelectedDrcStandardId, userLog) = True Then
-                MessageBox.Show("La DRC standard a été annulée")
+                Dialogue.Succes("DRC standard supprimée")
                 CodeRetour = True
                 Close()
             End If
@@ -106,7 +106,7 @@ Public Class RadFDrcStandardTypeActiviteDetail
                 vRadFDrcDetailEdit.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFDrcDetailEdit))
         End Try
 
         Cursor.Current = Cursors.Default

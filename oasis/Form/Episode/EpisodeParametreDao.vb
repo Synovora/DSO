@@ -227,7 +227,7 @@ Public Class EpisodeParametreDao
                 Throw New Exception("Collision: Le paramètre existe déjà pour cet épisode")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -268,7 +268,7 @@ Public Class EpisodeParametreDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -298,7 +298,7 @@ Public Class EpisodeParametreDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -328,7 +328,7 @@ Public Class EpisodeParametreDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -355,7 +355,7 @@ Public Class EpisodeParametreDao
             da.DeleteCommand = cmd
             da.DeleteCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()

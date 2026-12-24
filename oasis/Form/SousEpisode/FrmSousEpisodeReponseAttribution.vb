@@ -73,7 +73,7 @@ Public Class FrmSousEpisodeReponseAttribution
             Next
             Me.Cursor = Cursors.Default
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les emails reçus n'ont pas pu être chargés.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -254,7 +254,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeDetail))
         End Try
         Me.Enabled = True
         Dim episodes As List(Of Episode) = episodeDao.GetAllEpisodeByPatient(patientId)
@@ -293,7 +293,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 Notification.show("Lancement du logiciel associé", "Veuillez patienter pendant le lancement du logiciel associé à la visualisation de votre fichier !")
             End If
         Catch Err As Exception
-            MsgBox(Err.Message())
+            Dialogue.Erreur(Err, "La pièce jointe n'a pas pu être ouverte.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -341,10 +341,10 @@ Public Class FrmSousEpisodeReponseAttribution
                 RadButtonDelete.Enabled = True
                 RadButtonOpen.Enabled = True
             Catch err As Exception
-                MsgBox(err.Message() & vbCrLf & "Votre fichier est téléchargé et disponible dans le répertoire suivant : " & vbCrLf & path)
+                Dialogue.Erreur(err, "Le contenu de l'email ne peut pas être affiché. Il est enregistré ici : " & path)
             End Try
         Catch Err As Exception
-            MsgBox(Err.Message())
+            Dialogue.Erreur(Err, "L'email n'a pas pu être ouvert.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -389,7 +389,7 @@ Public Class FrmSousEpisodeReponseAttribution
     End Sub
 
     Private Sub RadButtonDelete_Click(sender As Object, e As EventArgs) Handles RadButtonDelete.Click
-        If MsgBox("Etes-vous sur de vouloir supprimer ce mail ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Suppression") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cet email ?", "Supprimer", danger:=True) Then
             Dim reponseMailId As Integer = RadGridViewMail.Rows(Me.RadGridViewMail.Rows.IndexOf(Me.RadGridViewMail.CurrentRow)).Cells("id").Value
             sousEpisodeReponseMailDao.DeleteSousEpisodeReponseMailById(reponseMailId)
             ChargementMails()
@@ -409,7 +409,7 @@ Public Class FrmSousEpisodeReponseAttribution
                 Notification.show("Lancement du logiciel associé", "Veuillez patienter pendant le lancement du logiciel associé à la visualisation de votre fichier !")
             End If
         Catch Err As Exception
-            MsgBox(Err.Message())
+            Dialogue.Erreur(Err, "La pièce jointe n'a pas pu être ouverte.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -444,7 +444,7 @@ Public Class FrmSousEpisodeReponseAttribution
                         vRadFEpisodeDetail.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFEpisodeDetail))
                 End Try
 
                 Me.Enabled = True

@@ -85,7 +85,7 @@ Public Class RadFDrcParametresEdit
             End If
         Next
 
-        MessageBox.Show("Les paramètres ont été mis à jour")
+        Dialogue.Succes("Paramètres mis à jour")
         Close()
 
     End Sub

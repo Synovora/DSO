@@ -95,7 +95,7 @@ Public Class FrmTacheDetail_vb
         ' -- mode désattribution
         If tache.IsDesattribuable(userLog) Then
             BtnAttribution.Text = "Désattribuer la tâche"
-            BtnAttribution.ForeColor = Color.DarkRed
+            BtnAttribution.ForeColor = Palette.Alerte
         End If
 
         ' ---- annulation possible si je suis emetteur et tache pas encore attribuée
@@ -105,7 +105,7 @@ Public Class FrmTacheDetail_vb
         ' ---
         BtnEpidode.Visible = ((tache.Type = Tache.TypeTache.AVIS_EPISODE.ToString AndAlso tache.EpisodeId <> 0) OrElse (tache.IsUnRdv())) AndAlso userLog.IsFonctionIdPossible(tache.TraiteFonctionId)
         If tache.EpisodeId <> 0 Then
-            BtnEpidode.ForeColor = Color.Red
+            BtnEpidode.ForeColor = Palette.Alerte
             BtnEpidode.Font = New Font(BtnEpidode.Font, FontStyle.Bold)
         End If
         If tache.isUnRdv() Then
@@ -116,10 +116,10 @@ Public Class FrmTacheDetail_vb
     End Sub
 
     Private Sub metEnExergue(label As Label, txtBox As TextBox)
-        label.ForeColor = Color.DarkRed
+        label.ForeColor = Palette.Alerte
         txtBox.Enabled = True
-        txtBox.ForeColor = Color.DarkRed
-        txtBox.BackColor = Color.MistyRose
+        txtBox.ForeColor = Palette.Alerte
+        txtBox.BackColor = Palette.FondAlerte
     End Sub
 
     Private Sub BtnPatient_Click(sender As Object, e As EventArgs) Handles BtnPatient.Click
@@ -133,7 +133,7 @@ Public Class FrmTacheDetail_vb
                 vFFPatientDetailEdit.ShowDialog() 'Modal
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(RadFPatientDetailEdit))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -159,7 +159,7 @@ Public Class FrmTacheDetail_vb
                 End If
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(RadFSynthese))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -177,7 +177,7 @@ Public Class FrmTacheDetail_vb
                 vFRorDetailEdit.ShowDialog() 'Modal
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(RadFRorDetailEdit))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -213,7 +213,7 @@ Public Class FrmTacheDetail_vb
                 Me.Close()
             End If
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(RadFEpisodeDetail))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -222,13 +222,13 @@ Public Class FrmTacheDetail_vb
 
     Private Sub BtnAnnulation_Click(sender As Object, e As EventArgs) Handles BtnAnnulation.Click
         Interaction.Beep()
-        If MsgBox("Etes-vous sur de vouloir annuler cette tâche ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Annulation Tâche") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Annuler cette tâche ?", "Annuler la tâche", danger:=True) Then
             Try
                 tacheDao.AnnulationTache(tache.Id, userLog)
                 _isActionEffectuee1 = True
                 Me.Close()
             Catch err As Exception
-                MsgBox(err.Message)
+                Dialogue.Erreur(err, "La tâche n'a pas pu être annulée.")
                 Return
             End Try
         End If
@@ -244,20 +244,20 @@ Public Class FrmTacheDetail_vb
                     'Me.Close()
                 End If
             Catch err As Exception
-                MsgBox(err.Message)
+                Dialogue.Erreur(err, "L'attribution de la tâche n'a pas pu être modifiée.")
                 Return
             End Try
         Else
             ' --- mode désattribution
             Interaction.Beep()
-            If MsgBox("Etes-vous sur de vouloir désattribuer cette tâche ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Désattribution Tâche") = MsgBoxResult.Yes Then
+            If Dialogue.Confirmer("Libérer cette tâche ?", "Libérer", "Elle ne vous sera plus attribuée et un autre utilisateur pourra la prendre.", danger:=True) Then
                 Try
                     If tacheDao.desattribueTache(tache.Id) Then
                         IsActionEffectuee = True
                         Me.Close()
                     End If
                 Catch err As Exception
-                    MsgBox(err.Message)
+                    Dialogue.Erreur(err, "L'attribution de la tâche n'a pas pu être modifiée.")
                     Return
                 End Try
             End If
@@ -286,7 +286,7 @@ Public Class FrmTacheDetail_vb
                 End If
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(FrmChoixDateHeureDuree))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True

@@ -110,7 +110,7 @@ Public Class EpisodeContexteDao
                 Throw New Exception("Collision: Le contexte existe déjà pour cet épisode patient")
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             CodeRetour = False
         Finally
             con.Close()
@@ -137,7 +137,7 @@ Public Class EpisodeContexteDao
             da.DeleteCommand = cmd
             da.DeleteCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()

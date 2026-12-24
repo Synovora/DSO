@@ -152,7 +152,7 @@ Partial Class RadFEpisodeProtocoleAiguDetail
         Me.RootElement.ApplyShapeToControl = True
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
-        Me.Text = "Episode : Saisie protocole pathologie aigu"
+        Me.Text = "Épisode : Saisie protocole pathologie aigu"
         CType(Me.RadBtnValidation, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadBtnAbandon, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadGroupBox1, System.ComponentModel.ISupportInitialize).EndInit()

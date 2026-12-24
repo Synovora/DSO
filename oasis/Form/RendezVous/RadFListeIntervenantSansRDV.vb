@@ -74,7 +74,7 @@ Public Class RadFListeIntervenantSansRDV
                     End Using
                     ChargementGrid()
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                 End Try
 
                 Me.Enabled = True

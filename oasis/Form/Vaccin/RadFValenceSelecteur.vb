@@ -96,7 +96,7 @@ Public Class RadFValenceSelecteur
             Dim actualRelations = relations.FindAll(Function(myObject) myObject.Valence = valenceId)
             Dim index = 1
             If actualRelations.Count > 0 Then
-                Dim result As DialogResult = MessageBox.Show("Des dates ont été programmées pour cette valence, etes-vous sure de vouloir inactiver cette valence du calendrier general", "caption", MessageBoxButtons.YesNo)
+                Dim result As DialogResult = If(Dialogue.Confirmer("Retirer cette valence du calendrier général ?", "Retirer", "Des dates sont programmées pour cette valence.", danger:=True), DialogResult.Yes, DialogResult.No)
                 If result = DialogResult.No Then
                     Return
                 End If

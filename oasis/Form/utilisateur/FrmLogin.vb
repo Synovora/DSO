@@ -200,7 +200,7 @@ Public Class FrmLogin
                 form.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFPatientListe))
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -227,7 +227,7 @@ Public Class FrmLogin
                 Return frm.Tag
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmChangePassword))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -255,7 +255,7 @@ Public Class FrmLogin
     End Function
 
     Private Sub PasLeDroitLala()
-        MsgBox("SECURITÉ - POSTE BLOQUÉ" & vbCrLf & "Contactez votre administrateur !", MsgBoxStyle.OkOnly Or MessageBoxIcon.Stop, "Contrôle de Sécurité")
+        Dialogue.Avertir("Ce poste est bloqué par sécurité.", "Contactez votre administrateur.")
         Close()
         End
     End Sub

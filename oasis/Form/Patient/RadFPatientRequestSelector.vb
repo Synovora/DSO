@@ -10,7 +10,7 @@
                 form.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientRequest))
         End Try
     End Sub
 
@@ -22,7 +22,7 @@
                 formT.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmEtatJournalier))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True

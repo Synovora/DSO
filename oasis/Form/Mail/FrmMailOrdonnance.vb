@@ -108,16 +108,16 @@ Public Class FrmMailOrdonnance
     ''' <param name="e"></param>
     Private Sub BtnValider_Click(sender As Object, e As EventArgs) Handles BtnValider.Click
         If IsValidEmail(TxtTo.Text) = False Then
-            MsgBox("Adresse destinataire incorrecte !", MsgBoxStyle.Exclamation, "Attention")
+            Dialogue.Avertir("L'adresse du destinataire n'est pas valide.", "Exemple : prenom.nom@domaine.fr")
             Return
         End If
 
         If Trim(TxtObjet.Text) = "" Then
-            MsgBox("L'objet ne peut être vide !", MsgBoxStyle.Exclamation, "Attention")
+            Dialogue.Avertir("L'objet de l'email est vide.", "Ajoutez un objet avant d'envoyer.")
         Return
         End If
 
-        If MsgBox("Envoyer cet Email ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Question, "Validation") <> MsgBoxResult.Yes Then
+        If Not Dialogue.Confirmer("Envoyer cet email ?", "Envoyer", "Destinataire : " & TxtTo.Text, entreeValide:=False) Then
             Return
         End If
 
@@ -131,11 +131,13 @@ Public Class FrmMailOrdonnance
                 .AddressTo = TxtTo.Text
             End With
             Using apiOasis As New ApiOasis()
-                Dim ret = apiOasis.sendMailRest(loginRequestLog, mailOasis, patient.PatientId)
-                Notification.show("Emission Email", "Email envoyé !")
+                Dim ret = Attente.Pendant("Envoi de l'email", Function() apiOasis.sendMailRest(loginRequestLog, mailOasis, patient.PatientId))
+                Notification.show("Email", "Email envoyé")
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            ' L'écran reste ouvert : le message saisi n'est pas perdu.
+            Dialogue.Erreur(ex, "L'email n'a pas été envoyé.")
+            Return
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default

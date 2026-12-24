@@ -266,7 +266,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         '
         Me.VoirLepisodeToolStripMenuItem.Name = "VoirLepisodeToolStripMenuItem"
         Me.VoirLepisodeToolStripMenuItem.Size = New System.Drawing.Size(191, 32)
-        Me.VoirLepisodeToolStripMenuItem.Text = "Voir l'episode"
+        Me.VoirLepisodeToolStripMenuItem.Text = "Voir l'épisode"
         '
         'RadButtonCEV
         '
@@ -276,7 +276,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadButtonCEV.Name = "RadButtonCEV"
         Me.RadButtonCEV.Size = New System.Drawing.Size(538, 45)
         Me.RadButtonCEV.TabIndex = 6
-        Me.RadButtonCEV.Text = "Creation Episode Virtuel"
+        Me.RadButtonCEV.Text = "Création Épisode Virtuel"
         '
         'RadGridViewSousEpisode
         '
@@ -324,7 +324,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadButtonCSE.Name = "RadButtonCSE"
         Me.RadButtonCSE.Size = New System.Drawing.Size(273, 45)
         Me.RadButtonCSE.TabIndex = 7
-        Me.RadButtonCSE.Text = "Creation Sous Episode"
+        Me.RadButtonCSE.Text = "Création Sous Épisode"
         '
         'RadGridViewPatient
         '
@@ -351,7 +351,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadGridViewPatient.MasterTemplate.AllowRowResize = False
         Me.RadGridViewPatient.MasterTemplate.AutoGenerateColumns = False
         GridViewTextBoxColumn65.EnableExpressionEditor = False
-        GridViewTextBoxColumn65.HeaderText = "Prenom"
+        GridViewTextBoxColumn65.HeaderText = "Prénom"
         GridViewTextBoxColumn65.Name = "prenom"
         GridViewTextBoxColumn65.SortOrder = Telerik.WinControls.UI.RadSortOrder.Ascending
         GridViewTextBoxColumn65.Width = 180
@@ -420,7 +420,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadButtonResetDate.Size = New System.Drawing.Size(38, 33)
         Me.RadButtonResetDate.TabIndex = 13
         Me.RadButtonResetDate.Text = "↺"
-        Me.ToolTip1.SetToolTip(Me.RadButtonResetDate, "Reinitialiser la date de naissance")
+        Me.ToolTip1.SetToolTip(Me.RadButtonResetDate, "Réinitialiser la date de naissance")
         '
         'RadLabelDDN
         '
@@ -447,7 +447,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadLabelPrenom.Name = "RadLabelPrenom"
         Me.RadLabelPrenom.Size = New System.Drawing.Size(77, 28)
         Me.RadLabelPrenom.TabIndex = 6
-        Me.RadLabelPrenom.Text = "Prenom :"
+        Me.RadLabelPrenom.Text = "Prénom :"
         '
         'RadButtonResearch
         '
@@ -465,7 +465,7 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadButtonReset.Name = "RadButtonReset"
         Me.RadButtonReset.Size = New System.Drawing.Size(250, 36)
         Me.RadButtonReset.TabIndex = 4
-        Me.RadButtonReset.Text = "Reinitialiser"
+        Me.RadButtonReset.Text = "Réinitialiser"
         '
         'RadButtonTextBox1
         '
@@ -498,14 +498,14 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadGroupBox2.Controls.Add(Me.RadSeparator3)
         Me.RadGroupBox2.Controls.Add(Me.RadGridViewEpisode)
         Me.RadGroupBox2.Controls.Add(Me.RadButtonCEV)
-        Me.RadGroupBox2.HeaderText = "Episodes"
+        Me.RadGroupBox2.HeaderText = "Épisodes"
         Me.RadGroupBox2.Location = New System.Drawing.Point(1413, 20)
         Me.RadGroupBox2.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.RadGroupBox2.Name = "RadGroupBox2"
         Me.RadGroupBox2.Padding = New System.Windows.Forms.Padding(3, 27, 3, 3)
         Me.RadGroupBox2.Size = New System.Drawing.Size(556, 975)
         Me.RadGroupBox2.TabIndex = 9
-        Me.RadGroupBox2.Text = "Episodes"
+        Me.RadGroupBox2.Text = "Épisodes"
         '
         'RadSeparator3
         '
@@ -521,14 +521,14 @@ Partial Class FrmSousEpisodeReponseAttribution
         Me.RadGroupBox3.Controls.Add(Me.RadSeparator2)
         Me.RadGroupBox3.Controls.Add(Me.RadGridViewSousEpisode)
         Me.RadGroupBox3.Controls.Add(Me.RadButtonCSE)
-        Me.RadGroupBox3.HeaderText = "Sous Episodes"
+        Me.RadGroupBox3.HeaderText = "Sous Épisodes"
         Me.RadGroupBox3.Location = New System.Drawing.Point(1978, 20)
         Me.RadGroupBox3.Margin = New System.Windows.Forms.Padding(4, 4, 4, 4)
         Me.RadGroupBox3.Name = "RadGroupBox3"
         Me.RadGroupBox3.Padding = New System.Windows.Forms.Padding(3, 27, 3, 3)
         Me.RadGroupBox3.Size = New System.Drawing.Size(297, 975)
         Me.RadGroupBox3.TabIndex = 10
-        Me.RadGroupBox3.Text = "Sous Episodes"
+        Me.RadGroupBox3.Text = "Sous Épisodes"
         '
         'RadSeparator2
         '

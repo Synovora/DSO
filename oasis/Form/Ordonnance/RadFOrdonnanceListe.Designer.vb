@@ -104,12 +104,12 @@ Partial Class RadFOrdonnanceListe
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 12)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1131, 87)
         Me.RadGroupBoxEtatCivil.TabIndex = 1
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(0), Telerik.WinControls.UI.GroupBoxContent).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
@@ -346,7 +346,7 @@ Partial Class RadFOrdonnanceListe
         GridViewTextBoxColumn2.AllowFiltering = False
         GridViewTextBoxColumn2.EnableExpressionEditor = False
         GridViewTextBoxColumn2.FieldName = "dateCreation"
-        GridViewTextBoxColumn2.HeaderText = "Creation"
+        GridViewTextBoxColumn2.HeaderText = "Création"
         GridViewTextBoxColumn2.Name = "dateCreation"
         GridViewTextBoxColumn2.ReadOnly = True
         GridViewTextBoxColumn2.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter

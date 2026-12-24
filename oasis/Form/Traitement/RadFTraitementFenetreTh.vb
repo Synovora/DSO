@@ -118,9 +118,7 @@ Public Class RadFTraitementFenetreTh
                 Close()
             End If
         Else
-            MessageBox.Show("Suppression impossible, une fenêtre thérapeutique en cours ne peut être supprimée que si sa création à été réalisé dans la journée" &
-                            vbCrLf & vbCrLf &
-                            "=> Solution : arrêter le traitement ou demander l'aide d'un Admin")
+            Dialogue.Avertir("Cette fenêtre thérapeutique ne peut plus être supprimée.", "Lorsqu'elle est en cours, la suppression n'est possible que le jour de sa création. Arrêtez le traitement, ou contactez votre administrateur.")
         End If
     End Sub
 
@@ -194,7 +192,7 @@ Public Class RadFTraitementFenetreTh
 
             messageErreur = messageErreur + vbCrLf + vbCrLf + "/!\ Validation impossible, des données sont incorrectes"
 
-            MessageBox.Show(messageErreur)
+            Dialogue.SaisieIncorrecte(messageErreur)
         End If
 
         Return Valide
@@ -210,8 +208,7 @@ Public Class RadFTraitementFenetreTh
 
         If (DateFenetreDebutaComparer < dateJouraComparer) Then
             Dim Result As DialogResult
-            Result = MessageBox.Show(Me, "Attention, la date de début de la fenêtre thérapeutique est inférieure à la date du jour, merci de confirmer",
-                                     "Validation date de début de fenêtre thérapeutique", MessageBoxButtons.YesNo)
+            Result = If(Dialogue.Confirmer("La date de début est passée. Continuer ?", "Continuer", "La fenêtre thérapeutique commencera avant aujourd'hui."), DialogResult.Yes, DialogResult.No)
             If Result = DialogResult.Yes Then
             Else
                 Return False
@@ -282,13 +279,13 @@ Public Class RadFTraitementFenetreTh
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
             If FenetreTherapeutiqueExiste = True Then
-                MessageBox.Show("Fenêtre thérapeutique modifiée")
+                Dialogue.Succes("Fenêtre thérapeutique modifiée")
             Else
-                MessageBox.Show("Fenêtre thérapeutique créée")
+                Dialogue.Succes("Fenêtre thérapeutique créée")
             End If
 
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La fenêtre thérapeutique n'a pas été enregistrée.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -352,9 +349,9 @@ Public Class RadFTraitementFenetreTh
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
 
-            MessageBox.Show("Fenêtre thérapeutique supprimée")
+            Dialogue.Succes("Fenêtre thérapeutique supprimée")
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La fenêtre thérapeutique n'a pas été supprimée.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -658,14 +655,14 @@ Public Class RadFTraitementFenetreTh
         DateDebut = CDate(DteTraitementDateDebut.Value)
         DateFin = CDate(DteTraitementDateFin.Value)
 
-        LblTraitementDateFin.ForeColor = Color.Black
+        LblTraitementDateFin.ForeColor = Palette.Texte
 
         If Not (DateFin.Year = 2999 And DateFin.Month = 12 And DateFin.Day = 31) Then
             Dim dateDebutaComparer As New Date(DateDebut.Year, DateDebut.Month, DateDebut.Day, 0, 0, 0)
             Dim dateFinaComparer As New Date(DateFin.Year, DateFin.Month, DateFin.Day, 0, 0, 0)
             'Calcul du nombre de jours de différence au cas ou seules les heures sont différentes
             If (dateFinaComparer < dateDebutaComparer) Then
-                LblTraitementDateFin.ForeColor = Color.Red
+                LblTraitementDateFin.ForeColor = Palette.Alerte
                 LblLabelTraitementDuree.Hide()
                 LblTraitementDuree.Hide()
             Else

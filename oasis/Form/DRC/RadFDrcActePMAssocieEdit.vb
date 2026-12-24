@@ -107,7 +107,7 @@ Public Class RadFDrcActePMAssocieEdit
 
             If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
+                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Palette.Alerte
             Else
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
             End If
@@ -143,7 +143,7 @@ Public Class RadFDrcActePMAssocieEdit
                     Catch ex As Exception
                         CreateLog(ex.ToString, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
                         If ex.Message.StartsWith("Collisio") = True Then
-                            MessageBox.Show("L'acte médical sélectionné existe déjà pour le protocole collaboratif")
+                            Dialogue.Avertir("Cet acte est déjà associé au protocole collaboratif.")
                         End If
                     End Try
                 End If

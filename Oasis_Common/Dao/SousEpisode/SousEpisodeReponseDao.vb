@@ -177,7 +177,7 @@ Public Class SousEpisodeReponseDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -211,7 +211,7 @@ Public Class SousEpisodeReponseDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -251,7 +251,7 @@ Public Class SousEpisodeReponseDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -320,7 +320,7 @@ Public Class SousEpisodeReponseDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()
@@ -382,7 +382,7 @@ Public Class SousEpisodeReponseDao
 
         Catch ex As Exception
             transaction.Rollback()
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             transaction.Dispose()

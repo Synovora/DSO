@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FrmActionDoc
-    Inherits Telerik.WinControls.UI.ShapedForm
+    Inherits FormulaireOasis
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -22,7 +22,6 @@ Partial Class FrmActionDoc
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Me.RadFormConverter1 = New Telerik.WinControls.UI.RadFormConverter()
         Me.BtnEnregistrer = New Telerik.WinControls.UI.RadButton()
         Me.BtnAnnulation = New Telerik.WinControls.UI.RadButton()
         Me.RBtnQuitterSansEnreg = New Telerik.WinControls.UI.RadButton()
@@ -39,7 +38,7 @@ Partial Class FrmActionDoc
         Me.BtnEnregistrer.Name = "BtnEnregistrer"
         Me.BtnEnregistrer.Size = New System.Drawing.Size(221, 26)
         Me.BtnEnregistrer.TabIndex = 1
-        Me.BtnEnregistrer.Text = "Enregister"
+        Me.BtnEnregistrer.Text = "Enregistrer"
         '
         'BtnAnnulation
         '
@@ -48,7 +47,7 @@ Partial Class FrmActionDoc
         Me.BtnAnnulation.Name = "BtnAnnulation"
         Me.BtnAnnulation.Size = New System.Drawing.Size(221, 26)
         Me.BtnAnnulation.TabIndex = 2
-        Me.BtnAnnulation.Text = "Annulation (retour au texte)"
+        Me.BtnAnnulation.Text = "Revenir au texte"
         '
         'RBtnQuitterSansEnreg
         '
@@ -56,24 +55,20 @@ Partial Class FrmActionDoc
         Me.RBtnQuitterSansEnreg.Name = "RBtnQuitterSansEnreg"
         Me.RBtnQuitterSansEnreg.Size = New System.Drawing.Size(223, 26)
         Me.RBtnQuitterSansEnreg.TabIndex = 3
-        Me.RBtnQuitterSansEnreg.Text = "Quitter sans Enregistrer (modifs perdues)"
+        Me.RBtnQuitterSansEnreg.Text = "Quitter sans enregistrer"
         '
         'BtnSigner
         '
-        Me.BtnSigner.ForeColor = System.Drawing.Color.Red
         Me.BtnSigner.Location = New System.Drawing.Point(9, 46)
         Me.BtnSigner.Name = "BtnSigner"
         Me.BtnSigner.Size = New System.Drawing.Size(221, 26)
         Me.BtnSigner.TabIndex = 4
-        Me.BtnSigner.Text = "Signer et Enregister"
+        Me.BtnSigner.Text = "Signer et enregistrer"
         '
         'FrmActionDoc
         '
-        Me.AllowResize = False
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(191, Byte), Integer), CType(CType(219, Byte), Integer), CType(CType(255, Byte), Integer))
-        Me.BorderColor = System.Drawing.Color.FromArgb(CType(CType(59, Byte), Integer), CType(CType(90, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.CancelButton = Me.BtnAnnulation
         Me.ClientSize = New System.Drawing.Size(239, 153)
         Me.Controls.Add(Me.BtnSigner)
@@ -86,7 +81,8 @@ Partial Class FrmActionDoc
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.Manual
-        Me.Text = "FrmActionDoc"
+        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
+        Me.Text = "Fermer le document"
         CType(Me.BtnEnregistrer, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.BtnAnnulation, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RBtnQuitterSansEnreg, System.ComponentModel.ISupportInitialize).EndInit()
@@ -94,7 +90,6 @@ Partial Class FrmActionDoc
         Me.ResumeLayout(False)
 
     End Sub
-    Friend WithEvents RadFormConverter1 As Telerik.WinControls.UI.RadFormConverter
     Friend WithEvents BtnEnregistrer As Telerik.WinControls.UI.RadButton
     Friend WithEvents BtnAnnulation As Telerik.WinControls.UI.RadButton
     Friend WithEvents RBtnQuitterSansEnreg As Telerik.WinControls.UI.RadButton

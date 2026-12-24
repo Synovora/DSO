@@ -380,7 +380,7 @@ Public Class RadFAntecedentAffectationSelecteur
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Le rattachement de l'antécédent n'a pas été enregistré.")
             CodeRetour = False
         Finally
             conxn2.Close()
@@ -539,7 +539,7 @@ Public Class RadFAntecedentAffectationSelecteur
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
             'PgbMiseAJour.Hide()
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'ordre des antécédents n'a pas été enregistré.")
             CodeRetour = False
         Finally
             conxn2.Close()
@@ -643,7 +643,7 @@ Public Class RadFAntecedentAffectationSelecteur
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
             'PgbMiseAJour.Hide()
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'antécédent n'a pas été modifié.")
             CodeRetour = False
         Finally
             conxn2.Close()

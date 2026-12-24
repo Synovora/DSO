@@ -363,7 +363,7 @@ Public Class RadFPPSDetailEdit
             End If
 
             MessageErreur = MessageErreur & vbCrLf & "/!\ Création " & PPSDesignation & " impossible, des données sont incorrectes"
-            MessageBox.Show(MessageErreur, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.SaisieIncorrecte(MessageErreur)
         End If
 
         Return ValidationDonnees
@@ -443,7 +443,7 @@ Public Class RadFPPSDetailEdit
 
     'Confirmation de l'annulation de la stratégie
     Private Sub RadBtnConfirmationAnnulation_Click(sender As Object, e As EventArgs) Handles RadBtnConfirmationAnnulation.Click
-        If MsgBox("Confirmation de l'annulation de la " & PPSDesignation, MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cet élément du plan de soin ?", "Supprimer", PPSDesignation, danger:=True) Then
             'Annulation antécédent
             If AnnulationPrevention() = True Then
                 Me.CodeRetour = True
@@ -561,7 +561,7 @@ Public Class RadFPPSDetailEdit
                 vFPPSHistoListe.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSHistoListe))
         End Try
         Me.Enabled = True
     End Sub
@@ -577,7 +577,7 @@ Public Class RadFPPSDetailEdit
                         form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTutoriel))
                 End Try
             End If
         End If

@@ -69,7 +69,7 @@ Public Class FAuthentificattion
                 form.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(FrmTacheMain))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -147,10 +147,7 @@ Public Class FAuthentificattion
         ' embarquait un identifiant et un mot de passe de praticien écrits dans le
         ' source, utilisables par quiconque disposait du binaire.
         If StandardDao.IsConnectionStringFixed() = False Then
-            MsgBox("Aucune session ouverte." & vbCrLf &
-                   "Utilisez le bouton « Connexion » pour vous authentifier avec votre " &
-                   "propre compte avant d'utiliser cet écran.",
-                   MsgBoxStyle.Exclamation, "Maintenance")
+            Dialogue.Avertir("Aucune session n'est ouverte.", "Utilisez le bouton « Connexion » pour vous identifier avec votre propre compte.")
             Return False
         End If
 
@@ -199,7 +196,7 @@ Public Class FAuthentificattion
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFTestMethodes))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -216,7 +213,7 @@ Public Class FAuthentificattion
                 formT.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmAdminTemplateSousEpisode))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True
@@ -238,13 +235,13 @@ Public Class FAuthentificattion
     Private Sub BtnDebloque_Click(sender As Object, e As EventArgs) Handles BtnDebloque.Click
         ResetPermission()
         afficheTry()
-        MsgBox("Poste débloqué")
+        Dialogue.Succes("Poste débloqué")
 
     End Sub
 
     Private Sub AfficheTry()
         Dim nb = ReadPermTry()
         LblNbTry.Text = "Nbre essai(s) en cours : " & nb & "/" & MAX_TRY
-        LblNbTry.ForeColor = If(nb >= MAX_TRY, Color.Red, Color.Black)
+        LblNbTry.ForeColor = If(nb >= MAX_TRY, Palette.Alerte, Palette.Texte)
     End Sub
 End Class

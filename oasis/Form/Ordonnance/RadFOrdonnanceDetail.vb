@@ -145,7 +145,7 @@ Public Class RadFOrdonnanceDetail
                 TxtPosologie.Hide()
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La ligne d'ordonnance n'a pas pu être chargée.")
         End Try
     End Sub
 
@@ -171,7 +171,7 @@ Public Class RadFOrdonnanceDetail
             LblPharmacienNom.Text = ror.Nom & " " & ror.Ville
         Else
             LblPharmacienNom.Text = "Pas de pharmacie référencée pour ce patient"
-            LblPharmacienNom.ForeColor = Color.Red
+            LblPharmacienNom.ForeColor = Palette.Alerte
         End If
 
         'Vérification de l'existence d'ALD
@@ -195,16 +195,16 @@ Public Class RadFOrdonnanceDetail
             If ordonnanceDetail.TraitementId = 0 Then
                 If TxtCommentaire.Text = "" Then
                     CodeRetour = False
-                    MessageBox.Show("Saisie commentaire obligatoire")
+                    Dialogue.Avertir("Le commentaire est obligatoire.")
                 End If
             Else
                 If NumDuree.Value = 0 Then
                     CodeRetour = False
-                    MessageBox.Show("Saisie durée obligatoire")
+                    Dialogue.Avertir("La durée est obligatoire.")
                 End If
                 If TxtPosologie.Text = "" Then
                     CodeRetour = False
-                    MessageBox.Show("Saisie posologie obligatoire")
+                    Dialogue.Avertir("La posologie est obligatoire.")
                 End If
             End If
             If CodeRetour = True Then
@@ -217,7 +217,7 @@ Public Class RadFOrdonnanceDetail
                 End Select
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'enregistrement de la ligne d'ordonnance n'a pas abouti.")
         End Try
     End Sub
 End Class

@@ -193,7 +193,7 @@ Public Class RorDao
             da.InsertCommand = cmd
             id = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -273,7 +273,7 @@ Public Class RorDao
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()

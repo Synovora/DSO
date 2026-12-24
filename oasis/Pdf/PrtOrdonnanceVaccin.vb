@@ -36,10 +36,12 @@ Public Class PrtOrdonnanceVaccin
 
     Public Sub PrintDocument()
         Try
-            GenereDocument()
+            Using Attente.Operation("Préparation de l'impression")
+                GenereDocument()
+            End Using
             EditTools.PrintPreview()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance de vaccination n'a pas pu être imprimée.")
         Finally
             EditTools.Dispose()
         End Try
@@ -48,8 +50,10 @@ Public Class PrtOrdonnanceVaccin
     Public Function ExportDocumenttoPdfBytes() As Byte()
 
         Try
-            GenereDocument()
-            Return EditTools.exportToPdf()
+            Using Attente.Operation("Création du PDF")
+                GenereDocument()
+                Return EditTools.exportToPdf()
+            End Using
         Finally
             EditTools.Dispose()
         End Try
@@ -130,7 +134,7 @@ Public Class PrtOrdonnanceVaccin
             document.Sections.Add(section)
             Return document
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance de vaccination n'a pas pu être préparée. Elle est peut-être incomplète.")
         End Try
     End Function
 
@@ -151,7 +155,7 @@ Public Class PrtOrdonnanceVaccin
                 .AddTexteLine("Non renouvelable")
             End With
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le bas de page de l'ordonnance de vaccination n'a pas pu être préparé.")
         End Try
     End Sub
 End Class

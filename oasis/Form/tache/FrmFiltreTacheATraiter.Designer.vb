@@ -140,7 +140,7 @@ Partial Class FrmFiltreTacheATraiter
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "Selection de site"
+        Me.Text = "Sélection de site"
         CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadPanel1.ResumeLayout(False)
         CType(Me.RadTreeView1, System.ComponentModel.ISupportInitialize).EndInit()

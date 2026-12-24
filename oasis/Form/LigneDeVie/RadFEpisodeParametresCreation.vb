@@ -56,7 +56,7 @@ Public Class RadFEpisodeParametresCreation
     Private Sub RadBtnValidation_Click(sender As Object, e As EventArgs) Handles RadBtnValidation.Click
         Dim Minutes As Integer
         If NumDateRV.Value.Date > Date.Now.Date Then
-            MessageBox.Show("La date de saisie des paramètres doit être inférieure ou égale à la date du jour !")
+            Dialogue.Avertir("La date est à corriger.", "Elle ne peut pas être dans le futur.")
         Else
             If RadioBtn0.Checked = True Then
                 Minutes = 0

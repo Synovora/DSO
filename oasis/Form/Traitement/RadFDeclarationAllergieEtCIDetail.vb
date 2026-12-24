@@ -94,6 +94,14 @@ Public Class RadFDeclarationAllergieEtCIDetail
             LblALD.Show()
             ToolTip.SetToolTip(LblALD, StringTooltip)
         End If
+
+        Dim patientDao As New PatientDao
+        Dim allergies As String = patientDao.GetStringAllergieByPatient(SelectedPatient.PatientId)
+        LblAllergie.Visible = allergies <> ""
+        ToolTip.SetToolTip(LblAllergie, allergies)
+        Dim contreIndications As String = patientDao.GetStringContreIndicationByPatient(SelectedPatient.PatientId)
+        lblContreIndication.Visible = contreIndications <> ""
+        ToolTip.SetToolTip(lblContreIndication, contreIndications)
     End Sub
 
     Private Sub ChargementMedicament()
@@ -123,17 +131,17 @@ Public Class RadFDeclarationAllergieEtCIDetail
         ChkAllergie.Checked = False
         If traitement.Allergie = True Then
             ChkAllergie.Checked = True
-            ChkAllergie.ForeColor = Color.Red
+            ChkAllergie.ForeColor = Palette.Alerte
         Else
-            ChkAllergie.ForeColor = Color.Black
+            ChkAllergie.ForeColor = Palette.Texte
         End If
 
         ChkContreIndication.Checked = False
         If traitement.ContreIndication = True Then
             ChkContreIndication.Checked = True
-            ChkContreIndication.ForeColor = Color.Red
+            ChkContreIndication.ForeColor = Palette.Alerte
         Else
-            ChkContreIndication.ForeColor = Color.Black
+            ChkContreIndication.ForeColor = Palette.Texte
         End If
     End Sub
 
@@ -142,8 +150,8 @@ Public Class RadFDeclarationAllergieEtCIDetail
             traitement.Allergie = True
             traitement.ContreIndication = False
             ChkContreIndication.Checked = False
-            ChkContreIndication.ForeColor = Color.Black
-            ChkAllergie.ForeColor = Color.Red
+            ChkContreIndication.ForeColor = Palette.Texte
+            ChkAllergie.ForeColor = Palette.Alerte
         Else
             ChkAllergie.Checked = False
             traitement.Allergie = False
@@ -155,8 +163,8 @@ Public Class RadFDeclarationAllergieEtCIDetail
             traitement.Allergie = False
             traitement.ContreIndication = True
             ChkAllergie.Checked = False
-            ChkContreIndication.ForeColor = Color.Red
-            ChkAllergie.ForeColor = Color.Black
+            ChkContreIndication.ForeColor = Palette.Alerte
+            ChkAllergie.ForeColor = Palette.Texte
         Else
             ChkContreIndication.Checked = False
             traitement.ContreIndication = False
@@ -170,7 +178,7 @@ Public Class RadFDeclarationAllergieEtCIDetail
     Private Sub RadBtnValidation_Click(sender As Object, e As EventArgs) Handles RadBtnValidation.Click
         If traitement.Allergie = False Then
             If traitement.ContreIndication = False Then
-                MessageBox.Show("Validation impossible, vous devez déclarer soit une allergie ou une contre-indication !")
+                Dialogue.Avertir("Précisez votre déclaration.", "Cochez « Allergie » ou « Contre-indication ».")
                 Exit Sub
             End If
         End If

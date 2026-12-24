@@ -132,7 +132,7 @@ Public Class RadFDRCSelecteur
             DrcDataGridView.Rows(iGrid).Cells("contexte").Value = Coalesce(drcDataTable.Rows(i)("oa_drc_sexe"), 0)
             If Coalesce(drcDataTable.Rows(i)("oa_drc_oasis"), False) = True Then
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = "Oasis"
-                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Color.Red
+                DrcDataGridView.Rows(iGrid).Cells("drcOasis").Style.ForeColor = Palette.Alerte
             Else
                 DrcDataGridView.Rows(iGrid).Cells("drcOasis").Value = ""
             End If
@@ -314,7 +314,7 @@ Public Class RadFDRCSelecteur
             If value IsNot DBNull.Value Then
                 If value = "1" Then
                     e.CellElement.Text = "Oasis"
-                    e.CellElement.ForeColor = Color.Red
+                    e.CellElement.ForeColor = Palette.Alerte
                 Else
                     e.CellElement.Text = ""
                 End If

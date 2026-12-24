@@ -346,7 +346,7 @@ Public Class RadFEpisodeParametresSaisie
         End If
         If SaisieParametreOK = True Then
             If ValeurParametreNonSaisieGlobal = True Then
-                RadBtnParametre.ForeColor = Color.Red
+                RadBtnParametre.ForeColor = Palette.Alerte
                 RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
                 ToolTip1.SetToolTip(RadBtnParametre, "Des paramètres requis ne sont pas saisis")
             Else
@@ -374,7 +374,7 @@ Public Class RadFEpisodeParametresSaisie
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeParametreDetailEdit))
         End Try
 
         Me.Enabled = True

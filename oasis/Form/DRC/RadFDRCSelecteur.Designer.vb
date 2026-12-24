@@ -149,12 +149,12 @@ Partial Class RadFDRCSelecteur
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1426, 101)
         Me.RadGroupBoxEtatCivil.TabIndex = 1
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         '
         'LblDrcAld
         '
@@ -509,7 +509,7 @@ Partial Class RadFDRCSelecteur
         Me.LblAgeMinLbl.Name = "LblAgeMinLbl"
         Me.LblAgeMinLbl.Size = New System.Drawing.Size(60, 13)
         Me.LblAgeMinLbl.TabIndex = 12
-        Me.LblAgeMinLbl.Text = "Age min :"
+        Me.LblAgeMinLbl.Text = "Âge min :"
         '
         'LblDrcAgeMax
         '
@@ -537,7 +537,7 @@ Partial Class RadFDRCSelecteur
         Me.LblAgeMaxLbl.Name = "LblAgeMaxLbl"
         Me.LblAgeMaxLbl.Size = New System.Drawing.Size(63, 13)
         Me.LblAgeMaxLbl.TabIndex = 14
-        Me.LblAgeMaxLbl.Text = "Age max :"
+        Me.LblAgeMaxLbl.Text = "Âge max :"
         '
         'LblDrcLibelle
         '

@@ -89,24 +89,24 @@ Public Class RadFTacheModificationDemandeRendezVous
 
     Private Sub Validation()
         If NumAn.Value < Date.Now().Year Then
-            MessageBox.Show("Erreur : l'année de la demande de rendez-vous à créer : " & NumAn.Value.ToString & " est inférieure à l'année en cours")
+            Dialogue.Avertir("L'année de la demande est à corriger.", NumAn.Value.ToString & " est déjà passée.")
         Else
             If RadChkDRVAnneeSeulement.Checked = True Then
                 'Création demande de rendez-vous pour une année donnée (AAAA)
                 Dim dateRendezVous As New DateTime(NumAn.Value, 1, 1, 0, 0, 0)
                 If ModificationDemandeRendezVous(dateRendezVous, Tache.EnumDemandeRendezVous.ANNEE.ToString) = True Then
-                    MessageBox.Show("demande de rendez-vous modifiée pour " & NumAn.Value.ToString)
+                    Dialogue.Succes("Demande de rendez-vous modifiée pour " & NumAn.Value.ToString)
                     Me.CodeRetour = True
                     Close()
                 End If
             Else
                 If NumAn.Value = Date.Now().Year And NumMois.Value < Date.Now().Month Then
-                    MessageBox.Show("Erreur : la période demandée (" & NumMois.Value.ToString & "/" & NumAn.Value.ToString & ") est inférieure à la période en cours")
+                    Dialogue.Avertir("La période de la demande est à corriger.", NumMois.Value.ToString & "/" & NumAn.Value.ToString & " est déjà passé.")
                 Else
                     'Création demande de rendez-vous pour une période donnée (MM/AAAA)
                     Dim dateRendezVous As New DateTime(NumAn.Value, NumMois.Value, 1, 0, 0, 0)
                     If ModificationDemandeRendezVous(dateRendezVous, Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString) = True Then
-                        MessageBox.Show("Demande de rendez-vous modifiée pour " & NumMois.Value.ToString & "/" & NumAn.Value.ToString)
+                        Dialogue.Succes("Demande de rendez-vous modifiée pour " & NumMois.Value.ToString & "/" & NumAn.Value.ToString)
                         Me.CodeRetour = True
                         Close()
                     End If
@@ -128,7 +128,7 @@ Public Class RadFTacheModificationDemandeRendezVous
                 Close()
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Dialogue.Erreur(ex, "La demande de rendez-vous n'a pas été modifiée.")
         End Try
 
         Return CodeRetour

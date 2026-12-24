@@ -28,7 +28,7 @@ Public Class RadFTutoriel
                 TxtCommentaireDrc.Text = parametre.AideAssociee
                 Wiki = parametre.Wiki
             Else
-                MessageBox.Show("Pas de tutoriel existant !")
+                Dialogue.Informer("Il n'existe pas encore de tutoriel pour cet élément.")
                 Close()
             End If
         End If
@@ -40,8 +40,7 @@ Public Class RadFTutoriel
                 ' Plus de repli sur une adresse IP en clair : le wiki serait chargé
                 ' en HTTP depuis une machine qui peut changer de propriétaire.
                 CreateLog("Paramètre application 'UriProcedureTutorielle' non trouvé !", "Procédure tutorielle", Log.EnumTypeLog.ERREUR.ToString, userLog)
-                MsgBox("L'adresse du wiki n'est pas configurée (UriProcedureTutorielle)." & vbCrLf &
-                       "Contactez votre administrateur.", MsgBoxStyle.Exclamation, "Procédure tutorielle")
+                Dialogue.Avertir("Le tutoriel ne peut pas être ouvert.", "L'adresse du wiki n'est pas configurée (UriProcedureTutorielle). Contactez votre administrateur.")
                 SplitPanel5.Hide()
                 Return
             End If

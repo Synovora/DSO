@@ -63,7 +63,7 @@ Public Class RadFWkfDemandeAvisHisto
 
             If Coalesce(histoWorkflow.Rows(i)("traite_user_id"), 0) = 0 Then
                 RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = "En attente de traitement"
-                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Style.ForeColor = Color.Red
+                RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Style.ForeColor = Palette.Alerte
             Else
                 RadHistoDataGridView.Rows(iGrid).Cells("traitePar").Value = histoWorkflow.Rows(i)("user_traite_prenom") & " " &
                                 histoWorkflow.Rows(i)("user_traite_nom") & " / " & histoWorkflow.Rows(i)("user_traite_profil")
@@ -86,7 +86,7 @@ Public Class RadFWkfDemandeAvisHisto
                             RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Relande de la demande d'avis"
                         Case Else
                             RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande d'avis (début de workflow)"
-                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Blue
+                            RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Palette.AccentTexte
                     End Select
                 Case Tache.NatureTache.COMPLEMENT.ToString
                     RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Demande de précision"
@@ -108,7 +108,7 @@ Public Class RadFWkfDemandeAvisHisto
                 RadHistoDataGridView.Rows(iGrid).Cells("dateCreation").Value = ""
                 RadHistoDataGridView.Rows(iGrid).Cells("dateTraitement").Value = ""
                 RadHistoDataGridView.Rows(iGrid).Cells("nature").Value = "Avis validé (workflow terminé)"
-                RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Color.Red
+                RadHistoDataGridView.Rows(iGrid).Cells("nature").Style.ForeColor = Palette.Alerte
                 naturePrecedente = ""
             End If
         Next

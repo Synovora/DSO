@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aide des écrans d'Oasis (F1, ou « ? » dans la barre de titre).
+
+  Une entrée par écran :
+    nom     nom de la classe du formulaire
+    titre   nom affiché à l'utilisateur, repris dans les messages d'erreur et d'attente
+    but     à quoi sert l'écran, en une ou deux phrases
+    etape   ce qu'il faut faire, dans l'ordre (facultatif)
+    astuce  une règle ou un raccourci à connaître (facultatif)
+
+  Les boutons qui ont une infobulle sont ajoutés automatiquement à l'aide.
+-->
+<aide>
+
+  <!-- Connexion et accueil -->
+  <ecran nom="FrmLogin" titre="Connexion">
+    <but>Ouvrez votre session avec votre identifiant et votre mot de passe.</but>
+    <etape>Saisissez votre identifiant et votre mot de passe.</etape>
+    <etape>Cliquez sur « Se connecter » ou appuyez sur Entrée.</etape>
+    <astuce>« Afficher » montre le mot de passe pendant la saisie.</astuce>
+    <astuce>Mot de passe oublié ou poste bloqué : contactez votre administrateur.</astuce>
+  </ecran>
+  <ecran nom="FrmChangePassword" titre="Changement de mot de passe">
+    <but>Remplacez votre mot de passe actuel par un nouveau.</but>
+  </ecran>
+  <ecran nom="RadFPatientListe" titre="Liste des patients">
+    <but>Retrouvez un patient et ouvrez son dossier. Le menu de gauche mène à vos tâches, aux épisodes et aux outils.</but>
+    <etape>Saisissez un nom, un prénom ou une date de naissance (jj/mm/aaaa), puis appuyez sur Entrée.</etape>
+    <etape>Sélectionnez le patient : sa fiche s'affiche à droite, avec ses alertes et les actions possibles.</etape>
+    <etape>Double-cliquez sur le patient, ou appuyez sur Entrée, pour ouvrir l'outil de synthèse.</etape>
+    <astuce>Ctrl+F : revenir à la recherche. F5 : actualiser. Échap : effacer la recherche.</astuce>
+    <astuce>Flèche bas, depuis un champ de recherche : aller dans la liste.</astuce>
+    <astuce>« Filtrer dans la liste » filtre les patients déjà trouvés, sans relancer la recherche.</astuce>
+  </ecran>
+
+  <!-- Dossier du patient -->
+  <ecran nom="RadFSynthese" titre="Synthèse du patient">
+    <but>Vue d'ensemble du dossier : antécédents, traitements, parcours de soin, contexte et plan personnalisé de soin (PPS).</but>
+    <etape>Double-cliquez sur une ligne pour ouvrir son détail.</etape>
+    <etape>Utilisez les boutons « + » pour ajouter un élément au bloc correspondant.</etape>
+    <etape>Faites un clic droit dans un bloc pour les autres actions : historique, fenêtre thérapeutique, déclaration d'allergie ou de contre-indication…</etape>
+    <astuce>Les badges rouges signalent une ALD, une allergie ou une contre-indication. Cliquez sur « Allergie(s) » ou « Contre-indication(s) » pour voir la liste.</astuce>
+    <astuce>Les flèches changent l'ordre et le niveau de l'antécédent sélectionné.</astuce>
+    <astuce>Un traitement modifié alors qu'une ordonnance attend sa signature ne met pas l'ordonnance à jour : annulez-la, puis recréez-la.</astuce>
+  </ecran>
+  <ecran nom="RadFPatientDetailEdit" titre="Fiche du patient">
+    <but>Consultez ou modifiez l'état civil, les coordonnées et les informations Oasis du patient.</but>
+    <etape>Modifiez les champs, puis cliquez sur « Valider ».</etape>
+    <astuce>Sans date d'entrée, le patient ne fait pas partie du dispositif Oasis.</astuce>
+    <astuce>L'adresse 1, le code postal et la ville sont nécessaires pour ouvrir Google Maps.</astuce>
+  </ecran>
+  <ecran nom="RadFPatientNoteListe" titre="Notes du patient">
+    <but>Notes enregistrées pour ce patient. Double-cliquez sur une note pour l'ouvrir, ou utilisez « + » pour en créer une.</but>
+  </ecran>
+  <ecran nom="RadFPatientNoteDetailEdit" titre="Note du patient">
+    <but>Rédigez ou modifiez une note, puis cliquez sur « Valider ».</but>
+  </ecran>
+  <ecran nom="RadFAntecedentDetailEdit" titre="Détail de l'antécédent">
+    <but>Créez ou modifiez un antécédent du patient.</but>
+    <etape>Choisissez la DRC, puis complétez la description et la date de début.</etape>
+    <etape>Indiquez le diagnostic : notion de, suspecté ou confirmé.</etape>
+    <etape>Choisissez le statut d'affichage, puis cliquez sur « Valider ».</etape>
+    <astuce>Un antécédent occulté n'est plus accessible depuis le dossier.</astuce>
+    <astuce>Double-cliquez dans les champs ALD et CIM10 pour ouvrir leur liste de choix.</astuce>
+  </ecran>
+  <ecran nom="RadFAntecedentHistoListe" titre="Historique de l'antécédent">
+    <but>Toutes les modifications enregistrées pour cet élément.</but>
+  </ecran>
+  <ecran nom="RadFAntecedentOrdreSelecteur" titre="Ordre de l'antécédent">
+    <but>Placez l'antécédent avant ou après un autre dans la liste.</but>
+  </ecran>
+  <ecran nom="RadFAntecedentAffectationSelecteur" titre="Rattachement de l'antécédent">
+    <but>Rattachez l'antécédent à un autre antécédent.</but>
+  </ecran>
+  <ecran nom="FAntecedentOccultesListe" titre="Antécédents occultés">
+    <but>Antécédents du patient qui ne sont plus visibles dans son dossier.</but>
+  </ecran>
+  <ecran nom="RadFContextedetailEdit" titre="Détail du contexte">
+    <but>Créez ou modifiez un contexte du patient, médical ou bio-environnemental.</but>
+    <etape>Choisissez la DRC, puis complétez la description et les dates.</etape>
+    <etape>Cliquez sur « Valider ».</etape>
+    <astuce>« Transformer en antécédent » fait passer le contexte dans les antécédents du patient.</astuce>
+  </ecran>
+  <ecran nom="RadFSelecteurALD" titre="Choix d'une ALD"><but>Choisissez l'affection de longue durée (ALD).</but></ecran>
+  <ecran nom="RadFAldCim10Selecteur" titre="Choix du code CIM10 de l'ALD"><but>Choisissez le code CIM10 : double-cliquez dessus ou appuyez sur Entrée.</but></ecran>
+  <ecran nom="RadFDRCSelecteur" titre="Choix d'une DRC ou ORC">
+    <but>Trouvez une DRC/ORC par son nom ou par un synonyme, puis double-cliquez dessus pour la choisir.</but>
+    <astuce>Un avertissement s'affiche si l'âge du patient est en dehors des limites de la DRC.</astuce>
+  </ecran>
+  <ecran nom="RadFPPSDetailEdit" titre="Plan personnalisé de soin">
+    <but>Créez ou modifiez un élément du plan personnalisé de soin : objectif de santé, mesure préventive ou stratégie contextuelle.</but>
+    <etape>Complétez les informations, puis cliquez sur « Valider ».</etape>
+    <astuce>Un patient ne peut avoir qu'un seul objectif de santé.</astuce>
+  </ecran>
+  <ecran nom="RadFPPSHistoListe" titre="Historique du plan personnalisé de soin"><but>Toutes les modifications enregistrées pour cet élément du plan.</but></ecran>
+  <ecran nom="RadFPPSListeParcours" titre="Intervenants du parcours de soin"><but>Choisissez un intervenant du patient par un double-clic, ou utilisez « + » pour en ajouter un.</but></ecran>
+  <ecran nom="RadFPPSObsoletes" titre="Éléments de PPS obsolètes"><but>Éléments du plan personnalisé de soin qui ne sont plus en vigueur.</but></ecran>
+
+  <!-- Traitements -->
+  <ecran nom="RadFMedicamentSelecteur" titre="Choix d'un médicament">
+    <but>Cherchez un médicament par son nom ou par sa classe ATC, puis choisissez-le.</but>
+    <etape>Saisissez au moins 4 caractères du nom, ou ouvrez une classe ATC.</etape>
+    <etape>Sélectionnez le médicament, puis cliquez sur « Sélection ».</etape>
+    <astuce>Un médicament auquel le patient est allergique ne peut pas être choisi. Une contre-indication demande une confirmation.</astuce>
+  </ecran>
+  <ecran nom="RadFMedocSelecteur" titre="Choix d'un médicament"><but>Trouvez un médicament, puis cliquez sur « Confirmer la sélection ».</but></ecran>
+  <ecran nom="RadFMedocDetail" titre="Détail du médicament"><but>Informations sur le médicament sélectionné.</but></ecran>
+  <ecran nom="FMedocListe" titre="Liste des médicaments"><but>Consultez et filtrez la liste des médicaments.</but></ecran>
+  <ecran nom="RadFSubstancesListe" titre="Substances du médicament"><but>Substances qui composent le médicament.</but></ecran>
+  <ecran nom="RadFEffetSecondaire" titre="Informations sur le médicament"><but>Informations de référence sur le médicament sélectionné.</but></ecran>
+  <ecran nom="RadFTraitementDetailEdit" titre="Détail du traitement">
+    <but>Créez, modifiez, arrêtez ou annulez un traitement.</but>
+    <etape>Renseignez la posologie, le rythme et les dates.</etape>
+    <etape>Cliquez sur « Valider ».</etape>
+    <astuce>« Arrêter le traitement » : le patient l'a pris et cesse de le prendre. La date de fin est celle du jour ou de la veille.</astuce>
+    <astuce>« Annuler le traitement » : le patient ne l'a pas pris. Un commentaire est obligatoire.</astuce>
+    <astuce>La suppression n'est possible que le jour de la création.</astuce>
+  </ecran>
+  <ecran nom="RadFTraitementFenetreTh" titre="Fenêtre thérapeutique">
+    <but>Suspendez un traitement entre deux dates.</but>
+    <etape>Indiquez les dates de début et de fin, puis cliquez sur « Valider ».</etape>
+    <astuce>Une fenêtre en cours ne peut être supprimée que le jour de sa création.</astuce>
+  </ecran>
+  <ecran nom="RadFTraitementHistoListe" titre="Historique du traitement"><but>Toutes les modifications enregistrées pour ce traitement.</but></ecran>
+  <ecran nom="RadFTraitementObsoletes" titre="Traitements obsolètes"><but>Traitements du patient qui ne sont plus en cours.</but></ecran>
+  <ecran nom="RadFTraitementAllergieEtCI" titre="Allergies et contre-indications déclarées"><but>Allergies et contre-indications déclarées à partir des traitements du patient.</but></ecran>
+  <ecran nom="RadFDeclarationAllergieEtCIDetail" titre="Déclaration d'allergie ou de contre-indication">
+    <but>Déclarez une allergie ou une contre-indication à un médicament.</but>
+    <etape>Cochez « Allergie » ou « Contre-indication », ajoutez un commentaire, puis cliquez sur « Valider ».</etape>
+  </ecran>
+  <ecran nom="RadFAllergieEtCISuppressionDetail" titre="Annulation d'une allergie ou d'une contre-indication"><but>Annulez une déclaration faite par erreur.</but></ecran>
+  <ecran nom="RadF_AllergieSelecteur" titre="Déclaration d'une allergie">
+    <but>Choisissez les substances auxquelles le patient est allergique.</but>
+    <etape>Saisissez au moins 4 caractères du nom d'un médicament, ou ouvrez une classe ATC.</etape>
+    <etape>Ajoutez les substances à la liste, puis cliquez sur « Validation sélection ».</etape>
+  </ecran>
+  <ecran nom="RadF_CI_ATC_Selecteur" titre="Déclaration d'une contre-indication">
+    <but>Choisissez les substances ou les classes ATC contre-indiquées pour le patient.</but>
+    <etape>Saisissez au moins 4 caractères du nom d'un médicament, ou ouvrez une classe ATC.</etape>
+    <etape>Ajoutez les substances ou les classes à la liste, puis cliquez sur « Validation sélection ».</etape>
+  </ecran>
+  <ecran nom="RadFPatientAllergieListe" titre="Allergies du patient"><but>Substances auxquelles le patient est allergique.</but></ecran>
+  <ecran nom="RadFPatientContreIndicationListe" titre="Contre-indications du patient"><but>Substances et classes ATC contre-indiquées pour le patient.</but></ecran>
+
+  <!-- Épisodes -->
+  <ecran nom="RadFEpisodeDetailCreation" titre="Création d'un épisode">
+    <but>Ouvrez un nouvel épisode de soin pour le patient.</but>
+    <etape>Choisissez le type de consultation et le type d'activité, puis cliquez sur « Valider ».</etape>
+    <astuce>Un épisode « Suivi grossesse » demande qu'un contexte « Grossesse » existe déjà pour la patiente.</astuce>
+  </ecran>
+  <ecran nom="RadFEpisodeDetail" titre="Épisode de soin">
+    <but>Menez la consultation : paramètres, observations, avis, ordonnance, conclusion, puis clôture.</but>
+    <etape>Saisissez les paramètres et les observations.</etape>
+    <etape>Demandez un avis si besoin, avec « Workflow IDE » ou « Workflow Med ».</etape>
+    <etape>Rédigez la conclusion et, si nécessaire, l'ordonnance.</etape>
+    <etape>Cliquez sur « Clôture épisode ».</etape>
+    <astuce>La clôture demande : aucun avis en cours, une ordonnance signée s'il y en a une, et le même type de profil que celui qui a créé l'épisode.</astuce>
+    <astuce>Épisode médical, ou avis médical demandé : la conclusion médicale doit porter sur au moins un contexte.</astuce>
+    <astuce>Épisode paramédical : choisissez un type de conclusion. « Rôle propre » et « Sur procédure » demandent aussi un commentaire.</astuce>
+    <astuce>Un épisode qui a une conclusion médicale, une ordonnance ou une demande d'avis ne peut plus être annulé.</astuce>
+  </ecran>
+  <ecran nom="RadFEpisodeParametreDetailEdit" titre="Saisie des paramètres">
+    <but>Saisissez les mesures de l'épisode : poids, tension, température…</but>
+    <etape>Saisissez chaque valeur ; Entrée passe à la suivante.</etape>
+    <etape>Validez avant de quitter l'écran.</etape>
+    <astuce>« + » ajoute un paramètre. Seuls les paramètres ajoutés peuvent être supprimés.</astuce>
+  </ecran>
+  <ecran nom="RadFEpisodeParametresSaisie" titre="Paramètres de l'épisode"><but>Mesures relevées pendant l'épisode.</but></ecran>
+  <ecran nom="RadFEpisodeParametresCreation" titre="Nouvel épisode de paramètres">
+    <but>Enregistrez des mesures prises en dehors d'une consultation.</but>
+    <astuce>La date ne peut pas être dans le futur.</astuce>
+  </ecran>
+  <ecran nom="RadFEpisodeObservationDetailEdit" titre="Observation"><but>Rédigez l'observation, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFEpisodeActeParamedicalDetailEdit" titre="Observation spécifique"><but>Complétez l'observation, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFEpisodeProtocoleAiguDetail" titre="Protocole de pathologie aiguë"><but>Renseignez le protocole pour cet épisode, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFEpisodeConsigneIdeDetail" titre="Consigne IDE"><but>Rédigez une consigne pour l'infirmier ou l'infirmière, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFEpisodeConclusionContextePatient" titre="Conclusion médicale">
+    <but>Concluez l'épisode en lui associant un ou plusieurs contextes du patient.</but>
+    <etape>Sélectionnez un contexte, puis cliquez sur « Ajouter ».</etape>
+    <etape>S'il n'existe pas encore, créez-le avec « + Créer un contexte ».</etape>
+  </ecran>
+  <ecran nom="RadFEpisodeLigneDeVie" titre="Ligne de vie">
+    <but>Tous les épisodes du patient, avec l'évolution de ses paramètres.</but>
+    <etape>Choisissez la période et jusqu'à 5 paramètres, puis validez la sélection.</etape>
+    <etape>Double-cliquez sur un épisode pour l'ouvrir.</etape>
+    <astuce>« Sauvegarder la configuration » retient vos filtres et vos paramètres.</astuce>
+    <astuce>Un clic droit sur un épisode donne accès à l'ordonnance, aux sous-épisodes et aux paramètres.</astuce>
+  </ecran>
+  <ecran nom="RadFLigneDeVieGraphe" titre="Graphique de la ligne de vie"><but>Évolution des paramètres choisis sur la période.</but></ecran>
+  <ecran nom="RadFLigneDeVieParametreSelecteur" titre="Choix des paramètres"><but>Choisissez les paramètres à afficher avec « Ajouter » et « Enlever ».</but></ecran>
+  <ecran nom="RadFEpisodeEnCoursListe" titre="Épisodes en cours"><but>Épisodes qui ne sont pas encore clôturés. Double-cliquez sur une ligne pour l'ouvrir.</but></ecran>
+  <ecran nom="RadFEpisodeEnAttenteValidation" titre="Épisodes à valider"><but>Épisodes qui attendent une validation médicale : ordonnance, sous-épisode ou résultat. Double-cliquez sur une ligne pour l'ouvrir.</but></ecran>
+  <ecran nom="RadFParametreSelecteur" titre="Choix d'un paramètre"><but>Double-cliquez sur le paramètre à ajouter.</but></ecran>
+
+  <!-- Demandes d'avis et tâches -->
+  <ecran nom="RadFWkfDemandeAvis" titre="Demande d'avis">
+    <but>Demandez un avis sur un épisode, ou répondez à une demande.</but>
+    <etape>Pour une demande : choisissez le destinataire et la priorité, puis rédigez votre message.</etape>
+    <etape>Pour une réponse : cochez l'option qui correspond, puis rédigez votre message.</etape>
+    <etape>Cliquez sur « Valider » pour envoyer.</etape>
+  </ecran>
+  <ecran nom="RadFWkfDemandeAvisHisto" titre="Historique des avis"><but>Messages échangés pour cette demande d'avis.</but></ecran>
+  <ecran nom="RadFWkfCommentaire" titre="Commentaire de la demande d'avis"><but>Texte complet du message.</but></ecran>
+  <ecran nom="FrmTacheMain" titre="Tâches et agenda">
+    <but>Tâches à traiter, vos tâches en cours, celles que vous avez émises, et votre agenda.</but>
+    <etape>Dans « Tâches à traiter », prenez la tâche ou ouvrez son détail.</etape>
+    <etape>Retrouvez-la ensuite dans « Mes tâches ».</etape>
+    <astuce>« Filtrer » limite la liste à une fonction ou à un site.</astuce>
+    <astuce>L'agenda s'affiche par jour, par semaine ou par mois.</astuce>
+  </ecran>
+  <ecran nom="FrmTacheDetail_vb" titre="Détail de la tâche"><but>Consultez la tâche, attribuez-la-vous ou libérez-la, et ouvrez l'épisode ou la synthèse du patient.</but></ecran>
+  <ecran nom="FrmFiltreTacheATraiter" titre="Filtre des tâches"><but>Choisissez les fonctions et les sites dont vous voulez voir les tâches.</but></ecran>
+  <ecran nom="FrmAgendaMedecin" titre="Agenda"><but>Rendez-vous et tâches planifiés.</but></ecran>
+  <ecran nom="RadFListeActions" titre="Activité"><but>Vos actions du jour choisi. « Avant » et « Après » changent de jour ; double-cliquez sur une ligne pour rouvrir l'écran concerné.</but></ecran>
+
+  <!-- Rendez-vous et parcours de soin -->
+  <ecran nom="RadFParcoursDetailEdit" titre="Intervenant du parcours de soin">
+    <but>Gérez un intervenant du patient, ses rendez-vous et les actes qui lui sont associés.</but>
+    <etape>Choisissez l'intervenant, puis cliquez sur « Valider ».</etape>
+    <etape>Pour un rendez-vous, choisissez « Programmée » avec une date et une heure, ou « Prévisionnelle » avec une période.</etape>
+    <astuce>Un rendez-vous programmé à une date passée est clôturé automatiquement.</astuce>
+    <astuce>Un seul rendez-vous ou une seule demande à la fois par intervenant.</astuce>
+  </ecran>
+  <ecran nom="RadFParcoursHistoListe" titre="Historique de l'intervenant"><but>Toutes les modifications enregistrées pour cet intervenant.</but></ecran>
+  <ecran nom="RadFParcoursConsigneDetailEdit" titre="Consigne paramédicale"><but>Définissez l'acte ou la consigne à prévoir pour ce patient, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFAutoSuivi" titre="Paramètres d'auto-suivi"><but>Choisissez les paramètres que le patient relève lui-même.</but></ecran>
+  <ecran nom="RadFPatientRendezVousListe" titre="Rendez-vous du patient">
+    <but>Rendez-vous et demandes de rendez-vous du patient.</but>
+    <etape>Sélectionnez une ligne, puis modifiez-la, supprimez-la ou déclarez le rendez-vous honoré.</etape>
+    <astuce>Un rendez-vous à venir ne peut pas être déclaré honoré.</astuce>
+    <astuce>Un rendez-vous attribué à un autre utilisateur n'est pas modifiable.</astuce>
+  </ecran>
+  <ecran nom="RadFHistoriqueRDVPatient" titre="Historique des rendez-vous"><but>Rendez-vous passés du patient avec cet intervenant.</but></ecran>
+  <ecran nom="RadFListeRendezVousEnCours" titre="Rendez-vous en cours"><but>Rendez-vous en cours de traitement. « Désattribuer » rend un rendez-vous disponible.</but></ecran>
+  <ecran nom="RadFListeIntervenantSansRDV" titre="Intervenants sans rendez-vous"><but>Intervenants des patients pour lesquels aucun rendez-vous n'est prévu. Double-cliquez sur une ligne pour ouvrir l'intervenant.</but></ecran>
+  <ecran nom="RadFTacheModificationRendezVous" titre="Modification du rendez-vous">
+    <but>Changez la date, l'heure ou la durée du rendez-vous.</but>
+    <astuce>Une date passée clôture le rendez-vous automatiquement.</astuce>
+    <astuce>« Transformer en prévisionnel » remplace le rendez-vous par une demande sans date précise.</astuce>
+  </ecran>
+  <ecran nom="RadFTacheModificationDemandeRendezVous" titre="Modification de la demande de rendez-vous"><but>Changez la période demandée, ou planifiez le rendez-vous à une date précise.</but></ecran>
+  <ecran nom="FrmChoixDateHeureDuree" titre="Prise de rendez-vous"><but>Choisissez la date, l'heure et la durée du rendez-vous.</but></ecran>
+  <ecran nom="RadFSpecialiteSelecteur" titre="Choix d'une spécialité"><but>Double-cliquez sur la spécialité à choisir.</but></ecran>
+
+  <!-- Ordonnances -->
+  <ecran nom="RadFOrdonnanceListe" titre="Ordonnances du patient">
+    <but>Créez, modifiez, renouvelez ou supprimez une ordonnance.</but>
+    <etape>Double-cliquez sur une ordonnance pour l'ouvrir.</etape>
+    <astuce>Une ordonnance validée ne peut plus être supprimée.</astuce>
+  </ecran>
+  <ecran nom="RadFOrdonnanceListeDetail" titre="Ordonnance">
+    <but>Vérifiez l'ordonnance, signez-la, puis imprimez-la ou envoyez-la.</but>
+    <etape>Vérifiez les lignes ; double-cliquez sur l'une d'elles pour la modifier.</etape>
+    <etape>Un clic droit sur une ligne permet de la passer en ALD ou hors ALD, ou de ne pas la délivrer.</etape>
+    <etape>Cliquez sur « Validation ordonnance » pour la signer.</etape>
+    <astuce>Seul un profil médical peut signer. Une ordonnance signée n'est plus modifiable.</astuce>
+    <astuce>L'impression et l'envoi par email sont possibles après la signature.</astuce>
+  </ecran>
+  <ecran nom="RadFOrdonnanceDetail" titre="Ligne d'ordonnance"><but>Modifiez la posologie, la durée ou le commentaire de cette ligne.</but></ecran>
+
+  <!-- Sous-épisodes et emails -->
+  <ecran nom="FrmSousEpisodeListe" titre="Sous-épisodes"><but>Courriers, demandes et résultats rattachés à l'épisode. « Nouveau » en crée un ; « Détail » l'ouvre.</but></ecran>
+  <ecran nom="FrmSousEpisode" titre="Sous-épisode">
+    <but>Préparez un document pour un intervenant et rattachez-lui les réponses reçues.</but>
+    <etape>Choisissez le type, le sous-type et l'intervenant.</etape>
+    <etape>Cliquez sur « Valider », puis sur « Éditer document » pour le compléter et le signer.</etape>
+    <etape>Envoyez-le par email, et ajoutez la réponse avec « Ajout réponse » quand elle arrive.</etape>
+  </ecran>
+  <ecran nom="FrmEditDocxSousEpisode" titre="Document du sous-épisode"><but>Complétez le document, puis enregistrez-le ou signez-le.</but></ecran>
+  <ecran nom="FrmSousEpisodeReponseAttribution" titre="Résultats non attribués">
+    <but>Rattachez au bon patient les résultats reçus par email.</but>
+    <etape>Sélectionnez un email, puis ouvrez sa pièce jointe pour la vérifier.</etape>
+    <etape>Recherchez le patient, puis choisissez l'épisode et le sous-épisode.</etape>
+    <etape>Cliquez sur « Attribuer ».</etape>
+    <astuce>Si aucun épisode ou sous-épisode ne convient, vous pouvez en créer un depuis cet écran.</astuce>
+  </ecran>
+  <ecran nom="FrmMailOrdonnance" titre="Envoi de l'ordonnance par email"><but>Vérifiez le destinataire, l'objet et le message, puis cliquez sur « Valider » pour envoyer.</but></ecran>
+  <ecran nom="FrmMailSousEpisodeOuSynthese" titre="Envoi par email">
+    <but>Vérifiez le destinataire, l'objet et le message, puis cliquez sur « Valider » pour envoyer.</but>
+    <astuce>Séparez plusieurs adresses par une virgule.</astuce>
+  </ecran>
+  <ecran nom="RadFMailEdit" titre="Nouvel email"><but>Rédigez un email. Le destinataire, le sujet et le message sont obligatoires.</but></ecran>
+
+  <!-- Vaccins -->
+  <ecran nom="RadFCPV" titre="Calendrier vaccinal du patient">
+    <but>Planifiez et suivez les vaccinations du patient.</but>
+    <astuce>« Importer depuis le calendrier général » reprend les dates du calendrier général.</astuce>
+    <astuce>Une date dont les vaccins ont été administrés n'est plus modifiable.</astuce>
+  </ecran>
+  <ecran nom="RadFCGV" titre="Calendrier vaccinal général"><but>Définissez les âges et les valences du calendrier commun à tous les patients.</but></ecran>
+  <ecran nom="RadFVaccin" titre="Vaccins et valences"><but>Gérez les vaccins et les valences qu'ils couvrent.</but></ecran>
+  <ecran nom="RadFVaccinInfo" titre="Séance de vaccination">
+    <but>Préparez et réalisez les vaccinations d'une date donnée.</but>
+    <etape>Sélectionnez les vaccins, puis cliquez sur « Valider la programmation ».</etape>
+    <etape>Cliquez sur « Signer l'ordonnance ».</etape>
+    <etape>Une fois les vaccins faits, cliquez sur « Administrer les vaccins ».</etape>
+  </ecran>
+  <ecran nom="RadFVaccinInput" titre="Administration d'un vaccin">
+    <but>Enregistrez l'administration du vaccin.</but>
+    <astuce>Cette action est définitive.</astuce>
+  </ecran>
+  <ecran nom="RadFVaccinInputComment" titre="Commentaire du vaccin"><but>Ajoutez un commentaire ou déclarez une allergie.</but></ecran>
+  <ecran nom="RadFVaccinOperator" titre="Opérateur du vaccin"><but>Indiquez la personne qui a réalisé la vaccination.</but></ecran>
+  <ecran nom="RadFOperatorSelect" titre="Choix de l'opérateur">
+    <but>Recherchez la personne qui a réalisé la vaccination.</but>
+    <astuce>Saisissez au moins 3 caractères du nom.</astuce>
+  </ecran>
+  <ecran nom="RadFValenceCreation" titre="Valence"><but>Créez ou modifiez une valence.</but></ecran>
+  <ecran nom="RadFValenceSelecteur" titre="Affichage des valences"><but>Choisissez les valences affichées et leur ordre.</but></ecran>
+
+  <!-- Professionnels de santé -->
+  <ecran nom="RadFRorListe" titre="Professionnels de santé">
+    <but>Intervenants enregistrés dans Oasis. Sélectionnez-en un, ou créez-le s'il n'existe pas.</but>
+    <astuce>Le répertoire national permet de reprendre les coordonnées d'un professionnel.</astuce>
+  </ecran>
+  <ecran nom="RadFRorDetailEdit" titre="Intervenant ou structure"><but>Coordonnées et spécialité de l'intervenant ou de la structure.</but></ecran>
+  <ecran nom="RadFAnnuaireProfessionnelSelect" titre="Répertoire national des professionnels">
+    <but>Recherchez un professionnel de santé dans le répertoire national.</but>
+    <etape>Indiquez un nom, une ville (au moins 3 caractères) ou un département, puis cliquez sur « Rechercher ».</etape>
+    <etape>Double-cliquez sur le professionnel pour le choisir.</etape>
+  </ecran>
+  <ecran nom="RadFAnnuaireProfessionneldetail" titre="Fiche du professionnel de santé"><but>Informations du répertoire national sur ce professionnel.</but></ecran>
+
+  <!-- DRC et paramétrage -->
+  <ecran nom="RadFDrcListe" titre="Gestion des DRC"><but>Consultez les DRC et ORC, leurs synonymes et leurs paramètres. Double-cliquez sur une ligne pour l'ouvrir.</but></ecran>
+  <ecran nom="RadFDrcDetailEdit" titre="Détail d'une DRC"><but>Modifiez la DRC ou l'ORC, ses paramètres et ses actes associés.</but>
+    <astuce>La catégorie majeure est nécessaire pour transformer une DRC en ORC.</astuce>
+  </ecran>
+  <ecran nom="RadFDrcSynonymeDetailEdit" titre="Synonyme d'une DRC"><but>Ajoutez, modifiez ou supprimez un mot-clé qui permet de retrouver la DRC.</but></ecran>
+  <ecran nom="RadFDrcParametresEdit" titre="Paramètres d'une DRC"><but>Choisissez les paramètres à relever pour cette DRC.</but></ecran>
+  <ecran nom="RadFDrcActePMAssocieEdit" titre="Actes paramédicaux associés"><but>Associez des actes paramédicaux au protocole collaboratif.</but></ecran>
+  <ecran nom="RadFDrcStandardTypeActiviteListe" titre="DRC standards par type d'activité"><but>Éléments proposés automatiquement pour chaque type d'activité.</but></ecran>
+  <ecran nom="RadFDrcStandardTypeActiviteDetail" titre="DRC standard"><but>Indiquez l'âge minimal et l'âge maximal, puis cliquez sur « Valider ».</but></ecran>
+  <ecran nom="RadFTutoriel" titre="Tutoriel"><but>Procédure associée à cette DRC ou à ce paramètre.</but></ecran>
+  <ecran nom="RadFWebBrowser" titre="Navigateur"/>
+  <ecran nom="RadFAffichaeInfo" titre="Information"/>
+
+  <!-- Administration et outils -->
+  <ecran nom="FrmMain" titre="Administration"><but>Accès aux utilisateurs, aux référentiels et aux modèles de documents.</but></ecran>
+  <ecran nom="FrmUtilisateurListe" titre="Utilisateurs"><but>Comptes des utilisateurs. Double-cliquez sur une ligne pour ouvrir la fiche.</but></ecran>
+  <ecran nom="FrmUtilisateur" titre="Fiche de l'utilisateur"><but>Identité, profil et accès de l'utilisateur.</but></ecran>
+  <ecran nom="FAuthentificattion" titre="Maintenance"/>
+  <ecran nom="FmUniteSanitaire" titre="Unités sanitaires"/>
+  <ecran nom="FrmAdminTemplateSousEpisode" titre="Modèles de sous-épisode"><but>Choisissez un modèle de document à modifier.</but></ecran>
+  <ecran nom="FrmAdminTemplateDocx" titre="Modèle de document"><but>Modifiez le modèle, puis enregistrez-le.</but></ecran>
+  <ecran nom="RadFPatientRequestSelector" titre="Requêtes"><but>Choisissez la liste ou l'état à afficher.</but></ecran>
+  <ecran nom="RadFPatientRequest" titre="Patients par DRC"><but>Patients concernés par les DRC choisies avec « Sélectionner DRC ».</but></ecran>
+  <ecran nom="FrmEtatJournalier" titre="État journalier"><but>Épisodes clôturés à la date choisie.</but></ecran>
+  <ecran nom="FPatientListeDoublons" titre="Patients en double"><but>Patients qui ressemblent à celui que vous créez. Vérifiez qu'il n'existe pas déjà.</but></ecran>
+  <ecran nom="RadFActeParamedicalTest" titre="Vérification des actes paramédicaux"><but>Montre les actes qui seraient créés pour cet intervenant.</but></ecran>
+  <ecran nom="RadFParametreTest" titre="Vérification des paramètres"><but>Montre les paramètres qui seraient créés pour cet intervenant.</but></ecran>
+  <ecran nom="FrmTestDynamiqueDocument" titre="Test de document"/>
+  <ecran nom="RadFTestMethodes" titre="Tests"/>
+  <ecran nom="FrmAbout" titre="À propos"><but>Version d'Oasis installée sur ce poste.</but></ecran>
+
+</aide>

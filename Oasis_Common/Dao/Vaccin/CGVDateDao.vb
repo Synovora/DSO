@@ -142,7 +142,7 @@ Public Class CGVDateDao
             da.InsertCommand = cmd
             cgvDateId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -172,7 +172,7 @@ Public Class CGVDateDao
             da.InsertCommand.ExecuteScalar()
             cgvDateId = cgvDate.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -205,7 +205,7 @@ Public Class CGVDateDao
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -235,7 +235,7 @@ Public Class CGVDateDao
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -262,7 +262,7 @@ Public Class CGVDateDao
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try
@@ -293,7 +293,7 @@ Public Class CGVDateDao
             da.InsertCommand = cmd
             relationId = da.InsertCommand.ExecuteScalar()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             relationId = 0
         Finally
             con.Close()
@@ -321,7 +321,7 @@ Public Class CGVDateDao
             da.InsertCommand.ExecuteScalar()
             relationId = relationVaccinValence.Id
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             relationId = 0
         Finally
             con.Close()

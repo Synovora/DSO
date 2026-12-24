@@ -299,9 +299,9 @@ Public Class RadFDrcDetailEdit
             conxn.Open()
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
-            MessageBox.Show("DRC/ORC modifiée")
+            Dialogue.Succes("DRC/ORC modifiée")
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La DRC n'a pas été modifiée.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -333,10 +333,10 @@ Public Class RadFDrcDetailEdit
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
             If TransformationEnCours = False Then
-                MessageBox.Show("DRC/ORC modifiée")
+                Dialogue.Succes("DRC/ORC modifiée")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La DRC n'a pas été supprimée.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -409,10 +409,10 @@ Public Class RadFDrcDetailEdit
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteNonQuery()
             If TransformationEnCours = False Then
-                MessageBox.Show("ORC créée")
+                Dialogue.Succes("ORC créée")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La DRC n'a pas été créée.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -477,7 +477,7 @@ Public Class RadFDrcDetailEdit
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteNonQuery()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Le synonyme de la DRC n'a pas été créé.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -569,7 +569,7 @@ Public Class RadFDrcDetailEdit
 
             messageErreur = messageErreur + vbCrLf + vbCrLf + "/!\ Validation impossible, des données sont incorrectes"
 
-            MessageBox.Show(messageErreur)
+            Dialogue.SaisieIncorrecte(messageErreur)
         End If
 
         Return Valide
@@ -674,7 +674,7 @@ Public Class RadFDrcDetailEdit
             da.UpdateCommand = cmd2
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'identifiant de la DRC n'a pas pu être attribué.")
         Finally
             conxn.Close()
         End Try
@@ -688,7 +688,7 @@ Public Class RadFDrcDetailEdit
 
     Private Sub BtnAnnuler_Click(sender As Object, e As EventArgs) Handles RadBtnAnnuler.Click
         'Annulation de la DRC/ORC
-        If MsgBox("confirmation de l'annulation de la DRC", MsgBoxStyle.YesNo Or MsgBoxStyle.Critical Or MsgBoxStyle.DefaultButton2, "Annulation DRC") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cette DRC ?", "Supprimer", danger:=True) Then
             If AnnulationDRC() = True Then
                 CodeRetour = True
                 Close()
@@ -711,9 +711,9 @@ Public Class RadFDrcDetailEdit
             End If
         Next kvp
         If CategorieMajeureId = 0 Then
-            MessageBox.Show("/!\ Traitement impossible, vous devez renseigner la catégorie majeure pour transformer une DRC en ORC")
+            Dialogue.Avertir("La catégorie majeure est obligatoire.", "Renseignez-la pour pouvoir transformer cette DRC en ORC.")
         Else
-            If MsgBox("Confirmation de la transformation de la DRC en ORC", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+            If Dialogue.Confirmer("Transformer cette DRC en ORC ?", "Transformer") Then
                 TransformationEnCours = True
                 'Création Orc
                 CreationDRC()
@@ -723,7 +723,7 @@ Public Class RadFDrcDetailEdit
                 AnnulationDRC()
                 'Sortie écran
                 Me.CodeRetour = True
-                MessageBox.Show("DRC transformée en ORC")
+                Dialogue.Succes("DRC transformée en ORC")
                 Close()
             End If
         End If
@@ -800,7 +800,7 @@ Public Class RadFDrcDetailEdit
                     vRadFDrcParametresEdit.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFDrcParametresEdit))
             End Try
         End If
     End Sub
@@ -814,7 +814,7 @@ Public Class RadFDrcDetailEdit
                     vRadFDrcActePMAssocieEdit.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFDrcActePMAssocieEdit))
             End Try
         End If
     End Sub

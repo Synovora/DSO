@@ -151,7 +151,7 @@ Partial Class RadFDrcDetailEdit
         Me.Label7.Name = "Label7"
         Me.Label7.Size = New System.Drawing.Size(50, 13)
         Me.Label7.TabIndex = 155
-        Me.Label7.Text = "Age max"
+        Me.Label7.Text = "Âge max"
         '
         'Label6
         '
@@ -160,7 +160,7 @@ Partial Class RadFDrcDetailEdit
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(49, 13)
         Me.Label6.TabIndex = 154
-        Me.Label6.Text = "Age min"
+        Me.Label6.Text = "Âge min"
         '
         'Label5
         '
@@ -379,7 +379,7 @@ Partial Class RadFDrcDetailEdit
         Me.RadBtnParametre.Name = "RadBtnParametre"
         Me.RadBtnParametre.Size = New System.Drawing.Size(110, 24)
         Me.RadBtnParametre.TabIndex = 168
-        Me.RadBtnParametre.Text = "Parametres"
+        Me.RadBtnParametre.Text = "Paramètres"
         '
         'RadGroupBox1
         '
@@ -470,7 +470,7 @@ Partial Class RadFDrcDetailEdit
         Me.RadBtnProtocole.Name = "RadBtnProtocole"
         Me.RadBtnProtocole.Size = New System.Drawing.Size(146, 24)
         Me.RadBtnProtocole.TabIndex = 171
-        Me.RadBtnProtocole.Text = "Associer Acte Paramedical"
+        Me.RadBtnProtocole.Text = "Associer Acte paramédical"
         '
         'TxtReponseCommentee
         '

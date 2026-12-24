@@ -148,7 +148,7 @@ Partial Class RadFEpisodeEnCoursListe
         GridViewTextBoxColumn68.Name = "workflowFonctionDestinataire"
         GridViewTextBoxColumn68.Width = 200
         GridViewTextBoxColumn69.EnableExpressionEditor = False
-        GridViewTextBoxColumn69.HeaderText = "Etat"
+        GridViewTextBoxColumn69.HeaderText = "État"
         GridViewTextBoxColumn69.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn69.Name = "workflowEtat"
         GridViewTextBoxColumn69.Width = 150

@@ -10,7 +10,7 @@ Public Class RadFDrcStandardTypeActiviteListe
     Private Sub RadFDrcStandardTypeActiviteActivite_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_SUIVI_GROSSESSE
         ChargementDrc()
-        RadBtnSuiviGrossesse.ForeColor = Color.Red
+        RadBtnSuiviGrossesse.ForeColor = Palette.AccentTexte
         RadBtnSuiviGrossesse.Font = New Font(RadBtnSuiviGrossesse.Font, FontStyle.Bold)
     End Sub
 
@@ -93,11 +93,11 @@ Public Class RadFDrcStandardTypeActiviteListe
         If RadGridViewDrcAsso.CurrentRow IsNot Nothing Then
             Dim aRow As Integer = Me.RadGridViewDrcAsso.Rows.IndexOf(Me.RadGridViewDrcAsso.CurrentRow)
             If aRow >= 0 Then
-                If MsgBox("Confirmation de l'annulation ", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                If Dialogue.Confirmer("Supprimer cette DRC standard ?", "Supprimer", danger:=True) Then
                     Dim DrcStandardId As Integer = RadGridViewDrcAsso.Rows(aRow).Cells("Id").Value
                     'Suppression de l'association de la DRC
                     If drcStandardDao.AnnulationDrcStandard(DrcStandardId, userLog) = True Then
-                        MessageBox.Show("La DRC standard a été annulée")
+                        Dialogue.Succes("DRC standard supprimée")
                         RadGridViewDrcAsso.Rows.Clear()
                         ChargementDrc()
                     End If
@@ -162,13 +162,13 @@ Public Class RadFDrcStandardTypeActiviteListe
                     Catch ex As Exception
                         CreateLog(ex.ToString, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
                         If ex.Message.StartsWith("Collision") = True Then
-                            MessageBox.Show("La DRC sélectionnée existe déjà pour le type d'activité d'épisode")
+                            Dialogue.Avertir("Cette DRC existe déjà pour ce type d'activité.")
                         End If
                     End Try
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La DRC standard n'a pas été créée.")
         End Try
 
         Cursor.Current = Cursors.Default
@@ -180,7 +180,7 @@ Public Class RadFDrcStandardTypeActiviteListe
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_SUIVI_GROSSESSE
         ChargementDrc()
         GestionBtnSelection()
-        RadBtnSuiviGrossesse.ForeColor = Color.Red
+        RadBtnSuiviGrossesse.ForeColor = Palette.AccentTexte
         RadBtnSuiviGrossesse.Font = New Font(RadBtnSuiviGrossesse.Font, FontStyle.Bold)
         ShowBtnSelectDrc()
         Cursor.Current = Cursors.Default
@@ -192,7 +192,7 @@ Public Class RadFDrcStandardTypeActiviteListe
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_SUIVI_GYNECOLOGIQUE
         ChargementDrc()
         GestionBtnSelection()
-        RadBtnSuiviGynecologique.ForeColor = Color.Red
+        RadBtnSuiviGynecologique.ForeColor = Palette.AccentTexte
         RadBtnSuiviGynecologique.Font = New Font(RadBtnSuiviGynecologique.Font, FontStyle.Bold)
         ShowBtnSelectDrc()
         Cursor.Current = Cursors.Default
@@ -204,7 +204,7 @@ Public Class RadFDrcStandardTypeActiviteListe
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_PRE_SCOLAIRE
         ChargementDrc()
         GestionBtnSelection()
-        RadBtnSuiviEnfantPreScolaire.ForeColor = Color.Red
+        RadBtnSuiviEnfantPreScolaire.ForeColor = Palette.AccentTexte
         RadBtnSuiviEnfantPreScolaire.Font = New Font(RadBtnSuiviEnfantPreScolaire.Font, FontStyle.Bold)
         ShowBtnSelectDrc()
         Cursor.Current = Cursors.Default
@@ -216,7 +216,7 @@ Public Class RadFDrcStandardTypeActiviteListe
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PREVENTION_ENFANT_SCOLAIRE
         ChargementDrc()
         GestionBtnSelection()
-        RadBtnSuiviEnfantScolaire.ForeColor = Color.Red
+        RadBtnSuiviEnfantScolaire.ForeColor = Palette.AccentTexte
         RadBtnSuiviEnfantScolaire.Font = New Font(RadBtnSuiviEnfantScolaire.Font, FontStyle.Bold)
         ShowBtnSelectDrc()
         Cursor.Current = Cursors.Default
@@ -228,7 +228,7 @@ Public Class RadFDrcStandardTypeActiviteListe
         TypeActivite = Episode.EnumTypeActiviteEpisodeCode.PATHOLOGIE_AIGUE
         ChargementDrc()
         GestionBtnSelection()
-        RadBtnPathologieAigue.ForeColor = Color.Red
+        RadBtnPathologieAigue.ForeColor = Palette.AccentTexte
         RadBtnPathologieAigue.Font = New Font(RadBtnPathologieAigue.Font, FontStyle.Bold)
         RadBtnActePM.Hide()
         RadBtnSlectProtocole.Hide()
@@ -275,7 +275,7 @@ Public Class RadFDrcStandardTypeActiviteListe
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFDrcStandardTypeActiviteDetail))
                 End Try
 
             End If
@@ -302,7 +302,7 @@ Public Class RadFDrcStandardTypeActiviteListe
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFDrcDetailEdit))
                 End Try
 
             End If

@@ -142,10 +142,10 @@ Public Class RadFCPV
                     Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "○"
                 ElseIf actualRelation.Status = 1 Then
                     Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✓"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Green
+                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Palette.Succes
                 ElseIf actualRelation.Status = 2 Then
                     Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Value = "✗"
-                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Color.Red
+                    Grid.Rows(iGrid).Cells(Grid.Columns.IndexOf(valence.Code)).Style.ForeColor = Palette.Alerte
                 End If
             Next
             iGrid += 1
@@ -200,7 +200,7 @@ Public Class RadFCPV
 
         Dim days = Oasis_Common.CGVDate.DateToDays(d, m, y)
         If days = 0 Then
-            MessageBox.Show("Veuillez rentrer une date", "Calendrier", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Dialogue.Avertir("Choisissez d'abord une date.")
             Return
         End If
 
@@ -212,7 +212,7 @@ Public Class RadFCPV
         If cgvDateDao.GetByDaysPatient(cgvDate) Is Nothing AndAlso cgvDateDao.Create(cgvDate) Then
             ChargementDate()
         Else
-            MessageBox.Show("Cette date est deja existante", "Calendrier", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Dialogue.Avertir("Cette date existe déjà dans le calendrier.")
         End If
     End Sub
 
@@ -224,7 +224,7 @@ Public Class RadFCPV
             Dim index = 1
             For Each Col In Grid.Columns
                 If Grid.CurrentRow.Cells(index).Value IsNot Nothing Then
-                    Dim result As DialogResult = MessageBox.Show("Pour cette date des valences ont été programmées, etes-vous sure de vouloir supprimer cette date", "Calendrier", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                    Dim result As DialogResult = If(Dialogue.Confirmer("Supprimer cette date ?", "Supprimer", "Des valences sont programmées à cette date.", danger:=True), DialogResult.Yes, DialogResult.No)
                     If result = DialogResult.Yes Then
                         Exit For
                     ElseIf result = DialogResult.No Then
@@ -266,7 +266,7 @@ Public Class RadFCPV
                     End If
                     ChargementValence()
                 Else
-                    MessageBox.Show("Vaccin(s) administré(s), modification impossible.", "Modification Impossible", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Dialogue.Avertir("Cette date n'est plus modifiable.", "Des vaccins ont déjà été administrés.")
                 End If
             ElseIf dateRow >= 0 AndAlso valenceCol <= 1 Then
                 Me.Enabled = False
@@ -345,7 +345,7 @@ Public Class RadFCPV
                     .Patient = Patient.PatientId
                  })
         Next
-        MessageBox.Show("Importation des donnees depuis le calendrier general", "Calendrier", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Dialogue.Succes("Calendrier général importé")
         BtnImport.Visible = False
         Me.Enabled = True
         Cursor.Current = Cursors.Default
@@ -362,7 +362,7 @@ Public Class RadFCPV
             printPdf.SelectedPatient = Patient
             printPdf.PrintDocument()
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "Le carnet vaccinal n'a pas pu être imprimé.")
         End Try
         Cursor.Current = Cursors.Default
     End Sub
@@ -379,7 +379,7 @@ Public Class RadFCPV
             printPdf.SelectedPatient = Patient
             tblByte = printPdf.ExportDocumenttoPdfBytes()
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "Le carnet vaccinal n'a pas pu être envoyé.")
             Me.Enabled = True
             Return
         Finally
@@ -396,7 +396,7 @@ Public Class RadFCPV
                 frm.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmMailSousEpisodeOuSynthese))
         Finally
             Cursor.Current = Cursors.Default
             Me.Enabled = True

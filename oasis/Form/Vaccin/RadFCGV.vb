@@ -110,7 +110,7 @@ Public Class RadFCGV
 
         Dim days = Oasis_Common.CGVDate.DateToDays(d, m, y)
         If days = 0 Then
-            MessageBox.Show("Veuillez rentrer une date", "Calendrier", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Dialogue.Avertir("Choisissez d'abord une date.")
             Return
         End If
 
@@ -122,7 +122,7 @@ Public Class RadFCGV
         If cgvDateDao.GetByDaysPatient(cgvDate) Is Nothing AndAlso cgvDateDao.Create(cgvDate) Then
             ChargementDate()
         Else
-            MessageBox.Show("Cette date est deja existante", "Calendrier", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Dialogue.Avertir("Cette date existe déjà dans le calendrier.")
         End If
     End Sub
 
@@ -134,7 +134,7 @@ Public Class RadFCGV
             Dim index = 1
             For Each Col In Grid.Columns
                 If Grid.CurrentRow.Cells(index) IsNot Nothing AndAlso Grid.CurrentRow.Cells(index).Value IsNot Nothing Then
-                    Dim result As DialogResult = MessageBox.Show("Pour cette date des valences ont été programmées, etes-vous sure de vouloir supprimer cette date", "Calendrier", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                    Dim result As DialogResult = If(Dialogue.Confirmer("Supprimer cette date ?", "Supprimer", "Des valences sont programmées à cette date.", danger:=True), DialogResult.Yes, DialogResult.No)
                     If result = DialogResult.Yes Then
                         Exit For
                     ElseIf result = DialogResult.No Then

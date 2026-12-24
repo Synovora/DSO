@@ -10,7 +10,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmUtilisateurListe))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -25,7 +25,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFVaccin))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -40,7 +40,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFCGV))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -55,7 +55,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmAbout))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -70,7 +70,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "L'écran « Unités sanitaires » a rencontré un problème.")
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -85,7 +85,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFDrcListe))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -100,7 +100,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFMedicamentSelecteur))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -115,7 +115,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FAntecedentOccultesListe))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -136,7 +136,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "L'écran « Liste des médicaments » a rencontré un problème.")
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -156,7 +156,7 @@ Public Class FrmMain
                 frm.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(RadFRorListe))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -171,7 +171,7 @@ Public Class FrmMain
                 formT.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmAdminTemplateSousEpisode))
         Finally
             Me.Cursor = Cursors.Default
             Me.Enabled = True

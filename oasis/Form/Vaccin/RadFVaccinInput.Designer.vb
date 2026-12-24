@@ -166,7 +166,7 @@ Partial Class RadFVaccinInput
         Me.RadLabel2.Name = "RadLabel2"
         Me.RadLabel2.Size = New System.Drawing.Size(60, 18)
         Me.RadLabel2.TabIndex = 9
-        Me.RadLabel2.Text = "Operateur:"
+        Me.RadLabel2.Text = "Opérateur:"
         '
         'RadLabel1
         '
@@ -174,7 +174,7 @@ Partial Class RadFVaccinInput
         Me.RadLabel1.Name = "RadLabel1"
         Me.RadLabel1.Size = New System.Drawing.Size(114, 18)
         Me.RadLabel1.TabIndex = 8
-        Me.RadLabel1.Text = "Date de la realisation:"
+        Me.RadLabel1.Text = "Date de la réalisation:"
         '
         'DTPRealisation
         '
@@ -189,7 +189,7 @@ Partial Class RadFVaccinInput
         Me.BtnSelectOperator.Name = "BtnSelectOperator"
         Me.BtnSelectOperator.Size = New System.Drawing.Size(159, 24)
         Me.BtnSelectOperator.TabIndex = 10
-        Me.BtnSelectOperator.Text = "Selectionner un operateur"
+        Me.BtnSelectOperator.Text = "Sélectionner un opérateur"
         '
         'TextOperator
         '

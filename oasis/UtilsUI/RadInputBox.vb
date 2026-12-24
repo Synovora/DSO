@@ -18,7 +18,7 @@ Public Class RadInputBox
     End Function
 
     Private Class RadInputBoxInternal
-        Inherits Telerik.WinControls.UI.RadForm
+        Inherits FormulaireOasis
 
         Friend Sub New()
             Me.InitializeComponent()
@@ -56,7 +56,7 @@ Public Class RadInputBox
             Me.ButtonOk.Name = "ButtonOk"
             Me.ButtonOk.Size = New System.Drawing.Size(97, 24)
             Me.ButtonOk.TabIndex = 0
-            Me.ButtonOk.Text = "Ok"
+            Me.ButtonOk.Text = "Valider"
             '
             'ButtonCancel
             '
@@ -65,7 +65,7 @@ Public Class RadInputBox
             Me.ButtonCancel.Name = "ButtonCancel"
             Me.ButtonCancel.Size = New System.Drawing.Size(97, 24)
             Me.ButtonCancel.TabIndex = 1
-            Me.ButtonCancel.Text = "Cancel"
+            Me.ButtonCancel.Text = "Annuler"
             '
             'TextBoxInput
             '

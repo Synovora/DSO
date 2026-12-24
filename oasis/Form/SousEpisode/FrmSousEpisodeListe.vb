@@ -115,7 +115,7 @@ Public Class FrmSousEpisodeListe
 
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les sous-épisodes n'ont pas pu être chargés.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -213,7 +213,7 @@ Public Class FrmSousEpisodeListe
             Me.Cursor = Cursors.WaitCursor
             sousEpisodeReponse = sousEpisodeReponseDao.getById(gce.RowInfo.Cells("Id").Value)
 
-            Dim tbl As Byte() = sousEpisodeReponseDao.getContenu(episode.Id, sousEpisodeReponse, loginRequestLog)
+            Dim tbl As Byte() = Attente.Pendant("Téléchargement du document", Function() sousEpisodeReponseDao.getContenu(episode.Id, sousEpisodeReponse, loginRequestLog))
             Me.Cursor = Cursors.Default
             'SaveFileDialog1.FileName = sousEpisodeReponse.NomFichier
             'Select Case (SaveFileDialog1.ShowDialog())
@@ -231,7 +231,7 @@ Public Class FrmSousEpisodeListe
             End If
 
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "Le document n'a pas pu être ouvert.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -271,7 +271,7 @@ Public Class FrmSousEpisodeListe
 
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les réponses reçues n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -319,7 +319,7 @@ Public Class FrmSousEpisodeListe
             Me.Cursor = Cursors.WaitCursor
             sousEpisode = sousEpisodeDao.GetById(Me.RadSousEpisodeGrid.CurrentRow.Cells("IdSousEpisode").Value)
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "Le sous-épisode n'a pas pu être ouvert.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -350,7 +350,7 @@ Public Class FrmSousEpisodeListe
             End Using
             refreshGrid()
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmSousEpisode))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default

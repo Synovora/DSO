@@ -92,7 +92,7 @@ Public Class FrmUtilisateurListe
 
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les utilisateurs n'ont pas pu être chargés.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -108,7 +108,7 @@ Public Class FrmUtilisateurListe
             Me.Cursor = Cursors.WaitCursor
             user = userDao.GetUserById(Me.RadGridView1.CurrentRow.Cells("Id").Value)
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "La fiche de l'utilisateur n'a pas pu être ouverte.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -133,7 +133,7 @@ Public Class FrmUtilisateurListe
             End Using
             refreshGrid(isInactifs)
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmUtilisateur))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -149,12 +149,12 @@ Public Class FrmUtilisateurListe
         If Me.RadGridView1.Rows.Count = 0 OrElse Me.RadGridView1.CurrentRow.IsSelected = False Then Return
 
         Interaction.Beep()
-        If MsgBox("Etes-vous sur de vouloir " & If(isInactifs, "dés", "") & "activer cet utilisateur ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, If(isInactifs, "Désa", "A") & "ctivation Utilisateur") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer(If(isInactifs, "Désactiver", "Activer") & " cet utilisateur ?", If(isInactifs, "Désactiver", "Activer"), danger:=True) Then
             Try
                 userDao.ActivationOuDesactivation(Me.RadGridView1.CurrentRow.Cells("Id").Value, Me.isInactifs)
                 refreshGrid(Me.isInactifs)
             Catch Err As Exception
-                MsgBox(Err.Message)
+                Dialogue.Erreur(Err, "Le compte de l'utilisateur n'a pas pu être modifié.")
                 Return
             End Try
         End If

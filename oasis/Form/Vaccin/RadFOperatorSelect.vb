@@ -130,7 +130,7 @@ Public Class RadFOperatorSelect
 
     Private Sub RadBtnRechercher_Click(sender As Object, e As EventArgs) Handles RadBtnRechercher.Click
         If FiltreNomExercice.Text = "" And FiltreVilleExercice.Text = "" And FiltreDépartementExercice.Text = "" Then
-            MessageBox.Show("La saisie du nom ou de la ville d'exercice ou du département d'exercice est obligatoire pour lancer la recherche")
+            Dialogue.Avertir("Précisez votre recherche.", "Indiquez un nom, une ville ou un département d'exercice.")
             Exit Sub
         End If
 
@@ -139,7 +139,7 @@ Public Class RadFOperatorSelect
         If FiltreDépartementExercice.Text = "" And FiltreVilleExercice.Text = "" Then
             If FiltreNomExercice.Text <> "" Then
                 If FiltreNomExercice.Text.Trim.Length < 3 Then
-                    MessageBox.Show("Le filtre de recherche du nom d'exercice doit comporter au moins 3 caractères")
+                    Dialogue.Avertir("Le nom est trop court.", "Saisissez au moins 3 caractères.")
                     lancementChargement = False
                 End If
             End If
@@ -148,7 +148,7 @@ Public Class RadFOperatorSelect
         If FiltreDépartementExercice.Text = "" And FiltreNomExercice.Text = "" Then
             If FiltreVilleExercice.Text <> "" Then
                 If FiltreVilleExercice.Text.Trim.Length < 3 Then
-                    MessageBox.Show("Le filtre de recherche de la ville d'exercice doit comporter au moins 3 caractères")
+                    Dialogue.Avertir("La ville est trop courte.", "Saisissez au moins 3 caractères.")
                     lancementChargement = False
                 End If
             End If
@@ -156,7 +156,7 @@ Public Class RadFOperatorSelect
 
 
         If FiltreNomExercice.Text.Trim.Length < 3 Then
-            MessageBox.Show("Le filtre de recherche du nom est obligatoire et doit comporter au moins 3 caractères")
+            Dialogue.Avertir("Le nom est obligatoire.", "Saisissez au moins 3 caractères.")
             lancementChargement = False
         End If
 
@@ -302,7 +302,7 @@ Public Class RadFOperatorSelect
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFAnnuaireProfessionneldetail))
         End Try
     End Sub
 End Class

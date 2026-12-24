@@ -94,7 +94,7 @@ Partial Class RadFDrcActePMAssocieEdit
         GridViewTextBoxColumn2.AllowSort = False
         GridViewTextBoxColumn2.EnableExpressionEditor = False
         GridViewTextBoxColumn2.FieldName = "denomination"
-        GridViewTextBoxColumn2.HeaderText = "Denomination DRC Acte Paramédical"
+        GridViewTextBoxColumn2.HeaderText = "Dénomination DRC Acte Paramédical"
         GridViewTextBoxColumn2.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn2.Name = "denomination"
         GridViewTextBoxColumn2.Width = 400
@@ -155,7 +155,7 @@ Partial Class RadFDrcActePMAssocieEdit
         GridViewTextBoxColumn3.Name = "drcId"
         GridViewTextBoxColumn4.EnableExpressionEditor = False
         GridViewTextBoxColumn4.FieldName = "drcDescription"
-        GridViewTextBoxColumn4.HeaderText = "Denomination DRC Acte Paramédical"
+        GridViewTextBoxColumn4.HeaderText = "Dénomination DRC Acte Paramédical"
         GridViewTextBoxColumn4.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn4.Name = "drcDescription"
         GridViewTextBoxColumn4.Width = 350

@@ -287,7 +287,7 @@ Partial Class RadFVaccinInfo
         Me.LabelStaticOperator.Name = "LabelStaticOperator"
         Me.LabelStaticOperator.Size = New System.Drawing.Size(60, 13)
         Me.LabelStaticOperator.TabIndex = 1
-        Me.LabelStaticOperator.Text = "Operateur"
+        Me.LabelStaticOperator.Text = "Opérateur"
         '
         'LabelStaticDate
         '
@@ -490,7 +490,7 @@ Partial Class RadFVaccinInfo
         Me.LblAllergieNonMedicamenteuse.Name = "LblAllergieNonMedicamenteuse"
         Me.LblAllergieNonMedicamenteuse.Size = New System.Drawing.Size(190, 13)
         Me.LblAllergieNonMedicamenteuse.TabIndex = 35
-        Me.LblAllergieNonMedicamenteuse.Text = "Allergie(s)  non medicamenteuse"
+        Me.LblAllergieNonMedicamenteuse.Text = "Allergie(s)  non médicamenteuse"
         '
         'RadLabel1
         '
@@ -498,7 +498,7 @@ Partial Class RadFVaccinInfo
         Me.RadLabel1.Name = "RadLabel1"
         Me.RadLabel1.Size = New System.Drawing.Size(111, 18)
         Me.RadLabel1.TabIndex = 36
-        Me.RadLabel1.Text = "Age a la vaccination :"
+        Me.RadLabel1.Text = "Âge à la vaccination :"
         '
         'LblAgeVaccination
         '
@@ -635,7 +635,7 @@ Partial Class RadFVaccinInfo
         Me.Label3.Name = "Label3"
         Me.Label3.Size = New System.Drawing.Size(114, 13)
         Me.Label3.TabIndex = 38
-        Me.Label3.Text = "Vaccins selectionnes:"
+        Me.Label3.Text = "Vaccins sélectionnes:"
         '
         'Label4
         '
@@ -644,7 +644,7 @@ Partial Class RadFVaccinInfo
         Me.Label4.Name = "Label4"
         Me.Label4.Size = New System.Drawing.Size(197, 13)
         Me.Label4.TabIndex = 41
-        Me.Label4.Text = "Valences non requises selectionnees:"
+        Me.Label4.Text = "Valences non requises sélectionnées:"
         '
         'Label6
         '

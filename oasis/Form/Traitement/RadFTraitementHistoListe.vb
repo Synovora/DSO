@@ -348,7 +348,7 @@ Public Class RadFTraitementHistoListe
             'Date début
             TraitementDataGridView.Rows(iGrid).Cells("dateDebut").Value = dateDebut.ToString("dd.MM.yyyy")
             If dateDebut <> DateDebutComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Palette.Alerte
             End If
             DateDebutComp = dateDebut
 
@@ -360,28 +360,28 @@ Public Class RadFTraitementHistoListe
             End If
             'TraitementDataGridView("dateFin", iGrid).Value = dateFin.ToString("dd.MM.yyyy")
             If dateFin <> DateFinComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Palette.Alerte
             End If
             DateFinComp = dateFin
 
             'Ordre d'affichage
             TraitementDataGridView.Rows(iGrid).Cells("ordreAffichage").Value = traitementDataTable.Rows(i)("oa_traitement_ordre_affichage").ToString
             If traitementDataTable.Rows(i)("oa_traitement_ordre_affichage").ToString <> OrdreAffichageComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("ordreAffichage").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("ordreAffichage").Style.ForeColor = Palette.Alerte
             End If
             OrdreAffichageComp = traitementDataTable.Rows(i)("oa_traitement_ordre_affichage").ToString
 
             'Commentaire traitement
             TraitementDataGridView.Rows(iGrid).Cells("commentaire").Value = traitementDataTable.Rows(i)("oa_traitement_commentaire")
             If traitementDataTable.Rows(i)("oa_traitement_commentaire").ToString <> TraitementCommentaireComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
             End If
             TraitementCommentaireComp = traitementDataTable.Rows(i)("oa_traitement_commentaire").ToString
 
             'Posologie
             TraitementDataGridView.Rows(iGrid).Cells("posologie").Value = Posologie
             If Posologie <> PosologieComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Palette.Alerte
             End If
             PosologieComp = Posologie
 
@@ -392,14 +392,14 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("PosologieDuree").Value = CalculDureeTraitementEnJourString(dateDebut, dateFin)
             End If
             If TraitementDataGridView.Rows(iGrid).Cells("PosologieDuree").Value <> PosologieDureeComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("posologieDuree").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("posologieDuree").Style.ForeColor = Palette.Alerte
             End If
             PosologieDureeComp = TraitementDataGridView.Rows(iGrid).Cells("PosologieDuree").Value
 
             'Commentaire posologie
             TraitementDataGridView.Rows(iGrid).Cells("posologieCommentaire").Value = traitementDataTable.Rows(i)("oa_traitement_posologie_commentaire")
             If traitementDataTable.Rows(i)("oa_traitement_posologie_commentaire").ToString <> PosologieCommentaireComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("posologieCommentaire").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("posologieCommentaire").Style.ForeColor = Palette.Alerte
             End If
             PosologieCommentaireComp = traitementDataTable.Rows(i)("oa_traitement_posologie_commentaire").ToString
 
@@ -410,7 +410,7 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("fenetre").Value = "Non"
             End If
             If Fenetre <> FenetreComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("fenetre").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("fenetre").Style.ForeColor = Palette.Alerte
             End If
             FenetreComp = Fenetre
 
@@ -421,7 +421,7 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("fenetreDateDebut").Value = dateDebutFenetre.ToString("dd.MM.yyyy")
             End If
             If dateDebutFenetre <> DateDebutFenetreComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("fenetreDateDebut").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("fenetreDateDebut").Style.ForeColor = Palette.Alerte
             End If
             DateDebutFenetreComp = dateDebutFenetre
 
@@ -432,14 +432,14 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("fenetreDateFin").Value = datefinFenetre.ToString("dd.MM.yyyy")
             End If
             If datefinFenetre <> DateFinFenetreComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("fenetreDateFin").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("fenetreDateFin").Style.ForeColor = Palette.Alerte
             End If
             DateFinFenetreComp = datefinFenetre
 
             'Commentaire fenêtre
             TraitementDataGridView.Rows(iGrid).Cells("fenetreCommentaire").Value = traitementDataTable.Rows(i)("oa_traitement_fenetre_commentaire")
             If traitementDataTable.Rows(i)("oa_traitement_fenetre_commentaire").ToString <> FenetreCommentaireComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("fenetreCommentaire").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("fenetreCommentaire").Style.ForeColor = Palette.Alerte
             End If
             FenetreCommentaireComp = traitementDataTable.Rows(i)("oa_traitement_fenetre_commentaire").ToString
 
@@ -450,14 +450,14 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("arret").Value = "Non"
             End If
             If Arret <> ArretComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("arret").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("arret").Style.ForeColor = Palette.Alerte
             End If
             ArretComp = Arret
 
             'Commentaire arrêt
             TraitementDataGridView.Rows(iGrid).Cells("arretCommentaire").Value = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire")
             If traitementDataTable.Rows(i)("oa_traitement_arret_commentaire").ToString <> ArretCommentaireComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("arretCommentaire").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("arretCommentaire").Style.ForeColor = Palette.Alerte
             End If
             ArretCommentaireComp = traitementDataTable.Rows(i)("oa_traitement_arret_commentaire").ToString
 
@@ -468,7 +468,7 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("allergie").Value = "Non"
             End If
             If allergie <> AllergieComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("allergie").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("allergie").Style.ForeColor = Palette.Alerte
             End If
             AllergieComp = allergie
 
@@ -479,7 +479,7 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("contreIndication").Value = "Non"
             End If
             If contreIndication <> ContreIndicationComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("contreIndication").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("contreIndication").Style.ForeColor = Palette.Alerte
             End If
             ContreIndicationComp = contreIndication
 
@@ -490,14 +490,14 @@ Public Class RadFTraitementHistoListe
                 TraitementDataGridView.Rows(iGrid).Cells("annulation").Value = "Non"
             End If
             If Annulation <> AnnulationComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("annulation").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("annulation").Style.ForeColor = Palette.Alerte
             End If
             AnnulationComp = Annulation
 
             'Commentaire annulation
             TraitementDataGridView.Rows(iGrid).Cells("annulationCommentaire").Value = traitementDataTable.Rows(i)("oa_traitement_annulation_commentaire")
             If traitementDataTable.Rows(i)("oa_traitement_annulation_commentaire").ToString <> AnnulationCommentaireComp And premierPassage = False Then
-                TraitementDataGridView.Rows(iGrid).Cells("annulationCommentaire").Style.ForeColor = Color.Red
+                TraitementDataGridView.Rows(iGrid).Cells("annulationCommentaire").Style.ForeColor = Palette.Alerte
             End If
             AnnulationCommentaireComp = traitementDataTable.Rows(i)("oa_traitement_annulation_commentaire").ToString
 

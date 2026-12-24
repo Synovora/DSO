@@ -321,7 +321,7 @@ Partial Class FrmSousEpisodeListe
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "Sous-Episodes"
+        Me.Text = "Sous-Épisodes"
         CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadPanel1.ResumeLayout(False)
         CType(Me.BtnDetail, System.ComponentModel.ISupportInitialize).EndInit()

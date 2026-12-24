@@ -131,7 +131,7 @@ Public Class RadFOrdonnanceListeDetail
             LblOrdonnanceId.Text = ordonnance.Id.ToString
             GestionAccesBoutonAction()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être chargée.")
         End Try
     End Sub
 
@@ -151,10 +151,6 @@ Public Class RadFOrdonnanceListeDetail
             Dim FenetreTherapeutiqueAVenir As Boolean
             Dim FenetreDateDebut, FenetreDateFin As Date
 
-            Allergie = False
-            ContreIndication = False
-            LblAllergie.Visible = False
-            lblContreIndication.Visible = False
             SelectedPatient.PatientAllergieCis.Clear()
             SelectedPatient.PatientAllergieDci.Clear()
             SelectedPatient.PatientContreIndicationCis.Clear()
@@ -223,7 +219,7 @@ Public Class RadFOrdonnanceListeDetail
                 Me.RadNonAldGridView.CurrentRow = RadNonAldGridView.ChildRows(0)
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Les lignes de l'ordonnance n'ont pas pu être chargées.")
         End Try
     End Sub
 
@@ -239,7 +235,7 @@ Public Class RadFOrdonnanceListeDetail
             RadAldGridView.Rows(iGridALD).Cells("posologie").Value = ordonnanceDetailGrid.Posologie
             RadAldGridView.Rows(iGridALD).Cells("duree").Value = ordonnanceDetailGrid.Duree.ToString & " jour(s)"
             If ordonnanceDetailGrid.FenetreTherapeutique = True Then
-                RadAldGridView.Rows(iGridALD).Cells("posologie").Style.ForeColor = Color.Red
+                RadAldGridView.Rows(iGridALD).Cells("posologie").Style.ForeColor = Palette.Alerte
             End If
             If ordonnanceDetailGrid.ADelivrer = True Then
                 RadAldGridView.Rows(iGridALD).Cells("delivrance").Value = ""
@@ -293,7 +289,7 @@ Public Class RadFOrdonnanceListeDetail
             RadNonAldGridView.Rows(iGridNonALD).Cells("posologie").Value = ordonnanceDetailGrid.Posologie
             RadNonAldGridView.Rows(iGridNonALD).Cells("duree").Value = ordonnanceDetailGrid.Duree.ToString & " jour(s)"
             If ordonnanceDetailGrid.FenetreTherapeutique = True Then
-                RadNonAldGridView.Rows(iGridNonALD).Cells("posologie").Style.ForeColor = Color.Red
+                RadNonAldGridView.Rows(iGridNonALD).Cells("posologie").Style.ForeColor = Palette.Alerte
             End If
             If ordonnanceDetailGrid.ADelivrer = True Then
                 RadNonAldGridView.Rows(iGridNonALD).Cells("delivrance").Value = "" 'OrdonnanceDetailDao.EnumDelivrance.A_DELIVRER
@@ -355,7 +351,7 @@ Public Class RadFOrdonnanceListeDetail
             LblPharmacienNom.Text = ror.Nom & " " & ror.Ville
         Else
             LblPharmacienNom.Text = "Pas de pharmacie référencée pour ce patient"
-            LblPharmacienNom.ForeColor = Color.Red
+            LblPharmacienNom.ForeColor = Palette.Alerte
         End If
 
         'Vérification de l'existence d'ALD
@@ -390,12 +386,11 @@ Public Class RadFOrdonnanceListeDetail
 
     Private Sub LblAllergie_Click(sender As Object, e As EventArgs) Handles LblAllergie.Click
         'Traitement : afficher les allergies dans un popup
-        If Allergie = True Then
-            Using vFPatientAllergieListe As New RadFPatientAllergieListe
-                vFPatientAllergieListe.SelectedPatient = Me.SelectedPatient
-                vFPatientAllergieListe.ShowDialog() 'Modal
-            End Using
-        End If
+        Using vFPatientAllergieListe As New RadFPatientAllergieListe
+            vFPatientAllergieListe.SelectedPatient = Me.SelectedPatient
+            vFPatientAllergieListe.ShowDialog() 'Modal
+        End Using
+        GetAllergie()
     End Sub
 
     Private Sub LblContreIndication_Click(sender As Object, e As EventArgs) Handles lblContreIndication.Click
@@ -403,6 +398,7 @@ Public Class RadFOrdonnanceListeDetail
             vFPatientContreIndicationListe.SelectedPatient = Me.SelectedPatient
             vFPatientContreIndicationListe.ShowDialog() 'Modal
         End Using
+        GetContreIndication()
     End Sub
 
     Private Sub TxtCommentaire_TextChanged(sender As Object, e As EventArgs) Handles TxtCommentaire.TextChanged
@@ -434,7 +430,7 @@ Public Class RadFOrdonnanceListeDetail
                 CommentaireModified = False
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le commentaire de l'ordonnance n'a pas été enregistré.")
         End Try
     End Sub
 
@@ -446,7 +442,7 @@ Public Class RadFOrdonnanceListeDetail
                 RenouvellementModified = False
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le renouvellement de l'ordonnance n'a pas été enregistré.")
         End Try
     End Sub
 
@@ -461,7 +457,7 @@ Public Class RadFOrdonnanceListeDetail
             Exit Sub
         End If
         If ordonnance.DateValidation <> Nothing Then
-            MessageBox.Show("Une ordonnance signée médicalement, n'est plus modifiable")
+            Dialogue.Avertir("Cette ordonnance est signée.", "Elle n'est plus modifiable.")
         Else
             If RadAldGridView.CurrentRow IsNot Nothing Then
                 Dim aRow As Integer = Me.RadAldGridView.Rows.IndexOf(Me.RadAldGridView.CurrentRow)
@@ -484,7 +480,7 @@ Public Class RadFOrdonnanceListeDetail
                     Cursor.Current = Cursors.Default
                 End If
             Else
-                MessageBox.Show("Veuillez sélectionner une ligne d'ordonnance")
+                Dialogue.Avertir("Sélectionnez d'abord une ligne de l'ordonnance.")
             End If
         End If
     End Sub
@@ -505,7 +501,7 @@ Public Class RadFOrdonnanceListeDetail
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La ligne n'a pas pu passer hors ALD.")
         End Try
     End Sub
 
@@ -539,10 +535,10 @@ Public Class RadFOrdonnanceListeDetail
                     End If
                 End If
             Else
-                MessageBox.Show("Veuillez sélectionner une ligne d'ordonnance")
+                Dialogue.Avertir("Sélectionnez d'abord une ligne de l'ordonnance.")
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La ligne n'a pas pu être supprimée.")
         End Try
     End Sub
 
@@ -569,7 +565,7 @@ Public Class RadFOrdonnanceListeDetail
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La délivrance de la ligne n'a pas été modifiée.")
         End Try
     End Sub
 
@@ -584,7 +580,7 @@ Public Class RadFOrdonnanceListeDetail
             Exit Sub
         End If
         If ordonnance.DateValidation <> Nothing Then
-            MessageBox.Show("Une ordonnance signée médicalement, n'est plus modifiable")
+            Dialogue.Avertir("Cette ordonnance est signée.", "Elle n'est plus modifiable.")
         Else
             If RadNonAldGridView.CurrentRow IsNot Nothing Then
                 Dim aRow As Integer = Me.RadNonAldGridView.Rows.IndexOf(Me.RadNonAldGridView.CurrentRow)
@@ -607,7 +603,7 @@ Public Class RadFOrdonnanceListeDetail
                     Cursor.Current = Cursors.Default
                 End If
             Else
-                MessageBox.Show("Veuillez sélectionner une ligne d'ordonnance")
+                Dialogue.Avertir("Sélectionnez d'abord une ligne de l'ordonnance.")
             End If
         End If
     End Sub
@@ -640,10 +636,10 @@ Public Class RadFOrdonnanceListeDetail
                     End If
                 End If
             Else
-                MessageBox.Show("Veuillez sélectionner une ligne d'ordonnance")
+                Dialogue.Avertir("Sélectionnez d'abord une ligne de l'ordonnance.")
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La ligne n'a pas pu être supprimée.")
         End Try
     End Sub
 
@@ -669,7 +665,7 @@ Public Class RadFOrdonnanceListeDetail
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La délivrance de la ligne n'a pas été modifiée.")
         End Try
     End Sub
 
@@ -688,7 +684,7 @@ Public Class RadFOrdonnanceListeDetail
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La ligne n'a pas pu passer en ALD.")
         End Try
     End Sub
 
@@ -698,6 +694,7 @@ Public Class RadFOrdonnanceListeDetail
 
     'Annuler l'ordonnance
     Private Sub RadBtnAnnulerOrdonnance_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulerOrdonnance.Click
+        If Not Dialogue.Confirmer("Annuler cette ordonnance ?", "Annuler l'ordonnance", danger:=True) Then Return
         Try
             ordonnanceDao.AnnulerOrdonnance(SelectedOrdonnanceId)
             Dim form As New RadFNotification With {
@@ -706,7 +703,7 @@ Public Class RadFOrdonnanceListeDetail
             form.Show()
             Close()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être annulée.")
         End Try
     End Sub
 
@@ -729,23 +726,23 @@ Public Class RadFOrdonnanceListeDetail
         Try
             If userLog.TypeProfil = FonctionDao.EnumTypeFonction.MEDICAL.ToString Then
                 Try
-                    ordonnanceDao.ValidationOrdonnance(SelectedOrdonnanceId, userLog)
+                    Using Attente.Operation("Signature de l'ordonnance")
+                        ordonnanceDao.ValidationOrdonnance(SelectedOrdonnanceId, userLog)
+                    End Using
                     ordonnance = ordonnanceDao.GetOrdonnaceById(SelectedOrdonnanceId)
                     GestionAccesBoutonAction()
                     Dim form As New RadFNotification With {
-                        .Message = "L'ordonnance a été signée numériquement par : " & userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom & vbCrLf &
-                ". L'ordonnance est à présent disponible pour être imprimée"
+                        .Message = "L'ordonnance a été signée numériquement par : " & userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom & vbCrLf & "Elle peut maintenant être imprimée."
                     }
                     form.Show()
-                Catch
-                    MessageBox.Show("Erreur rencontrée pendant la validation de l'ordonnance")
+                Catch exSignature As Exception
+                    Dialogue.Erreur(exSignature, "La signature de l'ordonnance n'a pas abouti.")
                 End Try
             Else
-                MessageBox.Show("Vous ne disposez pas d'un profil de type 'Médical', pour valider une ordonnance." &
-                                " Votre prodil est de type : " & userLog.TypeProfil)
+                Dialogue.Avertir("Votre profil ne permet pas de signer une ordonnance.", "Profil requis : médical" & vbCrLf & "Votre profil : " & userLog.TypeProfil)
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La signature de l'ordonnance n'a pas abouti.")
         End Try
     End Sub
 
@@ -796,28 +793,6 @@ Public Class RadFOrdonnanceListeDetail
         Close()
     End Sub
 
-    'Liste des contre-indications
-    Private Sub Label10_Click(sender As Object, e As EventArgs) Handles Label10.Click
-        Me.Enabled = False
-        Cursor.Current = Cursors.WaitCursor
-        Using vFPatientContreIndicationListe As New RadFPatientContreIndicationListe
-            vFPatientContreIndicationListe.SelectedPatient = Me.SelectedPatient
-            vFPatientContreIndicationListe.ShowDialog() 'Modal
-        End Using
-        Me.Enabled = True
-    End Sub
-
-    'Liste des allergies
-    Private Sub Label9_Click(sender As Object, e As EventArgs) Handles Label9.Click
-        Me.Enabled = False
-        Cursor.Current = Cursors.WaitCursor
-        Using vFPatientAllergieListe As New RadFPatientAllergieListe
-            vFPatientAllergieListe.SelectedPatient = Me.SelectedPatient
-            vFPatientAllergieListe.ShowDialog()
-        End Using
-        Me.Enabled = True
-    End Sub
-
     Private Sub RadBtnImprimer_Click(sender As Object, e As EventArgs) Handles RadBtnImprimer.Click
         Cursor.Current = Cursors.WaitCursor
         Try
@@ -826,7 +801,7 @@ Public Class RadFOrdonnanceListeDetail
             printPdf.SelectedOrdonnanceId = SelectedOrdonnanceId
             printPdf.PrintDocument()
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être imprimée.")
         End Try
         Cursor.Current = Cursors.Default
     End Sub
@@ -842,7 +817,7 @@ Public Class RadFOrdonnanceListeDetail
             tblByte = printPdf.ExportDocumenttoPdfBytes()
 
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance à envoyer n'a pas pu être préparée.")
             Return
         Finally
             Cursor.Current = Cursors.Default
@@ -859,7 +834,7 @@ Public Class RadFOrdonnanceListeDetail
                 frm.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmMailOrdonnance))
         Finally
             Cursor.Current = Cursors.Default
         End Try

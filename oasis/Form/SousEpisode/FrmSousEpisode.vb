@@ -191,7 +191,7 @@ Public Class FrmSousEpisode
             Me.Cursor = Cursors.WaitCursor
             sousEpisodeReponse = sousEpisodeReponseDao.getById(gce.RowInfo.Cells("Id").Value)
 
-            Dim tbl As Byte() = sousEpisodeReponseDao.getContenu(episode.Id, sousEpisodeReponse, loginRequestLog)
+            Dim tbl As Byte() = Attente.Pendant("Téléchargement du document", Function() sousEpisodeReponseDao.getContenu(episode.Id, sousEpisodeReponse, loginRequestLog))
             'Me.Cursor = Cursors.Default
             'SaveFileDialog1.FileName = sousEpisodeReponse.NomFichier
             'Select Case (SaveFileDialog1.ShowDialog())
@@ -209,7 +209,7 @@ Public Class FrmSousEpisode
                 Notification.show("Lancement du logiciel associé", "Veuillez patienter pendant le lancement du logiciel associé à la visualisation de votre fichier !")
             End If
         Catch Err As Exception
-            MsgBox(Err.Message())
+            Dialogue.Erreur(Err, "Le document n'a pas pu être ouvert.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -217,21 +217,21 @@ Public Class FrmSousEpisode
     End Sub
 
     Private Sub askValiderReponse(gce As GridCommandCellElement)
-        If MsgBox("Etes-vous sur de vouloir demander une validation medicale de ce fichier ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Information, "Validation") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Demander la validation médicale de ce fichier ?", "Demander", entreeValide:=False) Then
             sousEpisodeReponseDao.askValider(gce.RowInfo.Cells("Id").Value, userLog)
             refreshGrid()
         End If
     End Sub
 
     Private Sub validerReponse(gce As GridCommandCellElement)
-        If MsgBox("Etes-vous sur de vouloir valider ce fichier ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Information, "Validation") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Valider ce fichier ?", "Valider", entreeValide:=False) Then
             sousEpisodeReponseDao.valider(gce.RowInfo.Cells("Id").Value, userLog)
             refreshGrid()
         End If
     End Sub
 
     Private Sub supprimer(gce As GridCommandCellElement)
-        If MsgBox("Etes-vous sur de vouloir supprimer ce fichier ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Suppression") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer ce fichier ?", "Supprimer", danger:=True) Then
             Dim isDernier As Boolean = Me.RadReponseGrid.Rows.Count < 2
             sousEpisodeReponseDao.delete(sousEpisode, gce.RowInfo.Cells("Id").Value, isDernier)
             refreshGrid()
@@ -239,7 +239,7 @@ Public Class FrmSousEpisode
     End Sub
 
     Private Sub BtnSupprSousEpisode_Click(sender As Object, e As EventArgs) Handles BtnSupprSousEpisode.Click
-        If MsgBox("Etes-vous sùr de vouloir supprimer ce sous épisode ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Suppression") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer ce sous-épisode ?", "Supprimer", danger:=True) Then
             sousEpisode.isInactif = sousEpisodeDao.inactiverSousEpisode(Nothing, sousEpisode.Id, Nothing)
             Close()
         End If
@@ -330,7 +330,7 @@ Public Class FrmSousEpisode
         e.CellElement.Enabled = True
 
         If e.RowIndex > -1 AndAlso e.Column.Name = "Valider" Or e.Column.Name = "AskValider" Then
-            If (e.Row.Cells("NomFichier").Style.ForeColor) = Color.Green Or (e.Column.Name = "AskValider" And (e.Row.Cells("NomFichier").Style.ForeColor) = Color.Orange) Then
+            If (e.Row.Cells("NomFichier").Style.ForeColor) = Palette.Succes Or (e.Column.Name = "AskValider" And (e.Row.Cells("NomFichier").Style.ForeColor) = Palette.Attention) Then
                 e.CellElement.Enabled = False
             Else
                 e.CellElement.Enabled = True
@@ -410,7 +410,7 @@ Public Class FrmSousEpisode
                     .Cells("CreateUser").Value = row("user_create")
                     .Cells("commentaire").Value = row("commentaire")
                     .Cells("NomFichier").Value = row("nom_fichier")
-                    .Cells("NomFichier").Style.ForeColor = If(row("validate_state") = "v", Color.Green, If(row("validate_state") = "!", Color.Red, If(row("validate_state") = "m", Color.Orange, Color.Black)))
+                    .Cells("NomFichier").Style.ForeColor = If(row("validate_state") = "v", Palette.Succes, If(row("validate_state") = "!", Palette.Alerte, If(row("validate_state") = "m", Palette.Attention, Palette.Texte)))
                     '.Cells("Valider").Value = "Tests"
                     .Cells("AskValider").ColumnInfo.IsVisible = If(userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString, True, False)
 
@@ -434,7 +434,7 @@ Public Class FrmSousEpisode
 
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les réponses reçues n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -491,7 +491,7 @@ Public Class FrmSousEpisode
             End Using
             refreshGrid()
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmEditDocxSousEpisode))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -746,7 +746,7 @@ Public Class FrmSousEpisode
         Try
             tblByte = Telecharger_SousEpisodeDemande(sousType)
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "Le document à envoyer n'a pas pu être préparé.")
             Return
         Finally
             Cursor.Current = Cursors.Default
@@ -764,7 +764,7 @@ Public Class FrmSousEpisode
                 frm.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmMailSousEpisodeOuSynthese))
         Finally
             Cursor.Current = Cursors.Default
             Me.Enabled = True
@@ -805,7 +805,7 @@ Public Class FrmSousEpisode
             Me.SplitPanelSousSousType.Collapsed = (numRowGrid = 0)
             Me.Cursor = Cursors.Default
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les détails du sous-épisode n'ont pas pu être chargés.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -869,7 +869,7 @@ Public Class FrmSousEpisode
             Next
             If RadSousSousTypeGrid.Rows.Count > 0 AndAlso isSousTypeDetailALD <> .IsALD Then .IsALD = isSousTypeDetailALD
             If lstDetail.Count = 0 AndAlso RadSousSousTypeGrid.Rows.Count > 0 Then
-                MsgBox("Vous devez choisir au moins un élément dans le tableau des détails ! ")
+                Dialogue.Avertir("Choisissez au moins un élément dans le tableau des détails.")
                 Return False
             End If
             .lstDetail = lstDetail

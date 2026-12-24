@@ -382,9 +382,7 @@ Public Class RadFPatientDetailEdit
             Select Case EditMode
                 Case EnumEditMode.Creation
                     If DteDateEntree.Value = DteDateEntree.MaxDate Then
-                        If MsgBox("Attention, la date d'entrée dans le disposition Oasis n'est pas renseignée." & vbCrLf &
-                                  "Sans date d'entrée, ce nouveau patient ne fera pas partie du dispositif Oasis et sera accessible uniquement avec l'option 'Tous' dans la liste des patients." & vbCrLf &
-                                  "Confirmez-vous la création de ce patient sans date d'entrée dans le dispositif Oasis", MsgBoxStyle.YesNo, "") = MsgBoxResult.No Then
+                        If Not Dialogue.Confirmer("Créer ce patient sans date d'entrée dans Oasis ?", "Créer sans date", "Il ne fera pas partie du dispositif Oasis et n'apparaîtra dans la liste des patients qu'avec l'option « Tous ».") Then
                             Exit Sub
                         End If
                     End If
@@ -396,7 +394,7 @@ Public Class RadFPatientDetailEdit
                         form.Show()
                         Me.CodeRetour = True
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.Erreur(ex, "L'enregistrement du patient n'a pas abouti.")
                     End Try
                 Case EnumEditMode.Modification
                     Me.CodeRetour = ModificationPatient()
@@ -545,7 +543,7 @@ Public Class RadFPatientDetailEdit
 
             messageErreur = messageErreur + vbCrLf + vbCrLf + "/!\ Validation impossible, des données sont incorrectes"
 
-            MessageBox.Show(messageErreur)
+            Dialogue.SaisieIncorrecte(messageErreur)
         End If
 
         Return Valide
@@ -587,7 +585,7 @@ Public Class RadFPatientDetailEdit
 
     'Validation sortie Oasis
     Private Sub RadBtnValidationSortie_Click(sender As Object, e As EventArgs) Handles RadBtnValidationSortie.Click
-        If MsgBox("confirmation de la déclaration de sortie du patient", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Déclarer la sortie de ce patient ?", "Déclarer la sortie", danger:=True) Then
             If DeclarationSortie() = True Then
                 Me.CodeRetour = True
                 Close()
@@ -1079,14 +1077,14 @@ Public Class RadFPatientDetailEdit
             End If
         End If
         If GoogleOK = False Then
-            MessageBox.Show("L'adresse 1, le code postal et la ville doivent être renseignés pour lancer la recherche", "Notification", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            Dialogue.Avertir("L'adresse est incomplète.", "Renseignez l'adresse 1, le code postal et la ville pour ouvrir la carte.")
         End If
     End Sub
 
     Private Sub RadBtnValidationDateNaissance_Click(sender As Object, e As EventArgs) Handles RadBtnValidationDateNaissance.Click
         If EditMode = EnumEditMode.Creation Then
             If DteDateNaissance.Value.Date > Date.Now.Date Then
-                MessageBox.Show("La date de naissance ne doit pas être supérieure à la date du jour")
+                Dialogue.Avertir("La date de naissance est à corriger.", "Elle ne peut pas être dans le futur.")
                 Exit Sub
             End If
 
@@ -1174,15 +1172,17 @@ Public Class RadFPatientDetailEdit
                 mailOasis.Patient = SelectedPatient
                 mailOasis.Internaute = internaute
                 mailOasis.AddressTo = SelectedPatient.PatientEmail
-                mailOasis.Send(loginRequestLog, SelectedPatient.PatientId)
+                Using Attente.Operation("Envoi de l'email au patient")
+                    mailOasis.Send(loginRequestLog, SelectedPatient.PatientId)
+                End Using
 
 
                 Dim form As New RadFNotification()
-                form.Message = "Compte internaute cree"
+                form.Message = "Compte internaute créé, email envoyé au patient"
                 form.Show()
                 BtnCreateInternaute.Enabled = False
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "La création du compte internaute n'a pas abouti.")
             Finally
                 Cursor.Current = Cursors.Default
                 Me.Enabled = True
@@ -1209,15 +1209,17 @@ Public Class RadFPatientDetailEdit
                 mailOasis.Internaute = internaute
                 mailOasis.Patient = SelectedPatient
                 mailOasis.AddressTo = SelectedPatient.PatientEmail
-                mailOasis.Send(loginRequestLog, SelectedPatient.PatientId)
+                Using Attente.Operation("Envoi de l'email au patient")
+                    mailOasis.Send(loginRequestLog, SelectedPatient.PatientId)
+                End Using
 
 
                 Dim form As New RadFNotification()
-                form.Message = "Compte internaute nouveau mot de passe"
+                form.Message = "Compte internaute réinitialisé, email envoyé au patient"
                 form.Show()
                 BtnCreateInternaute.Enabled = False
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "La réinitialisation du compte internaute n'a pas abouti.")
             Finally
                 Cursor.Current = Cursors.Default
                 Me.Enabled = True

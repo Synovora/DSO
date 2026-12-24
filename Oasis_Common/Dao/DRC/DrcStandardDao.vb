@@ -202,7 +202,7 @@ Public Class DrcStandardDao
             da.DeleteCommand = cmd
             da.DeleteCommand.ExecuteNonQuery()
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -240,7 +240,7 @@ Public Class DrcStandardDao
                 CreateLog(anomalie, "DrcStandardDao", Log.EnumTypeLog.ERREUR.ToString, userLog)
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()
@@ -277,7 +277,7 @@ Public Class DrcStandardDao
                 CreateLog(anomalie, "DrcStandardDao", Log.EnumTypeLog.ERREUR.ToString, userLog)
             End If
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
             codeRetour = False
         Finally
             con.Close()

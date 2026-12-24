@@ -206,7 +206,7 @@ Partial Class RadFCPV
         Me.RadLabel3.Name = "RadLabel3"
         Me.RadLabel3.Size = New System.Drawing.Size(49, 18)
         Me.RadLabel3.TabIndex = 20
-        Me.RadLabel3.Text = "Annees :"
+        Me.RadLabel3.Text = "Années :"
         '
         'RBDateActif
         '
@@ -270,7 +270,7 @@ Partial Class RadFCPV
         Me.BtnImport.Name = "BtnImport"
         Me.BtnImport.Size = New System.Drawing.Size(161, 47)
         Me.BtnImport.TabIndex = 15
-        Me.BtnImport.Text = "Importer depuis le calendrier general"
+        Me.BtnImport.Text = "Importer depuis le calendrier général"
         Me.BtnImport.TextWrap = True
         Me.BtnImport.Visible = False
         '
@@ -465,7 +465,7 @@ Partial Class RadFCPV
         Me.RadLabel6.Name = "RadLabel6"
         Me.RadLabel6.Size = New System.Drawing.Size(43, 18)
         Me.RadLabel6.TabIndex = 18
-        Me.RadLabel6.Text = "Debut :"
+        Me.RadLabel6.Text = "Début :"
         '
         'BtnCarnet
         '

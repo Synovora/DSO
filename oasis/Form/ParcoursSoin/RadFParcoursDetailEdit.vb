@@ -215,7 +215,7 @@ Public Class RadFParcoursDetailEdit
                 DureeRendezVous = ConfigurationManager.AppSettings("dureeRendezVous")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Dialogue.Erreur(ex, "Les informations de l'intervenant n'ont pas pu être chargées.")
         End Try
 
         Me.CodeRetour = False
@@ -235,14 +235,14 @@ Public Class RadFParcoursDetailEdit
         CbxBase.Items.Add(ParcoursDao.EnumParcoursBaseItem.TousLes5Ans)
         CbxBase.Items.Add("")
 
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Palette.Alerte
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
-        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Color.MistyRose
+        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Palette.FondAlerte
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
-        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Palette.AccentTexte
     End Sub
 
     Private Sub ChargementEtatCivil()
@@ -451,7 +451,7 @@ Public Class RadFParcoursDetailEdit
                     End If
                     '-- Ajout pour indiquer qu'il n'y a pas de rdv ou de demande de rdv (rend obsolète le bloc ci-dessus !
                     LblDateNextType.Text = "(Pas de rendez-vous ou de demande de rendez-vous existante)"
-                    LblDateNextType.ForeColor = Color.Red
+                    LblDateNextType.ForeColor = Palette.Alerte
                     LblDateProchainRendezVous.Text = ""
                 Else
                     LblDateNextType.Text = ""
@@ -500,10 +500,10 @@ Public Class RadFParcoursDetailEdit
             End If
 
             If Coalesce(ParcoursConsigneDataTable.Rows(i)("activite_type_episode"), "") = Episode.EnumTypeActiviteEpisodeCode.SUIVI_CHRONIQUE Then
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
-                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Palette.Alerte
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Palette.Alerte
+                RadParcoursConsigneDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Palette.Alerte
             End If
 
         Next
@@ -732,12 +732,12 @@ Public Class RadFParcoursDetailEdit
                     tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.patientId, SelectedParcoursId)
                     If tache.DateRendezVous <> Nothing Then
                         RendezVousPossible = False
-                        MessageBox.Show("Un rendez-vous est déjà planifié pour cet intervenant, opération impossible", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        Dialogue.Avertir("Un rendez-vous est déjà planifié pour cet intervenant.")
                     Else
                         tache = tacheDao.GetProchaineDemandeRendezVousByPatientId(SelectedPatient.patientId, SelectedParcoursId)
                         If tache.DateRendezVous <> Nothing Then
                             RendezVousPossible = False
-                            MessageBox.Show("Une demande de rendez-vous est déjà planifiée pour cet intervenant, opération impossible", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                            Dialogue.Avertir("Une demande de rendez-vous existe déjà pour cet intervenant.")
                         End If
                     End If
                     If RendezVousPossible = True Then
@@ -751,16 +751,16 @@ Public Class RadFParcoursDetailEdit
     Private Sub RadBtnAnnuler_Click(sender As Object, e As EventArgs) Handles RadBtnAnnuler.Click
         Dim tache As Tache
         Dim AnnulationIntervevant As Boolean = True
-        If MsgBox("Confirmation de l'annulation de l'intervenant du parcours de soin de ce patient", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Retirer cet intervenant du parcours de soin ?", "Retirer", danger:=True) Then
             'Contrôler l'existence d'un rendez-vous en cours
             tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.patientId, SelectedParcoursId)
             If tache.DateRendezVous <> Nothing Then
                 'Si un rendez-vous existe et que la tache est déjà attribuée > annulation impossible
                 If tache.Etat = Tache.EtatTache.EN_COURS.ToString Then
-                    MessageBox.Show("Rendez-vous déjà attribué, annulation impossible", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Dialogue.Avertir("L'intervenant ne peut pas être retiré.", "Son rendez-vous est déjà attribué.")
                     AnnulationIntervevant = False
                 Else
-                    If MsgBox("Un rendez-vous est planifié pour cet intervenant, confirmation de l'annulation", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                    If Dialogue.Confirmer("Un rendez-vous est planifié. Retirer quand même l'intervenant ?", "Retirer", "Le rendez-vous sera annulé.", danger:=True) Then
                         Try
                             If tacheDao.AnnulationTache(tache, userLog) = True Then
                                 Dim form As New RadFNotification With {
@@ -768,11 +768,11 @@ Public Class RadFParcoursDetailEdit
                                 }
                                 form.Show()
                             Else
-                                MessageBox.Show("Problème de suppression du prochain rendez-vous, annulation impossible")
+                                Dialogue.Avertir("L'intervenant n'a pas été retiré.", "Son prochain rendez-vous n'a pas pu être supprimé.")
                                 AnnulationIntervevant = False
                             End If
                         Catch ex As Exception
-                            MessageBox.Show(ex.ToString)
+                            Dialogue.Erreur(ex, "Le retrait de l'intervenant n'a pas abouti.")
                         End Try
                     Else
                         AnnulationIntervevant = False
@@ -783,10 +783,10 @@ Public Class RadFParcoursDetailEdit
                 If tache.DateRendezVous <> Nothing Then
                     'si la tache est attribuée annulation impossible
                     If tache.Etat = Tache.EtatTache.EN_COURS.ToString Then
-                        MessageBox.Show("Demande de rendez-vous déjà attribuée, annulation impossible", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        Dialogue.Avertir("L'intervenant ne peut pas être retiré.", "Sa demande de rendez-vous est déjà attribuée.")
                         AnnulationIntervevant = False
                     Else
-                        If MsgBox("Une demande de rendez-vous est planifiée pour cet intervenant, confirmation de l'annulation ", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Confirmation") = MsgBoxResult.Yes Then
+                        If Dialogue.Confirmer("Une demande de rendez-vous existe. Retirer quand même l'intervenant ?", "Retirer", "La demande de rendez-vous sera annulée.", danger:=True) Then
                             'Suppression demande de rendez-vous
                             If tacheDao.AnnulationTache(tache, userLog) = True Then
                                 Dim form As New RadFNotification With {
@@ -794,7 +794,7 @@ Public Class RadFParcoursDetailEdit
                                 }
                                 form.Show()
                             Else
-                                MessageBox.Show("Problème de suppression de la demande de rendez-vous, annulation impossible")
+                                Dialogue.Avertir("L'intervenant n'a pas été retiré.", "Sa demande de rendez-vous n'a pas pu être supprimée.")
                                 AnnulationIntervevant = False
                             End If
                         Else
@@ -871,7 +871,7 @@ Public Class RadFParcoursDetailEdit
             End If
 
             MessageErreur = MessageErreur & vbCrLf & "/!\ données incorrectes"
-            MessageBox.Show(MessageErreur, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.SaisieIncorrecte(MessageErreur)
         End If
 
         Return Valide
@@ -887,7 +887,7 @@ Public Class RadFParcoursDetailEdit
         If RbtInterventionProgramme.IsChecked = True Then
             If NumDateRV.Value.Date < Date.Now().Date Then
                 Dim message As String = "Attention, La date de rendez-vous à programmer (" & NumDateRV.Value.ToString("dd.MM.yyyy") & "), est antérieure à la date du jour (" & Date.Now().ToString("dd.MM.yyyy") & "), confirmation de la date du rendez-vous"
-                If MsgBox(message, MsgBoxStyle.YesNo, "") = MsgBoxResult.No Then
+                If Not Dialogue.Confirmer("La date du rendez-vous est passée. Continuer ?", "Continuer", "Le rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " sera clôturé automatiquement.") Then
                     Exit Sub
                 End If
             End If
@@ -898,7 +898,7 @@ Public Class RadFParcoursDetailEdit
                 'Clôture du rendez-vous
                 If CreationRendezVous(dateRendezVous, Tache.EtatTache.TERMINEE.ToString) = True Then
                     Dim tache As Tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.PatientId, SelectedParcoursId)
-                    MessageBox.Show("Rendez-vous programmé et clôturé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Dialogue.Succes("Rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " programmé et clôturé")
                     'La clôture du rendez-vous génère automatiquement une demande de rendez-vous
                     tacheDao.CreationAutomatiqueDeDemandeRendezVous(SelectedPatient, ParcoursUpdate, NumDateRV.Value, userLog)
                     'Si l'intervenant est masqué, il faut l'afficher par défaut
@@ -912,7 +912,7 @@ Public Class RadFParcoursDetailEdit
             Else
                 If CreationRendezVous(dateRendezVous, Tache.EtatTache.EN_ATTENTE.ToString) = True Then
                     Dim tache As Tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.PatientId, SelectedParcoursId)
-                    MessageBox.Show("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Dialogue.Succes("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd/MM/yyyy"))
                     'Si l'intervenant est masqué, il faut l'afficher par défaut
                     If ParcoursUpdate.Cacher = True Then
                         ParcoursUpdate.Cacher = False
@@ -925,24 +925,24 @@ Public Class RadFParcoursDetailEdit
         Else
             If RbtInterventionPrevisionnel.IsChecked = True Then
                 If NumAn.Value < Date.Now().Year Then
-                    MessageBox.Show("Erreur : l'année de la demande de rendez-vous à créer : " & NumAn.Value.ToString & " est inférieure à l'année en cours", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    Dialogue.Avertir("L'année de la demande est à corriger.", NumAn.Value.ToString & " est déjà passée.")
                 Else
                     If RadChkDRVAnneeSeulement.Checked = True Then
                         'Création demande de rendez-vous pour une année donnée (AAAA)
                         Dim dateRendezVous As New DateTime(NumAn.Value, 1, 1, 0, 0, 0)
                         If CreationDemandeRendezVous(dateRendezVous, Tache.EnumDemandeRendezVous.ANNEE.ToString) = True Then
-                            MessageBox.Show("demande de rendez-vous créée pour " & NumAn.Value.ToString, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            Dialogue.Succes("Demande de rendez-vous créée pour " & NumAn.Value.ToString)
                             Me.CodeRetour = True
                             Close()
                         End If
                     Else
                         If NumAn.Value = Date.Now().Year And NumMois.Value < Date.Now().Month Then
-                            MessageBox.Show("Erreur : la période demandée (" & NumMois.Value.ToString & "/" & NumAn.Value.ToString & ") est inférieure à la période en cours", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                            Dialogue.Avertir("La période de la demande est à corriger.", NumMois.Value.ToString & "/" & NumAn.Value.ToString & " est déjà passé.")
                         Else
                             'Création demande de rendez-vous pour une période donnée (MM/AAAA)
                             Dim dateRendezVous As New DateTime(NumAn.Value, NumMois.Value, 1, 0, 0, 0)
                             If CreationDemandeRendezVous(dateRendezVous, Tache.EnumDemandeRendezVous.ANNEEMOIS.ToString) = True Then
-                                MessageBox.Show("Demande de rendez-vous créée pour " & NumMois.Value.ToString & "/" & NumAn.Value.ToString, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                Dialogue.Succes("Demande de rendez-vous créée pour " & NumMois.Value.ToString & "/" & NumAn.Value.ToString)
                                 Me.CodeRetour = True
                                 Close()
                             End If
@@ -1106,7 +1106,7 @@ Public Class RadFParcoursDetailEdit
                     Me.Enabled = True
                 Else
                     Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
-                    MessageBox.Show("Le rendez-vous n'est pas modifiable, il est en cours de traitement par : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Dialogue.Avertir("Ce rendez-vous n'est pas modifiable.", "Il est en cours de traitement par " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
                 End If
             End If
         End If
@@ -1155,7 +1155,7 @@ Public Class RadFParcoursDetailEdit
                     Me.Enabled = True
                 Else
                     Dim user As Utilisateur = userDao.GetUserById(tache.TraiteUserId)
-                    MessageBox.Show("Le rendez-vous n'est pas modifiable, il est en cours de traitement par : " & userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Dialogue.Avertir("Ce rendez-vous n'est pas modifiable.", "Il est en cours de traitement par " & userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom & ".")
                 End If
             End If
         End If
@@ -1170,7 +1170,7 @@ Public Class RadFParcoursDetailEdit
             tache = tacheDao.GetProchainRendezVousByPatientIdEtParcours(SelectedPatient.patientId, SelectedParcoursId)
             If tache.DateRendezVous.Date <= Date.Now.Date() Then
                 If tache.Id <> 0 AndAlso (tache.Nature = Tache.EnumNatureTacheCode.RDV_SPECIALISTE Or tache.Nature = Tache.EnumNatureTacheCode.RDV) Then
-                    If MsgBox("Confirmation de la clôture du rendez-vous", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                    If Dialogue.Confirmer("Clôturer ce rendez-vous ?", "Clôturer") Then
                         If tacheDao.ClotureTache(tache.Id, True, userLog) = True Then
                             Me.RadDesktopAlert1.CaptionText = "Notification rendez-vous"
                             Me.RadDesktopAlert1.ContentText = "Rendez-vous clôturé"
@@ -1382,7 +1382,7 @@ Public Class RadFParcoursDetailEdit
                     form.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFAnnuaireProfessionneldetail))
             End Try
         Else
             Using vFRorDetailEdit As New RadFRorDetailEdit
@@ -1448,7 +1448,7 @@ Public Class RadFParcoursDetailEdit
                 vRadFParcoursHistoListe.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFParcoursHistoListe))
         End Try
         Me.Enabled = True
     End Sub
@@ -1463,7 +1463,7 @@ Public Class RadFParcoursDetailEdit
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFHistoriqueRDVPatient))
         End Try
         Me.Enabled = True
     End Sub

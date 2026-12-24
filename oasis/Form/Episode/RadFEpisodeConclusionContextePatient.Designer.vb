@@ -114,12 +114,12 @@ Partial Class RadFEpisodeConclusionContextePatient
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientGenre)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientNIR)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(3, 12)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1140, 59)
         Me.RadGroupBoxEtatCivil.TabIndex = 3
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -392,12 +392,12 @@ Partial Class RadFEpisodeConclusionContextePatient
         Me.RadGroupBox3.Controls.Add(Me.RadLabelAntecedents)
         Me.RadGroupBox3.Controls.Add(Me.RadGridViewChaineEpisodeContexte)
         Me.RadGroupBox3.Controls.Add(Me.RadGridViewChaineEpisodeAntecedent)
-        Me.RadGroupBox3.HeaderText = "Chaine d'episode"
+        Me.RadGroupBox3.HeaderText = "Chaîne d'épisode"
         Me.RadGroupBox3.Location = New System.Drawing.Point(1149, 12)
         Me.RadGroupBox3.Name = "RadGroupBox3"
         Me.RadGroupBox3.Size = New System.Drawing.Size(314, 525)
         Me.RadGroupBox3.TabIndex = 77
-        Me.RadGroupBox3.Text = "Chaine d'episode"
+        Me.RadGroupBox3.Text = "Chaîne d'épisode"
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Standard
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -432,7 +432,7 @@ Partial Class RadFEpisodeConclusionContextePatient
         Me.RadLabelAntecedents.Name = "RadLabelAntecedents"
         Me.RadLabelAntecedents.Size = New System.Drawing.Size(74, 18)
         Me.RadLabelAntecedents.TabIndex = 3
-        Me.RadLabelAntecedents.Text = "Antecedents :"
+        Me.RadLabelAntecedents.Text = "Antécédents :"
         '
         'RadGridViewChaineEpisodeContexte
         '
@@ -564,7 +564,7 @@ Partial Class RadFEpisodeConclusionContextePatient
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent
-        Me.Text = "Conclusion médicale - Selection contexte du patient"
+        Me.Text = "Conclusion médicale - Sélection contexte du patient"
         CType(Me.RadGroupBoxEtatCivil, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadGroupBoxEtatCivil.ResumeLayout(False)
         Me.RadGroupBoxEtatCivil.PerformLayout()

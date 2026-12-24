@@ -160,7 +160,7 @@ Public Class FrmTacheMain
             ' Même filtre que le compteur « Tâches » de la liste des patients
             filterTache = TacheDao.GetFiltreParDefaut(userLog)
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Le filtre des tâches n'a pas pu être chargé.")
         End Try
         refreshPanelFilter()
 
@@ -231,7 +231,7 @@ Public Class FrmTacheMain
             lstAppointments.ResetBindings()
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "L'agenda n'a pas pu être chargé.")
         Finally
             Me.Cursor = Cursors.Default
             RadScheduler1.Enabled = True
@@ -284,7 +284,7 @@ Public Class FrmTacheMain
                 End If
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmFiltreTacheATraiter))
         Finally
             Me.Enabled = True
 
@@ -327,7 +327,7 @@ Public Class FrmTacheMain
                             dateRdv = row("date_rendez_vous")
                             .Cells("heureRdv").Value = dateRdv.ToString("HH:mm")
                             If dateRdv < Now Then
-                                .Cells("heureRdv").Style.ForeColor = Color.Red
+                                .Cells("heureRdv").Style.ForeColor = Palette.Alerte
                             End If
                             strToolTip += dateRdv.ToString("dd/MM/yyyy à HH:mm") & vbCrLf
                         Catch ex As Exception
@@ -357,7 +357,7 @@ Public Class FrmTacheMain
             End If
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les tâches à traiter n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -454,7 +454,7 @@ Public Class FrmTacheMain
                             dateRdv = row("date_rendez_vous")
                             .Cells("heureRdv").Value = dateRdv.ToString("HH:mm")
                             If dateRdv < Now Then
-                                .Cells("heureRdv").Style.ForeColor = Color.Red
+                                .Cells("heureRdv").Style.ForeColor = Palette.Alerte
                             End If
                             strToolTip += dateRdv.ToString("dd/MM/yyyy à HH:mm") & vbCrLf
                         Catch ex As Exception
@@ -480,7 +480,7 @@ Public Class FrmTacheMain
             refreshSchedulerVisible(True)
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Vos tâches en cours n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -600,7 +600,7 @@ Public Class FrmTacheMain
                 isRefreshToDo = frmTacheDetail.isActionEffectuee
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(FrmTacheDetail_vb))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -740,7 +740,7 @@ Public Class FrmTacheMain
                             dateRdv = row("date_rendez_vous")
                             .Cells("heureRdv").Value = dateRdv.ToString("HH:mm")
                             If dateRdv < Now Then
-                                .Cells("heureRdv").Style.ForeColor = Color.Red
+                                .Cells("heureRdv").Style.ForeColor = Palette.Alerte
                             End If
                             strToolTip += dateRdv.ToString("dd/MM/yyyy à HH:mm") & vbCrLf
                         Catch ex As Exception
@@ -765,7 +765,7 @@ Public Class FrmTacheMain
             End If
             Me.Cursor = Cursors.Default
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Vos tâches émises n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try

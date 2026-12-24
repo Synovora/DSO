@@ -92,12 +92,12 @@ Partial Class RadFAntecedentAffectationSelecteur
         Me.RadGroupBox1.Controls.Add(Me.Label2)
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(8, 12)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(935, 84)
         Me.RadGroupBox1.TabIndex = 3
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         '
         'Label13
         '

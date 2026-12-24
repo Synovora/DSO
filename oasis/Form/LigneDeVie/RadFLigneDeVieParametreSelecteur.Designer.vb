@@ -122,7 +122,7 @@ Partial Class RadFLigneDeVieParametreSelecteur
         GridViewTextBoxColumn4.Name = "id"
         GridViewTextBoxColumn5.EnableExpressionEditor = False
         GridViewTextBoxColumn5.FieldName = "description"
-        GridViewTextBoxColumn5.HeaderText = "description"
+        GridViewTextBoxColumn5.HeaderText = "Description"
         GridViewTextBoxColumn5.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn5.Name = "description"
         GridViewTextBoxColumn5.ReadOnly = True

@@ -100,7 +100,7 @@ Public Class FonctionDao
             End Using
 
         Catch ex As Exception
-            Throw New Exception(ex.Message)
+            Throw New Exception(ex.Message, ex)
         Finally
             con.Close()
         End Try

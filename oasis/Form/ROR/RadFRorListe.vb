@@ -72,6 +72,19 @@ Public Class RadFRorListe
 
     Private DataTableRor As DataTable = New DataTable()
 
+    Protected Overrides Sub MettreEnPage()
+        ' La barre du bas recouvrait la fin de la liste, et la liste ne suivait pas la fenêtre.
+        RadPanel2.BringToFront()
+        AddHandler RadPanel2.SizeChanged, Sub() AjusterListe()
+        AddHandler GbxSelection.VisibleChanged, Sub() AjusterListe()
+        AjusterListe()
+    End Sub
+
+    Private Sub AjusterListe()
+        Dim droite = If(GbxSelection.Visible, GbxSelection.Left, RadPanel2.ClientSize.Width)
+        RadGridViewRor.SetBounds(8, 47, droite - 16, RadPanel2.ClientSize.Height - 47)
+    End Sub
+
     Sub RadFRorListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Sélection professionnel de santé", userLog)
 
@@ -124,7 +137,7 @@ Public Class RadFRorListe
             RadGridViewRor.Rows(iGrid).Cells("nom").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_nom"), "")
             ExtractionAnnuaireNational = Coalesce(DataTableRor.Rows(i)("oa_ror_extraction_annuaire"), False)
             If ExtractionAnnuaireNational = False Then
-                RadGridViewRor.Rows(iGrid).Cells("nom").Style.ForeColor = Color.Red
+                RadGridViewRor.Rows(iGrid).Cells("nom").Style.ForeColor = Palette.Alerte
             End If
             RadGridViewRor.Rows(iGrid).Cells("type").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_type"), "")
             RadGridViewRor.Rows(iGrid).Cells("structure").Value = Coalesce(DataTableRor.Rows(i)("oa_ror_structure_nom"), "")
@@ -269,7 +282,7 @@ Public Class RadFRorListe
                         LblNom.Text = ""
                         LblSpecialite.Text = ""
                         GbxSelection.Hide()
-                        MessageBox.Show(messageIntervenant)
+                        Dialogue.Avertir("Cet intervenant ne peut pas être ajouté.", messageIntervenant)
                     Else
                         If specialiteExiste = True Then
                             Dim messageSpecialite As String
@@ -278,7 +291,7 @@ Public Class RadFRorListe
                             Else
                                 messageSpecialite = "Attention, un intervenant existe déjà avec cette spécialité pour ce patient"
                             End If
-                            MessageBox.Show(messageSpecialite)
+                            Dialogue.Informer("Cette spécialité est déjà suivie.", messageSpecialite)
                         End If
                         LblNom.Text = RadGridViewRor.Rows(aRow).Cells("nom").Value
                         LblSpecialite.Text = RadGridViewRor.Rows(aRow).Cells("specialiteDescription").Value
@@ -340,7 +353,7 @@ Public Class RadFRorListe
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFAnnuaireProfessionnelSelect))
         End Try
     End Sub
 
@@ -363,10 +376,10 @@ Public Class RadFRorListe
                         form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAnnuaireProfessionneldetail))
                 End Try
             Else
-                MessageBox.Show("Option disponible uniquement pour les intervenants issus du répertoire national des professionnels de santé")
+                Dialogue.Avertir("Cet intervenant ne vient pas du répertoire national.", "Son détail n'est disponible que pour les professionnels issus de ce répertoire.")
             End If
         End If
     End Sub

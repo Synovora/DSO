@@ -288,12 +288,12 @@ Public Class RadFParcoursConsigneDetailEdit
             Select Case EditMode
                 Case EnumEditMode.Modification
                     parcoursConsigneDao.ModificationParcoursConsigne(parcoursConsigne)
-                    MessageBox.Show("Consigne paramédicale modifiée")
+                    Dialogue.Succes("Consigne paramédicale modifiée")
                     CodeRetour = True
                     Close()
                 Case EnumEditMode.Creation
                     parcoursConsigneDao.CreateParcoursConsigne(parcoursConsigne)
-                    MessageBox.Show("Consigne paramédicale créée")
+                    Dialogue.Succes("Consigne paramédicale créée")
                     CodeRetour = True
                     Close()
             End Select
@@ -303,9 +303,9 @@ Public Class RadFParcoursConsigneDetailEdit
     'Annulation consigne paramédicale
     Private Sub RadBtnAnnulation_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulation.Click
         CodeRetour = False
-        If MsgBox("Confirmation de l'annulation ", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer cette consigne ?", "Supprimer", danger:=True) Then
             parcoursConsigneDao.AnnulationParcoursConsigne(parcoursConsigne)
-            MessageBox.Show("Consigne paramédicale annulée")
+            Dialogue.Succes("Consigne paramédicale supprimée")
             CodeRetour = True
             Close()
         End If
@@ -363,7 +363,7 @@ Public Class RadFParcoursConsigneDetailEdit
             End If
 
             MessageErreur = MessageErreur & vbCrLf & "/!\ données incorrectes"
-            MessageBox.Show(MessageErreur)
+            Dialogue.SaisieIncorrecte(MessageErreur)
         End If
 
         Return Valide

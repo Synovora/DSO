@@ -170,7 +170,7 @@ Public Class RadFTacheModificationRendezVous
                 Date.Now().ToString("dd.MM.yyyy") &
                 "), après validation, le rendez-vous sera automatiquement clôturé." & vbCrLf &
                 "Confirmation de la date du rendez-vous ?"
-            If MsgBox(message, MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Avertissement") = MsgBoxResult.No Then
+            If Not Dialogue.Confirmer("La date du rendez-vous est passée. Continuer ?", "Continuer", "Le rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " sera clôturé automatiquement.") Then
                 Return False
                 Exit Function
             End If
@@ -186,7 +186,7 @@ Public Class RadFTacheModificationRendezVous
             'Clôture du rendez-vous
             ClotureTache = True
             If CreationRendezVous(parcours, dateRendezVous, ClotureTache) = True Then
-                MessageBox.Show("Rendez-vous programmé et clôturé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"))
+                Dialogue.Succes("Rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " programmé et clôturé")
                 CodeRetour = True
                 '--- Création automatique d'une demande de rendez-vous car le rendez-vous créé est clôturé du fait qu'il est antérieur à la date du jour
                 If DemanderendezVousOrigine = False Then
@@ -201,7 +201,7 @@ Public Class RadFTacheModificationRendezVous
         Else
             ClotureTache = False
             If CreationRendezVous(parcours, dateRendezVous, ClotureTache) = True Then
-                MessageBox.Show("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"))
+                Dialogue.Succes("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd/MM/yyyy"))
                 CodeRetour = True
             End If
         End If
@@ -249,7 +249,7 @@ Public Class RadFTacheModificationRendezVous
                 DureeRendezVous = ConfigurationManager.AppSettings("dureeRendezVous")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Dialogue.Erreur(ex, "L'enregistrement du rendez-vous n'a pas abouti.")
         End Try
 
         TacheCreation.Duree = DureeRendezVous
@@ -284,7 +284,7 @@ Public Class RadFTacheModificationRendezVous
                 Date.Now().ToString("dd.MM.yyyy") &
                 "), après modification, le rendez-vous sera automatiquement clôturé." & vbCrLf &
                 "Confirmation de la date du rendez-vous ?"
-            If MsgBox(message, MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Avertissement") = MsgBoxResult.No Then
+            If Not Dialogue.Confirmer("La date du rendez-vous est passée. Continuer ?", "Continuer", "Le rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " sera clôturé automatiquement.") Then
                 Return False
                 Exit Function
             End If
@@ -297,7 +297,7 @@ Public Class RadFTacheModificationRendezVous
             'Clôture du rendez-vous
             ClotureTache = True
             If ModificationRendezVous(dateRendezVous, ClotureTache) = True Then
-                MessageBox.Show("Rendez-vous programmé et clôturé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"))
+                Dialogue.Succes("Rendez-vous du " & NumDateRV.Value.ToString("dd/MM/yyyy") & " programmé et clôturé")
                 CodeRetour = True
 
                 '--- Création automatique d'une demande de rendez-vous car le rendez-vous modifié est clôturé du fait qu'il est antérieur à la date du jour
@@ -309,7 +309,7 @@ Public Class RadFTacheModificationRendezVous
         Else
             ClotureTache = False
             If ModificationRendezVous(dateRendezVous, ClotureTache) = True Then
-                MessageBox.Show("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd.MM.yyyy"))
+                Dialogue.Succes("Rendez-vous programmé pour le " & NumDateRV.Value.ToString("dd/MM/yyyy"))
                 CodeRetour = True
             End If
         End If
@@ -391,7 +391,7 @@ Public Class RadFTacheModificationRendezVous
     End Sub
 
     Private Sub RadBtnTransformerEnPrevisionnel_Click(sender As Object, e As EventArgs) Handles RadBtnTransformerEnPrevisionnel.Click
-        If MsgBox("Confirmation de la transformation du rendez-vous planifié en prévisionnel", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Transformer ce rendez-vous en prévisionnel ?", "Transformer", "Il sera remplacé par une demande de rendez-vous sans date précise.") Then
             Dim tacheInit As Tache = tacheDao.GetTacheById(SelectedTacheId)
             If tacheDao.AnnulationTache(SelectedTacheId, userLog) = True Then
                 Dim tache As New Tache

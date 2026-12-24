@@ -67,7 +67,7 @@ Partial Class FrmEtatJournalier
         GridViewTextBoxColumn8.SortOrder = Telerik.WinControls.UI.RadSortOrder.Ascending
         GridViewTextBoxColumn8.Width = 150
         GridViewTextBoxColumn9.EnableExpressionEditor = False
-        GridViewTextBoxColumn9.HeaderText = "Prenom"
+        GridViewTextBoxColumn9.HeaderText = "Prénom"
         GridViewTextBoxColumn9.MinWidth = 0
         GridViewTextBoxColumn9.Name = "prenom"
         GridViewTextBoxColumn9.Width = 150
@@ -152,7 +152,7 @@ Partial Class FrmEtatJournalier
         '
         '
         Me.RootElement.ApplyShapeToControl = True
-        Me.Text = "Episode"
+        Me.Text = "Épisode"
         CType(Me.RadGridView.MasterTemplate, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadGridView, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.RadDateTimePicker, System.ComponentModel.ISupportInitialize).EndInit()

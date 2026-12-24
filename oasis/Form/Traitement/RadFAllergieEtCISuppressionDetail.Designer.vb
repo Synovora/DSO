@@ -97,12 +97,12 @@ Partial Class RadFAllergieEtCISuppressionDetail
         Me.RadGroupBox1.Controls.Add(Me.Label2)
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(2, 3)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(947, 86)
         Me.RadGroupBox1.TabIndex = 4
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None

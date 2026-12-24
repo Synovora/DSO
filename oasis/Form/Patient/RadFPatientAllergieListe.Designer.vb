@@ -74,7 +74,7 @@ Partial Class RadFPatientAllergieListe
         Me.RadBtnAbandon.DialogResult = System.Windows.Forms.DialogResult.Cancel
         Me.RadBtnAbandon.Image = Global.Oasis_WF.My.Resources.Resources._exit
         Me.RadBtnAbandon.ImageAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        Me.RadBtnAbandon.Location = New System.Drawing.Point(649, 6)
+        Me.RadBtnAbandon.Location = New System.Drawing.Point(964, 6)
         Me.RadBtnAbandon.Name = "RadBtnAbandon"
         Me.RadBtnAbandon.Size = New System.Drawing.Size(24, 24)
         Me.RadBtnAbandon.TabIndex = 0
@@ -104,12 +104,12 @@ Partial Class RadFPatientAllergieListe
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(685, 84)
         Me.RadGroupBox1.TabIndex = 1
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         '
         'Label13
         '
@@ -385,7 +385,7 @@ Partial Class RadFPatientAllergieListe
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.CancelButton = Me.RadBtnAbandon
-        Me.ClientSize = New System.Drawing.Size(685, 387)
+        Me.ClientSize = New System.Drawing.Size(1000, 387)
         Me.Controls.Add(Me.RadPanel1)
         Me.Controls.Add(Me.RadPanel3)
         Me.Controls.Add(Me.RadPanel2)

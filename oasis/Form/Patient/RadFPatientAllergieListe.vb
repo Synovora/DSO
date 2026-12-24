@@ -48,9 +48,9 @@ Public Class RadFPatientAllergieListe
             Dim substancePereId As Integer = Coalesce(dt.Rows(i)("substance_pere_id"), 0)
             If substancePereId <> 0 Then
                 RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_pere_id")
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Style.ForeColor = Color.DarkBlue
+                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Style.ForeColor = Palette.AccentTexte
                 RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance_pere")
-                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Style.ForeColor = Color.DarkBlue
+                RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Style.ForeColor = Palette.AccentTexte
             Else
                 RadCISubstancePatientDataGridView.Rows(iGrid).Cells("substance_id").Value = dt.Rows(i)("substance_id")
                 RadCISubstancePatientDataGridView.Rows(iGrid).Cells("denomination_substance").Value = dt.Rows(i)("denomination_substance")

@@ -19,14 +19,14 @@ Public Class RadFPatientRendezVousListe
     Dim tache As Tache
 
     Private Sub RadFPatientRendezVousListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Palette.Alerte
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
-        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Color.MistyRose
+        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Palette.FondAlerte
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
-        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Palette.AccentTexte
 
         If userLog.TypeProfil <> ProfilDao.EnumProfilType.MEDICAL.ToString Then
             RadBtnAnnulation.Hide()
@@ -207,7 +207,7 @@ Public Class RadFPatientRendezVousListe
                 Me.Enabled = True
             Else
                 Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
-                MessageBox.Show("La demande de rendez-vous n'est pas modifiable, elle est attribuée à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
+                Dialogue.Avertir("Cette demande de rendez-vous n'est pas modifiable.", "Elle est attribuée à " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
             End If
         End If
     End Sub
@@ -249,7 +249,7 @@ Public Class RadFPatientRendezVousListe
                 Me.Enabled = True
             Else
                 Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
-                MessageBox.Show("Le rendez-vous n'est pas modifiable, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
+                Dialogue.Avertir("Ce rendez-vous n'est pas modifiable.", "Il est attribué à " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
             End If
         End If
     End Sub
@@ -280,7 +280,7 @@ Public Class RadFPatientRendezVousListe
                                 tacheDao.AttribueTacheToUserLog(tache.Id, userLog)
                             End If
 
-                            If MsgBox("Confirmation de la clôture du rendez-vous", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                            If Dialogue.Confirmer("Clôturer ce rendez-vous ?", "Clôturer") Then
                                 If tacheDao.ClotureTache(tache.Id, True, userLog) = True Then
                                     Me.RadDesktopAlert1.CaptionText = "Notification rendez-vous"
                                     Me.RadDesktopAlert1.ContentText = "Rendez-vous clôturé"
@@ -306,17 +306,17 @@ Public Class RadFPatientRendezVousListe
                                 End If
                             End If
                         Else
-                            MessageBox.Show("Il n'est pas possible de déclarer le rendez-vous 'honoré' car la date du rendez-vous est à venir", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                            Dialogue.Avertir("Ce rendez-vous est à venir.", "Il ne peut pas encore être déclaré honoré.")
                         End If
                     End If
 
                 Else
                     Dim user As Utilisateur = CacheUtilisateur.Lire(tache.TraiteUserId)
-                    MessageBox.Show("Le rendez-vous n'est pas modifiable, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                    Dialogue.Avertir("Ce rendez-vous n'est pas modifiable.", "Il est attribué à " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
                 End If
 
             Else
-                MessageBox.Show("Option opérationnelle uniquement pour les rendez-vous", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Dialogue.Avertir("Sélectionnez un rendez-vous.", "Une demande de rendez-vous ne peut pas être déclarée honorée.")
             End If
         End If
     End Sub
@@ -341,7 +341,7 @@ Public Class RadFPatientRendezVousListe
                     End If
                 End If
             Else
-                MessageBox.Show("Cet intervenant a un rythme de rendez-vous de renseigné, la suppression d'un rendez-vous ou d'une demande de rendez-vous est interdite", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                Dialogue.Avertir("Ce rendez-vous ne peut pas être supprimé.", "Un rythme de rendez-vous est défini pour cet intervenant.")
             End If
         End If
     End Sub
@@ -358,7 +358,7 @@ Public Class RadFPatientRendezVousListe
                 TacheALiberer = True
             End If
 
-            If MsgBox("Confirmation de l'annulation du rendez-vous", vbYesNo + vbExclamation, "Annulation rendez-vous") = MsgBoxResult.Yes Then
+            If Dialogue.Confirmer("Supprimer ce rendez-vous ?", "Supprimer", danger:=True) Then
                 If tacheDao.AnnulationTache(tache.Id, userLog) = True Then
                     Me.RadDesktopAlert1.CaptionText = "Notification rendez-vous"
                     Me.RadDesktopAlert1.ContentText = "Rendez-vous annulé"
@@ -376,7 +376,7 @@ Public Class RadFPatientRendezVousListe
         Else
             Dim user As Utilisateur
             user = CacheUtilisateur.Lire(tache.TraiteUserId)
-            MessageBox.Show("Le rendez-vous n'est pas disponible, il est attribué à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Dialogue.Avertir("Ce rendez-vous n'est pas disponible.", "Il est attribué à " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
         End If
     End Sub
 
@@ -392,7 +392,7 @@ Public Class RadFPatientRendezVousListe
                 TacheALiberer = True
             End If
 
-            If MsgBox("Confirmation de l'annulation de la demande de rendez-vous", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+            If Dialogue.Confirmer("Supprimer cette demande de rendez-vous ?", "Supprimer", danger:=True) Then
                 If tacheDao.AnnulationTache(tache.Id, userLog) = True Then
                     Me.RadDesktopAlert1.CaptionText = "Notification rendez-vous"
                     Me.RadDesktopAlert1.ContentText = "Demande de rendez-vous annulée"
@@ -410,7 +410,7 @@ Public Class RadFPatientRendezVousListe
         Else
             Dim user As Utilisateur
             user = CacheUtilisateur.Lire(tache.TraiteUserId)
-            MessageBox.Show("La demande de rendez-vous n'est pas disponible, elle est attribuée à : " & user.UtilisateurPrenom & " " & user.UtilisateurNom)
+            Dialogue.Avertir("Cette demande de rendez-vous n'est pas disponible.", "Elle est attribuée à " & user.UtilisateurPrenom & " " & user.UtilisateurNom & ".")
         End If
     End Sub
 
@@ -441,7 +441,7 @@ Public Class RadFPatientRendezVousListe
                             form.ShowDialog()
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFAnnuaireProfessionneldetail))
                     End Try
                 Else
                     Try
@@ -450,7 +450,7 @@ Public Class RadFPatientRendezVousListe
                             vFRorDetailEdit.ShowDialog() 'Modal
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFRorDetailEdit))
                     End Try
                 End If
             End If

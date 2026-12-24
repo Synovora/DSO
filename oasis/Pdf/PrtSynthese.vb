@@ -11,10 +11,12 @@ Public Class PrtSynthese
 
     Public Sub PrintDocument()
         Try
-            GenereDocument()
+            Using Attente.Operation("Préparation de l'impression")
+                GenereDocument()
+            End Using
             EditTools.PrintPreview()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La synthèse n'a pas pu être imprimée.")
         Finally
             EditTools.Dispose()
         End Try
@@ -22,8 +24,10 @@ Public Class PrtSynthese
 
     Public Function ExportDocumenttoPdfBytes() As Byte()
         Try
-            GenereDocument()
-            Return EditTools.exportToPdf()
+            Using Attente.Operation("Création du PDF")
+                GenereDocument()
+                Return EditTools.exportToPdf()
+            End Using
         Finally
             EditTools.Dispose()
         End Try

@@ -549,7 +549,7 @@ Partial Class RadF_CI_ATC_Selecteur
         GridViewTextBoxColumn18.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn18.Width = 60
         GridViewTextBoxColumn19.EnableExpressionEditor = False
-        GridViewTextBoxColumn19.HeaderText = "Denomination classe"
+        GridViewTextBoxColumn19.HeaderText = "Dénomination classe"
         GridViewTextBoxColumn19.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn19.Name = "catc_nomf"
         GridViewTextBoxColumn19.Width = 250
@@ -634,12 +634,12 @@ Partial Class RadF_CI_ATC_Selecteur
         Me.RadGroupBox1.Controls.Add(Me.Label7)
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(4, 5)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(1877, 85)
         Me.RadGroupBox1.TabIndex = 45
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBox1.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None

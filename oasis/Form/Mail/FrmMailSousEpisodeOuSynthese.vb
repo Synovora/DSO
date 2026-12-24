@@ -67,39 +67,44 @@ Public Class FrmMailSousEpisodeOuSynthese
         Dim isDejaOk As Boolean = False
         Dim tbl As String() = TxtTo.Text.Split(",")
         If tbl.Length > 1 Then
-            If MsgBox("Il y a plusieurs adresses email dans le champs destinataire ! " & vbCrLf & "Envoyer à tous ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Question, "Attention") <> MsgBoxResult.Yes Then
+            If Not Dialogue.Confirmer("Envoyer à toutes ces adresses ?", "Envoyer à tous", String.Join(vbCrLf, tbl), entreeValide:=False) Then
                 Return
             End If
             isDejaOk = True
         End If
         For Each adr In tbl
             If IsValidEmail(adr) = False Then
-                MsgBox("Adresse destinataire """ & adr & """incorrecte !", MsgBoxStyle.Exclamation, "Attention")
+                Dialogue.Avertir("Une adresse n'est pas valide.", "Corrigez « " & adr.Trim() & " », puis réessayez.")
                 Return
             End If
         Next
 
         If Trim(TxtObjet.Text) = "" Then
-            MsgBox("L'objet ne peut être vide !", MsgBoxStyle.Exclamation, "Attention")
+            Dialogue.Avertir("L'objet de l'email est vide.", "Ajoutez un objet avant d'envoyer.")
             Return
         End If
 
         If isDejaOk = False Then
-            If MsgBox("Envoyer cet Email ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Question, "Validation") <> MsgBoxResult.Yes Then
+            If Not Dialogue.Confirmer("Envoyer cet email ?", "Envoyer", "Destinataire : " & TxtTo.Text, entreeValide:=False) Then
                 Return
             End If
         End If
 
-        Me.Send()
-        Me.Close()
+        ' En cas d'échec, l'écran reste ouvert : le message saisi n'est pas perdu.
+        If Me.Send() Then Me.Close()
 
     End Sub
 
-    Public Sub Send()
+    ''' <summary>Envoie l'email. Renvoie False si l'envoi a échoué, après l'avoir signalé.</summary>
+    Public Function Send() As Boolean
         Try
             Me.Cursor = Cursors.WaitCursor
             Me.Enabled = False
-            If mailOasis.Type = ParametreMail.TypeMailParams.SYNTHESE OrElse mailOasis.Type = ParametreMail.TypeMailParams.CARNET_VACCINAL Then mailOasis.ConvertToPdf()
+            If mailOasis.Type = ParametreMail.TypeMailParams.SYNTHESE OrElse mailOasis.Type = ParametreMail.TypeMailParams.CARNET_VACCINAL Then
+                Using Attente.Operation("Création du PDF")
+                    mailOasis.ConvertToPdf()
+                End Using
+            End If
             With mailOasis
                 .AliasFrom = ""
                 .Body = TxtBody.Text
@@ -108,16 +113,19 @@ Public Class FrmMailSousEpisodeOuSynthese
             End With
             ' Le dossier concerné accompagne l'envoi : le serveur s'en sert pour
             ' reconnaître les destinataires légitimes et pour tracer.
-            mailOasis.Send(loginRequestLog, If(mailOasis.Patient Is Nothing, 0L, mailOasis.Patient.PatientId))
-            Notification.show("Emission Email", "Email envoyé !")
+            Using Attente.Operation("Envoi de l'email")
+                mailOasis.Send(loginRequestLog, If(mailOasis.Patient Is Nothing, 0L, mailOasis.Patient.PatientId))
+            End Using
+            Notification.show("Email", "Email envoyé")
+            Return True
         Catch ex As Exception
-            MessageBox.Show(ex.Message, "Erreur Envoi Email")
-            Return
+            Dialogue.Erreur(ex, "L'email n'a pas été envoyé.")
+            Return False
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
         End Try
-    End Sub
+    End Function
 
     Private Sub refreshGrid()
         Dim exId As Long, index As Integer = -1, exPosit = 0
@@ -163,7 +171,7 @@ Public Class FrmMailSousEpisodeOuSynthese
 
 
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.Erreur(err, "Les adresses des intervenants n'ont pas pu être chargées.")
         Finally
             Me.Cursor = Cursors.Default
         End Try

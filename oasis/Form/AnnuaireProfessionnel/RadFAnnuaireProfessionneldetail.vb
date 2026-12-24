@@ -28,7 +28,7 @@ Public Class RadFAnnuaireProfessionneldetail
                     Case AnnuaireReferenceDao.EnumSourceAnnuaire.ANNUAIRE_NATIONAL
                         annuaireProfessionnel = annuaireProfessionnelDao.GetAnnuaireProfessionnelById(CleReferenceAnnuaire)
                     Case Else
-                        MessageBox.Show("Type de l'annuaire inconnu : " & Reference)
+                        Dialogue.Avertir("Ce type d'annuaire n'est pas reconnu.", "Type reçu : " & Reference)
                         Close()
                 End Select
 
@@ -36,7 +36,7 @@ Public Class RadFAnnuaireProfessionneldetail
                 ChargementMail(annuaireProfessionnel)
                 ChargementStructure(annuaireProfessionnel)
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "La fiche du professionnel de santé n'a pas pu être chargée.")
                 Close()
             End Try
         Else
@@ -188,9 +188,9 @@ Public Class RadFAnnuaireProfessionneldetail
                 Coalesce(DataTableStructure.Rows(i)("bureau_cedex_coord_structure"), "")
             RadGridViewStructure.Rows(iGrid).Cells("cnt").Value = DataTableStructure.Rows(i)("cnt")
             If RadGridViewStructure.Rows(iGrid).Cells("cnt").Value <> "0" Then
-                RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Style.ForeColor = Color.Red
-                RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Style.ForeColor = Color.Red
-                RadGridViewStructure.Rows(iGrid).Cells("adresse").Style.ForeColor = Color.Red
+                RadGridViewStructure.Rows(iGrid).Cells("identifiant_technique_structure").Style.ForeColor = Palette.Alerte
+                RadGridViewStructure.Rows(iGrid).Cells("raison_sociale_site").Style.ForeColor = Palette.Alerte
+                RadGridViewStructure.Rows(iGrid).Cells("adresse").Style.ForeColor = Palette.Alerte
                 RadGridViewStructure.Rows(iGrid).Cells("dso").Value = "DSO"
             Else
                 RadGridViewStructure.Rows(iGrid).Cells("dso").Value = ""
@@ -244,7 +244,7 @@ Public Class RadFAnnuaireProfessionneldetail
             form.sendMailsender = userLog.UtilisateurPrenom & " " & userLog.UtilisateurNom
             form.Show()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFMailEdit))
         End Try
     End Sub
 End Class

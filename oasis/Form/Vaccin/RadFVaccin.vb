@@ -127,7 +127,7 @@ Public Class RadFVaccin
             End If
             Cursor.Current = Cursors.Default
         Else
-            MessageBox.Show("Vous devez saisir au moins 4 caractères pour lancer cette option de recherche des médicaments !")
+            Dialogue.Avertir("La recherche est trop courte.", "Saisissez au moins 4 caractères du nom du médicament.")
         End If
     End Sub
 
@@ -276,7 +276,7 @@ Public Class RadFVaccin
             iGrid += 1
             RadGridViewSpe.Rows.Add(iGrid)
 
-            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Style.ForeColor = If(relations.Any(Function(myObject) myObject.Vaccin = dt.Rows(i)("SP_CODE_SQ_PK")), Color.Black, Color.Red)
+            RadGridViewSpe.Rows(iGrid).Cells("SP_NOM").Style.ForeColor = If(relations.Any(Function(myObject) myObject.Vaccin = dt.Rows(i)("SP_CODE_SQ_PK")), Palette.Texte, Palette.Alerte)
             RadGridViewSpe.Rows(iGrid).Cells("SP_CODE_SQ_PK").Value = dt.Rows(i)("SP_CODE_SQ_PK")
             RadGridViewSpe.Rows(iGrid).Cells("SP_CATC_CODE_FK").Value = dt.Rows(i)("SP_CATC_CODE_FK")
             RadGridViewSpe.Rows(iGrid).Cells("SP_PR_CODE_FK").Value = dt.Rows(i)("SP_PR_CODE_FK")
@@ -537,9 +537,9 @@ Public Class RadFVaccin
         If aRow >= 0 Then
             Dim valenceId As String = GridValence.Rows(aRow).Cells("id").Value
             If valenceDao.GetRelationListByValence(valenceId).Count <> 0 Then
-                MessageBox.Show("Cette valence a des relations avec un ou des vaccin(s)", "Suppression d'une valence", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Dialogue.Avertir("Cette valence ne peut pas être supprimée.", "Elle est liée à un ou plusieurs vaccins.")
             ElseIf cgvDateDao.GetRelationListByValence(valenceId).Count <> 0 Then
-                MessageBox.Show("Cette valence est utilise dans un ou des calendrier(s) vaccinal", "Suppression d'une valence", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Dialogue.Avertir("Cette valence ne peut pas être supprimée.", "Elle est utilisée dans un ou plusieurs calendriers vaccinaux.")
             Else
                 valenceDao.Delete(New Valence() With {.Id = valenceId})
                 ChargementValence()

@@ -160,12 +160,12 @@ Partial Class RadFContextedetailEdit
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(8, 12)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(952, 87)
         Me.RadGroupBoxEtatCivil.TabIndex = 2
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -419,7 +419,7 @@ Partial Class RadFContextedetailEdit
         Me.LblEtatContexte.Name = "LblEtatContexte"
         Me.LblEtatContexte.Size = New System.Drawing.Size(96, 19)
         Me.LblEtatContexte.TabIndex = 101
-        Me.LblEtatContexte.Text = "Etat contexte"
+        Me.LblEtatContexte.Text = "État contexte"
         '
         'Label1
         '
@@ -797,12 +797,12 @@ Partial Class RadFContextedetailEdit
         Me.RadGroupBox3.Controls.Add(Me.RadGridViewChaineEpisode)
         Me.RadGroupBox3.Controls.Add(Me.RadChkTous)
         Me.RadGroupBox3.Controls.Add(Me.RadChkPublie)
-        Me.RadGroupBox3.HeaderText = "Antecedents"
+        Me.RadGroupBox3.HeaderText = "Antécédents"
         Me.RadGroupBox3.Location = New System.Drawing.Point(966, 12)
         Me.RadGroupBox3.Name = "RadGroupBox3"
         Me.RadGroupBox3.Size = New System.Drawing.Size(314, 455)
         Me.RadGroupBox3.TabIndex = 76
-        Me.RadGroupBox3.Text = "Antecedents"
+        Me.RadGroupBox3.Text = "Antécédents"
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Standard
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGroupBox3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None

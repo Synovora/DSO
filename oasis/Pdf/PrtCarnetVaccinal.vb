@@ -37,10 +37,12 @@ Public Class PrtCarnetVaccinal
             valences = cgvValenceDao.GetListFromPatient(SelectedPatient.PatientId)
             cgvDates = cgvDateDao.GetListFromPatient(SelectedPatient.PatientId)
             relations = cgvDateDao.GetRelationListFromPatient(SelectedPatient.PatientId)
-            GenereDocument()
+            Using Attente.Operation("Préparation de l'impression")
+                GenereDocument()
+            End Using
             EditTools.PrintPreview()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le carnet vaccinal n'a pas pu être imprimé.")
         Finally
             EditTools.Dispose()
         End Try
@@ -53,8 +55,10 @@ Public Class PrtCarnetVaccinal
             valences = cgvValenceDao.GetListFromPatient(SelectedPatient.PatientId)
             cgvDates = cgvDateDao.GetListFromPatient(SelectedPatient.PatientId)
             relations = cgvDateDao.GetRelationListFromPatient(SelectedPatient.PatientId)
-            GenereDocument()
-            Return EditTools.exportToPdf()
+            Using Attente.Operation("Création du PDF")
+                GenereDocument()
+                Return EditTools.exportToPdf()
+            End Using
         Finally
             EditTools.Dispose()
         End Try
@@ -288,7 +292,7 @@ Public Class PrtCarnetVaccinal
 
             Return document
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le carnet vaccinal n'a pas pu être préparé. Il est peut-être incomplet.")
         End Try
     End Function
 
@@ -311,7 +315,7 @@ Public Class PrtCarnetVaccinal
             '    .AddTexteLine(If(ordonnance.Renouvellement > 0, "A renouveller " & ordonnance.Renouvellement & " fois", "Non renouvelable"))
             'End With
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le bas de page du carnet vaccinal n'a pas pu être préparé.")
         End Try
     End Sub
 End Class

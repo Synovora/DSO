@@ -193,7 +193,7 @@ Public Class FrmUtilisateur
         ' -- controle des champs de saisie
         Dim message = ctrlFields()
         If message <> "" Then
-            MsgBox(message, MsgBoxStyle.OkOnly Or MsgBoxStyle.Exclamation, "Formulaire incorrectement renseigné")
+            Dialogue.SaisieIncorrecte(message)
             Exit Sub
         End If
         ' --- fill du bean
@@ -257,8 +257,7 @@ Public Class FrmUtilisateur
             Return True
 
         Catch ex As Exception
-            MsgBox("La fiche est enregistrée, mais le mot de passe n'a pas pu être changé :" & vbCrLf &
-                   ex.Message, MsgBoxStyle.Exclamation, "Mot de passe")
+            Dialogue.Erreur(ex, "La fiche est enregistrée, mais le mot de passe n'a pas pu être changé.")
             Return False
         End Try
     End Function
@@ -289,10 +288,7 @@ Public Class FrmUtilisateur
             Return True
 
         Catch ex As Exception
-            MsgBox("La fiche est enregistrée, mais la clé de signature n'a pas pu être créée :" & vbCrLf &
-                   ex.Message & vbCrLf &
-                   "Cet utilisateur ne pourra pas signer d'ordonnance tant que la clé manque.",
-                   MsgBoxStyle.Exclamation, "Clé de signature")
+            Dialogue.Erreur(ex, "La fiche est enregistrée, mais sans clé de signature : cet utilisateur ne pourra pas signer d'ordonnance.")
             Return False
         End Try
     End Function

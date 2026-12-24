@@ -155,21 +155,21 @@ Public Class RadFPPSListeParcours
             RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
             If ParcoursCacher = True Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.CornflowerBlue
-                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.CornflowerBlue
+                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Masque
+                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Masque
+                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Masque
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Masque
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Masque
+                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Masque
             End If
 
             If ParcoursConsigneEnRouge = True Then
-                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.Red
-                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Alerte
+                RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Alerte
+                RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Alerte
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Alerte
+                RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Alerte
+                RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
             End If
         Next
 
@@ -229,7 +229,7 @@ Public Class RadFPPSListeParcours
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
         End Try
         Cursor.Current = Cursors.Default
         Me.Enabled = True
@@ -255,7 +255,7 @@ Public Class RadFPPSListeParcours
                         End If
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                 End Try
                 Me.Enabled = True
             End If

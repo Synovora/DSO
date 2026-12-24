@@ -41,10 +41,12 @@ Public Class PrtOrdonnance
 
     Public Sub PrintDocument()
         Try
-            GenereDocument()
+            Using Attente.Operation("Préparation de l'impression")
+                GenereDocument()
+            End Using
             EditTools.PrintPreview()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être imprimée.")
         Finally
             EditTools.Dispose()
         End Try
@@ -53,8 +55,10 @@ Public Class PrtOrdonnance
     Public Function ExportDocumenttoPdfBytes() As Byte()
 
         Try
-            GenereDocument()
-            Return EditTools.exportToPdf()
+            Using Attente.Operation("Création du PDF")
+                GenereDocument()
+                Return EditTools.exportToPdf()
+            End Using
         Finally
             EditTools.Dispose()
         End Try
@@ -335,7 +339,7 @@ Public Class PrtOrdonnance
 
             Return document
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être préparée. Elle est peut-être incomplète.")
         End Try
     End Function
 
@@ -358,7 +362,7 @@ Public Class PrtOrdonnance
                 .AddTexteLine(If(ordonnance.Renouvellement > 0, "A renouveller " & ordonnance.Renouvellement & " fois", "Non renouvelable"))
             End With
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "Le bas de page de l'ordonnance n'a pas pu être préparé.")
         End Try
     End Sub
 End Class

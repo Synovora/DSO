@@ -63,7 +63,7 @@ Partial Class RadFDrcParametresEdit
         GridViewTextBoxColumn1.Name = "id"
         GridViewTextBoxColumn2.EnableExpressionEditor = False
         GridViewTextBoxColumn2.FieldName = "description"
-        GridViewTextBoxColumn2.HeaderText = "description"
+        GridViewTextBoxColumn2.HeaderText = "Description"
         GridViewTextBoxColumn2.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn2.Name = "description"
         GridViewTextBoxColumn2.Width = 150

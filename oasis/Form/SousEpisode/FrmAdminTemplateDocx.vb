@@ -32,7 +32,7 @@ Public Class FrmAdminTemplateDocx
             ResetFlagChange()
             Notification.show("Sauvegarde modèle", "Sauvegarde effectuée avec succès !")
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "Le modèle n'a pas pu être enregistré.")
         Finally
             Me.Cursor = Cursors.Default
         End Try
@@ -56,7 +56,7 @@ Public Class FrmAdminTemplateDocx
     End Sub
     Private Sub FrmAdminTemplateDocx_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
         If isDocumentChange Then
-            If Not MsgBox("Etes-vous sur de vouloir quitter sans sauvegarder ce fichier ?", MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Critical, "Suppression") = MsgBoxResult.Yes Then
+            If Not Dialogue.Confirmer("Quitter sans enregistrer ?", "Quitter sans enregistrer", "Vos modifications du modèle seront perdues.", danger:=True) Then
                 e.Cancel = True
             End If
         End If

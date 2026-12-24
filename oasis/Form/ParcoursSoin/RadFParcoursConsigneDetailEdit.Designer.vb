@@ -110,12 +110,12 @@ Partial Class RadFParcoursConsigneDetailEdit
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 9)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(972, 71)
         Me.RadGroupBoxEtatCivil.TabIndex = 3
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         '
         'LblALD
         '
@@ -390,7 +390,7 @@ Partial Class RadFParcoursConsigneDetailEdit
         Me.LblAgeUnite.Name = "LblAgeUnite"
         Me.LblAgeUnite.Size = New System.Drawing.Size(125, 13)
         Me.LblAgeUnite.TabIndex = 23
-        Me.LblAgeUnite.Text = "(Age exprimé en mois)"
+        Me.LblAgeUnite.Text = "(Âge exprimé en mois)"
         '
         'LblAgeMax
         '
@@ -399,7 +399,7 @@ Partial Class RadFParcoursConsigneDetailEdit
         Me.LblAgeMax.Name = "LblAgeMax"
         Me.LblAgeMax.Size = New System.Drawing.Size(50, 13)
         Me.LblAgeMax.TabIndex = 22
-        Me.LblAgeMax.Text = "Age max"
+        Me.LblAgeMax.Text = "Âge max"
         '
         'NumAgeMax
         '
@@ -424,7 +424,7 @@ Partial Class RadFParcoursConsigneDetailEdit
         Me.LblAgeMin.Name = "LblAgeMin"
         Me.LblAgeMin.Size = New System.Drawing.Size(49, 13)
         Me.LblAgeMin.TabIndex = 19
-        Me.LblAgeMin.Text = "Age min"
+        Me.LblAgeMin.Text = "Âge min"
         '
         'Label12
         '

@@ -122,9 +122,9 @@ Public Class RadFDrcSynonymeDetailEdit
             conxn.Open()
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
-            MessageBox.Show("Mot-clé modifié")
+            Dialogue.Succes("Mot-clé modifié")
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Le mot-clé n'a pas été modifié.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -154,9 +154,9 @@ Public Class RadFDrcSynonymeDetailEdit
             conxn.Open()
             da.InsertCommand = cmd
             da.InsertCommand.ExecuteNonQuery()
-            MessageBox.Show("Mot-clé créé")
+            Dialogue.Succes("Mot-clé créé")
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Le mot-clé n'a pas été créé.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -184,9 +184,9 @@ Public Class RadFDrcSynonymeDetailEdit
             conxn.Open()
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
-            MessageBox.Show("Mot-clé supprimé")
+            Dialogue.Succes("Mot-clé supprimé")
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Le mot-clé n'a pas été supprimé.")
             codeRetour = False
         Finally
             conxn.Close()
@@ -218,7 +218,7 @@ Public Class RadFDrcSynonymeDetailEdit
     End Sub
 
     Private Sub BtnAnnuler_Click(sender As Object, e As EventArgs) Handles RadBtnAnnuler.Click
-        If MsgBox("confirmation de la suppression du mot-clé", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Supprimer ce mot-clé ?", "Supprimer", danger:=True) Then
             If AnnulationSynonyme() = True Then
                 Me.CodeRetour = True
                 Close()

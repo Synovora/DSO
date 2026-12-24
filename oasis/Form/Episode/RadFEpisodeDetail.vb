@@ -167,7 +167,7 @@ Public Class RadFEpisodeDetail
             ControleAccesEpisode.AddEpisodeToControl(SelectedEpisodeId)
             RemoveEpisode = True
         Else
-            MessageBox.Show("Accès interdit, cet épisode est déjà ouvert !", "Alerte", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.Avertir("Cet épisode est déjà ouvert.", "Reprenez-le dans la fenêtre où il est ouvert.")
             RemoveEpisode = False
             Close()
             'Inutile de charger tout l'épisode pour un écran qui se ferme
@@ -194,7 +194,7 @@ Public Class RadFEpisodeDetail
         Catch ex As Exception
             'Un épisode à moitié chargé ne doit pas rester modifiable
             ecranChargement.Dispose()
-            MessageBox.Show("Le chargement de l'épisode a échoué : " & ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.Erreur(ex, "L'épisode n'a pas pu être chargé.")
             Close()
         Finally
             precharge = New PrechargementEpisode
@@ -213,14 +213,14 @@ Public Class RadFEpisodeDetail
     Private Async Function ChargementEcranAsync(ecran As EcranChargement) As Task
         Dim mesureLoad = MesureChargement.Demarrer("RadFEpisodeDetail.Chargement")
         ecran.Etape("Ouverture de l'épisode")
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Palette.Alerte
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
-        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Color.MistyRose
+        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Palette.FondAlerte
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
-        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Palette.AccentTexte
 
         Dim actiondao As New ActionDao
         Dim action As New Action
@@ -339,11 +339,11 @@ Public Class RadFEpisodeDetail
                 If tacheRendezVous.IsMyTacheATraiter(userLog) = False Then
                     If tacheRendezVous.IsAttribuable(userLog) Then
                         'Tâche non encore attribuée et l'utilisateur n'est pas encore propriétaire du rendez-vous, proposition d'attribution de la tâche à l'utilisateur
-                        If MsgBox("Vous allez vous attribuer le traitement du rendez-vous qui sera honoré à la sortie de l'épisode. Confirmez-vous son attribution", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                        If Dialogue.Confirmer("Vous attribuer ce rendez-vous ?", "M'attribuer", "Il sera déclaré honoré à la sortie de l'épisode.") Then
                             Try
                                 tacheDao.AttribueTacheToUserLog(tacheRendezVous.Id, userLog)
                             Catch ex As Exception
-                                MessageBox.Show(ex.ToString)
+                                Dialogue.Erreur(ex, "Le rendez-vous n'a pas pu vous être attribué.")
                                 Exit Sub
                             End Try
                         Else
@@ -360,11 +360,11 @@ Public Class RadFEpisodeDetail
                         GenerationDemandeRendezVous(tacheRendezVous)
                     End If
                 Catch ex As Exception
-                    If ex.ToString.StartsWith("Collision") Then
+                    If ex.Message.StartsWith("Collision") Then
                         Dim Description As String = "Traitement annulé, le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") était déjà honoré"
                         CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
                     Else
-                        MessageBox.Show(ex.ToString)
+                        Dialogue.Erreur(ex, "Le rendez-vous n'a pas pu être clôturé.")
                         Dim Description As String = "Le traitement pour honorer le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") a échouée"
                         CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
                     End If
@@ -387,20 +387,19 @@ Public Class RadFEpisodeDetail
                         "Le rendez-vous sera automatiquement déclaré honoré après confirmation de cette notification." & vbCrLf & vbCrLf &
                         "Si vous ne confirmez pas cette notification, le rendez-vous restera en attente" & vbCrLf & vbCrLf &
                         "Confirmation de déclarer le rendez-vous honoré ?"
-                    If MsgBox(message, MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                    If Dialogue.Confirmer("Déclarer le rendez-vous honoré ?", "Déclarer honoré", "Un rendez-vous de type '" & userLog.TypeProfil & "', destiné à la fonction " & fonction.Designation & ", est programmé le " & tacheRendezVous.DateRendezVous.ToString("dd/MM/yyyy") & " pour ce patient." & vbCrLf & vbCrLf & "Avec « Retour », il reste en attente.") Then
                         Try
                             tacheDao.AttribueTacheToUserLog(tacheRendezVous.Id, userLog)
                         Catch ex As Exception
-                            If ex.ToString.StartsWith("Collision") Then
+                            If ex.Message.StartsWith("Collision") Then
                                 Dim Description As String = "Attribution annulé, le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") était déjà honoré"
                                 CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                                MessageBox.Show(Description)
+                                Dialogue.Informer("Ce rendez-vous était déjà honoré.", "Il n'a pas été modifié.")
                             Else
                                 Dim Description As String = "L'attribution du rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") a échouée" & ex.ToString
                                 CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                                MessageBox.Show(Description)
+                                Dialogue.Erreur(ex, "Le rendez-vous n'a pas pu vous être attribué.")
                             End If
-                            MessageBox.Show(ex.ToString)
                             Exit Sub
                         End Try
                     Else
@@ -440,7 +439,7 @@ Public Class RadFEpisodeDetail
                 form.Show()
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Dialogue.Erreur(ex, "Le rendez-vous n'a pas pu être clôturé.")
             Dim Description As String = "La cloture du rendez-vous n° " & Me.RendezVousId.ToString & ") a échouée, information système : " & ex.ToString
             CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
         End Try
@@ -588,12 +587,12 @@ Public Class RadFEpisodeDetail
         Dim dt As List(Of Ordonnance)
         dt = PrechargementEpisode.Prendre(precharge.Ordonnances, Function() ordonnaceDao.GetOrdonnanceValideByPatient(SelectedPatient.PatientId, SelectedEpisodeId))
         If dt.Count > 0 Then
-            OrdonnanceToolStripMenuItem.ForeColor = Color.Red
-            'RadPageView1.Pages(1).Item.ForeColor = Color.Orange
+            OrdonnanceToolStripMenuItem.ForeColor = Palette.Alerte
+            'RadPageView1.Pages(1).Item.ForeColor = Palette.Attention
             RadPageView1.Pages(1).Item.DrawFill = True
-            RadPageView1.Pages(1).Item.BackColor = Color.LightSalmon
+            RadPageView1.Pages(1).Item.BackColor = Palette.FondAttention
             RadPageView1.Pages(1).Item.GradientStyle = GradientStyles.Solid
-            RadBtnOrdonnance.BackColor = Color.LightSalmon
+            RadBtnOrdonnance.BackColor = Palette.FondAttention
             ToolTip.SetToolTip(RadBtnOrdonnance, "Ordonnance existante en attente de validation médicale")
             If dt.Count > 0 Then
                 ControleOrdonnanceExiste = True
@@ -601,19 +600,19 @@ Public Class RadFEpisodeDetail
                 DateCreationOrdonnance = dt(0).DateCreation
                 If DateValidationOrdonnance <> Nothing Then
                     ControleOrdonnanceValide = True
-                    'RadPageView1.Pages(1).Item.ForeColor = Color.Red
+                    'RadPageView1.Pages(1).Item.ForeColor = Palette.Alerte
                     RadPageView1.Pages(1).Item.DrawFill = True
-                    RadPageView1.Pages(1).Item.BackColor = Color.LightGreen
+                    RadPageView1.Pages(1).Item.BackColor = Palette.FondSucces
                     RadPageView1.Pages(1).Item.GradientStyle = GradientStyles.Solid
-                    RadBtnOrdonnance.BackColor = Color.LightGreen
+                    RadBtnOrdonnance.BackColor = Palette.FondSucces
                     ToolTip.SetToolTip(RadBtnOrdonnance, "Ordonnance existante et valide (signature médicale)")
                 Else
                     ControleOrdonnanceValide = False
                 End If
             End If
         Else
-            OrdonnanceToolStripMenuItem.ForeColor = Color.Black
-            'RadPageView1.Pages(1).Item.ForeColor = Color.Black
+            OrdonnanceToolStripMenuItem.ForeColor = Palette.Texte
+            'RadPageView1.Pages(1).Item.ForeColor = Palette.Texte
             RadPageView1.Pages(1).Item.DrawFill = True
             RadPageView1.Pages(1).Item.BackColor = Palette.Surface
             RadPageView1.Pages(1).Item.GradientStyle = GradientStyles.Solid
@@ -961,7 +960,7 @@ Public Class RadFEpisodeDetail
         End If
 
         If ValeurParametreNonSaisieGlobal = True Then
-            RadBtnParametre.ForeColor = Color.Red
+            RadBtnParametre.ForeColor = Palette.Alerte
             RadBtnParametre.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
             ToolTip.SetToolTip(RadBtnParametre, "Des paramètres requis ne sont pas saisis")
         Else
@@ -987,7 +986,7 @@ Public Class RadFEpisodeDetail
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeParametreDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -1043,14 +1042,14 @@ Public Class RadFEpisodeDetail
                 If sousEpisode.HorodateValidate <> Nothing Then
                     If (sousEpisode.NbReponseWaiting = 0 And sousEpisode.NbMedReponseWaiting = 0 And sousEpisode.NbReponse <> 0) Then
                         'Vert
-                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Green
+                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Succes
                     Else
                         'Noir
-                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Black
+                        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Texte
                     End If
                 Else
                     'Rouge
-                    RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Red
+                    RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Alerte
                 End If
 
                 For Each sousEpisodeSousType As SousEpisodeSousType In lstSousEpisodeSousType
@@ -1096,14 +1095,14 @@ Public Class RadFEpisodeDetail
         '    RadGridViewSousEpisode.Rows(iGrid).Cells("isReponseRecue").Value = Coalesce(dt.Rows(i)("is_reponse_recue"), False)
         '    If Not IsDBNull(dt.Rows(i)("horodate_validate")) And (dt.Rows(i)("nb_reponse_waiting") = 0 Or dt.Rows(i)("is_reponse") = False) Then
         '        'Vert
-        '        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Green
+        '        RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Succes
         '    Else
         '        If RadGridViewSousEpisode.Rows(iGrid).Cells("isSigne").Value = True Then
         '            'Noir
-        '            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Black
+        '            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Texte
         '        Else
         '            'Rouge
-        '            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Color.Red
+        '            RadGridViewSousEpisode.Rows(iGrid).Cells("sousType").Style.ForeColor = Palette.Alerte
         '        End If
         '    End If
         '    RadGridViewSousEpisode.Rows(iGrid).Cells("state").Value = If(dt.Rows(i)("nb_reponse_waiting") = 0 And dt.Rows(i)("nb_reponse") > 0, "v", If(dt.Rows(i)("nb_reponse_waiting") > 1, "x", If(dt.Rows(i)("nb_reponse_waiting") <> 0, "!", " ")))
@@ -1146,7 +1145,7 @@ Public Class RadFEpisodeDetail
             Me.Cursor = Cursors.WaitCursor
             sousEpisode = sousEpisodeDao.GetById(Me.RadGridViewSousEpisode.CurrentRow.Cells("Id").Value)
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.Erreur(err, "Le sous-épisode n'a pas pu être ouvert.")
             Return
         Finally
             Me.Cursor = Cursors.Default
@@ -1167,7 +1166,7 @@ Public Class RadFEpisodeDetail
             End Using
             ChargementSousEpisode()
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmSousEpisode))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -1229,7 +1228,7 @@ Public Class RadFEpisodeDetail
             RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
             RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
             If RadObsSpeIdeDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
-                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                RadObsSpeIdeDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Palette.Alerte
                 ControleProtocoleAiguExiste = True
             End If
         Next
@@ -1339,7 +1338,7 @@ Public Class RadFEpisodeDetail
                         form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTutoriel))
                 End Try
                 Me.Enabled = True
             End If
@@ -1378,7 +1377,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeProtocoleAiguDetail))
                         End Try
                     Case Drc.EnumCategorieOasisCode.ActeParamedical,
                          Drc.EnumCategorieOasisCode.Prevention
@@ -1391,7 +1390,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeActeParamedicalDetailEdit))
                         End Try
                 End Select
                 Me.Enabled = True
@@ -1456,15 +1455,15 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeProtocoleAiguDetail))
                         End Try
                     Else
-                        MessageBox.Show("Le protocole aigu sélectionné existe déjà pour cet épisode !")
+                        Dialogue.Avertir("Ce protocole existe déjà pour cet épisode.")
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'ajout du protocole n'a pas abouti.")
         End Try
 
     End Sub
@@ -1512,7 +1511,7 @@ Public Class RadFEpisodeDetail
             RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcCommentaire").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_dur_prob_epis"), "")
             RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Coalesce(acteParamedicalDataTable.Rows(i)("oa_drc_oasis_categorie"), 0)
             If RadObsSpeMedDataGridView.Rows(iGrid).Cells("categorieOasis").Value = Drc.EnumCategorieOasisCode.ProtocoleAigu Then
-                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Color.Red
+                RadObsSpeMedDataGridView.Rows(iGrid).Cells("drcDescription").Style.ForeColor = Palette.Alerte
                 ControleProtocoleAiguExiste = True
             End If
         Next
@@ -1567,7 +1566,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeProtocoleAiguDetail))
                         End Try
                     Case Drc.EnumCategorieOasisCode.ActeParamedical,
                          Drc.EnumCategorieOasisCode.Prevention
@@ -1580,7 +1579,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeActeParamedicalDetailEdit))
                         End Try
                 End Select
                 Me.Enabled = True
@@ -1771,7 +1770,7 @@ Public Class RadFEpisodeDetail
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeObservationDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -1797,7 +1796,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFEpisodeObservationDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -1825,7 +1824,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFEpisodeObservationDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -1853,19 +1852,19 @@ Public Class RadFEpisodeDetail
             Select Case tache.Priorite
                 Case 100
                     LblPriorité.Text = "-- Urgent --"
-                    LblPriorité.ForeColor = Color.Red
+                    LblPriorité.ForeColor = Palette.Alerte
                     LblPriorité.Font = New Font(LblPriorité.Font, FontStyle.Bold)
                 Case 200
                     LblPriorité.Text = "- Synchrone -"
-                    LblPriorité.ForeColor = Color.DarkBlue
+                    LblPriorité.ForeColor = Palette.AccentTexte
                     LblPriorité.Font = New Font(LblPriorité.Font, FontStyle.Bold)
                 Case 300
                     LblPriorité.Text = "Asynchrone"
-                    LblPriorité.ForeColor = Color.Black
+                    LblPriorité.ForeColor = Palette.Texte
                     LblPriorité.Font = New Font(LblPriorité.Font, FontStyle.Regular)
                 Case Else
                     LblPriorité.Text = ""
-                    LblPriorité.ForeColor = Color.Black
+                    LblPriorité.ForeColor = Palette.Texte
                     LblPriorité.Font = New Font(LblPriorité.Font, FontStyle.Regular)
             End Select
             LblPriorité.Show()
@@ -1877,7 +1876,7 @@ Public Class RadFEpisodeDetail
                 Case ProfilDao.EnumProfilType.PARAMEDICAL.ToString
                     RadBtnWorkflowIde.Show()
                     RadBtnWorkflowIde.Enabled = True
-                    RadBtnWorkflowIde.ForeColor = Color.Red
+                    RadBtnWorkflowIde.ForeColor = Palette.Alerte
                     RadBtnWorkflowIde.Font = New Font(RadBtnWorkflowIde.Font, FontStyle.Bold)
                     Select Case tache.Nature
                         Case Tache.NatureTache.DEMANDE.ToString
@@ -1910,7 +1909,7 @@ Public Class RadFEpisodeDetail
                     'RadBtnWorkflowMed.Text = "Traiter"
                     RadBtnWorkflowMed.Show()
                     RadBtnWorkflowMed.Enabled = True
-                    RadBtnWorkflowMed.ForeColor = Color.Red
+                    RadBtnWorkflowMed.ForeColor = Palette.Alerte
                     RadBtnWorkflowMed.Font = New Font(RadBtnWorkflowMed.Font, FontStyle.Bold)
                     Select Case tache.Nature
                         Case Tache.NatureTache.DEMANDE.ToString
@@ -2006,7 +2005,7 @@ Public Class RadFEpisodeDetail
         If tache.Id <> 0 Then
             If ControleWorkflowEnCoursExistant = False Then
                 ChargementAffichageBlocWorkflow()
-                MessageBox.Show("Opération annulée, une demande d'avis vient d'être créée pour cet épisode par un autre utilisateur")
+                Dialogue.Avertir("Une demande d'avis vient d'être créée par un autre utilisateur.", "La vôtre n'a pas été enregistrée.")
                 Exit Sub
             End If
 
@@ -2014,12 +2013,12 @@ Public Class RadFEpisodeDetail
                 If tache.TraiteUserId <> userLog.UtilisateurId Then
                     Dim userTraitement As Utilisateur
                     userTraitement = UserDao.GetUserById(tache.TraiteUserId)
-                    MessageBox.Show("Accès impossible, le traitement de cette demande d'avis est déjà attribué à " & userTraitement.UtilisateurPrenom & " " & userTraitement.UtilisateurNom & " (" & userTraitement.UtilisateurProfilId & ")")
+                    Dialogue.Avertir("Cette demande d'avis est déjà en cours de traitement.", "Elle est attribuée à " & userTraitement.UtilisateurPrenom & " " & userTraitement.UtilisateurNom & " (" & userTraitement.UtilisateurProfilId & ").")
                     Exit Sub
                 End If
             Else
                 'Tâche non encore attribuée, proposition d'attribution de la tâche à l'utilisateur
-                If MsgBox("Par cette action, vous allez vous attribuer le traitement de cette demande d'avis. Confirmez-vous son attribution", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+                If Dialogue.Confirmer("Vous attribuer cette demande d'avis ?", "M'attribuer", "Vous serez chargé d'y répondre.") Then
                     Try
                         tacheDao.AttribueTacheToUserLog(tache.Id, userLog)
                     Catch ex As Exception
@@ -2045,7 +2044,7 @@ Public Class RadFEpisodeDetail
                     vRadFWkfDemandeAvis.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFWkfDemandeAvis))
             End Try
 
             Me.Enabled = True
@@ -2063,7 +2062,7 @@ Public Class RadFEpisodeDetail
                     vRadFWkfDemandeAvis.ShowDialog()
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFWkfDemandeAvis))
             End Try
 
             Me.Enabled = True
@@ -2092,7 +2091,7 @@ Public Class RadFEpisodeDetail
                 vRadFWkfDemandeAvishisto.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFWkfDemandeAvisHisto))
         End Try
 
         Me.Enabled = True
@@ -2111,7 +2110,7 @@ Public Class RadFEpisodeDetail
                 form.Message = "La sortie de l'épisode sans traiter la demande d'avis a automatiquement annulé l'attribution de la tâche"
                 form.Show()
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "La demande d'avis n'a pas pu être libérée à la sortie de l'épisode.")
             End Try
 
         End If
@@ -2371,7 +2370,7 @@ Public Class RadFEpisodeDetail
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeConclusionContextePatient))
         End Try
 
     End Sub
@@ -2403,7 +2402,7 @@ Public Class RadFEpisodeDetail
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                     End Try
 
                     Me.Enabled = True
@@ -2444,12 +2443,12 @@ Public Class RadFEpisodeDetail
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFEpisodeConsigneIdeDetail))
                     End Try
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La création de la consigne n'a pas abouti.")
         End Try
 
         Cursor.Current = Cursors.Default
@@ -2533,23 +2532,20 @@ Public Class RadFEpisodeDetail
         tache = tacheDao.GetDemandeEnCoursByEpisode(SelectedEpisodeId)
         If tache.Id <> 0 Then
             ControleWorkflowEnCoursExistant = True
-            MessageBox.Show("Cet épisode ne peut être clôturé tant qu'une demande d'avis est en cours")
+            Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "Une demande d'avis est en cours.")
             Exit Sub
         End If
 
         'L'utilisateur doit posséder le même profil que celui qui a créé l'épisode
         If userLog.TypeProfil <> episode.TypeProfil Then
-            MessageBox.Show("Vous devez disposer d'un profil '" & episode.TypeProfil &
-                            "', pour pouvoir clôturer cet épisode patient" & vbCrLf &
-                            "(Vous disposez d'un profil de type '" & userLog.TypeProfil & "')")
+            Dialogue.Avertir("Votre profil ne permet pas de clôturer cet épisode.", "Profil requis : " & episode.TypeProfil & vbCrLf & "Votre profil : " & userLog.TypeProfil)
             Exit Sub
         End If
 
         'Si l'épisode a été créé par un profil Médical, la conclusion médicale est requise pour clôturer l'épisode
         If episode.TypeProfil = ProfilDao.EnumProfilType.MEDICAL.ToString Then
             If ControleConclusionMedicaleExiste = False Then
-                MessageBox.Show("Episode créé par un profil 'Médical', la clôture de l'épisode est impossible tant que la conclusion médicale n'est pas réalisée" & vbCrLf &
-                                "(Une conclusion médicale implique d'associer au moins un contexte à l'épisode")
+                Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "Il a été créé par un profil médical : la conclusion médicale est obligatoire. Associez au moins un contexte à l'épisode.")
                 Exit Sub
             End If
         End If
@@ -2557,8 +2553,7 @@ Public Class RadFEpisodeDetail
         'Si une demande d'avis médical existe (en cours ou terminée), une conclusion médicale est requise pour réaliser la clôture
         If ControleDemandeAvisMedicalExiste = True Then
             If ControleConclusionMedicaleExiste = False Then
-                MessageBox.Show("Suite à une demande d'avis médical, la clôture de l'épisode est impossible tant que la conclusion médicale n'est pas réalisée" & vbCrLf &
-                                "(Une conclusion médicale implique d'associer au moins un contexte à l'épisode")
+                Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "Un avis médical a été demandé : la conclusion médicale est obligatoire. Associez au moins un contexte à l'épisode.")
                 Exit Sub
             End If
         End If
@@ -2567,15 +2562,13 @@ Public Class RadFEpisodeDetail
         If episode.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString Then
             If RadioBtnRolePropre.Checked = True Or RadioBtnSurProtocole.Checked = True Then
                 If TxtConclusionIDE.Text = "" Then
-                    MessageBox.Show("Pour un épisode de type 'Paramédical', en cas de conclusion paramédicale de type 'Rôle propre' ou 'Protocole'," & vbCrLf &
-                                    " le commentaire de conclusion paramédical est requis pour assurer la clôture de l'épisode.")
+                    Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "Ajoutez un commentaire à la conclusion paramédicale : il est obligatoire pour « Rôle propre » et « Sur procédure ».")
                     Exit Sub
                 End If
             End If
             'Si l'épisode est PARAMEDICAL et le type de conclusion IDE n'est renseigné (rôle propre, protocole ou sur avis) n'est pas renseigné => Erreur
             If RadioBtnRolePropre.Checked = False AndAlso RadioBtnSurProtocole.Checked = False AndAlso RadioBtnDemandeAvis.Checked = False Then
-                MessageBox.Show("Pour un épisode de type 'Paramédical', le type de conclusion paramédicale est requis ('Rôle propre' ou 'Protocole' ou" & vbCrLf &
-                                    " 'Demande d'avis') pour assurer la clôture de l'épisode.")
+                Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "Choisissez le type de conclusion paramédicale : « Rôle propre », « Sur procédure » ou « Demande d'avis médical ».")
                 Exit Sub
             End If
         End If
@@ -2583,7 +2576,7 @@ Public Class RadFEpisodeDetail
         'Si une ordonnance existe et que celle-ci n'est pas signée la clôture n'est pas possible
         If ControleOrdonnanceExiste = True Then
             If ControleOrdonnanceValide = False Then
-                MessageBox.Show("Une ordonnance existe et n'est pas encore validée, la signature médicale de l'ordonnance est requise pour assurer la clôture de l'épisode.")
+                Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "L'ordonnance doit d'abord être signée par un médecin.")
                 Exit Sub
             End If
         End If
@@ -2600,7 +2593,7 @@ Public Class RadFEpisodeDetail
                         If ControleConclusionMedicaleExiste = True Then
                             If ControleOrdonnanceExiste = True AndAlso ControleOrdonnanceValide = False Then
                                 'Alerte : si ordonnance existe et n'est pas signée, clôture annulée
-                                MessageBox.Show("L'épisode ne peut pas être clôturé tant que l'ordonnance médicale en cours n'est pas signée")
+                                Dialogue.Avertir("L'épisode ne peut pas encore être clôturé.", "L'ordonnance doit d'abord être signée par un médecin.")
                                 Exit Sub
                             End If
                             ClotureEpisode()
@@ -2638,7 +2631,7 @@ Public Class RadFEpisodeDetail
             End If
             Dim form As New RadFNotification()
             form.Titre = "Notification épisode patient"
-            form.Message = "=== Episode clôturé ==="
+            form.Message = "Épisode clôturé"
             form.Show()
             Close()
         End If
@@ -2648,28 +2641,29 @@ Public Class RadFEpisodeDetail
     Private Sub RadBtnAnnulerEpisode_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulerEpisode.Click
         'Annulation interdite si demande d'avis médical existe
         If ControleDemandeAvisMedicalExiste = True Then
-            MessageBox.Show("Une demande d'avis médical existe pour cet épisode, l'annulation de l'épisode n'est pas permise.")
+            Dialogue.Avertir("Cet épisode ne peut pas être annulé.", "Une demande d'avis médical existe pour cet épisode.")
             Exit Sub
         End If
 
         'Annulation interdite si workflow en cours existant
         If ControleWorkflowEnCoursExistant = True Then
-            MessageBox.Show("Une demande d'avis est en cours pour cet épisode, l'annulation de l'épisode n'est pas permise.")
+            Dialogue.Avertir("Cet épisode ne peut pas être annulé.", "Une demande d'avis est en cours.")
             Exit Sub
         End If
 
         'Annulation interdite si conclusion médicale existe
         If ControleConclusionMedicaleExiste = True Then
-            MessageBox.Show("La conclusion médicale a été réalisée pour cet épisode, l'annulation de l'épisode n'est pas permise.")
+            Dialogue.Avertir("Cet épisode ne peut pas être annulé.", "Sa conclusion médicale a été réalisée.")
             Exit Sub
         End If
 
         'Annulation impossible si ordonnance en cours (signée ou non) existe
         If ControleOrdonnanceExiste = True Then
-            MessageBox.Show("Une ordonnance existe pour cet épisode, l'annulation de l'épisode n'est pas permise.")
+            Dialogue.Avertir("Cet épisode ne peut pas être annulé.", "Une ordonnance existe pour cet épisode.")
             Exit Sub
         End If
 
+        If Not Dialogue.Confirmer("Annuler cet épisode ?", "Annuler l'épisode", danger:=True) Then Exit Sub
         AnnulationEpisode()
     End Sub
 
@@ -2679,7 +2673,7 @@ Public Class RadFEpisodeDetail
         episode.DateModification = Date.Now()
         episode.UserModification = userLog.UtilisateurId
         If episodeDao.ModificationEpisode(episode, userLog) = True Then
-            Notification.show("Notification épisode patient", "=== Episode annulé ===")
+            Notification.show("Notification épisode patient", "Épisode annulé")
             Close()
         End If
     End Sub
@@ -2694,19 +2688,21 @@ Public Class RadFEpisodeDetail
 
     'Génération protocoles et paramètres
     Private Sub RadBtnGenProtocole_Click(sender As Object, e As EventArgs) Handles RadBtnGenProtocole.Click
-        If MsgBox("Attention, le traitement va entrainer la suppression des éventuels paramètres et actes paramédicaux existants, confirmez-vous le traitement", MsgBoxStyle.YesNo, "") = MsgBoxResult.Yes Then
+        If Dialogue.Confirmer("Régénérer les paramètres et les protocoles ?", "Régénérer", "Les paramètres et les actes paramédicaux déjà présents dans l'épisode seront supprimés.", danger:=True) Then
             Cursor.Current = Cursors.WaitCursor
+            Using Attente.Operation("Génération des paramètres et des protocoles")
             'Suppression préalable des paramètres existants
             episodeParametreDao.SuppressionEpisodeParametreByEpisodeId(SelectedEpisodeId)
             'Suppression préalable des actes paramédicaux existants
             episodeActeParamedicalDao.SuppressionEpisodeActeParamedicalByEpisodeId(SelectedEpisodeId)
             'Génération paramètres et actes paramédicaux
             episodeProtocoleCollaboratifDao.GenerateParametreEtProtocoleCollaboratifByEpisode(episode)
+            End Using
             Cursor.Current = Cursors.Default
             Refresh()
             Dim form As New RadFNotification()
             form.Titre = "Notification épisode"
-            form.Message = "Traitement de génération des paramètres et des protocoles terminé"
+            form.Message = "Paramètres et protocoles régénérés"
             form.Show()
         End If
     End Sub
@@ -2915,13 +2911,13 @@ Public Class RadFEpisodeDetail
                 '==========
 
                 If antecedentCache = True Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.CornflowerBlue
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Masque
                 Else
                     If AldValideOK = True Then
-                        RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.Red
+                        RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Alerte
                     Else
                         If AldDemandeEnCours = True Then
-                            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.DarkOrange
+                            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Attention
                         End If
                     End If
                 End If
@@ -3026,7 +3022,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -3075,7 +3071,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentDetailEdit))
                 End Try
 
             End If
@@ -3100,7 +3096,7 @@ Public Class RadFEpisodeDetail
                         vFAntecedenttHistoListe.ShowDialog() 'Modal
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -3245,7 +3241,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentOrdreSelecteur))
                 End Try
 
                 Me.Enabled = True
@@ -3752,7 +3748,7 @@ Public Class RadFEpisodeDetail
                 RadTraitementDataGridView.Rows(iGrid).Cells("commentairePosologie").Value = commentairePosologie
 
                 If Posologie = "Fenêtre Th." Then
-                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Color.Red
+                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Palette.Alerte
                 End If
 
                 'Fenêtre thérapeutique existe (en cours ou à venir ou obsolète)
@@ -3784,7 +3780,7 @@ Public Class RadFEpisodeDetail
 
                 'Bouton gérer fenêtre thérapeutique
                 If FenetreTherapeutiqueAVenir = True Or FenetreTherapeutiqueEnCours = True Then
-                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Color.Red
+                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Palette.Alerte
                 End If
             Next
         Finally
@@ -3845,7 +3841,7 @@ Public Class RadFEpisodeDetail
     'Création d'un traitement
     Private Sub RadBtnCreationTraitement_Click(sender As Object, e As EventArgs) Handles RadBtnCreationTraitement.Click
         Dim dt = ordonnaceDao.GetOrdonnanceValideByPatient(SelectedPatient.PatientId, SelectedEpisodeId)
-        If dt.Count > 0 AndAlso MsgBox("Vous allez apporter des modifications aux traitements prescrits à ce patient alors qu'une ordonnance a été produite et en attente de validation. Sans l'annulation de l'ordonnance en cours et sa re-génération, l'ordonnance ne sera pas alignée avec vos modifications.", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Creation d'un traitements") = MsgBoxResult.No Then
+        If dt.Count > 0 AndAlso Not Dialogue.Confirmer("Une ordonnance attend sa signature. Continuer ?", "Continuer", "Elle ne tiendra pas compte de vos modifications de traitement. Il faudra l'annuler, puis la recréer.") Then
             Return
         End If
         CreationTraitement()
@@ -3886,7 +3882,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementDetailEdit))
                 End Try
 
             End If
@@ -3899,7 +3895,7 @@ Public Class RadFEpisodeDetail
     Private Sub RadTraitementDataGridView_CellDoubleClick(sender As Object, e As Telerik.WinControls.UI.GridViewCellEventArgs) Handles RadTraitementDataGridView.CellDoubleClick
         If RadTraitementDataGridView.CurrentRow IsNot Nothing Then
             Dim dt = ordonnaceDao.GetOrdonnanceValideByPatient(SelectedPatient.PatientId, SelectedEpisodeId)
-            If dt.Count = 0 OrElse (dt.Count > 0 AndAlso MsgBox("Vous allez apporter des modifications aux traitements prescrits à ce patient alors qu'une ordonnance a été produite et en attente de validation. Sans l'annulation de l'ordonnance en cours et sa re-génération, l'ordonnance ne sera pas alignée avec vos modifications.", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Modification des traitements") = MsgBoxResult.Yes) Then
+            If dt.Count = 0 OrElse (dt.Count > 0 AndAlso Dialogue.Confirmer("Une ordonnance attend sa signature. Continuer ?", "Continuer", "Elle ne tiendra pas compte de vos modifications de traitement. Il faudra l'annuler, puis la recréer.")) Then
                 Dim aRow As Integer = Me.RadTraitementDataGridView.Rows.IndexOf(Me.RadTraitementDataGridView.CurrentRow)
                 If aRow >= 0 Then
                     Dim TraitementId, SelectedMedicamentCis As Integer
@@ -3923,7 +3919,7 @@ Public Class RadFEpisodeDetail
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFTraitementDetailEdit))
                     End Try
 
                     Me.Enabled = True
@@ -3945,7 +3941,7 @@ Public Class RadFEpisodeDetail
                 vFTraitementObsoletes.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFTraitementObsoletes))
         End Try
 
         Me.Enabled = True
@@ -3972,7 +3968,7 @@ Public Class RadFEpisodeDetail
                 vFPatientContreIndicationListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientContreIndicationListe))
         End Try
 
         Me.Enabled = True
@@ -4000,7 +3996,7 @@ Public Class RadFEpisodeDetail
                 vFPatientAllergieListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientAllergieListe))
         End Try
 
         GetAllergie()
@@ -4043,12 +4039,12 @@ Public Class RadFEpisodeDetail
                         End If
                     Next
                     If contreIndication = True Then
-                        MessageBox.Show(MessageContreIndication)
+                        Dialogue.Avertir("Traitement en cours contre-indiqué pour ce patient", MessageContreIndication)
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadF_CI_ATC_Selecteur))
         End Try
 
         Me.Enabled = True
@@ -4091,12 +4087,12 @@ Public Class RadFEpisodeDetail
                         End If
                     Next
                     If allergie = True Then
-                        MessageBox.Show(MessageAllergie)
+                        Dialogue.Avertir("Traitement en cours signalé pour allergie", MessageAllergie)
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadF_AllergieSelecteur))
         End Try
 
         Me.Enabled = True
@@ -4122,7 +4118,7 @@ Public Class RadFEpisodeDetail
                         vFTraitementHistoListe.ShowDialog() 'Modal
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -4161,7 +4157,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementFenetreTh))
                 End Try
 
                 Me.Enabled = True
@@ -4190,7 +4186,7 @@ Public Class RadFEpisodeDetail
         Else
             If episode.Etat = Episode.EnumEtatEpisode.CLOTURE.ToString Then
                 If episode.DateModification.Date < Date.Now.Date Then
-                    MessageBox.Show("Il n'y a pas d'ordonnance de créée pour cet épisode clôturé !")
+                    Dialogue.Informer("Cet épisode clôturé n'a pas d'ordonnance.")
                     Cursor.Current = Cursors.Default
                     Me.Enabled = True
                     Exit Sub
@@ -4201,7 +4197,7 @@ Public Class RadFEpisodeDetail
                 ordonnaceDao.CreateNewOrdonnanceDetail(SelectedPatient.PatientId, OrdonnanceId, episode)
                 AfficheOrdonnance(OrdonnanceId)
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.Erreur(ex, "L'ordonnance n'a pas pu être créée.")
             End Try
 
         End If
@@ -4224,7 +4220,7 @@ Public Class RadFEpisodeDetail
                 vFOrdonnanceListeDetail.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFOrdonnanceListeDetail))
         End Try
 
     End Sub
@@ -4370,21 +4366,21 @@ Public Class RadFEpisodeDetail
                 RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
                 If ParcoursCacher = True Then
-                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Masque
                 End If
 
                 If ParcoursConsigneEnRouge = True Then
-                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
                 End If
             Next
         Finally
@@ -4456,19 +4452,19 @@ Public Class RadFEpisodeDetail
                                     ChargementParcoursDeSoin()
                                     ChargementPPS()
                                 Catch ex As Exception
-                                    MessageBox.Show(ex.Message)
+                                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                                 End Try
 
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.Erreur(ex, "L'ajout de l'intervenant n'a pas abouti.")
                     End Try
 
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'ajout de l'intervenant n'a pas abouti.")
         End Try
 
         Me.Enabled = True
@@ -4493,7 +4489,7 @@ Public Class RadFEpisodeDetail
                     ChargementParcoursDeSoin()
                     ChargementPPS()
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                 End Try
                 Me.Enabled = True
             End If
@@ -4517,7 +4513,7 @@ Public Class RadFEpisodeDetail
                         vRadFParcoursHistoListe.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -4681,7 +4677,7 @@ Public Class RadFEpisodeDetail
             RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = AfficheDateModification & diagnostic & " " & contexteDescription
 
             If contexteCache = True Then
-                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
+                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Palette.Masque
             End If
 
             'Identifiant contexte
@@ -4728,7 +4724,7 @@ Public Class RadFEpisodeDetail
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -4778,13 +4774,13 @@ Public Class RadFEpisodeDetail
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                     End Try
 
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "La création du contexte n'a pas abouti.")
         End Try
 
         Me.Enabled = True
@@ -4806,7 +4802,7 @@ Public Class RadFEpisodeDetail
                         vFAntecedenttHistoListe.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -5060,7 +5056,7 @@ Public Class RadFEpisodeDetail
             RadPPSDataGridView.Rows.Add(iGrid)
             'Alimentation du DataGridView
             If ppsArret = True Then
-                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Palette.Alerte
             End If
 
             'Affichage du PPS
@@ -5117,7 +5113,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -5138,7 +5134,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -5160,7 +5156,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -5181,7 +5177,7 @@ Public Class RadFEpisodeDetail
                                 End If
                             End Using
                         Catch ex As Exception
-                            MessageBox.Show(ex.Message)
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -5223,12 +5219,12 @@ Public Class RadFEpisodeDetail
                     End If
                 End Using
             Catch ex As Exception
-                MessageBox.Show(ex.Message)
+                Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
             End Try
 
             Me.Enabled = True
         Else
-            MessageBox.Show("Création impossible, un Objectif de santé existe déjà pour ce patient")
+            Dialogue.Avertir("Ce patient a déjà un objectif de santé.", "Modifiez l'objectif existant.")
         End If
     End Sub
 
@@ -5262,7 +5258,7 @@ Public Class RadFEpisodeDetail
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -5298,7 +5294,7 @@ Public Class RadFEpisodeDetail
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -5328,7 +5324,7 @@ Public Class RadFEpisodeDetail
             ChargementParcoursDeSoin()
             ChargementPPS()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSListeParcours))
         End Try
 
         Cursor.Current = Cursors.Default
@@ -5353,7 +5349,7 @@ Public Class RadFEpisodeDetail
                             vRadFParcoursHistoListe.ShowDialog()
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFParcoursHistoListe))
                     End Try
 
                     Me.Enabled = True
@@ -5370,7 +5366,7 @@ Public Class RadFEpisodeDetail
                             vFPPSHistoListe.ShowDialog()
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFPPSHistoListe))
                     End Try
 
                     Me.Enabled = True
@@ -5465,7 +5461,7 @@ Public Class RadFEpisodeDetail
                 vFPPSObsoletes.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSObsoletes))
         End Try
 
         Me.Enabled = True
@@ -5611,8 +5607,8 @@ Public Class RadFEpisodeDetail
         RadioBtnRolePropre.Enabled = False
         RadioBtnSurProtocole.Enabled = False
 
-        RadObsSpeIdeDataGridView.TableElement.BackColor = Color.WhiteSmoke
-        RadGridViewObsIde.TableElement.BackColor = Color.WhiteSmoke
+        RadObsSpeIdeDataGridView.TableElement.BackColor = Palette.Fond
+        RadGridViewObsIde.TableElement.BackColor = Palette.Fond
 
         RadioBtnDemandeAvis.Enabled = False
         RadioBtnRolePropre.Enabled = False
@@ -5640,9 +5636,9 @@ Public Class RadFEpisodeDetail
         'Consigne IDE (médical)
         RadBtnConclusionCreerConsigne.Enabled = False
 
-        RadObsSpeMedDataGridView.TableElement.BackColor = Color.WhiteSmoke
-        RadGridViewObsMed.TableElement.BackColor = Color.WhiteSmoke
-        RadGridViewContexteEpisode.TableElement.BackColor = Color.WhiteSmoke
+        RadObsSpeMedDataGridView.TableElement.BackColor = Palette.Fond
+        RadGridViewObsMed.TableElement.BackColor = Palette.Fond
+        RadGridViewContexteEpisode.TableElement.BackColor = Palette.Fond
     End Sub
 
     Private Sub LibereAccesIde()
@@ -5692,7 +5688,7 @@ Public Class RadFEpisodeDetail
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -5707,7 +5703,7 @@ Public Class RadFEpisodeDetail
                 radFCPV.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFCPV))
         End Try
 
         Me.Enabled = True
@@ -5726,7 +5722,7 @@ Public Class RadFEpisodeDetail
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -5745,7 +5741,7 @@ Public Class RadFEpisodeDetail
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -5764,7 +5760,7 @@ Public Class RadFEpisodeDetail
                 form.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeLigneDeVie))
         End Try
 
         Me.Enabled = True
@@ -5780,7 +5776,7 @@ Public Class RadFEpisodeDetail
             ChargementSousEpisode()
             RefreshButtonSousEpisodeProperties()
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmSousEpisodeListe))
         End Try
 
         Me.Enabled = True
@@ -5800,7 +5796,7 @@ Public Class RadFEpisodeDetail
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFSynthese))
         End Try
 
         Me.Enabled = True
@@ -5816,7 +5812,7 @@ Public Class RadFEpisodeDetail
         Dim i = PrechargementEpisode.Prendre(precharge.NombreSousEpisodes, Function() sousEpisodeDao.CountSousEpisode(SelectedEpisodeId))
         If i > 0 Then
             Me.RadBtnSousEpisode.Text = "Sous-épisode (" & i & ")"
-            RadBtnSousEpisode.ForeColor = Color.Red
+            RadBtnSousEpisode.ForeColor = Palette.Alerte
             RadBtnSousEpisode.Font = New Font(RadBtnParametre.Font, FontStyle.Bold)
             ToolTip.SetToolTip(RadBtnSousEpisode, "")
         Else

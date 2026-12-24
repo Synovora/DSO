@@ -324,12 +324,12 @@ Partial Class RadFPatientDetailEdit
         Me.RadGB3.Controls.Add(Me.BtnInitInternaute)
         Me.RadGB3.Controls.Add(Me.BtnCreateInternaute)
         Me.RadGB3.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGB3.HeaderText = "Déclaration de sortie du patient"
+        Me.RadGB3.HeaderText = "Compte internaute"
         Me.RadGB3.Location = New System.Drawing.Point(19, 643)
         Me.RadGB3.Name = "RadGB3"
         Me.RadGB3.Size = New System.Drawing.Size(558, 55)
         Me.RadGB3.TabIndex = 362
-        Me.RadGB3.Text = "Déclaration de sortie du patient"
+        Me.RadGB3.Text = "Compte internaute"
         CType(Me.RadGB3.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGB3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).BackColor = System.Drawing.SystemColors.ActiveCaption
         CType(Me.RadGB3.GetChildAt(0).GetChildAt(1).GetChildAt(0), Telerik.WinControls.Primitives.FillPrimitive).SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None
@@ -338,9 +338,9 @@ Partial Class RadFPatientDetailEdit
         '
         Me.BtnInitInternaute.Location = New System.Drawing.Point(191, 21)
         Me.BtnInitInternaute.Name = "BtnInitInternaute"
-        Me.BtnInitInternaute.Size = New System.Drawing.Size(170, 24)
+        Me.BtnInitInternaute.Size = New System.Drawing.Size(210, 24)
         Me.BtnInitInternaute.TabIndex = 366
-        Me.BtnInitInternaute.Text = "Reinitialisation du compte internaute"
+        Me.BtnInitInternaute.Text = "Réinitialisation du compte internaute"
         '
         'BtnCreateInternaute
         '
@@ -348,7 +348,7 @@ Partial Class RadFPatientDetailEdit
         Me.BtnCreateInternaute.Name = "BtnCreateInternaute"
         Me.BtnCreateInternaute.Size = New System.Drawing.Size(170, 24)
         Me.BtnCreateInternaute.TabIndex = 365
-        Me.BtnCreateInternaute.Text = "Creation de compte internaute"
+        Me.BtnCreateInternaute.Text = "Création de compte internaute"
         '
         'LblHorsOasis
         '

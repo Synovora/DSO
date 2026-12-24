@@ -132,12 +132,12 @@ Partial Class RadFAntecedentHistoListe
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1732, 72)
         Me.RadGroupBoxEtatCivil.TabIndex = 1
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(0), Telerik.WinControls.UI.GroupBoxContent).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
         CType(Me.RadGroupBoxEtatCivil.GetChildAt(0).GetChildAt(1), Telerik.WinControls.UI.GroupBoxHeader).Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold)
@@ -564,7 +564,7 @@ Partial Class RadFAntecedentHistoListe
         GridViewTextBoxColumn30.Name = "antecedentId"
         GridViewTextBoxColumn30.ReadOnly = True
         GridViewTextBoxColumn31.EnableExpressionEditor = False
-        GridViewTextBoxColumn31.HeaderText = "Cloture chaine d'episode"
+        GridViewTextBoxColumn31.HeaderText = "Clôture chaîne d'épisode"
         GridViewTextBoxColumn31.MinWidth = 80
         GridViewTextBoxColumn31.Name = "chaineEpisodeDateFin"
         GridViewTextBoxColumn31.SortOrder = Telerik.WinControls.UI.RadSortOrder.Ascending
@@ -597,7 +597,7 @@ Partial Class RadFAntecedentHistoListe
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.Manual
-        Me.Text = "Historique des mofications de l'antécédent"
+        Me.Text = "Historique des modifications de l'antécédent"
         CType(Me.RadPanel1, System.ComponentModel.ISupportInitialize).EndInit()
         Me.RadPanel1.ResumeLayout(False)
         CType(Me.RadGroupBoxEtatCivil, System.ComponentModel.ISupportInitialize).EndInit()

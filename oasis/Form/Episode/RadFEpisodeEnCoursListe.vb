@@ -129,16 +129,16 @@ Public Class RadFEpisodeEnCoursListe
             Select Case PrioriteValeur
                 Case 100
                     RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Value = "-- Urgent --"
-                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Color.Red
+                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Palette.Alerte
                 Case 200
                     RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Value = "- Synchrone -"
-                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Color.DarkBlue
+                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Palette.AccentTexte
                 Case 300
                     RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Value = "Asynchrone"
-                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Color.Black
+                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Palette.Texte
                 Case Else
                     RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Value = ""
-                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Color.Black
+                    RadGridViewEpisode.Rows(iGrid).Cells("workflowPriorite").Style.ForeColor = Palette.Texte
             End Select
 
             'Workflow --------------
@@ -163,7 +163,7 @@ Public Class RadFEpisodeEnCoursListe
             RadGridViewEpisode.Rows(iGrid).Cells("duree").Value = DureeString
             Dim Duree As Integer = DateDiff(DateInterval.Hour, dateCreation, Date.Now)
             If Duree > 24 Then
-                RadGridViewEpisode.Rows(iGrid).Cells("duree").Style.ForeColor = Color.Red
+                RadGridViewEpisode.Rows(iGrid).Cells("duree").Style.ForeColor = Palette.Alerte
             End If
 
             Dim PatientId As Long = Coalesce(episodeDataTable.Rows(i)("patient_id"), 0)
@@ -220,7 +220,7 @@ Public Class RadFEpisodeEnCoursListe
                         vRadFEpisodeDetail.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFEpisodeDetail))
                 End Try
 
                 Me.Enabled = True

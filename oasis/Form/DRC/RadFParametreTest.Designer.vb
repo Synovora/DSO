@@ -91,7 +91,7 @@ Partial Class RadFParametreTest
         Me.RadGridViewParametre.MasterTemplate.AllowDeleteRow = False
         Me.RadGridViewParametre.MasterTemplate.AllowEditRow = False
         GridViewTextBoxColumn2.EnableExpressionEditor = False
-        GridViewTextBoxColumn2.HeaderText = "Parametre"
+        GridViewTextBoxColumn2.HeaderText = "Paramètre"
         GridViewTextBoxColumn2.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn2.Name = "parametre"
         GridViewTextBoxColumn2.Width = 350

@@ -71,7 +71,7 @@ Partial Class RadFValenceCreation
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(62, 13)
         Me.Label6.TabIndex = 8
-        Me.Label6.Text = "Precaution"
+        Me.Label6.Text = "Précaution"
         '
         'RadBtnAbandon
         '
@@ -135,7 +135,7 @@ Partial Class RadFValenceCreation
         Me.ShowIcon = False
         Me.ShowInTaskbar = False
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "Creation de valence"
+        Me.Text = "Création de valence"
         CType(Me.RadBtnAbandon, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.valider, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me, System.ComponentModel.ISupportInitialize).EndInit()

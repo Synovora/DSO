@@ -252,12 +252,12 @@ Partial Class RadFMedocSelecteur
         Me.RadGroupBox2.Controls.Add(Me.Label7)
         Me.RadGroupBox2.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox2.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox2.HeaderText = "Etat civil"
+        Me.RadGroupBox2.HeaderText = "État civil"
         Me.RadGroupBox2.Location = New System.Drawing.Point(12, 7)
         Me.RadGroupBox2.Name = "RadGroupBox2"
         Me.RadGroupBox2.Size = New System.Drawing.Size(1247, 77)
         Me.RadGroupBox2.TabIndex = 2
-        Me.RadGroupBox2.Text = "Etat civil"
+        Me.RadGroupBox2.Text = "État civil"
         '
         'lblContreIndication
         '

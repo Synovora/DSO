@@ -116,7 +116,7 @@ Public Class RadFSynthese
         Catch ex As Exception
             'Une synthèse à moitié chargée ne doit pas rester modifiable
             ecranChargement.Dispose()
-            MessageBox.Show("Le chargement de la synthèse a échoué : " & ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Dialogue.Erreur(ex, "La synthèse n'a pas pu être chargée.")
             Close()
         Finally
             precharge = New PrechargementSynthese
@@ -210,7 +210,7 @@ Public Class RadFSynthese
             RadBtnEpisode.Hide()
         Else
             If episode.Id <> 0 Then
-                RadBtnEpisode.ForeColor = Color.Red
+                RadBtnEpisode.ForeColor = Palette.Alerte
                 RadBtnEpisode.Font = New Font(RadBtnEpisode.Font, FontStyle.Bold)
                 ToolTip.SetToolTip(RadBtnEpisode, "Episode en cours existant pour ce patient")
             End If
@@ -315,7 +315,7 @@ Public Class RadFSynthese
                 vFFPatientDetailEdit.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -450,13 +450,13 @@ Public Class RadFSynthese
                 '==========
 
                 If antecedentCache = True Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.CornflowerBlue
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Masque
                 Else
                     If AldValideOK = True Then
-                        RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.Red
+                        RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Alerte
                     Else
                         If AldDemandeEnCours = True Then
-                            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Color.DarkOrange
+                            RadAntecedentDataGridView.Rows(iGrid).Cells("antecedent").Style.ForeColor = Palette.Attention
                         End If
                     End If
                 End If
@@ -558,7 +558,7 @@ Public Class RadFSynthese
                         End If
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -610,13 +610,13 @@ Public Class RadFSynthese
                             End If
                         End Using
                     Catch ex As Exception
-                        MsgBox(ex.Message())
+                        Dialogue.ErreurEcran(ex, GetType(RadFAntecedentDetailEdit))
                     End Try
 
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La création de l'antécédent n'a pas abouti.")
         End Try
 
         Me.Enabled = True
@@ -639,7 +639,7 @@ Public Class RadFSynthese
                         vFAntecedenttHistoListe.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -673,7 +673,7 @@ Public Class RadFSynthese
                         End If
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentOrdreSelecteur))
                 End Try
 
                 Me.Enabled = True
@@ -725,7 +725,7 @@ Public Class RadFSynthese
                     ChargementAntecedentAvecPositionnementCurseur()
                 End If
             Catch ex As Exception
-                MsgBox(ex.Message())
+                Dialogue.Erreur(ex, "L'antécédent n'a pas pu être déplacé.")
             End Try
 
             Cursor.Current = Cursors.Default
@@ -774,7 +774,7 @@ Public Class RadFSynthese
                     ChargementAntecedentAvecPositionnementCurseur()
                 End If
             Catch ex As Exception
-                MsgBox(ex.Message())
+                Dialogue.Erreur(ex, "L'antécédent n'a pas pu être déplacé.")
             End Try
 
             Cursor.Current = Cursors.Default
@@ -858,7 +858,7 @@ Public Class RadFSynthese
                     End If
                 End If
             Catch ex As Exception
-                MsgBox(ex.Message())
+                Dialogue.Erreur(ex, "L'antécédent n'a pas pu être déplacé.")
             End Try
             Cursor.Current = Cursors.Default
         End If
@@ -916,7 +916,7 @@ Public Class RadFSynthese
                 End If
             End If
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'antécédent n'a pas pu être déplacé.")
         End Try
         Cursor.Current = Cursors.Default
     End Sub
@@ -1288,7 +1288,7 @@ Public Class RadFSynthese
                 RadTraitementDataGridView.Rows(iGrid).Cells("commentairePosologie").Value = commentairePosologie
 
                 If Posologie = "Fenêtre Th." Then
-                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Color.Red
+                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Palette.Alerte
                 End If
 
                 'Fenêtre thérapeutique existe (en cours ou à venir ou obsolète)
@@ -1320,7 +1320,7 @@ Public Class RadFSynthese
 
                 'Bouton gérer fenêtre thérapeutique
                 If FenetreTherapeutiqueAVenir = True Or FenetreTherapeutiqueEnCours = True Then
-                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Color.Red
+                    RadTraitementDataGridView.Rows(iGrid).Cells("posologie").Style.ForeColor = Palette.Alerte
                 End If
             Next
         Finally
@@ -1378,7 +1378,7 @@ Public Class RadFSynthese
         Dim episodeEnCours = episodeDao.GetEpisodeEnCoursByPatientId(SelectedPatient.PatientId)
         If episodeEnCours IsNot Nothing Then
             Dim dt = ordonnaceDao.GetOrdonnanceValideByPatient(SelectedPatient.PatientId, episodeEnCours.Id)
-            If dt.Count > 0 AndAlso MsgBox("Vous allez apporter des modifications aux traitements prescrits à ce patient alors qu'une ordonnance a été produite et en attente de validation sur l'episode [" + episodeEnCours.Type + " - " + episodeEnCours.TypeActivite + "]. Sans l'annulation de l'ordonnance en cours et sa re-génération, l'ordonnance ne sera pas alignée avec vos modifications.", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Création d'un traitement") = MsgBoxResult.No Then
+            If dt.Count > 0 AndAlso Not Dialogue.Confirmer("Une ordonnance attend sa signature. Continuer ?", "Continuer", "Épisode : " & episodeEnCours.Type & " - " & episodeEnCours.TypeActivite & vbCrLf & "L'ordonnance ne tiendra pas compte de vos modifications de traitement. Il faudra l'annuler, puis la recréer.") Then
                 Return
             End If
         End If
@@ -1422,12 +1422,12 @@ Public Class RadFSynthese
                             End If
                         End Using
                     Catch ex As Exception
-                        MsgBox(ex.Message())
+                        Dialogue.ErreurEcran(ex, GetType(RadFTraitementDetailEdit))
                     End Try
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La création du traitement n'a pas abouti.")
         End Try
 
         Me.Enabled = True
@@ -1439,7 +1439,7 @@ Public Class RadFSynthese
             Dim episodeEnCours = episodeDao.GetEpisodeEnCoursByPatientId(SelectedPatient.PatientId)
             If episodeEnCours IsNot Nothing Then
                 Dim dt = ordonnaceDao.GetOrdonnanceValideByPatient(SelectedPatient.PatientId, episodeEnCours.Id)
-                If dt.Count > 0 AndAlso MsgBox("Vous allez apporter des modifications aux traitements prescrits à ce patient alors qu'une ordonnance a été produite et en attente de validation sur l'episode [" + episodeEnCours.Type + " - " + episodeEnCours.TypeActivite + "]. Sans l'annulation de l'ordonnance en cours et sa re-génération, l'ordonnance ne sera pas alignée avec vos modifications.", MsgBoxStyle.YesNo Or MsgBoxStyle.Exclamation, "Modification d'un traitement") = MsgBoxResult.No Then
+                If dt.Count > 0 AndAlso Not Dialogue.Confirmer("Une ordonnance attend sa signature. Continuer ?", "Continuer", "Épisode : " & episodeEnCours.Type & " - " & episodeEnCours.TypeActivite & vbCrLf & "L'ordonnance ne tiendra pas compte de vos modifications de traitement. Il faudra l'annuler, puis la recréer.") Then
                     Return
                 End If
             End If
@@ -1468,7 +1468,7 @@ Public Class RadFSynthese
                         End If
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -1490,7 +1490,7 @@ Public Class RadFSynthese
                     vFTraitementObsoletes.ShowDialog() 'Modal
                 End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFTraitementObsoletes))
         End Try
 
         Me.Enabled = True
@@ -1518,7 +1518,7 @@ Public Class RadFSynthese
             End Using
             GetContreIndication()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientContreIndicationListe))
         End Try
 
         Me.Enabled = True
@@ -1547,7 +1547,7 @@ Public Class RadFSynthese
             End Using
             GetAllergie()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientAllergieListe))
         End Try
 
         Me.Enabled = True
@@ -1589,12 +1589,12 @@ Public Class RadFSynthese
                         End If
                     Next
                     If contreIndication = True Then
-                        MessageBox.Show(MessageContreIndication)
+                        Dialogue.Avertir("Traitement en cours contre-indiqué pour ce patient", MessageContreIndication)
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadF_CI_ATC_Selecteur))
         End Try
 
         GetContreIndication()
@@ -1636,12 +1636,12 @@ Public Class RadFSynthese
                         End If
                     Next
                     If allergie = True Then
-                        MessageBox.Show(MessageAllergie)
+                        Dialogue.Avertir("Traitement en cours signalé pour allergie", MessageAllergie)
                     End If
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadF_AllergieSelecteur))
         End Try
 
         GetAllergie()
@@ -1666,7 +1666,7 @@ Public Class RadFSynthese
                         vFTraitementHistoListe.ShowDialog() 'Modal
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -1705,7 +1705,7 @@ Public Class RadFSynthese
                         End If
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFTraitementFenetreTh))
                 End Try
 
                 Me.Enabled = True
@@ -1853,21 +1853,21 @@ Public Class RadFSynthese
                 RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Value = Coalesce(ParcoursDataTable.Rows(i)("oa_parcours_commentaire"), "")
 
                 If ParcoursCacher = True Then
-                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.CornflowerBlue
-                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.CornflowerBlue
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Masque
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Masque
                 End If
 
                 If ParcoursConsigneEnRouge = True Then
-                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Color.Red
-                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Color.Red
+                    RadParcoursDataGridView.Rows(iGrid).Cells("specialite").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomIntervenant").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("nomStructure").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationLast").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("consultationnext").Style.ForeColor = Palette.Alerte
+                    RadParcoursDataGridView.Rows(iGrid).Cells("commentaire").Style.ForeColor = Palette.Alerte
                 End If
             Next
         Finally
@@ -1934,19 +1934,19 @@ Public Class RadFSynthese
                                     ChargementParcoursDeSoin()
                                     ChargementPPS()
                                 Catch ex As Exception
-                                    MessageBox.Show(ex.Message)
+                                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                                 End Try
 
                             End If
                         End Using
                     Catch ex As Exception
-                        MsgBox(ex.Message())
+                        Dialogue.Erreur(ex, "L'ajout de l'intervenant n'a pas abouti.")
                     End Try
 
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "L'ajout de l'intervenant n'a pas abouti.")
         End Try
 
         Cursor.Current = Cursors.Default
@@ -1974,7 +1974,7 @@ Public Class RadFSynthese
                         ChargementPPS()
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -1999,7 +1999,7 @@ Public Class RadFSynthese
                         vRadFParcoursHistoListe.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFParcoursHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -2149,7 +2149,7 @@ Public Class RadFSynthese
             RadContexteDataGridView.Rows(iGrid).Cells("contexte").Value = AfficheDateModification & diagnostic & " " & contexteDescription
 
             If contexteCache = True Then
-                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Color.CornflowerBlue
+                RadContexteDataGridView.Rows(iGrid).Cells("contexte").Style.ForeColor = Palette.Masque
             End If
 
             'Identifiant contexte
@@ -2190,7 +2190,7 @@ Public Class RadFSynthese
                         End If
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                 End Try
 
                 Me.Enabled = True
@@ -2240,13 +2240,13 @@ Public Class RadFSynthese
                             End If
                         End Using
                     Catch ex As Exception
-                        MessageBox.Show(ex.Message)
+                        Dialogue.ErreurEcran(ex, GetType(RadFContextedetailEdit))
                     End Try
 
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La création du contexte n'a pas abouti.")
         End Try
 
         Me.Enabled = True
@@ -2268,7 +2268,7 @@ Public Class RadFSynthese
                         Form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MsgBox(ex.Message())
+                    Dialogue.ErreurEcran(ex, GetType(RadFAntecedentHistoListe))
                 End Try
 
                 Me.Enabled = True
@@ -2525,7 +2525,7 @@ Public Class RadFSynthese
             RadPPSDataGridView.Rows.Add(iGrid)
             'Alimentation du DataGridView
             If ppsArret = True Then
-                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Color.Red
+                RadPPSDataGridView.Rows(iGrid).Cells("pps").Style.ForeColor = Palette.Alerte
             End If
 
             'Affichage du PPS
@@ -2583,7 +2583,7 @@ Public Class RadFSynthese
                                 End If
                             End Using
                         Catch ex As Exception
-                            MsgBox(ex.Message())
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -2604,7 +2604,7 @@ Public Class RadFSynthese
                                 End If
                             End Using
                         Catch ex As Exception
-                            MsgBox(ex.Message())
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -2625,7 +2625,7 @@ Public Class RadFSynthese
                                 End If
                             End Using
                         Catch ex As Exception
-                            MsgBox(ex.Message())
+                            Dialogue.ErreurEcran(ex, GetType(RadFParcoursDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -2646,7 +2646,7 @@ Public Class RadFSynthese
                                 End If
                             End Using
                         Catch ex As Exception
-                            MsgBox(ex.Message())
+                            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
                         End Try
 
                         Me.Enabled = True
@@ -2689,12 +2689,12 @@ Public Class RadFSynthese
                     End If
                 End Using
             Catch ex As Exception
-                MsgBox(ex.Message())
+                Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
             End Try
 
             Me.Enabled = True
         Else
-            MessageBox.Show("Création impossible, un Objectif de santé existe déjà pour ce patient")
+            Dialogue.Avertir("Ce patient a déjà un objectif de santé.", "Modifiez l'objectif existant.")
         End If
     End Sub
 
@@ -2729,7 +2729,7 @@ Public Class RadFSynthese
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -2766,7 +2766,7 @@ Public Class RadFSynthese
                 End If
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -2797,7 +2797,7 @@ Public Class RadFSynthese
             ChargementParcoursDeSoin()
             ChargementPPS()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSListeParcours))
         End Try
 
         Cursor.Current = Cursors.Default
@@ -2822,7 +2822,7 @@ Public Class RadFSynthese
                             vRadFParcoursHistoListe.ShowDialog()
                         End Using
                     Catch ex As Exception
-                        MsgBox(ex.Message())
+                        Dialogue.ErreurEcran(ex, GetType(RadFParcoursHistoListe))
                     End Try
 
                     Me.Enabled = True
@@ -2839,7 +2839,7 @@ Public Class RadFSynthese
                             vFPPSHistoListe.ShowDialog()
                         End Using
                     Catch ex As Exception
-                        MsgBox(ex.Message())
+                        Dialogue.ErreurEcran(ex, GetType(RadFPPSHistoListe))
                     End Try
 
                     Me.Enabled = True
@@ -2956,7 +2956,7 @@ Public Class RadFSynthese
             printPdf.SelectedPatient = SelectedPatient
             tblByte = printPdf.ExportDocumenttoPdfBytes()
         Catch ex As Exception
-            MessageBox.Show(ex.Message())
+            Dialogue.Erreur(ex, "La synthèse à envoyer n'a pas pu être préparée.")
             Me.Enabled = True
             Return
         Finally
@@ -2974,7 +2974,7 @@ Public Class RadFSynthese
                 frm.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmMailSousEpisodeOuSynthese))
         Finally
             Cursor.Current = Cursors.Default
             Me.Enabled = True
@@ -2993,7 +2993,7 @@ Public Class RadFSynthese
                 vFPPSObsoletes.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPPSObsoletes))
         End Try
 
         Me.Enabled = True
@@ -3012,7 +3012,7 @@ Public Class RadFSynthese
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -3044,7 +3044,7 @@ Public Class RadFSynthese
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -3063,7 +3063,7 @@ Public Class RadFSynthese
                 vFPatientNoteListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientNoteListe))
         End Try
 
         Me.Enabled = True
@@ -3079,7 +3079,7 @@ Public Class RadFSynthese
             }
             print.PrintDocument()
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.Erreur(ex, "La synthèse n'a pas pu être imprimée.")
         End Try
 
         Cursor.Current = Cursors.Default
@@ -3097,7 +3097,7 @@ Public Class RadFSynthese
                 vadFEpisodeListe.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MsgBox(ex.Message())
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeLigneDeVie))
         End Try
 
         Me.Enabled = True
@@ -3115,7 +3115,7 @@ Public Class RadFSynthese
         Me.Enabled = True
         episode = episodeDao.GetEpisodeEnCoursByPatientId(Me.SelectedPatient.PatientId)
         If episode.Id <> 0 Then
-            RadBtnEpisode.ForeColor = Color.Red
+            RadBtnEpisode.ForeColor = Palette.Alerte
             RadBtnEpisode.Font = New Font(RadBtnEpisode.Font, FontStyle.Bold)
             Dim TypeActiviteEpisode As String
             TypeActiviteEpisode = episodeDao.GetItemTypeActiviteByCode(episode.TypeActivite)

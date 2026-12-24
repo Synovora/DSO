@@ -154,7 +154,7 @@ Public Class RadFPatientListe
                     Return True
                 End Function)
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "Les données de démarrage n'ont pas pu être chargées.")
         End Try
         Await compteurs
     End Sub
@@ -473,7 +473,7 @@ Public Class RadFPatientListe
                 End If
             End Using
         Catch err As Exception
-            MsgBox(err.Message())
+            Dialogue.ErreurEcran(err, GetType(FrmFiltreTacheATraiter))
         Finally
             Me.Enabled = True
         End Try
@@ -702,7 +702,7 @@ Public Class RadFPatientListe
 
     Private Function PatientFicheOuMessage() As LignePatient
         If _patientFiche Is Nothing Then
-            MessageBox.Show("Vous devez sélectionner un patient pour lancer cette option")
+            Dialogue.Avertir("Sélectionnez d'abord un patient.")
         End If
         Return _patientFiche
     End Function
@@ -804,7 +804,7 @@ Public Class RadFPatientListe
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -831,7 +831,7 @@ Public Class RadFPatientListe
                 End If
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientDetailEdit))
         End Try
 
         Me.Enabled = True
@@ -866,7 +866,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFSynthese))
         End Try
 
         Me.Enabled = True
@@ -901,7 +901,7 @@ Public Class RadFPatientListe
                 form.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientRendezVousListe))
         End Try
 
         Me.Enabled = True
@@ -969,7 +969,7 @@ Public Class RadFPatientListe
                 vFMenuAdmin.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmMain))
         End Try
 
         Me.Enabled = True
@@ -986,7 +986,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFListeActions))
         End Try
 
         Me.Enabled = True
@@ -1001,7 +1001,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeEnAttenteValidation))
         End Try
 
         Me.Enabled = True
@@ -1017,7 +1017,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch err As Exception
-            MsgBox(err.Message)
+            Dialogue.ErreurEcran(err, GetType(FrmTacheMain))
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
@@ -1034,7 +1034,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFListeRendezVousEnCours))
         End Try
 
         Me.Enabled = True
@@ -1049,7 +1049,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFListeIntervenantSansRDV))
         End Try
 
         Me.Enabled = True
@@ -1064,7 +1064,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFEpisodeEnCoursListe))
         End Try
 
         Me.Enabled = True
@@ -1086,7 +1086,7 @@ Public Class RadFPatientListe
                 form.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFWebBrowser))
         End Try
     End Sub
 
@@ -1099,7 +1099,7 @@ Public Class RadFPatientListe
                 frm.ShowDialog()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(FrmSousEpisodeReponseAttribution))
         End Try
 
         Me.Enabled = True
@@ -1112,7 +1112,7 @@ Public Class RadFPatientListe
                 form.ShowDialog() 'Modal
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFPatientRequestSelector))
         End Try
     End Sub
 

@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class FPatientListeDoublons
-    Inherits System.Windows.Forms.Form
+    Inherits FormulaireOasis
 
     'Form remplace la méthode Dispose pour nettoyer la liste des composants.
     <System.Diagnostics.DebuggerNonUserCode()>
@@ -107,7 +107,7 @@ Partial Class FPatientListeDoublons
         'col_oa_patient_age
         '
         Me.col_oa_patient_age.DataPropertyName = "oa_patient_age"
-        Me.col_oa_patient_age.HeaderText = "Age"
+        Me.col_oa_patient_age.HeaderText = "Âge"
         Me.col_oa_patient_age.Name = "col_oa_patient_age"
         Me.col_oa_patient_age.ReadOnly = True
         Me.col_oa_patient_age.Width = 60

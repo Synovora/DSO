@@ -300,7 +300,7 @@ Partial Class RadFVaccin
         GridViewTextBoxColumn13.Name = "description"
         GridViewTextBoxColumn13.Width = 433
         GridViewTextBoxColumn14.EnableExpressionEditor = False
-        GridViewTextBoxColumn14.HeaderText = "Precaution"
+        GridViewTextBoxColumn14.HeaderText = "Précaution"
         GridViewTextBoxColumn14.Name = "precaution"
         GridViewTextBoxColumn14.Width = 683
         GridViewTextBoxColumn15.EnableExpressionEditor = False

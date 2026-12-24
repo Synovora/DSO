@@ -156,7 +156,7 @@ Public Class FAntecedentOccultesListe
             da.UpdateCommand = cmd
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'antécédent n'a pas été modifié.")
             CodeRetour = False
         Finally
             conxn2.Close()
@@ -219,7 +219,7 @@ Public Class FAntecedentOccultesListe
             da.UpdateCommand.ExecuteNonQuery()
         Catch ex As Exception
             'PgbMiseAJour.Hide()
-            MessageBox.Show(ex.Message)
+            Dialogue.Erreur(ex, "L'antécédent n'a pas été modifié.")
             CodeRetour = False
         Finally
             conxn2.Close()

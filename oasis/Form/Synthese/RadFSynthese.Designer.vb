@@ -1329,7 +1329,7 @@ Partial Class RadFSynthese
         Me.RadBtnEpisode.Name = "RadBtnEpisode"
         Me.RadBtnEpisode.Size = New System.Drawing.Size(110, 24)
         Me.RadBtnEpisode.TabIndex = 13
-        Me.RadBtnEpisode.Text = "Episode"
+        Me.RadBtnEpisode.Text = "Épisode"
         '
         'RadChkContextePublie
         '

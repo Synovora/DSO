@@ -58,7 +58,7 @@ Partial Class RadFVaccinInputComment
         Me.RadBtnAddTraitement.Name = "RadBtnAddTraitement"
         Me.RadBtnAddTraitement.Size = New System.Drawing.Size(153, 24)
         Me.RadBtnAddTraitement.TabIndex = 1
-        Me.RadBtnAddTraitement.Text = "Declarer une allergie"
+        Me.RadBtnAddTraitement.Text = "Déclarer une allergie"
         '
         'RadBtnDone
         '

@@ -128,7 +128,7 @@ Public Class RadFEpisodeObservationDetailEdit
                         episodeObservationUpdate.NaturePresence = EpisodeObservation.EnumNaturePresence.PRESENTIEL.ToString
                         CbxPresence.Text = EpisodeObservation.EnumNaturePresence.PRESENTIEL.ToString
                     Case Else
-                        MessageBox.Show("Erreur, ce profil ne peut pas créer d'observation libre (" & userLog.TypeProfil & ")")
+                        Dialogue.Avertir("Votre profil ne permet pas de créer une observation.", "Votre profil : " & userLog.TypeProfil)
                         Close()
                 End Select
         End Select
@@ -163,7 +163,7 @@ Public Class RadFEpisodeObservationDetailEdit
                 episodeObservationUpdate.NaturePresence = EpisodeObservation.EnumNaturePresence.PRESENTIEL.ToString
                 CbxPresence.Text = EpisodeObservation.EnumNaturePresence.PRESENTIEL.ToString
             Case Else
-                MessageBox.Show("Erreur, ce profil ne peut pas créer d'observation libre (" & userLog.TypeProfil & ")")
+                Dialogue.Avertir("Votre profil ne permet pas de créer une observation.", "Votre profil : " & userLog.TypeProfil)
                 Close()
         End Select
         episodeObservationUpdate.Observation = ""
@@ -174,18 +174,18 @@ Public Class RadFEpisodeObservationDetailEdit
 
     Private Sub RadBtnValidation_Click(sender As Object, e As EventArgs) Handles RadBtnValidation.Click
         If TxtObservation.Text = "" Then
-            MessageBox.Show("La saisie de l'observation est obligatoire!")
+            Dialogue.Avertir("L'observation est vide.", "Rédigez-la avant de valider.")
         Else
             Select Case EditMode
                 Case EpisodeTypeActivite.EnumEditMode.Creation
                     If episodeObservationDao.CreateEpisodeObservation(episodeObservationUpdate) = True Then
-                        MessageBox.Show("Observation créée")
+                        Dialogue.Succes("Observation créée")
                         Me.CodeRetour = True
                         Close()
                     End If
                 Case EpisodeTypeActivite.EnumEditMode.Modification
                     If episodeObservationDao.ModificationEpisodeObservation(episodeObservationUpdate) = True Then
-                        MessageBox.Show("Observation modifiée")
+                        Dialogue.Succes("Observation modifiée")
                         Me.CodeRetour = True
                         Close()
                     End If

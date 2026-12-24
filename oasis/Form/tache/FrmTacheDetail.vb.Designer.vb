@@ -234,7 +234,7 @@ Partial Class FrmTacheDetail_vb
         Me.BtnEpidode.Name = "BtnEpidode"
         Me.BtnEpidode.Size = New System.Drawing.Size(71, 20)
         Me.BtnEpidode.TabIndex = 8
-        Me.BtnEpidode.Text = "Episode"
+        Me.BtnEpidode.Text = "Épisode"
         Me.BtnEpidode.Visible = False
         '
         'lblTypeTache

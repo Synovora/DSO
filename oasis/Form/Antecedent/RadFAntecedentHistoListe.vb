@@ -267,8 +267,8 @@ Public Class RadFAntecedentHistoListe
                 RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Value = ""
             End If
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id").ToString <> DrcComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("drc").Style.ForeColor = Color.Red
-                RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("drc").Style.ForeColor = Palette.Alerte
+                RadAntecedentDataGridView.Rows(iGrid).Cells("oa_drc_libelle").Style.ForeColor = Palette.Alerte
             End If
             DrcComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_drc_id").ToString
 
@@ -277,28 +277,28 @@ Public Class RadFAntecedentHistoListe
             'Description
             RadAntecedentDataGridView.Rows(iGrid).Cells("description").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_description")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_description").ToString <> DescriptionComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("description").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("description").Style.ForeColor = Palette.Alerte
             End If
             DescriptionComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_description")
 
             'Type
             RadAntecedentDataGridView.Rows(iGrid).Cells("type").Value = TypeAntecedentString
             If TypeAntecedentString <> TypeAntecedentComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("type").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("type").Style.ForeColor = Palette.Alerte
             End If
             TypeAntecedentComp = TypeAntecedentString
 
             'Diagnostic
             RadAntecedentDataGridView.Rows(iGrid).Cells("diagnostic").Value = DiagnosticString
             If DiagnosticString <> DiagnosticComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("diagnostic").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("diagnostic").Style.ForeColor = Palette.Alerte
             End If
             DiagnosticComp = DiagnosticString
 
             'Catégorie
             RadAntecedentDataGridView.Rows(iGrid).Cells("categorieContexte").Value = CategorieContexteString
             If CategorieContexteString <> CategorieContexteComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("categorieContexte").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("categorieContexte").Style.ForeColor = Palette.Alerte
             End If
             CategorieContexteComp = CategorieContexteString
 
@@ -310,7 +310,7 @@ Public Class RadFAntecedentHistoListe
                 RadAntecedentDataGridView.Rows(iGrid).Cells("dateDebut").Value = dateDebut.ToString("dd.MM.yyyy")
             End If
             If dateDebut <> DateDebutComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("dateDebut").Style.ForeColor = Palette.Alerte
             End If
             DateDebutComp = dateDebut
 
@@ -318,7 +318,7 @@ Public Class RadFAntecedentHistoListe
             If typeAntecedent = "C" Then
                 RadAntecedentDataGridView.Rows(iGrid).Cells("dateFin").Value = dateFin.ToString("dd.MM.yyyy")
                 If dateFin <> DateFinComp And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("dateFin").Style.ForeColor = Palette.Alerte
                 End If
                 DateFinComp = dateFin
             Else
@@ -338,7 +338,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("publication").Value = "Inconnu"
             End Select
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_statut_affichage").ToString <> PublicationComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("publication").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("publication").Style.ForeColor = Palette.Alerte
             End If
             PublicationComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_statut_affichage")
 
@@ -352,7 +352,7 @@ Public Class RadFAntecedentHistoListe
                 ALDCim10Id = Coalesce(antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_cim_10_id"), 0)
                 RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_cim_10_id").Value = ALDCim10Id.ToString
                 If antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_cim_10_id").ToString <> ALDCim10IdComp And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_cim_10_id").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_cim_10_id").Style.ForeColor = Palette.Alerte
                 End If
                 ALDCim10IdComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_cim_10_id")
 
@@ -363,7 +363,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_valide").Value = "ALD non valide"
                 End If
                 If antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_valide").ToString <> ALDValideComp And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_valide").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_valide").Style.ForeColor = Palette.Alerte
                 End If
                 ALDValideComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_ald_valide")
 
@@ -374,7 +374,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_debut").Value = AldDateDebut.ToString("dd.MM.yyyy")
                 End If
                 If AldDateDebut.Date <> ALDDateDebutComp.Date And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_debut").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_debut").Style.ForeColor = Palette.Alerte
                 End If
                 ALDDateDebutComp = AldDateDebut
 
@@ -385,7 +385,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_fin").Value = AldDateFin.ToString("dd.MM.yyyy")
                 End If
                 If AldDateFin.Date <> ALDDateFinComp.Date And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_fin").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_date_fin").Style.ForeColor = Palette.Alerte
                 End If
                 ALDDateFinComp = AldDateFin
 
@@ -396,7 +396,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_en_cours").Value = "Pas de demande"
                 End If
                 If AldDemande <> ALDDemandeComp And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_en_cours").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_en_cours").Style.ForeColor = Palette.Alerte
                 End If
                 ALDDemandeComp = AldDemande
 
@@ -407,7 +407,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_date").Value = AldDemandeDate.ToString("dd.MM.yyyy")
                 End If
                 If AldDemandeDate.Date <> ALDDemandeDateComp.Date And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_date").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("oa_antecedent_ald_demande_date").Style.ForeColor = Palette.Alerte
                 End If
                 ALDDemandeDateComp = AldDemandeDate
 
@@ -418,7 +418,7 @@ Public Class RadFAntecedentHistoListe
                     RadAntecedentDataGridView.Rows(iGrid).Cells("chaineEpisodeDateFin").Value = chaineEpisodeDateFin.ToString("dd.MM.yyyy")
                 End If
                 If chaineEpisodeDateFin.Date <> chaineEpisodeDateFinComp.Date And premierPassage = False Then
-                    RadAntecedentDataGridView.Rows(iGrid).Cells("chaineEpisodeDateFin").Style.ForeColor = Color.Red
+                    RadAntecedentDataGridView.Rows(iGrid).Cells("chaineEpisodeDateFin").Style.ForeColor = Palette.Alerte
                 End If
                 chaineEpisodeDateFinComp = chaineEpisodeDateFin
 
@@ -448,35 +448,35 @@ Public Class RadFAntecedentHistoListe
                 RadAntecedentDataGridView.Rows(iGrid).Cells("arret").Value = "Non"
             End If
             If Arret <> ArretComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("arret").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("arret").Style.ForeColor = Palette.Alerte
             End If
             ArretComp = Arret
 
             'Commentaire arret
             RadAntecedentDataGridView.Rows(iGrid).Cells("arretCommentaire").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_arret_commentaire")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_arret_commentaire").ToString <> ArretCommentaireComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("arretCommentaire").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("arretCommentaire").Style.ForeColor = Palette.Alerte
             End If
             ArretCommentaireComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_arret_commentaire").ToString
 
             'Niveau
             RadAntecedentDataGridView.Rows(iGrid).Cells("niveau").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_niveau")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_niveau").ToString <> NiveauComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("niveau").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("niveau").Style.ForeColor = Palette.Alerte
             End If
             NiveauComp = antecedentHistoDataTable.Rows(i)("oa_antecedent_niveau").ToString
 
             'Antecedent identifiant niveau 1
             RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId1").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau1")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau1").ToString <> AntecedentId1Comp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId1").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId1").Style.ForeColor = Palette.Alerte
             End If
             AntecedentId1Comp = antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau1").ToString
 
             'Antecedent identifiant niveau 2
             RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId2").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau2")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau2").ToString <> AntecedentId2Comp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId2").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("antecedentId2").Style.ForeColor = Palette.Alerte
             End If
             AntecedentId2Comp = antecedentHistoDataTable.Rows(i)("oa_antecedent_id_niveau2").ToString
 
@@ -487,28 +487,28 @@ Public Class RadFAntecedentHistoListe
                 RadAntecedentDataGridView.Rows(iGrid).Cells("inactif").Value = "Actif"
             End If
             If Inactif <> InactifComp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("inactif").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("inactif").Style.ForeColor = Palette.Alerte
             End If
             InactifComp = Inactif
 
             'Ordre 1
             RadAntecedentDataGridView.Rows(iGrid).Cells("ordre1").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage1")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage1").ToString <> Ordre1Comp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre1").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre1").Style.ForeColor = Palette.Alerte
             End If
             Ordre1Comp = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage1").ToString
 
             'Ordre 2
             RadAntecedentDataGridView.Rows(iGrid).Cells("ordre2").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage2")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage2").ToString <> Ordre2Comp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre2").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre2").Style.ForeColor = Palette.Alerte
             End If
             Ordre2Comp = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage2").ToString
 
             'Ordre 3
             RadAntecedentDataGridView.Rows(iGrid).Cells("ordre3").Value = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage3")
             If antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage3").ToString <> Ordre3Comp And premierPassage = False Then
-                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre3").Style.ForeColor = Color.Red
+                RadAntecedentDataGridView.Rows(iGrid).Cells("ordre3").Style.ForeColor = Palette.Alerte
             End If
             Ordre3Comp = antecedentHistoDataTable.Rows(i)("oa_antecedent_ordre_affichage3").ToString
 

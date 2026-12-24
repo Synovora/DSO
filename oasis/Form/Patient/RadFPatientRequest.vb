@@ -22,14 +22,14 @@ Public Class RadFPatientRequest
     Private Sub RadFPatientListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste des patients", userLog)
 
-        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Color.Red
+        Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.TextAndButtonsElement.TextElement.ForeColor = Palette.Alerte
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.BackColor = Palette.Accent
         Me.RadDesktopAlert1.Popup.AlertElement.CaptionElement.CaptionGrip.GradientStyle = GradientStyles.Solid
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.Font = New Font("Arial", 8.0F, FontStyle.Italic)
         Me.RadDesktopAlert1.Popup.AlertElement.ContentElement.TextImageRelation = TextImageRelation.TextBeforeImage
-        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Color.MistyRose
+        Me.RadDesktopAlert1.Popup.AlertElement.BackColor = Palette.FondAlerte
         Me.RadDesktopAlert1.Popup.AlertElement.GradientStyle = GradientStyles.Solid
-        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Color.DarkBlue
+        Me.RadDesktopAlert1.Popup.AlertElement.BorderColor = Palette.AccentTexte
 
         'Traitement des contextes obsolètes
         Dim parametreOasisDao As ParametreOasisDao = New ParametreOasisDao
@@ -136,7 +136,7 @@ Public Class RadFPatientRequest
                         form.ShowDialog()
                     End Using
                 Catch ex As Exception
-                    MessageBox.Show(ex.Message)
+                    Dialogue.ErreurEcran(ex, GetType(RadFSynthese))
                 End Try
 
                 Me.Enabled = True
@@ -210,7 +210,7 @@ Public Class RadFPatientRequest
                 ChargementPatient()
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            Dialogue.ErreurEcran(ex, GetType(RadFDRCSelecteur))
         End Try
         Me.Enabled = True
         Cursor.Current = Cursors.Default

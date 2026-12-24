@@ -137,7 +137,7 @@ Partial Class RadFPatientRendezVousListe
         GridViewTextBoxColumn8.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn8.Width = 60
         GridViewTextBoxColumn9.EnableExpressionEditor = False
-        GridViewTextBoxColumn9.HeaderText = "Etat"
+        GridViewTextBoxColumn9.HeaderText = "État"
         GridViewTextBoxColumn9.Name = "etat"
         GridViewTextBoxColumn9.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter
         GridViewTextBoxColumn9.Width = 80
@@ -200,12 +200,12 @@ Partial Class RadFPatientRendezVousListe
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.Label2)
         Me.RadGroupBoxEtatCivil.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBoxEtatCivil.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBoxEtatCivil.HeaderText = "Etat civil"
+        Me.RadGroupBoxEtatCivil.HeaderText = "État civil"
         Me.RadGroupBoxEtatCivil.Location = New System.Drawing.Point(12, 8)
         Me.RadGroupBoxEtatCivil.Name = "RadGroupBoxEtatCivil"
         Me.RadGroupBoxEtatCivil.Size = New System.Drawing.Size(1326, 71)
         Me.RadGroupBoxEtatCivil.TabIndex = 3
-        Me.RadGroupBoxEtatCivil.Text = "Etat civil"
+        Me.RadGroupBoxEtatCivil.Text = "État civil"
         '
         'LblALD
         '

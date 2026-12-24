@@ -1039,7 +1039,7 @@ Partial Class RadFEpisodeDetail
         Me.LblTypeEpisode.Name = "LblTypeEpisode"
         Me.LblTypeEpisode.Size = New System.Drawing.Size(146, 15)
         Me.LblTypeEpisode.TabIndex = 1
-        Me.LblTypeEpisode.Text = "Suivi de pathologie aigue"
+        Me.LblTypeEpisode.Text = "Suivi de pathologie aiguë"
         '
         'RadGroupBoxEtatCivil
         '
@@ -1272,7 +1272,7 @@ Partial Class RadFEpisodeDetail
         Me.RadBtnCloture.Name = "RadBtnCloture"
         Me.RadBtnCloture.Size = New System.Drawing.Size(110, 24)
         Me.RadBtnCloture.TabIndex = 1
-        Me.RadBtnCloture.Text = "Cloture épisode"
+        Me.RadBtnCloture.Text = "Clôture épisode"
         '
         'RadBtnHistoWorkflowMed
         '
@@ -1596,7 +1596,7 @@ Partial Class RadFEpisodeDetail
         GridViewTextBoxColumn6.Width = 70
         GridViewTextBoxColumn7.EnableExpressionEditor = False
         GridViewTextBoxColumn7.FieldName = "observation"
-        GridViewTextBoxColumn7.HeaderText = "observation"
+        GridViewTextBoxColumn7.HeaderText = "Observation"
         GridViewTextBoxColumn7.IsVisible = False
         GridViewTextBoxColumn7.Name = "observation"
         GridViewTextBoxColumn8.EnableExpressionEditor = False
@@ -1695,13 +1695,13 @@ Partial Class RadFEpisodeDetail
         Me.RadGridViewObsIde.MasterTemplate.AutoSizeColumnsMode = Telerik.WinControls.UI.GridViewAutoSizeColumnsMode.Fill
         GridViewTextBoxColumn10.EnableExpressionEditor = False
         GridViewTextBoxColumn10.FieldName = "identification"
-        GridViewTextBoxColumn10.HeaderText = "identification"
+        GridViewTextBoxColumn10.HeaderText = "Identification"
         GridViewTextBoxColumn10.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn10.Name = "identification"
         GridViewTextBoxColumn10.Width = 99
         GridViewTextBoxColumn11.EnableExpressionEditor = False
         GridViewTextBoxColumn11.FieldName = "observation"
-        GridViewTextBoxColumn11.HeaderText = "observation"
+        GridViewTextBoxColumn11.HeaderText = "Observation"
         GridViewTextBoxColumn11.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn11.Name = "observation"
         GridViewTextBoxColumn11.Width = 395
@@ -1859,7 +1859,7 @@ Partial Class RadFEpisodeDetail
         GridViewTextBoxColumn18.Width = 70
         GridViewTextBoxColumn19.EnableExpressionEditor = False
         GridViewTextBoxColumn19.FieldName = "observation"
-        GridViewTextBoxColumn19.HeaderText = "observation"
+        GridViewTextBoxColumn19.HeaderText = "Observation"
         GridViewTextBoxColumn19.IsVisible = False
         GridViewTextBoxColumn19.Name = "observation"
         GridViewTextBoxColumn20.EnableExpressionEditor = False
@@ -1951,13 +1951,13 @@ Partial Class RadFEpisodeDetail
         Me.RadGridViewObsMed.MasterTemplate.AutoSizeColumnsMode = Telerik.WinControls.UI.GridViewAutoSizeColumnsMode.Fill
         GridViewTextBoxColumn22.EnableExpressionEditor = False
         GridViewTextBoxColumn22.FieldName = "identification"
-        GridViewTextBoxColumn22.HeaderText = "identification"
+        GridViewTextBoxColumn22.HeaderText = "Identification"
         GridViewTextBoxColumn22.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn22.Name = "identification"
         GridViewTextBoxColumn22.Width = 99
         GridViewTextBoxColumn23.EnableExpressionEditor = False
         GridViewTextBoxColumn23.FieldName = "observation"
-        GridViewTextBoxColumn23.HeaderText = "observation"
+        GridViewTextBoxColumn23.HeaderText = "Observation"
         GridViewTextBoxColumn23.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn23.Name = "observation"
         GridViewTextBoxColumn23.Width = 395
@@ -2742,7 +2742,7 @@ Partial Class RadFEpisodeDetail
         Me.PgvAntecedent.Location = New System.Drawing.Point(10, 37)
         Me.PgvAntecedent.Name = "PgvAntecedent"
         Me.PgvAntecedent.Size = New System.Drawing.Size(444, 424)
-        Me.PgvAntecedent.Text = "Antecedent"
+        Me.PgvAntecedent.Text = "Antécédent"
         '
         'RadPanel5
         '
@@ -2779,7 +2779,7 @@ Partial Class RadFEpisodeDetail
         GridViewTextBoxColumn34.AllowSort = False
         GridViewTextBoxColumn34.EnableExpressionEditor = False
         GridViewTextBoxColumn34.FieldName = "antecedent"
-        GridViewTextBoxColumn34.HeaderText = "antecedent"
+        GridViewTextBoxColumn34.HeaderText = "Antécédent"
         GridViewTextBoxColumn34.HeaderTextAlignment = System.Drawing.ContentAlignment.BottomLeft
         GridViewTextBoxColumn34.Name = "antecedent"
         GridViewTextBoxColumn34.Width = 443
@@ -3054,7 +3054,7 @@ Partial Class RadFEpisodeDetail
         Me.RadTraitementDataGridView.MasterTemplate.AllowEditRow = False
         GridViewTextBoxColumn47.EnableExpressionEditor = False
         GridViewTextBoxColumn47.FieldName = "medicamentDci"
-        GridViewTextBoxColumn47.HeaderText = "medicament"
+        GridViewTextBoxColumn47.HeaderText = "Médicament"
         GridViewTextBoxColumn47.HeaderTextAlignment = System.Drawing.ContentAlignment.MiddleLeft
         GridViewTextBoxColumn47.Name = "medicamentDci"
         GridViewTextBoxColumn47.Width = 350

@@ -113,12 +113,12 @@ Partial Class RadFPatientContreIndicationListe
         Me.RadGroupBox1.Controls.Add(Me.LblPatientAdresse1)
         Me.RadGroupBox1.Dock = System.Windows.Forms.DockStyle.Fill
         Me.RadGroupBox1.GroupBoxStyle = Telerik.WinControls.UI.RadGroupBoxStyle.Office
-        Me.RadGroupBox1.HeaderText = "Etat civil"
+        Me.RadGroupBox1.HeaderText = "État civil"
         Me.RadGroupBox1.Location = New System.Drawing.Point(0, 0)
         Me.RadGroupBox1.Name = "RadGroupBox1"
         Me.RadGroupBox1.Size = New System.Drawing.Size(682, 83)
         Me.RadGroupBox1.TabIndex = 2
-        Me.RadGroupBox1.Text = "Etat civil"
+        Me.RadGroupBox1.Text = "État civil"
         '
         'Label13
         '
@@ -444,7 +444,7 @@ Partial Class RadFPatientContreIndicationListe
         Me.RadBtnAbandonner.DialogResult = System.Windows.Forms.DialogResult.Cancel
         Me.RadBtnAbandonner.Image = Global.Oasis_WF.My.Resources.Resources._exit
         Me.RadBtnAbandonner.ImageAlignment = System.Drawing.ContentAlignment.MiddleCenter
-        Me.RadBtnAbandonner.Location = New System.Drawing.Point(646, 5)
+        Me.RadBtnAbandonner.Location = New System.Drawing.Point(964, 5)
         Me.RadBtnAbandonner.Name = "RadBtnAbandonner"
         Me.RadBtnAbandonner.Size = New System.Drawing.Size(24, 24)
         Me.RadBtnAbandonner.TabIndex = 2
@@ -454,7 +454,7 @@ Partial Class RadFPatientContreIndicationListe
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.CancelButton = Me.RadBtnAbandonner
-        Me.ClientSize = New System.Drawing.Size(682, 572)
+        Me.ClientSize = New System.Drawing.Size(1000, 572)
         Me.Controls.Add(Me.RadPanel3)
         Me.Controls.Add(Me.RadPanel2)
         Me.Controls.Add(Me.RadPanel1)
