@@ -2217,6 +2217,8 @@ Public Class RadFEpisodeDetail
 
         'Chargement commentaire de conclusion Paramédicale
         TxtConclusionIDE.Text = Coalesce(episode.ObservationParamedical, "")
+        'Le chargement n'est pas une saisie : sans cela, consulter l'épisode suffisait à le réenregistrer
+        commentaireConclusionIdeModified = False
 
         'Chargement conclusion consigne IDE
         If episode.ConclusionMedConsigneDrcId <> 0 Then
@@ -2248,11 +2250,13 @@ Public Class RadFEpisodeDetail
                 If episode.ConclusionIdeType <> Episode.EnumTypeConclusionParamedicale.DEMANDE_AVIS.ToString Then
                     RadioBtnDemandeAvis.Checked = True
                     episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.DEMANDE_AVIS.ToString
-                    episodeDao.ModificationEpisode(episode, userLog)
+                    episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                     RadioTypeConclusionIdeModified = False
                 End If
                 TxtConclusionIDE.Hide()
                 TxtConclusionIDE.Text = ""
+                'Masqué, pas effacé : le commentaire déjà enregistré reste en base
+                commentaireConclusionIdeModified = False
             Else
                 If ControleProtocoleAiguExiste = True OrElse ControleActeParamedicalExiste = True Then
                     'On positionne les boutons radio à indisponible par défaut
@@ -2264,7 +2268,7 @@ Public Class RadFEpisodeDetail
                             episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.DEMANDE_AVIS.ToString) Then
                         RadioBtnSurProtocole.Checked = True
                         episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.SUR_PROTOCOLE.ToString
-                        episodeDao.ModificationEpisode(episode, userLog)
+                        episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                         RadioTypeConclusionIdeModified = False
                     End If
                     'Seules les options 'Demande d'avis' et 'Protocole' sont possibles si le profil utilisateur est IDE et si l'épisode n'est pas clôturé depuis plus d'un jour
@@ -2282,7 +2286,7 @@ Public Class RadFEpisodeDetail
             If RadioBtnSurProtocole.Checked = False AndAlso RadioBtnRolePropre.Checked = False AndAlso RadioBtnDemandeAvis.Checked = False Then
                 RadioBtnRolePropre.Checked = True
                 episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.ROLE_PROPRE.ToString
-                episodeDao.ModificationEpisode(episode, userLog)
+                episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                 RadioTypeConclusionIdeModified = False
                 If userLog.TypeProfil = ProfilDao.EnumProfilType.PARAMEDICAL.ToString Then
                     If Not (episode.Etat = Episode.EnumEtatEpisode.CLOTURE.ToString AndAlso episode.DateModification.Date < Date.Now.Date) Then
@@ -2296,21 +2300,21 @@ Public Class RadFEpisodeDetail
             If RadioBtnRolePropre.Checked = True Then
                 If episode.ConclusionIdeType <> Episode.EnumTypeConclusionParamedicale.ROLE_PROPRE.ToString Then
                     episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.ROLE_PROPRE.ToString
-                    episodeDao.ModificationEpisode(episode, userLog)
+                    episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                     RadioTypeConclusionIdeModified = False
                 End If
             Else
                 If RadioBtnSurProtocole.Checked = True Then
                     If episode.ConclusionIdeType <> Episode.EnumTypeConclusionParamedicale.SUR_PROTOCOLE.ToString Then
                         episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.SUR_PROTOCOLE.ToString
-                        episodeDao.ModificationEpisode(episode, userLog)
+                        episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                         RadioTypeConclusionIdeModified = False
                     End If
                 Else
                     If RadioBtnDemandeAvis.Checked = True Then
                         If episode.ConclusionIdeType <> Episode.EnumTypeConclusionParamedicale.DEMANDE_AVIS.ToString Then
                             episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.DEMANDE_AVIS.ToString
-                            episodeDao.ModificationEpisode(episode, userLog)
+                            episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
                             RadioTypeConclusionIdeModified = False
                         End If
                     End If
@@ -2493,7 +2497,7 @@ Public Class RadFEpisodeDetail
                             If form.CodeRetour = True Then
                                 episode.ConclusionMedConsigneDrcId = SelectedDrcId
                                 episode.ConclusionMedConsigneDenomination = form.TxtDenominationConsigneIde.Text
-                                If episodeDao.ModificationEpisode(episode, userLog) = True Then
+                                If episodeDao.ModifierConsigneMedicale(episode.Id, episode.ConclusionMedConsigneDrcId, episode.ConclusionMedConsigneDenomination, userLog) = True Then
                                     ChargementConclusion()
                                 End If
                             End If
@@ -2529,7 +2533,7 @@ Public Class RadFEpisodeDetail
     Private Sub ModificationCommentaireConclusionIde()
         If commentaireConclusionIdeModified = True Then
             episode.ObservationParamedical = TxtConclusionIDE.Text
-            episodeDao.ModificationEpisode(episode, userLog)
+            episodeDao.ModifierObservationParamedicale(episode.Id, episode.ObservationParamedical, userLog)
             commentaireConclusionIdeModified = False
         End If
     End Sub
@@ -2573,7 +2577,7 @@ Public Class RadFEpisodeDetail
             End If
 
             episode.ConclusionIdeType = TypeConclusionIde
-            episodeDao.ModificationEpisode(episode, userLog)
+            episodeDao.ModifierTypeConclusionIde(episode.Id, episode.ConclusionIdeType, userLog)
             RadioTypeConclusionIdeModified = False
         End If
     End Sub
@@ -2670,7 +2674,7 @@ Public Class RadFEpisodeDetail
         episode.Etat = Episode.EnumEtatEpisode.CLOTURE.ToString
         episode.DateModification = Date.Now()
         episode.UserModification = userLog.UtilisateurId
-        If episodeDao.ModificationEpisode(episode, userLog) = True Then
+        If episodeDao.CloturerEpisode(episode.Id, userLog) = True Then
             If episode.ConclusionIdeType = Episode.EnumTypeConclusionParamedicale.SUR_PROTOCOLE.ToString Then
                 Dim contexte As New Antecedent
                 Dim contexteHisto As New AntecedentHisto
@@ -2733,7 +2737,7 @@ Public Class RadFEpisodeDetail
         episode.Inactif = True
         episode.DateModification = Date.Now()
         episode.UserModification = userLog.UtilisateurId
-        If episodeDao.ModificationEpisode(episode, userLog) = True Then
+        If episodeDao.AnnulerEpisode(episode.Id, userLog) = True Then
             Notification.show("Notification épisode patient", "=== Episode annulé ===")
             Close()
         End If

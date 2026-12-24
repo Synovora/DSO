@@ -282,6 +282,59 @@ Imports Oasis_Common
         Assert.AreEqual(0, CInt(Scalaire("SELECT COUNT(*) FROM oasis.oa_episode WHERE episode_id = @p0", EpisodeAbsent)))
     End Sub
 
+    ' --- Modifications ciblées : deux postes ouverts sur le même épisode ------------------
+
+    <TestMethod()> Public Sub LaSaisieParamedicaleNEffaceNiLaConclusionMedicaleNiLaCloture()
+        Dim idMedecin = CreerUtilisateur(avecCle:=False)
+        Dim idInfirmier = CreerUtilisateur(avecCle:=False)
+        Dim idPatient = CreerPatient()
+        Dim idEpisode = CreerEpisode(idPatient, idInfirmier, typeProfil:="PARAMEDICAL")
+        LierContexteEpisode(idEpisode, idPatient, CreerContextePourEpisode(idPatient, idMedecin, "HTA"), idMedecin)
+
+        ' Le médecin conclut et clôture pendant que l'infirmier a l'épisode ouvert.
+        dao.MajEpisodeConclusionMedicale(idEpisode)
+        dao.CloturerEpisode(idEpisode, Auteur(idMedecin))
+        Assert.IsTrue(dao.ModifierObservationParamedicale(idEpisode, "Pansement refait", Auteur(idInfirmier)))
+        Assert.IsTrue(dao.ModifierTypeConclusionIde(idEpisode, "ROLE_PROPRE", Auteur(idInfirmier)))
+
+        Dim relu = dao.GetEpisodeById(CInt(idEpisode))
+        Assert.AreEqual("HTA", relu.ObservationMedical)
+        Assert.AreEqual("CLOTURE", relu.Etat)
+        Assert.AreEqual("Pansement refait", relu.ObservationParamedical)
+        Assert.AreEqual("ROLE_PROPRE", relu.ConclusionIdeType)
+        Assert.AreEqual(idInfirmier, relu.UserModification)
+        Assert.AreEqual(Date.Today, relu.DateModification.Date)
+    End Sub
+
+    <TestMethod()> Public Sub LaConsigneEtLaClotureNEffacentPasLaSaisieParamedicale()
+        Dim idMedecin = CreerUtilisateur(avecCle:=False)
+        Dim idEpisode = CreerEpisode(CreerPatient(), idMedecin)
+        dao.ModifierObservationParamedicale(idEpisode, "Pansement refait", Auteur(idMedecin))
+
+        Assert.IsTrue(dao.ModifierConsigneMedicale(idEpisode, 11, "Consigne", Auteur(idMedecin)))
+        Assert.IsTrue(dao.CloturerEpisode(idEpisode, Auteur(idMedecin)))
+
+        Dim relu = dao.GetEpisodeById(CInt(idEpisode))
+        Assert.AreEqual("Pansement refait", relu.ObservationParamedical)
+        Assert.AreEqual(11L, relu.ConclusionMedConsigneDrcId)
+        Assert.AreEqual("Consigne", relu.ConclusionMedConsigneDenomination)
+        Assert.AreEqual("CLOTURE", relu.Etat)
+        Assert.IsFalse(relu.Inactif)
+    End Sub
+
+    <TestMethod()> Public Sub LAnnulationRendLEpisodeInactifSansToucherAuReste()
+        Dim idUtilisateur = CreerUtilisateur(avecCle:=False)
+        Dim idEpisode = CreerEpisode(CreerPatient(), idUtilisateur)
+        dao.ModifierObservationParamedicale(idEpisode, "Pansement refait", Auteur(idUtilisateur))
+
+        Assert.IsTrue(dao.AnnulerEpisode(idEpisode, Auteur(idUtilisateur)))
+
+        Dim relu = dao.GetEpisodeById(CInt(idEpisode))
+        Assert.AreEqual("ANNULE", relu.Etat)
+        Assert.IsTrue(relu.Inactif)
+        Assert.AreEqual("Pansement refait", relu.ObservationParamedical)
+    End Sub
+
     ' --- Conclusion médicale depuis les contextes ---------------------------------------
 
     <TestMethod()> Public Sub LaConclusionMedicaleReprendLesContextesDansLOrdreDeLiaison()

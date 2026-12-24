@@ -646,6 +646,66 @@ Public Class EpisodeDao
         Return episodeIdCree
     End Function
 
+    ' --- Modifications ciblées -------------------------------------------------------
+    ' Deux postes peuvent avoir le même épisode ouvert. Chaque action n'écrit que ses
+    ' propres colonnes, pour ne pas remettre en base la copie périmée du reste.
+
+    ''' <summary>Enregistre le commentaire de conclusion paramédicale.</summary>
+    Public Function ModifierObservationParamedicale(episodeId As Long, observation As String, userLog As Utilisateur) As Boolean
+        Return ModifierColonnes(episodeId, userLog, "observation_paramedical = @observation",
+                                New SqlParameter("@observation", If(observation, "")))
+    End Function
+
+    ''' <summary>Enregistre le type de conclusion paramédicale (rôle propre, protocole, demande d'avis).</summary>
+    Public Function ModifierTypeConclusionIde(episodeId As Long, typeConclusion As String, userLog As Utilisateur) As Boolean
+        Return ModifierColonnes(episodeId, userLog, "conclusion_ide_type = @typeConclusion",
+                                New SqlParameter("@typeConclusion", If(typeConclusion, "")))
+    End Function
+
+    ''' <summary>Enregistre la consigne médicale donnée à l'IDE.</summary>
+    Public Function ModifierConsigneMedicale(episodeId As Long, drcId As Long, denomination As String, userLog As Utilisateur) As Boolean
+        Return ModifierColonnes(episodeId, userLog,
+                                "conclusion_med_consigne_drc_id = @drcId, conclusion_med_consigne_denomination = @denomination",
+                                New SqlParameter("@drcId", drcId),
+                                New SqlParameter("@denomination", If(denomination, "")))
+    End Function
+
+    ''' <summary>Passe l'épisode à l'état CLOTURE.</summary>
+    Public Function CloturerEpisode(episodeId As Long, userLog As Utilisateur) As Boolean
+        Return ModifierColonnes(episodeId, userLog, "etat = @etat",
+                                New SqlParameter("@etat", Episode.EnumEtatEpisode.CLOTURE.ToString))
+    End Function
+
+    ''' <summary>Passe l'épisode à l'état ANNULE et le rend inactif.</summary>
+    Public Function AnnulerEpisode(episodeId As Long, userLog As Utilisateur) As Boolean
+        Return ModifierColonnes(episodeId, userLog, "etat = @etat, inactif = @inactif",
+                                New SqlParameter("@etat", Episode.EnumEtatEpisode.ANNULE.ToString),
+                                New SqlParameter("@inactif", True))
+    End Function
+
+    ''' <param name="affectations">Texte SQL constant, jamais une saisie.</param>
+    Private Function ModifierColonnes(episodeId As Long, userLog As Utilisateur, affectations As String,
+                                      ParamArray parametres As SqlParameter()) As Boolean
+        Using con As SqlConnection = GetConnection()
+            Using cmd As New SqlCommand("UPDATE oasis.oa_episode SET " & affectations & "," &
+                                        " user_modification = @userModification," &
+                                        " date_modification = @dateModification" &
+                                        " WHERE episode_id = @Id", con)
+                cmd.Parameters.AddRange(parametres)
+                cmd.Parameters.AddWithValue("@userModification", userLog.UtilisateurId)
+                cmd.Parameters.AddWithValue("@dateModification", Date.Now)
+                cmd.Parameters.AddWithValue("@Id", episodeId)
+                cmd.ExecuteNonQuery()
+            End Using
+        End Using
+        Return True
+    End Function
+
+    ''' <summary>
+    ''' Réécrit toute la ligne depuis l'objet fourni. À ne pas appeler depuis un écran :
+    ''' cela efface ce qu'un collègue a enregistré depuis la lecture. Utiliser les
+    ''' modifications ciblées ci-dessus.
+    ''' </summary>
     Public Function ModificationEpisode(episode As Episode, userLog As Utilisateur) As Boolean
         Dim da As SqlDataAdapter = New SqlDataAdapter()
         Dim codeRetour As Boolean = True
