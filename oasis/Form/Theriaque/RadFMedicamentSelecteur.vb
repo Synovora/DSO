@@ -1,5 +1,4 @@
-﻿Imports System.Collections.Specialized
-Imports Telerik.WinControls.UI
+﻿Imports Telerik.WinControls.UI
 Imports Oasis_Common
 
 Public Class RadFMedicamentSelecteur
@@ -167,35 +166,18 @@ Public Class RadFMedicamentSelecteur
                     RadGridViewSpe.FilterDescriptors.Clear()
                     If dt.Rows.Count > 0 Then
                         'Puis on récupére les ATC des spécialités classiques obtenues en nom partiel
-                        Dim ResultatOk As Boolean = False
-                        Dim ListATC As New StringCollection
+                        Dim ListATC As New List(Of String)
                         Dim rowCount As Integer = dt.Rows.Count - 1
                         For i = 0 To rowCount Step 1
                             If ListATC.Contains(dt.Rows(i)("SP_CATC_CODE_FK")) = False Then
                                 ListATC.Add(dt.Rows(i)("SP_CATC_CODE_FK"))
                             End If
                         Next
-                        Dim EnumeratorATC As StringEnumerator = ListATC.GetEnumerator()
-                        Dim RowsCount As Integer = 0
-                        Dim iGrid As Integer = -1
-                        While EnumeratorATC.MoveNext()
-                            Dim CodeATC As String = EnumeratorATC.Current.ToString
-                            ' Recherche des spécialités virtuelles correspondant aux ATC des spécialités classiques obtenues précédemment
-                            dt = theriaqueDao.GetSpecialiteByArgument(CodeATC, TheriaqueDao.EnumGetSpecialite.CLASSE_ATC, TheriaqueDao.EnumMonoVir.VIRTUEL)
-                            If dt.Rows.Count > 0 Then
-                                ResultatOk = True
-                                RowsCount += dt.Rows.Count
-                            End If
-                            ChargementSpecialite(dt, False, RowsCount, iGrid)
-                            iGrid += dt.Rows.Count
-                        End While
+                        ' Recherche des spécialités virtuelles correspondant aux ATC des spécialités classiques obtenues précédemment
+                        Dim virtuelles As DataTable = theriaqueDao.GetSpecialitesVirtuellesByAtc(ListATC)
 
-                        'Si aucune spécialité Virtuelle a été retrouvée à partir des ATC obtenues des spécialités classiques en nom pariel, on affiche les spécialités classiques en nom partiel
-                        If ResultatOk = False Then
-                            NomSpecialite = RadTxtSpecialite.Text & "%"
-                            dt = GetSpecialiteByNomSpecialite(NomSpecialite, TheriaqueDao.EnumMonoVir.CLASSIQUE)
-                            ChargementSpecialite(dt, True)
-                        End If
+                        'Si aucune spécialité virtuelle ne correspond à ces ATC, on affiche les spécialités classiques en nom partiel
+                        ChargementSpecialite(If(virtuelles.Rows.Count > 0, virtuelles, dt), True)
                     Else
                         LblOccurrencesLues.Text = "Aucune occurrence ne correspond aux critères de recherche"
                     End If
