@@ -85,6 +85,32 @@ Imports Oasis_Common
         End Try
     End Sub
 
+    Private Function MessageDePanne(panne As Exception) As String
+        serveur.Panne = panne
+        Try
+            api.loginRest(Identifiants)
+        Catch ex As Exception
+            Assert.IsNotNull(ex.InnerException, "la cause technique est conservée")
+            Return ex.Message
+        End Try
+        Assert.Fail("aurait dû lever")
+        Return Nothing
+    End Function
+
+    <TestMethod()> Public Sub UnServeurInjoignableEstDitEnClair()
+        StringAssert.StartsWith(MessageDePanne(New HttpRequestException("x", New WebException("y", WebExceptionStatus.ConnectFailure))),
+                                "Le serveur Oasis est injoignable.")
+    End Sub
+
+    <TestMethod()> Public Sub UnCertificatRefuseNEstPasPrisPourUneCoupure()
+        StringAssert.Contains(MessageDePanne(New HttpRequestException("x", New WebException("y", WebExceptionStatus.TrustFailure))),
+                              "certificat")
+    End Sub
+
+    <TestMethod()> Public Sub UnDelaiDepasseInviteAVerifierAvantDeRefaire()
+        StringAssert.Contains(MessageDePanne(New Threading.Tasks.TaskCanceledException()), "vérifiez avant de la refaire")
+    End Sub
+
     <TestMethod()> Public Sub UneReponseSansChaineDeConnexionEstRefusee()
         serveur.CorpsReponse = FauxServeur.Json(New LoginResponse With {.ChaineConnexion = ""})
         Try
@@ -215,6 +241,16 @@ Imports Oasis_Common
         serveur.CorpsReponse = FauxServeur.Json("ok")
         api.sendMailRest(Identifiants, New MailOasis With {.AliasFrom = "Oasis", .AddressTo = "a@exemple.fr", .Subject = "s", .Body = "b"})
         Assert.IsFalse(serveur.CorpsRequete.Contains("filekey"))
+    End Sub
+
+    <TestMethod()> Public Sub ToutAppelAuServeurCompteCommeUnAcces()
+        ' Un écran ne relit pas ses données si ce compteur n'a pas bougé : un appel
+        ' oublié laisserait des données périmées à l'écran.
+        Dim avant = StandardDao.NombreAcces
+
+        api.uploadFileRest(Identifiants, "Episode_1.DOCX", Text.Encoding.ASCII.GetBytes("contenu"))
+
+        Assert.IsTrue(StandardDao.NombreAcces > avant)
     End Sub
 
 End Class

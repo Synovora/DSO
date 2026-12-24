@@ -29,6 +29,23 @@ Public MustInherit Class StandardDao
         End Get
     End Property
 
+    Private Shared _nombreAcces As Integer
+
+    ''' <summary>
+    ''' Nombre d'accès à la base ou à l'API depuis le démarrage, y compris les
+    ''' connexions ouvertes sans GetConnection : si deux lectures sont égales, rien
+    ''' n'a pu être enregistré par ce poste entre les deux.
+    ''' </summary>
+    Public Shared ReadOnly Property NombreAcces As Integer
+        Get
+            Return Volatile.Read(_nombreAcces)
+        End Get
+    End Property
+
+    Friend Shared Sub NoterAcces()
+        Interlocked.Increment(_nombreAcces)
+    End Sub
+
     <ThreadStatic>
     Private Shared _sansNouvelEssai As Boolean
 

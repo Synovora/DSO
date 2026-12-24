@@ -119,4 +119,14 @@
         SousEpisodeDao.BuildBean(LigneDeTest.Ligne(ColonnesDeBase, valeurs))
     End Sub
 
+    <TestMethod()> Public Sub LeResumeCompteLesSousEpisodesParSousType()
+        Dim sousTypes = {New SousEpisodeSousType With {.Id = 1, .Libelle = "Adressage"},
+                         New SousEpisodeSousType With {.Id = 2, .Libelle = "Certificat"}}
+        Dim lus = {New SousEpisode With {.IdSousEpisodeSousType = 2}, New SousEpisode With {.IdSousEpisodeSousType = 1},
+                   New SousEpisode With {.IdSousEpisodeSousType = 1}, New SousEpisode With {.IdSousEpisodeSousType = 99}}
+
+        Assert.AreEqual("1 Certificat" & vbCrLf & "2 Adressages", SousEpisodeDao.ResumerSousEpisodes(lus, sousTypes))
+        Assert.AreEqual("", SousEpisodeDao.ResumerSousEpisodes(New SousEpisode() {}, sousTypes))
+    End Sub
+
 End Class

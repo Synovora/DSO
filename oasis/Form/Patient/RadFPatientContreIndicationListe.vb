@@ -124,6 +124,10 @@ Public Class RadFPatientContreIndicationListe
             Dim aRow As Integer = Me.RadCIATCPatientDataGridView.Rows.IndexOf(Me.RadCIATCPatientDataGridView.CurrentRow)
             If aRow >= 0 Then
                 Dim ContreIndicationId As Integer = RadCIATCPatientDataGridView.Rows(aRow).Cells("contre_indication_id").Value
+                If MsgBox("Voulez-vous vraiment retirer cette contre-indication du dossier du patient ?" & vbCrLf & RadCIATCPatientDataGridView.Rows(aRow).Cells("denomination_atc").Value,
+                          MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Exclamation, "Retrait d'une contre-indication") <> MsgBoxResult.Yes Then
+                    Exit Sub
+                End If
                 contreIndicationATCDao.AnnulationContreIndicationATC(ContreIndicationId, userLog)
             End If
         End If
@@ -140,6 +144,10 @@ Public Class RadFPatientContreIndicationListe
             Dim aRow As Integer = Me.RadCISubstancePatientDataGridView.Rows.IndexOf(Me.RadCISubstancePatientDataGridView.CurrentRow)
             If aRow >= 0 Then
                 Dim ContreIndicationId As Integer = RadCISubstancePatientDataGridView.Rows(aRow).Cells("contre_indication_id").Value
+                If MsgBox("Voulez-vous vraiment retirer cette contre-indication du dossier du patient ?" & vbCrLf & RadCISubstancePatientDataGridView.Rows(aRow).Cells("denomination_substance").Value,
+                          MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Exclamation, "Retrait d'une contre-indication") <> MsgBoxResult.Yes Then
+                    Exit Sub
+                End If
                 contreIndicationSubstanceDao.AnnulationContreIndicationSubstance(ContreIndicationId, userLog)
             End If
         End If

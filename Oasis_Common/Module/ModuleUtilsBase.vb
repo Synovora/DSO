@@ -40,6 +40,7 @@ Public Module ModuleUtilsBase
     Public ReadOnly MAX_TRY As Integer = 5
 
     Public Function GetConnectionString() As String
+        StandardDao.NoterAcces()
         Dim SqlConnection As String
         SqlConnection = ConfigurationManager.ConnectionStrings("Oasis_WF.My.MySettings.oasisConnection").ConnectionString
         Return SqlConnection
@@ -51,7 +52,7 @@ Public Module ModuleUtilsBase
     ''' </summary>
     ''' <returns></returns>
     Public Function GetConnectionStringOasis() As String
-
+        StandardDao.NoterAcces()
         Return ConfigurationManager.ConnectionStrings("Oasis_WF.My.MySettings.oasisConnection").ConnectionString
 
     End Function

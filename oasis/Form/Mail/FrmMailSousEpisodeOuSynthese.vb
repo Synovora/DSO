@@ -63,6 +63,8 @@ Public Class FrmMailSousEpisodeOuSynthese
 
     End Sub
 
+    Private pdfPret As Boolean
+
     Public Sub BtnValider_Click(sender As Object, e As EventArgs) Handles BtnValider.Click
         Dim isDejaOk As Boolean = False
         Dim tbl As String() = TxtTo.Text.Split(",")
@@ -90,16 +92,21 @@ Public Class FrmMailSousEpisodeOuSynthese
             End If
         End If
 
-        Me.Send()
-        Me.Close()
+        'En cas d'échec la fenêtre reste ouverte : le texte n'est pas perdu et l'envoi peut être refait
+        If Me.Send() Then Me.Close()
 
     End Sub
 
-    Public Sub Send()
+    ''' <summary>Envoie l'email. Faux si l'envoi a échoué.</summary>
+    Public Function Send() As Boolean
         Try
             Me.Cursor = Cursors.WaitCursor
             Me.Enabled = False
-            If mailOasis.Type = ParametreMail.TypeMailParams.SYNTHESE OrElse mailOasis.Type = ParametreMail.TypeMailParams.CARNET_VACCINAL Then mailOasis.ConvertToPdf()
+            'Une seule conversion : au second essai le contenu est déjà un PDF
+            If Not pdfPret AndAlso (mailOasis.Type = ParametreMail.TypeMailParams.SYNTHESE OrElse mailOasis.Type = ParametreMail.TypeMailParams.CARNET_VACCINAL) Then
+                mailOasis.ConvertToPdf()
+                pdfPret = True
+            End If
             With mailOasis
                 .AliasFrom = ""
                 .Body = TxtBody.Text
@@ -110,14 +117,15 @@ Public Class FrmMailSousEpisodeOuSynthese
             ' reconnaître les destinataires légitimes et pour tracer.
             mailOasis.Send(loginRequestLog, If(mailOasis.Patient Is Nothing, 0L, mailOasis.Patient.PatientId))
             Notification.show("Emission Email", "Email envoyé !")
+            Return True
         Catch ex As Exception
             MessageBox.Show(ex.Message, "Erreur Envoi Email")
-            Return
+            Return False
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
         End Try
-    End Sub
+    End Function
 
     Private Sub refreshGrid()
         Dim exId As Long, index As Integer = -1, exPosit = 0

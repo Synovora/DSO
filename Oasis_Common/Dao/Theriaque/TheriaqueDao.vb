@@ -161,6 +161,41 @@ Public Class TheriaqueDao
         Return ATCDenomination
     End Function
 
+    ''' <summary>GetATCDenominationById pour plusieurs codes, en un seul aller-retour ("" si le code est inconnu).</summary>
+    Public Function GetATCDenominationsById(codes As IEnumerable(Of String)) As Dictionary(Of String, String)
+        Dim distincts = codes.Distinct().ToList()
+        Dim tables = LireEnsemble("Theriak.theriaque.GET_THE_ATC_ID @codeId = {0}", distincts)
+        Dim denominations As New Dictionary(Of String, String)
+        For i = 0 To distincts.Count - 1
+            denominations.Add(distincts(i), If(tables(i).Rows.Count > 0, Coalesce(tables(i).Rows(0)("catc_nomf"), ""), ""))
+        Next
+        Return denominations
+    End Function
+
+    ''' <summary>
+    ''' Appelle une procédure Theriaque une fois par code, en un seul aller-retour, et
+    ''' rend une table par code, dans le même ordre. {0} est la place du code dans appel.
+    ''' </summary>
+    Private Function LireEnsemble(appel As String, codes As IList(Of String)) As List(Of DataTable)
+        If codes.Count = 0 Then Return New List(Of DataTable)
+        Dim ds As New DataSet
+        Using con As SqlConnection = GetConnection(), command As New SqlCommand("", con), da As New SqlDataAdapter(command)
+            For i = 0 To codes.Count - 1
+                command.CommandText &= "EXEC " & String.Format(appel, "@code" & i) & ";" & vbCrLf
+                command.Parameters.AddWithValue("@code" & i, codes(i))
+            Next
+            'Le même délai par appel que s'ils étaient envoyés un à un
+            command.CommandTimeout *= codes.Count
+            da.Fill(ds)
+        End Using
+
+        Dim tables = ds.Tables.Cast(Of DataTable)().ToList()
+        If codes.Count = 1 Then Return New List(Of DataTable) From {If(tables.FirstOrDefault(), New DataTable)}
+        'Un appel sans résultat, ou à plusieurs, décalerait les suivants : on relit un code à la fois
+        If tables.Count <> codes.Count Then Return codes.Select(Function(code) LireEnsemble(appel, {code}).First()).ToList()
+        Return tables
+    End Function
+
     '=============================================================================================
     '   Spécialité
     '=============================================================================================
@@ -186,6 +221,16 @@ Public Class TheriaqueDao
         End Using
 
         Return dt
+    End Function
+
+    ''' <summary>Spécialités virtuelles de plusieurs classes ATC, à la suite dans l'ordre des codes, en un seul aller-retour.</summary>
+    Public Function GetSpecialitesVirtuellesByAtc(codesAtc As IEnumerable(Of String)) As DataTable
+        Dim specialites As New DataTable
+        For Each table In LireEnsemble("Theriak.theriaque.GET_THE_SPECIALITE @codeId = {0}, @VarTyp = " & CInt(EnumGetSpecialite.CLASSE_ATC) &
+                                       ", @MonoVir = " & CInt(EnumMonoVir.VIRTUEL), codesAtc.ToList())
+            specialites.Merge(table)
+        Next
+        Return specialites
     End Function
 
     Public Function GetSpecialiteDenominationById(CodeId As String) As String
@@ -406,19 +451,7 @@ Public Class TheriaqueDao
                 Dim da As New SqlDataAdapter(command)
                 da.Fill(dt)
 
-                Dim rowCount As Integer = dt.Rows.Count
-                If dt.Rows.Count > 0 Then
-                    substance.Id = dt.Rows(0)("SAC_CODE_SQ_PK")
-                    substance.Denomination = Coalesce(dt.Rows(0)("SAC_NOM"), "")
-                    'substance.Libelle = Coalesce(dt.Rows(0)("SAC_LIBELLE_REF"), "") DATE: 04/01/2022
-                    substance.Libelle = Coalesce(dt.Rows(0)("NOM_REF"), "")
-                    substance.PereId = Coalesce(dt.Rows(0)("SAC_GSAC_CODE_FK"), 0)
-                Else
-                    substance.Id = 0
-                    substance.Denomination = ""
-                    substance.Libelle = ""
-                    substance.PereId = 0
-                End If
+                substance = SubstanceLue(dt)
             Catch ex As Exception
                 Throw ex
             Finally
@@ -427,6 +460,30 @@ Public Class TheriaqueDao
         End Using
 
         Return substance
+    End Function
+
+    Private Shared Function SubstanceLue(dt As DataTable) As Substance
+        If dt.Rows.Count = 0 Then Return New Substance With {.Id = 0, .Denomination = "", .Libelle = "", .PereId = 0}
+        Return New Substance With {
+            .Id = dt.Rows(0)("SAC_CODE_SQ_PK"),
+            .Denomination = Coalesce(dt.Rows(0)("SAC_NOM"), ""),
+            .Libelle = Coalesce(dt.Rows(0)("NOM_REF"), ""),
+            .PereId = Coalesce(dt.Rows(0)("SAC_GSAC_CODE_FK"), 0)}
+    End Function
+
+    ''' <summary>
+    ''' GetSubstanceById pour plusieurs substances, en un seul aller-retour. Chaque
+    ''' code demandé est dans le résultat, avec une substance vide s'il est inconnu.
+    ''' </summary>
+    Public Function GetSubstancesById(codes As IEnumerable(Of Integer)) As Dictionary(Of Integer, Substance)
+        Dim distincts = codes.Distinct().ToList()
+        Dim tables = LireEnsemble("Theriak.theriaque.GET_THE_SUB_ID @codeId = {0}, @VarType = 1",
+                                  distincts.Select(Function(code) code.ToString()).ToList())
+        Dim substances As New Dictionary(Of Integer, Substance)
+        For i = 0 To distincts.Count - 1
+            substances.Add(distincts(i), SubstanceLue(tables(i)))
+        Next
+        Return substances
     End Function
 
     Public Function GetSubstanceCodeListBySpecialite(CodeId As String) As List(Of Integer)

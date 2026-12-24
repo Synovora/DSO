@@ -1,15 +1,18 @@
-﻿Imports Oasis_Common
+﻿Imports System.Threading.Tasks
+Imports Oasis_Common
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
 
 Public Class RadFEpisodeEnCoursListe
 
-    Dim episodeDao As New EpisodeDao
-
     Dim patient As New Patient
 
-    Dim InitForm As Boolean
     Dim Filtre As EnumFiltre
+
+    'Dernière liste lue : changer de filtre la réaffiche sans relire la base
+    Private episodesLus As DataTable
+    'Numéro de la dernière lecture demandée : une réponse dépassée est ignorée
+    Private derniereDemande As Integer
 
     Private Enum EnumFiltre
         TOUS
@@ -20,20 +23,39 @@ Public Class RadFEpisodeEnCoursListe
     Private Sub RadFEpisodeEnCoursListe_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Liste des épisodes patient en cours", userLog)
 
-        InitForm = True
-        RadioBtnTous.Checked = True
         Filtre = EnumFiltre.TOUS
+        RadioBtnTous.Checked = True
+    End Sub
 
+    'La fenêtre s'affiche d'abord, la liste se remplit ensuite
+    Private Sub RadFEpisodeEnCoursListe_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
         ChargementEpisode()
     End Sub
 
-    Private Sub ChargementEpisode()
-        Cursor.Current = Cursors.WaitCursor
+    ''' <summary>Relit la liste hors du thread de l'interface, puis l'affiche.</summary>
+    Private Async Sub ChargementEpisode()
+        derniereDemande += 1
+        Dim demande = derniereDemande
+        Dim lire As Func(Of DataTable) = Function() New EpisodeDao().GetAllEpisodeEnCours()
+        Me.Cursor = Cursors.WaitCursor
+        Try
+            Dim lecture = LectureParallele.Demarrer(lire)
+            Await Task.WhenAny(lecture)
+            If IsDisposed OrElse demande <> derniereDemande Then Return
+            episodesLus = LectureParallele.Prendre(lecture, lire)
+            AfficherEpisodes()
+        Catch ex As Exception
+            If Not IsDisposed Then MessageBox.Show(ex.Message)
+        Finally
+            If Not IsDisposed AndAlso demande = derniereDemande Then Me.Cursor = Cursors.Default
+        End Try
+    End Sub
+
+    Private Sub AfficherEpisodes()
+        Dim episodeDataTable = episodesLus
+        Dim position As New PositionGrille(RadGridViewEpisode, "episode_id")
         RadGridViewEpisode.Rows.Clear()
         Dim FonctionDestinataireType As String
-
-        Dim episodeDataTable As DataTable
-        episodeDataTable = episodeDao.GetAllEpisodeEnCours()
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = episodeDataTable.Rows.Count - 1
@@ -87,8 +109,8 @@ Public Class RadFEpisodeEnCoursListe
                 RadGridViewEpisode.Rows(iGrid).Cells("workflowFonctionDestinataire").Value = Coalesce(episodeDataTable.Rows(i)("oa_r_fonction_designation"), "")
                 RadGridViewEpisode.Rows(iGrid).Cells("workflowEtat").Value = Coalesce(episodeDataTable.Rows(i)("etat"), "")
                 If RadGridViewEpisode.Rows(iGrid).Cells("workflowEtat").Value = Tache.EtatTache.EN_COURS.ToString() Then
-                    RadGridViewEpisode.Rows(iGrid).Cells("workflowAttribution").Value = Coalesce(episodeDataTable.Rows(i)("oa_utilisateur_prenom"), "") &
-                        " " & Coalesce(episodeDataTable.Rows(i)("oa_utilisateur_nom"), "")
+                    RadGridViewEpisode.Rows(iGrid).Cells("workflowAttribution").Value = Coalesce(episodeDataTable.Rows(i)("attribution_prenom"), "") &
+                        " " & Coalesce(episodeDataTable.Rows(i)("attribution_nom"), "")
                 Else
                     If RadGridViewEpisode.Rows(iGrid).Cells("workflowEtat").Value = Tache.EtatTache.EN_ATTENTE.ToString() Then
                         RadGridViewEpisode.Rows(iGrid).Cells("workflowAttribution").Value = "Workflow non attribué"
@@ -190,11 +212,7 @@ Public Class RadFEpisodeEnCoursListe
             Next
         End Using
 
-        'Positionnement du grid sur la première occurrence
-        If RadGridViewEpisode.Rows.Count > 0 Then
-            Me.RadGridViewEpisode.CurrentRow = RadGridViewEpisode.Rows(0)
-        End If
-        Cursor.Current = Cursors.Default
+        position.Restaurer()
     End Sub
 
     Private Sub RadBtnAbandon_Click(sender As Object, e As EventArgs) Handles RadBtnAbandon.Click
@@ -257,22 +275,12 @@ Public Class RadFEpisodeEnCoursListe
         ChargementEpisode()
     End Sub
 
-    Private Sub RadioBtnTous_CheckedChanged(sender As Object, e As EventArgs) Handles RadioBtnTous.CheckedChanged
-        If InitForm = True Then
-            InitForm = False
-        Else
-            Filtre = enumFiltre.TOUS
-            ChargementEpisode()
-        End If
-    End Sub
-
-    Private Sub RadioBtnWorkflowEnAttente_CheckedChanged(sender As Object, e As EventArgs) Handles RadioBtnWorkflowEnAttente.CheckedChanged
-        Filtre = enumFiltre.WORKFLOW_EN_ATTENTE
-        ChargementEpisode()
-    End Sub
-
-    Private Sub RadioBtnWorkflowPourSaFonction_CheckedChanged(sender As Object, e As EventArgs) Handles RadioBtnWorkflowPourSaFonction.CheckedChanged
-        Filtre = enumFiltre.WORKFLOW_EN_ATTENTE_FONCTION
-        ChargementEpisode()
+    Private Sub Filtre_CheckedChanged(sender As Object, e As EventArgs) Handles RadioBtnTous.CheckedChanged, RadioBtnWorkflowEnAttente.CheckedChanged, RadioBtnWorkflowPourSaFonction.CheckedChanged
+        'L'événement est levé aussi pour le bouton qui se décoche : le filtre peut être inchangé
+        Dim nouveau = If(RadioBtnWorkflowEnAttente.Checked, EnumFiltre.WORKFLOW_EN_ATTENTE,
+                      If(RadioBtnWorkflowPourSaFonction.Checked, EnumFiltre.WORKFLOW_EN_ATTENTE_FONCTION, EnumFiltre.TOUS))
+        If nouveau = Filtre Then Return
+        Filtre = nouveau
+        If episodesLus IsNot Nothing Then AfficherEpisodes()
     End Sub
 End Class

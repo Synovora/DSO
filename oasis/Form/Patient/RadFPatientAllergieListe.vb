@@ -95,6 +95,10 @@ Public Class RadFPatientAllergieListe
             Dim aRow As Integer = Me.RadCISubstancePatientDataGridView.Rows.IndexOf(Me.RadCISubstancePatientDataGridView.CurrentRow)
             If aRow >= 0 Then
                 Dim AllergieId As Integer = RadCISubstancePatientDataGridView.Rows(aRow).Cells("allergie_id").Value
+                If MsgBox("Voulez-vous vraiment retirer cette allergie du dossier du patient ?" & vbCrLf & RadCISubstancePatientDataGridView.Rows(aRow).Cells("denomination_substance").Value,
+                          MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Exclamation, "Retrait d'une allergie") <> MsgBoxResult.Yes Then
+                    Exit Sub
+                End If
                 allergieDao.AnnulationAllergie(AllergieId, userLog)
             End If
         End If

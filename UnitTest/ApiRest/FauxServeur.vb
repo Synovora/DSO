@@ -15,6 +15,9 @@ Friend Class FauxServeur
     Public Property Motif As String = Nothing
     Public Property CorpsReponse As HttpContent = Nothing
 
+    ''' <summary>Si renseigné, l'envoi échoue avec cette erreur, comme un réseau coupé.</summary>
+    Public Property Panne As Exception = Nothing
+
     Public Property Appels As Integer
     Public Property Requete As HttpRequestMessage
     ''' <summary>Corps de la requête, lu avant que le client ne le libère.</summary>
@@ -24,6 +27,8 @@ Friend Class FauxServeur
         Appels += 1
         Requete = request
         CorpsRequete = If(request.Content Is Nothing, Nothing, request.Content.ReadAsStringAsync().Result)
+
+        If Panne IsNot Nothing Then Return Task.FromException(Of HttpResponseMessage)(Panne)
 
         Dim reponse As New HttpResponseMessage(Statut) With {.RequestMessage = request}
         If Motif IsNot Nothing Then reponse.ReasonPhrase = Motif

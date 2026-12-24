@@ -677,9 +677,16 @@ Public Class FrmTacheMain
     End Sub
 
     Private Sub prendreTacheATraiter(idTache As Long)
-        If tacheDao.AttribueTacheToUserLog(idTache, userLog) Then
-            Rafraichir(Volet.ATraiter Or Volet.EnCours)
-        End If
+        Try
+            If tacheDao.AttribueTacheToUserLog(idTache, userLog) Then
+                Rafraichir(Volet.ATraiter Or Volet.EnCours)
+            End If
+        Catch ex As Exception
+            Erreurs.Signaler(ex, Me.Name)
+            'La tâche prise par un collègue disparaît de la liste
+            If Erreurs.EstCollision(ex) Then Rafraichir(Volet.ATraiter Or Volet.EnCours)
+            Return
+        End Try
         goToDetailTache(idTache)
 
     End Sub

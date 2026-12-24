@@ -1967,10 +1967,12 @@ Public Class RadFSynthese
                                         'vFParcoursDetailEdit.UtilisateurConnecte = Me.UtilisateurConnecte
                                         vFParcoursDetailEdit.RythmeObligatoire = False
                                         vFParcoursDetailEdit.PositionGaucheDroite = EnumPosition.Droite
-                                        vFParcoursDetailEdit.ShowDialog()   'Gestion de l'intervenant
+                                        'Gestion de l'intervenant
+                                        If FenetreEnfant.AfficherEtDetecterAcces(vFParcoursDetailEdit) Then
+                                            ChargementParcoursDeSoin()
+                                            ChargementPPS()
+                                        End If
                                     End Using
-                                    ChargementParcoursDeSoin()
-                                    ChargementPPS()
                                 Catch ex As Exception
                                     MessageBox.Show(ex.Message)
                                 End Try
@@ -2007,9 +2009,10 @@ Public Class RadFSynthese
                         'vFParcoursDetailEdit.UtilisateurConnecte = Me.UtilisateurConnecte
                         vFParcoursDetailEdit.RythmeObligatoire = False
                         vFParcoursDetailEdit.PositionGaucheDroite = EnumPosition.Droite
-                        vFParcoursDetailEdit.ShowDialog() 'Modal
-                        ChargementParcoursDeSoin()
-                        ChargementPPS()
+                        If FenetreEnfant.AfficherEtDetecterAcces(vFParcoursDetailEdit) Then
+                            ChargementParcoursDeSoin()
+                            ChargementPPS()
+                        End If
                     End Using
                 Catch ex As Exception
                     MsgBox(ex.Message())
@@ -2834,10 +2837,11 @@ Public Class RadFSynthese
         Try
             Using form As New RadFPPSListeParcours
                 form.SelectedPatient = Me.SelectedPatient
-                form.ShowDialog()
+                If FenetreEnfant.AfficherEtDetecterAcces(form) Then
+                    ChargementParcoursDeSoin()
+                    ChargementPPS()
+                End If
             End Using
-            ChargementParcoursDeSoin()
-            ChargementPPS()
         Catch ex As Exception
             MsgBox(ex.Message())
         End Try

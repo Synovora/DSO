@@ -700,6 +700,11 @@ Public Class RadFOrdonnanceListeDetail
 
     'Annuler l'ordonnance
     Private Sub RadBtnAnnulerOrdonnance_Click(sender As Object, e As EventArgs) Handles RadBtnAnnulerOrdonnance.Click
+        If MsgBox("Voulez-vous vraiment annuler cette ordonnance ?",
+                  MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Exclamation, "Annulation de l'ordonnance") <> MsgBoxResult.Yes Then
+            Exit Sub
+        End If
+
         Try
             ordonnanceDao.AnnulerOrdonnance(SelectedOrdonnanceId)
             Dim form As New RadFNotification With {

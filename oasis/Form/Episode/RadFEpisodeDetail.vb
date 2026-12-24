@@ -381,7 +381,7 @@ Public Class RadFEpisodeDetail
                             Try
                                 tacheDao.AttribueTacheToUserLog(tacheRendezVous.Id, userLog)
                             Catch ex As Exception
-                                MessageBox.Show(ex.ToString)
+                                Erreurs.Signaler(ex, Me.Name, "Le rendez-vous n'a pas pu vous être attribué.")
                                 Exit Sub
                             End Try
                         Else
@@ -398,14 +398,7 @@ Public Class RadFEpisodeDetail
                         GenerationDemandeRendezVous(tacheRendezVous)
                     End If
                 Catch ex As Exception
-                    If ex.ToString.StartsWith("Collision") Then
-                        Dim Description As String = "Traitement annulé, le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") était déjà honoré"
-                        CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                    Else
-                        MessageBox.Show(ex.ToString)
-                        Dim Description As String = "Le traitement pour honorer le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") a échouée"
-                        CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                    End If
+                    Erreurs.Signaler(ex, Me.Name, "Le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") n'a pas pu être déclaré honoré.")
                 End Try
             End If
         Else
@@ -427,16 +420,7 @@ Public Class RadFEpisodeDetail
                         Try
                             tacheDao.AttribueTacheToUserLog(tacheRendezVous.Id, userLog)
                         Catch ex As Exception
-                            If ex.ToString.StartsWith("Collision") Then
-                                Dim Description As String = "Attribution annulé, le rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") était déjà honoré"
-                                CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                                MessageBox.Show(Description)
-                            Else
-                                Dim Description As String = "L'attribution du rendez-vous (tâche n° " & Me.RendezVousId.ToString & ") a échouée" & ex.ToString
-                                CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
-                                MessageBox.Show(Description)
-                            End If
-                            MessageBox.Show(ex.ToString)
+                            Erreurs.Signaler(ex, Me.Name, "Le rendez-vous (tâche n° " & tacheRendezVous.Id.ToString & ") n'a pas pu vous être attribué.")
                             Exit Sub
                         End Try
                     Else
@@ -476,9 +460,7 @@ Public Class RadFEpisodeDetail
                 form.Show()
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
-            Dim Description As String = "La cloture du rendez-vous n° " & Me.RendezVousId.ToString & ") a échouée, information système : " & ex.ToString
-            CreateLog(Description, Me.Name, Log.EnumTypeLog.ERREUR.ToString, userLog)
+            Erreurs.Signaler(ex, Me.Name, "Le rendez-vous (tâche n° " & tacheRendezVous.Id.ToString & ") n'a pas pu être déclaré honoré.")
         End Try
     End Sub
 
@@ -1059,6 +1041,9 @@ Public Class RadFEpisodeDetail
         End Using
     End Sub
 
+    'Bulle du bouton « Sous-épisode », préparée avec la liste : survoler le bouton ne relit pas la base
+    Private resumeSousEpisodes As String = ""
+
     Private Sub ChargementSousEpisodeCorps()
         RadGridViewSousEpisode.Rows.Clear()
 
@@ -1069,6 +1054,7 @@ Public Class RadFEpisodeDetail
         'Tables de référence, lues une fois par session (voir CacheSousEpisode)
         Dim lstSousEpisodeSousType = PrechargementEpisode.Prendre(precharge.SousTypes, Function() CacheSousEpisode.SousTypes())
         Dim lstSousEpisodeSousSousType = PrechargementEpisode.Prendre(precharge.SousSousTypes, Function() CacheSousEpisode.SousSousTypes())
+        resumeSousEpisodes = SousEpisodeDao.ResumerSousEpisodes(sousEpisodeList, lstSousEpisodeSousType)
         'Une requête pour les détails de tous les sous-épisodes, et un intervenant lu une seule fois
         Dim detailsParSousEpisode = PrechargementEpisode.Prendre(precharge.DetailsSousEpisodes, Function() sousEpisodeDetailSousTypeDao.getLstSousEpisodeDetailSousTypeByEpisode(SelectedEpisodeId))
         Dim intervenantsLus = PrechargementEpisode.Prendre(precharge.Intervenants, Function() New Dictionary(Of Long, Ror))
@@ -1204,22 +1190,24 @@ Public Class RadFEpisodeDetail
         End With
     End Sub
 
-    Private Sub FicheSousEpisode(sousEpisode As SousEpisode, userCreateNom As String, userUpdateNom As String, userValidateNom As String)
+    ''' <summary>Renvoie False si la fiche a été refermée sans rien enregistrer.</summary>
+    Private Function FicheSousEpisode(sousEpisode As SousEpisode, userCreateNom As String, userUpdateNom As String, userValidateNom As String) As Boolean
+        Dim aRelire = True
         Try
             Me.Cursor = Cursors.WaitCursor
             Me.Enabled = False
             Using frm = New FrmSousEpisode(episode, SelectedPatient, sousEpisode, userCreateNom, userUpdateNom, userValidateNom)
-                frm.ShowDialog()
-                frm.Dispose()
+                aRelire = FenetreEnfant.AfficherEtDetecterAcces(frm)
             End Using
-            ChargementSousEpisode()
+            If aRelire Then ChargementSousEpisode()
         Catch err As Exception
             MsgBox(err.Message())
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default
         End Try
-    End Sub
+        Return aRelire
+    End Function
 
 
     '====================================================================================================================================
@@ -2076,6 +2064,8 @@ Public Class RadFEpisodeDetail
                     Try
                         tacheDao.AttribueTacheToUserLog(tache.Id, userLog)
                     Catch ex As Exception
+                        Erreurs.Signaler(ex, Me.Name, "La demande d'avis n'a pas pu vous être attribuée.")
+                        If Erreurs.EstCollision(ex) Then ChargementAffichageBlocWorkflow()
                         Exit Sub
                     End Try
                 Else
@@ -2726,6 +2716,11 @@ Public Class RadFEpisodeDetail
         'Annulation impossible si ordonnance en cours (signée ou non) existe
         If ControleOrdonnanceExiste = True Then
             MessageBox.Show("Une ordonnance existe pour cet épisode, l'annulation de l'épisode n'est pas permise.")
+            Exit Sub
+        End If
+
+        If MsgBox("Voulez-vous vraiment annuler cet épisode ?" & vbCrLf & "Il sera fermé et retiré du dossier du patient.",
+                  MsgBoxStyle.YesNo Or MsgBoxStyle.DefaultButton2 Or MsgBoxStyle.Exclamation, "Annulation de l'épisode") <> MsgBoxResult.Yes Then
             Exit Sub
         End If
 
@@ -4517,10 +4512,12 @@ Public Class RadFEpisodeDetail
                                         'vFParcoursDetailEdit.UtilisateurConnecte = Me.UtilisateurConnecte
                                         vFParcoursDetailEdit.RythmeObligatoire = False
                                         vFParcoursDetailEdit.PositionGaucheDroite = EnumPosition.Gauche
-                                        vFParcoursDetailEdit.ShowDialog()   'Gestion de l'intervenant
+                                        'Gestion de l'intervenant
+                                        If FenetreEnfant.AfficherEtDetecterAcces(vFParcoursDetailEdit) Then
+                                            ChargementParcoursDeSoin()
+                                            ChargementPPS()
+                                        End If
                                     End Using
-                                    ChargementParcoursDeSoin()
-                                    ChargementPPS()
                                 Catch ex As Exception
                                     MessageBox.Show(ex.Message)
                                 End Try
@@ -4554,10 +4551,11 @@ Public Class RadFEpisodeDetail
                         vFParcoursDetailEdit.SelectedPatient = Me.SelectedPatient
                         'vFParcoursDetailEdit.UtilisateurConnecte = Me.UtilisateurConnecte
                         vFParcoursDetailEdit.PositionGaucheDroite = EnumPosition.Gauche
-                        vFParcoursDetailEdit.ShowDialog() 'Modal
+                        If FenetreEnfant.AfficherEtDetecterAcces(vFParcoursDetailEdit) Then
+                            ChargementParcoursDeSoin()
+                            ChargementPPS()
+                        End If
                     End Using
-                    ChargementParcoursDeSoin()
-                    ChargementPPS()
                 Catch ex As Exception
                     MsgBox(ex.Message())
                 End Try
@@ -5393,10 +5391,11 @@ Public Class RadFEpisodeDetail
         Try
             Using form As New RadFPPSListeParcours
                 form.SelectedPatient = Me.SelectedPatient
-                form.ShowDialog()
+                If FenetreEnfant.AfficherEtDetecterAcces(form) Then
+                    ChargementParcoursDeSoin()
+                    ChargementPPS()
+                End If
             End Using
-            ChargementParcoursDeSoin()
-            ChargementPPS()
         Catch ex As Exception
             MsgBox(ex.Message())
         End Try
@@ -5520,8 +5519,9 @@ Public Class RadFEpisodeDetail
     End Sub
 
     Private Sub RadBtnAddSousEpisode_Click(sender As Object, e As EventArgs) Handles RadBtnAddSousEpisode.Click
-        FicheSousEpisode(New SousEpisode, userLog.UtilisateurPrenom + " " + userLog.UtilisateurNom, Nothing, Nothing)
-        RefreshButtonSousEpisodeProperties()
+        If FicheSousEpisode(New SousEpisode, userLog.UtilisateurPrenom + " " + userLog.UtilisateurNom, Nothing, Nothing) Then
+            RefreshButtonSousEpisodeProperties()
+        End If
     End Sub
 
     Private Sub AfficherLesPPSObsolètesToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles AfficherLesPPSObsolètesToolStripMenuItem.Click
@@ -5845,10 +5845,11 @@ Public Class RadFEpisodeDetail
 
         Try
             Using frm = New FrmSousEpisodeListe(episode, SelectedPatient)
-                frm.ShowDialog()
+                If FenetreEnfant.AfficherEtDetecterAcces(frm) Then
+                    ChargementSousEpisode()
+                    RefreshButtonSousEpisodeProperties()
+                End If
             End Using
-            ChargementSousEpisode()
-            RefreshButtonSousEpisodeProperties()
         Catch err As Exception
             MsgBox(err.Message())
         End Try
@@ -5899,8 +5900,7 @@ Public Class RadFEpisodeDetail
     End Sub
 
     Private Sub RadBtnSousEpisode_ToolTipTextNeeded(sender As Object, e As ToolTipTextNeededEventArgs) Handles RadBtnSousEpisode.ToolTipTextNeeded
-        Dim sousEpisodeDao As SousEpisodeDao = New SousEpisodeDao
-        e.ToolTipText = sousEpisodeDao.ResumeSousEpisode(SelectedEpisodeId)
+        e.ToolTipText = resumeSousEpisodes
     End Sub
 
     ''' <summary>

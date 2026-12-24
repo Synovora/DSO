@@ -48,3 +48,52 @@ Public NotInheritable Class RemplissageGrille
     End Sub
 
 End Class
+
+''' <summary>
+''' Retient la ligne courante d'une grille avant de la remplir à nouveau, puis y revient : sans
+''' cela, chaque rechargement ramenait l'utilisateur à la première ligne.
+''' </summary>
+Public NotInheritable Class PositionGrille
+
+    Private ReadOnly _grille As RadGridView
+    Private ReadOnly _colonnes As String()
+    Private ReadOnly _cle As String
+    Private ReadOnly _index As Integer
+
+    ''' <param name="colonnes">Colonnes qui identifient une ligne.</param>
+    Public Sub New(grille As RadGridView, ParamArray colonnes As String())
+        If grille Is Nothing Then Throw New ArgumentNullException(NameOf(grille))
+        _grille = grille
+        _colonnes = colonnes
+        Dim ligne = TryCast(grille.CurrentRow, GridViewDataRowInfo)
+        If ligne Is Nothing Then Return
+        _cle = Cle(ligne)
+        _index = Math.Max(0, grille.ChildRows.IndexOf(ligne))
+    End Sub
+
+    ''' <summary>
+    ''' À appeler une fois la grille remplie. Si la ligne a disparu (épisode clôturé),
+    ''' celle qui a pris sa place devient courante.
+    ''' </summary>
+    Public Sub Restaurer()
+        Dim lignes = _grille.ChildRows
+        If lignes.Count = 0 Then Return
+        Dim cible = lignes(Math.Min(_index, lignes.Count - 1))
+        If _cle IsNot Nothing Then
+            For Each ligne As GridViewRowInfo In lignes
+                If TypeOf ligne Is GridViewDataRowInfo AndAlso Cle(ligne) = _cle Then
+                    cible = ligne
+                    Exit For
+                End If
+            Next
+        End If
+        _grille.CurrentRow = cible
+        If _grille.SelectionMode = GridViewSelectionMode.FullRowSelect AndAlso Not cible.IsSelected Then cible.IsSelected = True
+        _grille.TableElement.ScrollToRow(cible)
+    End Sub
+
+    Private Function Cle(ligne As GridViewRowInfo) As String
+        Return String.Join("|", _colonnes.Select(Function(c) Convert.ToString(ligne.Cells(c).Value)))
+    End Function
+
+End Class

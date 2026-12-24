@@ -112,6 +112,12 @@ Imports Oasis_Common
         EchoueSansTheriak(Sub() dao.GetSubstanceById("111"))
     End Sub
 
+    <TestMethod()> Public Sub LecturesGroupees_SansTheriak_Echouent()
+        EchoueSansTheriak(Sub() dao.GetSubstancesById({111, 112}))
+        EchoueSansTheriak(Sub() dao.GetATCDenominationsById({"N02", "N03"}))
+        EchoueSansTheriak(Sub() dao.GetSpecialitesVirtuellesByAtc({"N02", "N03"}))
+    End Sub
+
     <TestMethod()> Public Sub GetSubstanceDenominationById_SansTheriak_Echoue()
         EchoueSansTheriak(Sub() dao.GetSubstanceDenominationById("111"))
     End Sub

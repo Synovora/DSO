@@ -245,7 +245,7 @@ Public Class RadFParcoursDetailEdit
                 DureeRendezVous = ConfigurationManager.AppSettings("dureeRendezVous")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Erreurs.Signaler(ex, Me.Name)
         End Try
 
         Me.CodeRetour = False
@@ -809,7 +809,7 @@ Public Class RadFParcoursDetailEdit
                                 AnnulationIntervevant = False
                             End If
                         Catch ex As Exception
-                            MessageBox.Show(ex.ToString)
+                            Erreurs.Signaler(ex, Me.Name)
                         End Try
                     Else
                         AnnulationIntervevant = False

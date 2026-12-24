@@ -112,8 +112,14 @@ Public Class RadFPatientListe
         End If
     End Sub
 
+    ''' <summary>Au moins 3 caractères de prénom ou de nom, une date de naissance ou un site.</summary>
+    Private Function CriteresSuffisants() As Boolean
+        Return InputPrenom.Text.Length >= 3 OrElse InputNom.Text.Length >= 3 OrElse
+            DTPDDN.Value <> DTPDDN.MinDate OrElse filterTache.LstUniteSanitaire.Count > 0
+    End Function
+
     Private Sub ChargementPatient()
-        If InputPrenom.Text.Length < 3 AndAlso InputNom.Text.Length < 3 AndAlso DTPDDN.Value = DTPDDN.MinDate AndAlso filterTache.LstUniteSanitaire.Count < 1 Then
+        If Not CriteresSuffisants() Then
             Return
         End If
 
@@ -137,9 +143,9 @@ Public Class RadFPatientListe
         End If
         ' Critères typés : le DAO les transmet en paramètres. Ils étaient auparavant
         ' assemblés ici en fragments SQL, ce qui rendait cet écran injectable.
-        ' Le filtre ne s'applique qu'à partir de 3 caractères saisis, comme avant.
-        Dim prenomFiltre As String = If(InputPrenom.Text.Length >= 3, InputPrenom.Text, Nothing)
-        Dim nomFiltre As String = If(InputNom.Text.Length >= 3, InputNom.Text, Nothing)
+        ' Un critère de 1 ou 2 caractères ne suffit pas seul, mais il restreint les autres.
+        Dim prenomFiltre As String = InputPrenom.Text
+        Dim nomFiltre As String = InputNom.Text
         Dim ddnFiltre As Date? = If(DTPDDN.Value <> DTPDDN.MinDate, DTPDDN.Value, CType(Nothing, Date?))
         Dim sitesFiltre = filterTache.GetListAllSite().Select(Function(x) CLng(x.Oa_site_id)).ToList()
 
@@ -809,6 +815,13 @@ Public Class RadFPatientListe
     End Sub
 
     Private Sub BtnSearch_Click(sender As Object, e As EventArgs) Handles BtnSearch.Click
+        If Not CriteresSuffisants() Then
+            TTValidation.Show("Saisissez au moins 3 caractères du prénom ou du nom, ou choisissez une date de naissance ou un site." & vbCrLf &
+                              "Pour un nom de 1 ou 2 lettres, complétez avec des espaces.", InputPrenom, 0, InputPrenom.Height, 8000)
+            Return
+        End If
+        TTValidation.Hide(InputPrenom)
+
         SelectedPatient = Nothing
         Me.RadPatientGridView.CurrentRow = Nothing
         SelectionPatient()
@@ -825,18 +838,6 @@ Public Class RadFPatientListe
 
     Private Sub RadButton3_Hover(sender As Object, e As EventArgs) Handles BtnFilter.MouseHover
         TTSites.Show(filterTache.ResumeFiltre(), sender, 5000)
-    End Sub
-
-    Private Sub InputPrenom_TextChanged(sender As Object, e As EventArgs) Handles InputPrenom.Validated
-        If InputPrenom.Text.Length > 0 AndAlso InputPrenom.Text.Length < 3 Then
-            TTValidation.Show("Le champ de recherche prenom doit contenir au moins 3 characteres. (Utiliser un espace comme charactere échappatoire)", sender, 5000)
-        End If
-    End Sub
-
-    Private Sub InputNom_TextChanged(sender As Object, e As EventArgs) Handles InputNom.Validated
-        If InputNom.Text.Length > 0 AndAlso InputNom.Text.Length < 3 Then
-            TTValidation.Show("Le champ de recherche nom doit contenir au moins 3 characteres. (Utiliser un espace comme charactere échappatoire)", sender, 5000)
-        End If
     End Sub
 
     Private Sub RadButton6_Click(sender As Object, e As EventArgs) Handles RadButton6.Click

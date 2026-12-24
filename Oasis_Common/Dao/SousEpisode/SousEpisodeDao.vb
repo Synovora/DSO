@@ -306,29 +306,25 @@ Public Class SousEpisodeDao
     End Function
 
     Public Function ResumeSousEpisode(selectedEpisodeId As Long, Optional isComplete As Boolean = True) As String
-        Dim str As String = ""
-        Dim dicCount As New Dictionary(Of Long, Integer)
-
-        ' --- on compte les evenements par sous type
         Try
             Dim lst = GetLstSousEpisode(selectedEpisodeId,, isComplete)
-            For Each se In lst
-                Dim i As Integer
-                If dicCount.TryGetValue(se.IdSousEpisodeSousType, i) Then
-                    dicCount(se.IdSousEpisodeSousType) = i + 1
-                Else
-                    dicCount.Add(se.IdSousEpisodeSousType, 1)
-                End If
-            Next
-            If dicCount.Count > 0 Then
-                Dim dictSTRef = New SousEpisodeSousTypeDao().getDictSousEpisodeSousType()
-                For Each id In dicCount.Keys
-                    str += If(str = "", "", vbCrLf) & dicCount(id).ToString & " " & dictSTRef(id).Libelle & If(dicCount(id) > 1, "s", "")
-                Next
-            End If
+            If lst.Count = 0 Then Return ""
+            Return ResumerSousEpisodes(lst, New SousEpisodeSousTypeDao().getDictSousEpisodeSousType().Values)
         Catch
+            Return ""
         End Try
-        Return str
+    End Function
+
+    ''' <summary>Une ligne par sous-type (« 2 Adressages »), à partir de listes déjà lues.</summary>
+    Public Shared Function ResumerSousEpisodes(sousEpisodes As IEnumerable(Of SousEpisode),
+                                               sousTypes As IEnumerable(Of SousEpisodeSousType)) As String
+        Dim lignes As New List(Of String)
+        For Each groupe In sousEpisodes.GroupBy(Function(se) se.IdSousEpisodeSousType)
+            Dim sousType = sousTypes.FirstOrDefault(Function(st) st.Id = groupe.Key)
+            If sousType Is Nothing Then Continue For
+            lignes.Add(groupe.Count() & " " & sousType.Libelle & If(groupe.Count() > 1, "s", ""))
+        Next
+        Return String.Join(vbCrLf, lignes)
     End Function
 
     Public Sub ResetReponseRecue(con As SqlConnection, sousEpisode As SousEpisode, transaction As SqlTransaction)

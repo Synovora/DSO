@@ -48,6 +48,15 @@ Namespace My
             FichiersRecus.PurgerCache()
         End Sub
 
+        ''' <summary>
+        ''' Erreur qu'aucun écran n'a traitée : elle est journalisée, expliquée, et
+        ''' l'application continue.
+        ''' </summary>
+        Private Sub MyApplication_UnhandledException(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.UnhandledExceptionEventArgs) Handles Me.UnhandledException
+            e.ExitApplication = False
+            Erreurs.TraiterInattendue(e.Exception)
+        End Sub
+
         Private Sub MyApplication_Shutdown(sender As Object, e As EventArgs) Handles Me.Shutdown
             ' Les documents médicaux ouverts pendant la session ne restent pas
             ' sur le poste après la fermeture.
@@ -56,3 +65,94 @@ Namespace My
 
     End Class
 End Namespace
+
+''' <summary>Messages d'erreur affichés à l'utilisateur, et leur trace dans oa_log.</summary>
+Friend Module Erreurs
+
+    Private Const PrefixeCollision As String = "Collision"
+
+    Private messageAffiche As Boolean
+    Private dernierMessage As String
+    Private finDernierMessage As Date
+
+    ''' <summary>Vrai si un autre utilisateur a agi entre-temps (les DAO lèvent « Collision ... »).</summary>
+    Public Function EstCollision(ex As Exception) As Boolean
+        Return ex.Message.StartsWith(PrefixeCollision, StringComparison.Ordinal)
+    End Function
+
+    ''' <summary>Message de l'erreur, sans le préfixe technique « Collision ».</summary>
+    Public Function MessageUtilisateur(ex As Exception) As String
+        If Not EstCollision(ex) Then Return ex.Message
+        Return ex.Message.Substring(PrefixeCollision.Length).TrimStart(" "c, ","c, ":"c)
+    End Function
+
+    ''' <summary>Affiche l'erreur en clair ; le détail technique part dans le journal.</summary>
+    Public Sub Signaler(ex As Exception, origine As String, Optional contexte As String = "")
+        If Not EstCollision(ex) Then Journaliser(ex, origine, contexte)
+        MessageBox.Show(If(contexte = "", "", contexte & vbCrLf & vbCrLf) & MessageUtilisateur(ex),
+                        "Oasis", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+    End Sub
+
+    Public Sub TraiterInattendue(ex As Exception)
+        DebloquerFenetre()
+
+        'Une erreur qui se répète (affichage, minuterie) ne doit pas empiler les messages
+        If messageAffiche Then Return
+        If ex.Message = dernierMessage AndAlso Date.Now < finDernierMessage.AddSeconds(5) Then Return
+
+        messageAffiche = True
+        Try
+            If EstCollision(ex) Then
+                Signaler(ex, "")
+            Else
+                Signaler(ex, "Erreur inattendue",
+                         "Une erreur inattendue s'est produite. Votre dernière action n'a peut-être pas été enregistrée : vérifiez avant de continuer.")
+            End If
+        Finally
+            messageAffiche = False
+            dernierMessage = ex.Message
+            finDernierMessage = Date.Now
+        End Try
+    End Sub
+
+    ''' <summary>
+    ''' Beaucoup d'écrans se désactivent pendant une action (Me.Enabled = False). Si
+    ''' elle échoue sans être rattrapée, l'écran resterait figé. Seule la fenêtre du
+    ''' dessus est réactivée : celles qui attendent la fermeture d'une autre restent
+    ''' bloquées.
+    ''' </summary>
+    Friend Sub DebloquerFenetre()
+        Dim visibles = Application.OpenForms.Cast(Of Form)().Where(Function(f) f.Visible AndAlso Not f.InvokeRequired).ToList()
+        Dim modale = visibles.LastOrDefault(Function(f) f.Modal)
+        For Each fenetre In If(modale Is Nothing, visibles, New List(Of Form) From {modale})
+            If Not fenetre.Enabled Then fenetre.Enabled = True
+            fenetre.Cursor = Cursors.Default
+        Next
+    End Sub
+
+    ''' <summary>
+    ''' Écrit dans oa_log hors du thread de l'interface, sans proposer de nouvel essai :
+    ''' si la base est la cause de l'erreur, la trace est perdue mais rien ne bloque.
+    ''' </summary>
+    Private Sub Journaliser(ex As Exception, origine As String, contexte As String)
+        If userLog Is Nothing Then Return
+        Dim trace As New Log With {
+            .Description = If(contexte = "", "", contexte & vbCrLf) & ex.ToString(),
+            .TypeLog = Log.EnumTypeLog.ERREUR.ToString,
+            .Origine = If(origine.Length > 50, origine.Substring(0, 50), origine),
+            .UserLog = userLog
+        }
+        Threading.Tasks.Task.Run(
+            Sub()
+                Try
+                    StandardDao.SansNouvelEssai(
+                        Function()
+                            Call New LogDao().CreateLog(trace)
+                            Return True
+                        End Function)
+                Catch
+                End Try
+            End Sub)
+    End Sub
+
+End Module

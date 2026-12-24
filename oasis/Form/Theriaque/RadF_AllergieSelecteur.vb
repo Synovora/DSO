@@ -1,5 +1,4 @@
-﻿Imports System.Collections.Specialized
-Imports Telerik.WinControls.UI
+﻿Imports Telerik.WinControls.UI
 Imports Oasis_Common
 
 Public Class RadF_AllergieSelecteur
@@ -149,34 +148,17 @@ Public Class RadF_AllergieSelecteur
                 RadGridViewSpe.FilterDescriptors.Clear()
                 If dt.Rows.Count > 0 Then
                     'Récupération des ATC des spécialités classiques en nom partiel
-                    Dim ResultatOk As Boolean = False
-                    Dim ListATC As New StringCollection
+                    Dim ListATC As New List(Of String)
                     Dim rowCount As Integer = dt.Rows.Count - 1
                     For i = 0 To rowCount Step 1
                         If ListATC.Contains(dt.Rows(i)("SP_CATC_CODE_FK")) = False Then
                             ListATC.Add(dt.Rows(i)("SP_CATC_CODE_FK"))
                         End If
                     Next
-                    Dim EnumeratorATC As StringEnumerator = ListATC.GetEnumerator()
-                    Dim RowsCount As Integer = 0
-                    Dim iGrid As Integer = -1
-                    While EnumeratorATC.MoveNext()
-                        Dim CodeATC As String = EnumeratorATC.Current.ToString
-                        dt = theriaqueDao.getSpecialiteByArgument(CodeATC, TheriaqueDao.EnumGetSpecialite.CLASSE_ATC, TheriaqueDao.EnumMonoVir.VIRTUEL)
-                        If dt.Rows.Count > 0 Then
-                            ResultatOk = True
-                            RowsCount += dt.Rows.Count
-                        End If
-                        ChargementSpecialite(dt, False, RowsCount, iGrid)
-                        iGrid += dt.Rows.Count
-                    End While
+                    Dim virtuelles As DataTable = theriaqueDao.GetSpecialitesVirtuellesByAtc(ListATC)
 
-                    'Si pas de correspondance ATC entre Virtuel et classique en nom pariel, on affiche les classiques en nom partiel
-                    If ResultatOk = False Then
-                        NomSpecialite = RadTxtSpecialite.Text & "%"
-                        dt = GetSpecialiteByNomSpecialite(NomSpecialite, TheriaqueDao.EnumMonoVir.CLASSIQUE)
-                        ChargementSpecialite(dt, True)
-                    End If
+                    'Si pas de correspondance ATC entre Virtuel et classique en nom partiel, on affiche les classiques en nom partiel
+                    ChargementSpecialite(If(virtuelles.Rows.Count > 0, virtuelles, dt), True)
                 Else
                     LblOccurrencesLues.Text = "Aucune occurrence ne correspond aux critères de recherche"
                 End If
@@ -356,17 +338,27 @@ Public Class RadF_AllergieSelecteur
         End If
     End Sub
 
+    'Noms déjà lus par cette fenêtre : une substance ajoutée à la sélection vient d'être affichée
+    Private ReadOnly nomsSubstances As New Dictionary(Of Integer, String)
+
+    Private Sub LireNomsSubstances(codes As IEnumerable(Of Integer))
+        For Each lue In theriaqueDao.GetSubstancesById(codes.Where(Function(code) Not nomsSubstances.ContainsKey(code)))
+            nomsSubstances(lue.Key) = lue.Value.Denomination
+        Next
+    End Sub
+
     'Chargement substance
     Private Sub ChargementSubstance(SpecialiteId As Integer)
         Dim SubstanceListe As List(Of Integer)
         Dim iGrid As Integer = -1
         SubstanceListe = theriaqueDao.GetSubstanceCodeListBySpecialite(SpecialiteId)
+        LireNomsSubstances(SubstanceListe)
         Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
         RadGridViewSubstance.Rows.Clear()
         Using New RemplissageGrille(RadGridViewSubstance)
             While EnumeratorSubstanceListe.MoveNext()
                 Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
-                Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
+                Dim SubstanceDenomination As String = nomsSubstances(CodeSubstance)
                 iGrid += 1
                 RadGridViewSubstance.Rows.Add(iGrid)
                 RadGridViewSubstance.Rows(iGrid).Cells("SAC_CODE_SQ_PK").Value = CodeSubstance
@@ -704,6 +696,7 @@ Public Class RadF_AllergieSelecteur
     'Chargement des substances sélectionnées
     Private Sub ChargementSubstanceListe()
         Dim iGrid As Integer = -1
+        LireNomsSubstances(SubstanceListe)
         Dim EnumeratorSubstanceSelected As IEnumerator = SubstanceListe.GetEnumerator()
         RadGridViewSubstanceSelected.Rows.Clear()
         Using New RemplissageGrille(RadGridViewSubstanceSelected)
@@ -712,7 +705,7 @@ Public Class RadF_AllergieSelecteur
                 iGrid += 1
                 RadGridViewSubstanceSelected.Rows.Add(iGrid)
                 RadGridViewSubstanceSelected.Rows(iGrid).Cells("SAC_CODE_SQ_PK").Value = SubstanceId
-                Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(SubstanceId)
+                Dim SubstanceDenomination As String = nomsSubstances(SubstanceId)
                 RadGridViewSubstanceSelected.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination
             End While
         End Using
@@ -722,6 +715,7 @@ Public Class RadF_AllergieSelecteur
     Private Sub RadBtnSelectionCI_Click(sender As Object, e As EventArgs) Handles RadBtnSelectionCI.Click
         Dim NombreCICreation As Integer = 0
 
+        Dim substances = theriaqueDao.GetSubstancesById(SubstanceListe)
         Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
         While EnumeratorSubstanceListe.MoveNext()
             Dim SubstanceId As Long = EnumeratorSubstanceListe.Current
@@ -729,7 +723,7 @@ Public Class RadF_AllergieSelecteur
 
             allergieSubstance.PatientId = SelectedPatient.patientId
             allergieSubstance.SubstanceId = SubstanceId
-            Dim substance As Substance = theriaqueDao.GetSubstanceById(SubstanceId)
+            Dim substance As Substance = substances(CInt(SubstanceId))
 
             'Dénomination
             allergieSubstance.DenominationSubstance = substance.Denomination

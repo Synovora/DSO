@@ -249,7 +249,7 @@ Public Class RadFTacheModificationRendezVous
                 DureeRendezVous = ConfigurationManager.AppSettings("dureeRendezVous")
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Erreurs.Signaler(ex, Me.Name)
         End Try
 
         TacheCreation.Duree = DureeRendezVous

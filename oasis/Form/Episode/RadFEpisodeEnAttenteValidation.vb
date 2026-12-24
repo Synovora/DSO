@@ -1,22 +1,47 @@
-﻿Imports Oasis_Common
+﻿Imports System.Threading.Tasks
+Imports Oasis_Common
 Imports Telerik.WinControls
 Imports Telerik.WinControls.UI
 Public Class RadFEpisodeEnAttenteValidation
-    Dim episodeDao As New EpisodeDao
     Dim cgvDateDao As New CGVDateDao
     Dim cgvValenceDao As New CGVValenceDao
 
+    'Numéro de la dernière lecture demandée : une réponse dépassée est ignorée
+    Private derniereDemande As Integer
+
     Private Sub RadFEpisodeEnAttenteValidation_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         AfficheTitleForm(Me, "Episodes avec document(s) en attente de validation médicale", userLog)
+    End Sub
+
+    'La fenêtre s'affiche d'abord, la liste se remplit ensuite
+    Private Sub RadFEpisodeEnAttenteValidation_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
         ChargementEpisode()
     End Sub
 
-    Private Sub ChargementEpisode()
-        Cursor.Current = Cursors.WaitCursor
-        RadGridViewEpisode.Rows.Clear()
+    ''' <summary>Relit les deux listes en parallèle, hors du thread de l'interface, puis les affiche.</summary>
+    Private Async Sub ChargementEpisode()
+        derniereDemande += 1
+        Dim demande = derniereDemande
+        Dim lireEpisodes As Func(Of DataTable) = Function() New EpisodeDao().GetAllEpisodeEnAttenteValidation()
+        Dim lireVaccins As Func(Of DataTable) = Function() New CGVDateDao().GetListToSign()
+        Me.Cursor = Cursors.WaitCursor
+        Try
+            Dim episodes = LectureParallele.Demarrer(lireEpisodes)
+            Dim vaccins = LectureParallele.Demarrer(lireVaccins)
+            Await Task.WhenAny(Task.WhenAll(episodes, vaccins))
+            If IsDisposed OrElse demande <> derniereDemande Then Return
+            AfficherEpisodes(LectureParallele.Prendre(episodes, lireEpisodes), LectureParallele.Prendre(vaccins, lireVaccins))
+        Catch ex As Exception
+            If Not IsDisposed Then MessageBox.Show(ex.Message)
+        Finally
+            If Not IsDisposed AndAlso demande = derniereDemande Then Me.Cursor = Cursors.Default
+        End Try
+    End Sub
 
-        Dim episodeDataTable As DataTable
-        episodeDataTable = episodeDao.GetAllEpisodeEnAttenteValidation()
+    Private Sub AfficherEpisodes(episodeDataTable As DataTable, cgvDates As DataTable)
+        'Une ordonnance vaccinale et un épisode peuvent porter le même numéro
+        Dim position As New PositionGrille(RadGridViewEpisode, "episode_id", "type_activite")
+        RadGridViewEpisode.Rows.Clear()
 
         Dim iGrid As Integer = -1
         Dim rowCount As Integer = episodeDataTable.Rows.Count - 1
@@ -60,7 +85,6 @@ Public Class RadFEpisodeEnAttenteValidation
             Next
         End Using
 
-        Dim cgvDates = cgvDateDao.GetListToSign()
         Dim rowCount2 As Integer = cgvDates.Rows.Count - 1
         Using New RemplissageGrille(RadGridViewEpisode)
             For i = 0 To rowCount2 Step 1
@@ -77,11 +101,7 @@ Public Class RadFEpisodeEnAttenteValidation
                 RadGridViewEpisode.Rows(iGrid).Cells("nombreSousEpisodeReponse").Value = "0"
             Next
         End Using
-        'Positionnement du grid sur la première occurrence
-        If RadGridViewEpisode.Rows.Count > 0 Then
-            Me.RadGridViewEpisode.CurrentRow = RadGridViewEpisode.Rows(0)
-        End If
-        Cursor.Current = Cursors.Default
+        position.Restaurer()
     End Sub
 
     Private Sub RadBtnAbandon_Click(sender As Object, e As EventArgs) Handles RadBtnAbandon.Click

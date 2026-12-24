@@ -365,6 +365,26 @@ Public Class PatientDao
         Return patients
     End Function
 
+    'Séparateurs ignorés par la recherche : « Jean Pierre » trouve « Jean-Pierre »
+    Private Shared ReadOnly SeparateursDeNom As String() = {" ", "-", "'", ChrW(&H2019)}
+
+    Private Shared Function SansSeparateurs(saisie As String) As String
+        For Each separateur In SeparateursDeNom
+            saisie = saisie.Replace(separateur, "")
+        Next
+        Return saisie
+    End Function
+
+    ''' <summary>Colonne sans ses séparateurs, comparée sans égard à la casse ni aux accents.</summary>
+    Private Shared Function ColonneNomPourRecherche(colonne As String) As String
+        'Sans longueur fixe ni comparaison binaire, les REPLACE rendent la recherche quatre fois plus lente
+        Dim expression = "CAST(" & colonne & " AS nvarchar(200)) COLLATE Latin1_General_BIN2"
+        For Each separateur In SeparateursDeNom
+            expression = "REPLACE(" & expression & ", N'" & separateur.Replace("'", "''") & "', N'')"
+        Next
+        Return expression & " COLLATE Latin1_General_CI_AI"
+    End Function
+
     ''' <summary>
     ''' Liste des patients filtrée sur le prénom, le nom, la date de naissance et
     ''' les sites autorisés.
@@ -386,10 +406,10 @@ Public Class PatientDao
                     " FROM oasis.oa_patient WHERE 1=1"
 
         If Not String.IsNullOrWhiteSpace(prenom) Then
-            SQLString += " AND LOWER(convert(varchar, oa_patient_prenom) COLLATE SQL_Latin1_General_Cp1251_CS_AS) LIKE @prenom"
+            SQLString += " AND " & ColonneNomPourRecherche("oa_patient_prenom") & " LIKE @prenom"
         End If
         If Not String.IsNullOrWhiteSpace(nom) Then
-            SQLString += " AND LOWER(convert(varchar, oa_patient_nom) COLLATE SQL_Latin1_General_Cp1251_CS_AS) LIKE @nom"
+            SQLString += " AND " & ColonneNomPourRecherche("oa_patient_nom") & " LIKE @nom"
         End If
         If dateNaissance.HasValue Then
             SQLString += " AND oa_patient_date_naissance = @ddn"
@@ -429,10 +449,10 @@ Public Class PatientDao
                 da.SelectCommand = New SqlCommand(SQLString, conxn)
                 With da.SelectCommand.Parameters
                     If Not String.IsNullOrWhiteSpace(prenom) Then
-                        .AddWithValue("@prenom", "%" & EchapperLike(prenom.Replace(" ", "").ToLower()) & "%")
+                        .AddWithValue("@prenom", "%" & EchapperLike(SansSeparateurs(prenom)) & "%")
                     End If
                     If Not String.IsNullOrWhiteSpace(nom) Then
-                        .AddWithValue("@nom", "%" & EchapperLike(nom.Replace(" ", "").ToLower()) & "%")
+                        .AddWithValue("@nom", "%" & EchapperLike(SansSeparateurs(nom)) & "%")
                     End If
                     If dateNaissance.HasValue Then .AddWithValue("@ddn", dateNaissance.Value.Date)
                     For i = 0 To nomsParamSite.Count - 1

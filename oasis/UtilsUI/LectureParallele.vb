@@ -71,3 +71,27 @@ Public NotInheritable Class LectureParallele
     End Function
 
 End Class
+
+''' <summary>
+''' Ouvre une fenêtre et dit si l'écran appelant doit relire ses données.
+''' </summary>
+Public NotInheritable Class FenetreEnfant
+
+    Private Sub New()
+    End Sub
+
+    ''' <summary>
+    ''' Affiche la fenêtre et renvoie False si, une fois chargée, elle n'a accédé ni à
+    ''' la base ni à l'API : elle n'a alors rien pu enregistrer. Tout accès, même une
+    ''' simple lecture, renvoie True : dans le doute, l'appelant relit.
+    ''' </summary>
+    Public Shared Function AfficherEtDetecterAcces(fenetre As Form) As Boolean
+        If fenetre Is Nothing Then Throw New ArgumentNullException(NameOf(fenetre))
+        Dim accesApresChargement As Integer? = Nothing
+        'Ajouté après le Load de la fenêtre elle-même, donc appelé après lui
+        AddHandler fenetre.Load, Sub() accesApresChargement = StandardDao.NombreAcces
+        fenetre.ShowDialog()
+        Return Not accesApresChargement.HasValue OrElse StandardDao.NombreAcces <> accesApresChargement.Value
+    End Function
+
+End Class

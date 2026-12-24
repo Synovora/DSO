@@ -176,7 +176,7 @@ Public Class ApiOasis
         initHttp(serveurDomain)
 
         ' Corps vide : l'authentification est portée par l'en-tête.
-        Dim response As HttpResponseMessage = client.PostAsync("/api/login", New StringContent("")).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsync("/api/login", New StringContent("")))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -192,7 +192,7 @@ Public Class ApiOasis
         Dim requete As New SignatureRequest With {
             .Charge = Convert.ToBase64String(charge)
         }
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/signature", requete).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/signature", requete))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -205,7 +205,7 @@ Public Class ApiOasis
     Private Function changerMotDePasse(requete As MotDePasseRequest) As Task(Of String)
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/motdepasse", requete).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/motdepasse", requete))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -218,7 +218,7 @@ Public Class ApiOasis
     Private Function enregistrerUtilisateur(requete As UtilisateurRequest) As Task(Of UtilisateurResponse)
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/utilisateur", requete).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/utilisateur", requete))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -231,7 +231,7 @@ Public Class ApiOasis
     Private Function changerEtatUtilisateur(requete As EtatUtilisateurRequest) As Task(Of String)
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/utilisateur/etat", requete).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/utilisateur/etat", requete))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -244,7 +244,7 @@ Public Class ApiOasis
     Private Function genererCle(requete As CleSignatureRequest) As Task(Of CleSignatureResponse)
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/signature/cle", requete).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/signature/cle", requete))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -262,7 +262,7 @@ Public Class ApiOasis
             {New StreamContent(New MemoryStream(contenu)), "filekey", srcFileName}
         }
 
-        Dim response As HttpResponseMessage = client.PostAsync("/api/docfileupload", formContent).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsync("/api/docfileupload", formContent))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -276,7 +276,7 @@ Public Class ApiOasis
     Private Function downloadFile(downloadRequest As DownloadRequest) As Task(Of Byte())
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/docfiledownload", downloadRequest).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/docfiledownload", downloadRequest))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -289,7 +289,7 @@ Public Class ApiOasis
     Private Function renameFile(renameRequest As RenameRequest) As Task(Of String)
         initHttp(serveurDomain)
 
-        Dim response As HttpResponseMessage = client.PostAsJsonAsync("/api/rename", renameRequest).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsJsonAsync("/api/rename", renameRequest))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -317,7 +317,7 @@ Public Class ApiOasis
             formContent.Add(New StreamContent(New MemoryStream(mailOasis.Contenu)), "filekey", mailOasis.Filename)
         End If
 
-        Dim response As HttpResponseMessage = client.PostAsync("/api/sendMail", formContent).Result
+        Dim response As HttpResponseMessage = AttendreReponse(client.PostAsync("/api/sendMail", formContent))
         If response.StatusCode <> HttpStatusCode.Accepted Then
             If response.StatusCode = HttpStatusCode.Unauthorized Then
                 Throw New Exception("Identifiant et/ou mot de passe erroné !")
@@ -327,6 +327,30 @@ Public Class ApiOasis
         Return response.Content.ReadAsAsync(Of String)()
     End Function
 
+
+    ''' <summary>
+    ''' Attend la réponse. Un échec du réseau devient un message compréhensible, au
+    ''' lieu de « Une ou plusieurs erreurs se sont produites. » ; la cause technique
+    ''' reste dans InnerException.
+    ''' </summary>
+    Private Shared Function AttendreReponse(envoi As Task(Of HttpResponseMessage)) As HttpResponseMessage
+        StandardDao.NoterAcces()
+        Try
+            Return envoi.GetAwaiter().GetResult()
+        Catch ex As OperationCanceledException
+            ' Délai dépassé : le serveur a pu recevoir et traiter la demande.
+            Throw New Exception("Le serveur Oasis n'a pas répondu à temps." & vbCrLf &
+                                "L'opération a peut-être été effectuée : vérifiez avant de la refaire.", ex)
+        Catch ex As HttpRequestException
+            Dim cause = TryCast(ex.InnerException, WebException)
+            If cause IsNot Nothing AndAlso cause.Status = WebExceptionStatus.TrustFailure Then
+                Throw New Exception("La connexion au serveur Oasis n'est pas sûre : son certificat est refusé." & vbCrLf &
+                                    "Contactez votre administrateur.", ex)
+            End If
+            Throw New Exception("Le serveur Oasis est injoignable." & vbCrLf &
+                                "Vérifiez votre connexion internet, puis réessayez.", ex)
+        End Try
+    End Function
 
     Private Sub initHttp(serveurDomain As String)
         client.BaseAddress = New Uri("https://" + serveurDomain)

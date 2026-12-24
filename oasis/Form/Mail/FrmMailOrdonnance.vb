@@ -135,7 +135,9 @@ Public Class FrmMailOrdonnance
                 Notification.show("Emission Email", "Email envoyé !")
             End Using
         Catch ex As Exception
-            MessageBox.Show(ex.Message)
+            MessageBox.Show(ex.Message, "Erreur Envoi Email")
+            'La fenêtre reste ouverte : le texte n'est pas perdu et l'envoi peut être refait
+            Return
         Finally
             Me.Enabled = True
             Me.Cursor = Cursors.Default

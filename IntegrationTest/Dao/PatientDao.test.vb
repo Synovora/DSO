@@ -400,21 +400,32 @@ Imports Oasis_Common
         CollectionAssert.AreEquivalent(New Long() {id}, Filtrer(True, False, prenom:="PIERRE").ToArray())
     End Sub
 
-    <TestMethod()> Public Sub GetAllPatientWithFilter_SaisieAvecEspace_NeTrouvePasLeNomCompose()
-        ' Comportement actuel : les espaces sont retirés de la saisie mais pas de la
-        ' colonne ; « Jean Pierre » cherche « jeanpierre » et ne trouve pas « Jean Pierre ».
-        Dim id = EnregistrerPatient(PatientDeTest("DUPONT", "Jean Pierre"))
+    <TestMethod()> Public Sub GetAllPatientWithFilter_IgnoreEspacesTiretsEtApostrophes()
+        Dim espace = EnregistrerPatient(PatientDeTest("DUPONT", "Jean Pierre"))
+        Dim tiret = EnregistrerPatient(PatientDeTest("D'ARTAGNAN", "Jean-Pierre"))
+        EnregistrerPatient(PatientDeTest("MARTIN", "Jean"))
 
-        Assert.AreEqual(0, Filtrer(True, False, prenom:="Jean Pierre").Count)
-        CollectionAssert.AreEquivalent(New Long() {id}, Filtrer(True, False, prenom:="Pierre").ToArray())
+        For Each saisie In {"Jean Pierre", "JEAN-PIERRE", "jeanpierre", "Pierre"}
+            CollectionAssert.AreEquivalent(New Long() {espace, tiret}, Filtrer(True, False, prenom:=saisie).ToArray(), saisie)
+        Next
+        For Each saisie In {"D'ARTAGNAN", "D ARTAGNAN", "dartagnan"}
+            CollectionAssert.AreEquivalent(New Long() {tiret}, Filtrer(True, False, nom:=saisie).ToArray(), saisie)
+        Next
     End Sub
 
-    <TestMethod()> Public Sub GetAllPatientWithFilter_NomLongTronqueATrenteCaracteres()
-        ' Comportement actuel : convert(varchar, ...) sans longueur tronque la colonne à
-        ' 30 caractères avant le LIKE ; la fin d'un nom plus long n'est pas cherchée.
+    <TestMethod()> Public Sub GetAllPatientWithFilter_IgnoreLesAccentsDesDeuxCotes()
+        Dim avec = EnregistrerPatient(PatientDeTest("DUPONT", "Hélène"))
+        Dim sans = EnregistrerPatient(PatientDeTest("MARTIN", "HELENE"))
+
+        For Each saisie In {"HÉLÈNE", "Hélène", "helene"}
+            CollectionAssert.AreEquivalent(New Long() {avec, sans}, Filtrer(True, False, prenom:=saisie).ToArray(), saisie)
+        Next
+    End Sub
+
+    <TestMethod()> Public Sub GetAllPatientWithFilter_NomLongChercheEnEntier()
         Dim id = EnregistrerPatient(PatientDeTest(New String("X"c, 30) & "QWYZ"))
 
-        Assert.AreEqual(0, Filtrer(True, False, nom:="QWYZ").Count)
+        CollectionAssert.AreEquivalent(New Long() {id}, Filtrer(True, False, nom:="QWYZ").ToArray())
         CollectionAssert.AreEquivalent(New Long() {id}, Filtrer(True, False, nom:="XXXX").ToArray())
     End Sub
 

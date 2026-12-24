@@ -22,12 +22,13 @@ Public Class RadFSubstancesListe
         Dim SubstanceListe As List(Of Integer)
         Dim iGrid As Integer = -1
         SubstanceListe = theriaqueDao.GetSubstanceCodeListBySpecialite(SelectedSpecialite)
+        Dim substances = theriaqueDao.GetSubstancesById(SubstanceListe)
         Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
         RadGridViewSubstance.Rows.Clear()
         Using New RemplissageGrille(RadGridViewSubstance)
             While EnumeratorSubstanceListe.MoveNext()
                 Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
-                Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
+                Dim SubstanceDenomination As String = substances(CodeSubstance).Denomination
                 iGrid += 1
                 RadGridViewSubstance.Rows.Add(iGrid)
                 RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination

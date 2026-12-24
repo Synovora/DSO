@@ -421,16 +421,15 @@ Public Class RadFVaccin
         Dim aRow As Integer = Me.RadGridViewSpe.Rows.IndexOf(Me.RadGridViewSpe.CurrentRow)
         If aRow >= 0 Then
             Dim SpecialiteId As Long = RadGridViewSpe.Rows(aRow).Cells("SP_CODE_SQ_PK").Value
-            Dim dt As DataTable = theriaqueDao.GetSpecialiteByArgument(SpecialiteId, TheriaqueDao.EnumGetSpecialite.ID_THERIAQUE, TheriaqueDao.EnumMonoVir.NULL)
-
             Dim SubstanceListe As List(Of Integer)
             Dim iGrid As Integer = -1
             SubstanceListe = theriaqueDao.GetSubstanceCodeListBySpecialite(SpecialiteId)
+            Dim substances = theriaqueDao.GetSubstancesById(SubstanceListe)
             Dim EnumeratorSubstanceListe As IEnumerator = SubstanceListe.GetEnumerator()
             Using New RemplissageGrille(RadGridViewSubstance)
                 While EnumeratorSubstanceListe.MoveNext()
                     Dim CodeSubstance As Integer = EnumeratorSubstanceListe.Current
-                    Dim SubstanceDenomination As String = theriaqueDao.GetSubstanceDenominationById(CodeSubstance)
+                    Dim SubstanceDenomination As String = substances(CodeSubstance).Denomination
                     iGrid += 1
                     RadGridViewSubstance.Rows.Add(iGrid)
                     RadGridViewSubstance.Rows(iGrid).Cells("SAC_NOM").Value = SubstanceDenomination

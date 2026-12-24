@@ -128,7 +128,7 @@ Public Class RadFTacheModificationDemandeRendezVous
                 Close()
             End If
         Catch ex As Exception
-            MessageBox.Show(ex.ToString)
+            Erreurs.Signaler(ex, Me.Name)
         End Try
 
         Return CodeRetour

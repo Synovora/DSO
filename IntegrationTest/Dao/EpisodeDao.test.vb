@@ -562,6 +562,23 @@ Imports Oasis_Common
         Assert.IsTrue(IsDBNull(ligne("nature")), "aucune tâche")
     End Sub
 
+    <TestMethod()> Public Sub LaListeDesEpisodesEnCoursDistingueLAuteurDeCeluiQuiTraiteLaDemande()
+        ExigerBaseNommeeOasis()
+        Dim idAuteur = CreerUtilisateur(avecCle:=False)
+        Dim idTraitant = CreerUtilisateur(avecCle:=False)
+        Executer("UPDATE oasis.oa_utilisateur SET oa_utilisateur_prenom = 'Camille', oa_utilisateur_nom = 'TRAITANT' WHERE oa_utilisateur_id = @p0", idTraitant)
+        Dim idPatient = CreerPatient()
+        Dim idEpisode = CreerEpisode(idPatient, idAuteur)
+        EnregistrerTache(TacheDeTest(idPatient, idAuteur, etatDeTache:=Tache.EtatTache.EN_COURS,
+                                     traiteUserId:=idTraitant, episodeId:=idEpisode))
+
+        Dim ligne = dao.GetAllEpisodeEnCours().Rows(0)
+
+        Assert.AreEqual("TEST", CStr(ligne("oa_utilisateur_nom")), "auteur de l'épisode")
+        Assert.AreEqual("Camille", CStr(ligne("attribution_prenom")))
+        Assert.AreEqual("TRAITANT", CStr(ligne("attribution_nom")))
+    End Sub
+
     <TestMethod()> Public Sub UnResultatSansEpisodeIdAttendQuandMemeValidation()
         ExigerBaseNommeeOasis()
         Dim idUtilisateur = CreerUtilisateur()
